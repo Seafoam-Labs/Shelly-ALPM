@@ -28,7 +28,7 @@ source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALP
 
 sha256sums=('824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
-            'a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d'
+            '06369918798920c1e4dc199c514bf4c6c57a7ff2479d7b11bbaa3bb3a1eaf6db'
             'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
             '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
             '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d')

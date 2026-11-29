@@ -24,7 +24,6 @@ jobs:
       rlpm: ${{ steps.filter.outputs.rlpm }}
       notifications: ${{ steps.filter.outputs.notifications }}
       pkgbuild: ${{ steps.filter.outputs.pkgbuild }}
-      localization: ${{ steps.filter.outputs.localization }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v3
@@ -98,19 +97,6 @@ jobs:
               - '.github/workflows/build-and-publish.yml'
               - 'Shelly.Notifications.Zig/**'
               - 'Shelly.Diagnostics/**'
-            localization:
-              - 'Shelly.Ui.Gtk/po/**'
-              - 'Shelly.Ui.Gtk/src/**'
-              - 'Shelly.Notifications.Zig/po/**'
-              - 'Shelly.Notifications.Zig/src/**'
-              - 'scripts/test-indonesian-localization.py'
-              - 'scripts/test-flatpak-integrate.py'
-              - 'shelly-flatpak-integrate'
-              - 'com.shellyorg.shelly.desktop'
-              - 'com.shellyorg.shelly-notifications.desktop'
-              - 'MANUAL_TESTING.md'
-              - 'CONTRIBUTING.md'
-              - '.github/workflows/build-and-publish.yml'
             pkgbuild:
               - 'PKGBUILD*'
               - '*.desktop'
@@ -421,25 +407,6 @@ jobs:
           desktop-file-validate com.shellyorg.shelly.desktop com.shellyorg.shelly-notifications.desktop
           bash -n shelly-flatpak-integrate
 
-  localization:
-    needs: changes
-    if: ${{ needs.changes.outputs.localization == 'true' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-      - name: Install validation tools
-        run: sudo apt-get update && sudo apt-get install -y gettext desktop-file-utils
-      - name: Validate Indonesian catalogs and desktop metadata
-        run: python3 scripts/test-indonesian-localization.py
-      - name: Validate generated Flatpak desktop action
-        run: python3 scripts/test-flatpak-integrate.py
-      - name: Validate desktop entries and integration script
-        run: |
-          desktop-file-validate com.shellyorg.shelly.desktop com.shellyorg.shelly-notifications.desktop
-          bash -n shelly-flatpak-integrate
-
   all-pass:
     if: ${{ always() }}
     needs:
@@ -453,7 +420,6 @@ jobs:
       - key
       - notifications
       - pkgbuild
-      - localization
       - native-backends
       - rlpm
     runs-on: ubuntu-latest

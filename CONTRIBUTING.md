@@ -130,20 +130,16 @@ threading, discovery, and bump procedure is in
 
 If you're interested in helping localize Shelly into your language, please follow the steps below
 
-### Locate the resource folders:
+### Locate the resource folder:
 
-The source catalogs live in:
+Navigate to:
 
 ```
-├── Shelly.Ui.Gtk/
-│   └── po/
-└── Shelly.Notifications.Zig/
-    └── po/
+├── Shelly-UI/               
+│   ├── po/ 
 ```
 
-The GTK catalog contains the application UI strings. The notification catalog
-contains tray and notification strings. Each component has its own
-update-translations.sh script.
+This folder contains the localization  files used by the application.
 
 ### Desktop entries
 
