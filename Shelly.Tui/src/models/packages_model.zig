@@ -3,6 +3,7 @@ const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const packages_view = @import("../views/packages_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 const shelly_operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -77,6 +78,8 @@ pub const State = struct {
     package_list_active: bool = false,
     list_view: vxfw.ListView,
     text_field: vxfw.TextField,
+    link_regions: link_regions.LinkRegions,
+    details_ctx: link_regions.DetailsContext = undefined,
 };
 
 /// Shared state between the UI and the background package loader. The
@@ -98,6 +101,7 @@ pub fn init(gpa: Allocator, model: *Model) !State {
             .buildFn = buildPackageDetails,
         } } },
         .load = load,
+        .link_regions = link_regions.LinkRegions.init(gpa),
         .filtered = .empty,
         .selected_packages = .empty,
         .list_view = .{
@@ -132,6 +136,7 @@ pub fn deinit(self: *Model) void {
     if (self.packages_state.load.result) |*result| result.deinit();
     gpa.destroy(self.packages_state.load);
     self.packages_state.text_field.deinit();
+    self.packages_state.link_regions.deinit();
     self.packages_state.filtered.deinit(gpa);
     self.packages_state.selected_packages.deinit(gpa);
     if (self.packages_state.query.len > 0) gpa.free(self.packages_state.query);
@@ -348,9 +353,14 @@ pub fn selectedPackage(self: *const Model) ?*const Package {
 
 pub fn buildPackageDetails(ptr: *const anyopaque, idx: usize, _: usize) ?vxfw.Widget {
     if (idx != 0) return null;
-    const self: *const Model = @ptrCast(@alignCast(ptr));
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedPackage(self) orelse return null;
-    return .{ .userdata = @constCast(pkg), .drawFn = packages_view.drawDetails };
+    self.packages_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.packages_state.link_regions };
+    return .{
+        .userdata = &self.packages_state.details_ctx,
+        .drawFn = packages_view.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
@@ -975,4 +985,18 @@ test "packages input preserves search editing and delegates global navigation" {
     // A reused event context must not make the handler report a global key handled.
     try std.testing.expect(!try handleKey(model, &ctx, commands.bindings.next_tab, true));
     try std.testing.expect(model.packages_state.package_list_active);
+}
+
+test "package details builder wires linked click handling" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var packages = [_]Package{.{ .Name = "demo", .Url = "https://example.org/demo" }};
+    model.packages_state.packages = &packages;
+    try rebuildFilter(model);
+    const widget = buildPackageDetails(model, 0, 1).?;
+    try std.testing.expect(widget.drawFn == packages_view.drawDetailsLinked);
+    try std.testing.expect(widget.eventHandler == link_regions.contextEvent);
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(widget.userdata));
+    try std.testing.expectEqual(&packages[0], @as(*const Package, @ptrCast(@alignCast(details.data))));
+    try std.testing.expectEqual(&model.packages_state.link_regions, details.regions);
 }
