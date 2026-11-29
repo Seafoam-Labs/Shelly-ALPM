@@ -64,7 +64,6 @@ for dir in "${FLATPAK_DIRS[@]}"; do
 
 [Desktop Action ShellyManage]
 Name=Manage in Shelly
-Name[id]=Kelola di Shelly
 Name[ru]=Управлять в Shelly
 Name[pl]=Zarządzaj w Shelly
 Icon=shelly

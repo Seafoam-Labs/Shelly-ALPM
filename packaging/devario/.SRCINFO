@@ -1,5 +1,5 @@
 pkgbase = shelly
-	pkgver = 3.4.1
+	pkgver = 3.3.1
 	pkgrel = 1
 	url = https://github.com/Seafoam-Labs/Shelly-ALPM
 	arch = x86_64
@@ -28,27 +28,17 @@ pkgbase = shelly
 	makedepends = zig>=0.17.1
 	makedepends = zlib
 	makedepends = zstd
-	source = Shelly-ALPM::git+https://github.com/Seafoam-Labs/Shelly-ALPM.git#tag=v3.4.1
+	source = Shelly-ALPM::git+https://github.com/Seafoam-Labs/Shelly-ALPM.git#tag=v3.3.1
 	source = https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.xz
 	source = libarchive-shelly-cmake.patch
-	source = shelly-ui-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Ui.Gtk/po/id.po
-	source = shelly-notifications-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Notifications.Zig/po/id.po
-	source = com.shellyorg.shelly.desktop::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/com.shellyorg.shelly.desktop
-	source = com.shellyorg.shelly-notifications.desktop::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/com.shellyorg.shelly-notifications.desktop
-	source = shelly-flatpak-integrate::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/shelly-flatpak-integrate
 	sha256sums = SKIP
 	sha256sums = a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2
 	sha256sums = d11923427f3b3ad6ecdc61f13c3b789af8799ed3013c2b9266a91ab3aee1439b
-	sha256sums = cdd06e382f8d58f00d44b5f8d083e5ac212b31044410bdd463be09c16ec9150f
-	sha256sums = 4adb5f069c67c1d22d0673643126b0a72770dbdb47850c196ce0c7970802083f
-	sha256sums = a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d
-	sha256sums = b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b
-	sha256sums = 8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406
 
 pkgname = shelly
 	pkgdesc = Shelly: A Modern Arch Package Manager (Devario release build)
-	depends = shelly-cli=3.4.1-1
-	depends = shelly-flatpak-backend=3.4.1-1
+	depends = shelly-cli=3.3.1-1
+	depends = shelly-flatpak-backend=3.3.1-1
 	depends = shelly-notify
 	depends = glib2
 	depends = glibc
@@ -99,7 +89,7 @@ pkgname = shelly-cli
 
 pkgname = shelly-flatpak-backend
 	pkgdesc = Optional native Flatpak backend for Shelly (Devario release build)
-	depends = shelly-cli=3.4.1-1
+	depends = shelly-cli=3.3.1-1
 	depends = flatpak
 	depends = glib2
 	depends = glibc
@@ -110,7 +100,7 @@ pkgname = shelly-flatpak-backend
 
 pkgname = shelly-tui
 	pkgdesc = Terminal interface for Shelly (Devario release build)
-	depends = shelly-cli=3.4.1-1
+	depends = shelly-cli=3.3.1-1
 	depends = glibc
 	depends = sudo
 	optdepends = shelly-flatpak-backend: Flatpak tab
@@ -118,7 +108,7 @@ pkgname = shelly-tui
 
 pkgname = shelly-notify
 	pkgdesc = Notification tray for Shelly (Devario release build)
-	depends = shelly=3.4.1-1
+	depends = shelly=3.3.1-1
 	depends = glibc
 	conflicts = shelly-notify-git
 

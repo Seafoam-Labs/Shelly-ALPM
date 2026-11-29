@@ -865,7 +865,7 @@ Validate catalogs without installing anything using `python3 scripts/test-indone
 
 Test the freshly built GTK application and tray in a disposable Linux session. For the GTK language preference, use a non-C UTF-8 locale such as `en_US.UTF-8`; GNU gettext ignores the `LANGUAGE` override when `LC_MESSAGES` is C/POSIX (including `C.UTF-8`). For the tray, use an Indonesian process locale such as `id_ID.UTF-8`. Do not install test builds or change the system locale on a production host solely to test localization.
 
-- [ ] Both `shelly-ui.mo` and `shelly-notifications.mo` are packaged under `/usr/share/locale/id/LC_MESSAGES/`.
+- [ ] For a build from a source tree that contains the new catalogs (for example, a local development build or `PKGBUILD-git`), verify that both `shelly-ui.mo` and `shelly-notifications.mo` are installed under `/usr/share/locale/id/LC_MESSAGES/`. The pinned 3.4.2 source and binary packages will include these catalogs only after a later release ships them; do not inject unreleased catalogs into their PKGBUILDs.
 - [ ] With the process locale set to `en_US.UTF-8`, select Bahasa Indonesia, restart Shelly, and confirm that the choice persists and the interface is Indonesian. Switch to English and then System Default, restarting each time.
 - [ ] Start the tray with `id_ID.UTF-8`; verify menu labels, last-check text, and update notifications. The tray uses the process locale, not the GTK language preference.
 - [ ] Inspect search, packages, AUR, Flatpak, AppImage, firmware, updates, maintenance, settings, and onboarding. Check narrow windows and enlarged text for clipping.

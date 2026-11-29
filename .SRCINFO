@@ -24,16 +24,12 @@ pkgbase = shelly
 	source = com.shellyorg.shelly-notifications.desktop
 	source = shelly-flatpak-integrate
 	source = com.shellyorg.shelly.policy
-	source = shelly-ui-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Ui.Gtk/po/id.po
-	source = shelly-notifications-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Notifications.Zig/po/id.po
-	sha256sums = 9f0041713d366610efb66d16fc2717dd5a655c1fc688617731187425f904be01
+	sha256sums = 824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c
 	sha256sums = 14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56
 	sha256sums = a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d
 	sha256sums = b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b
 	sha256sums = 8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406
 	sha256sums = 17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d
-	sha256sums = cdd06e382f8d58f00d44b5f8d083e5ac212b31044410bdd463be09c16ec9150f
-	sha256sums = 4adb5f069c67c1d22d0673643126b0a72770dbdb47850c196ce0c7970802083f
 
 pkgname = shelly
 	pkgdesc = Shelly: A Modern Arch Package Manager

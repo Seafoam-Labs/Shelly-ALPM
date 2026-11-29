@@ -19,31 +19,24 @@ esac
 makedepends+=('binutils' "${_shelly_native_depends[@]}")
 
 # Source tarball from GitHub release
-# The pinned release source predates these assets; SHA-256 pins upstream development files.
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALPM/archive/v${pkgver}.tar.gz"
         'shellybuild.conf'
         'com.shellyorg.shelly.desktop'
         'com.shellyorg.shelly-notifications.desktop'
         'shelly-flatpak-integrate'
-        'com.shellyorg.shelly.policy'
-        "shelly-ui-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Ui.Gtk/po/id.po"
-        "shelly-notifications-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Notifications.Zig/po/id.po")
+        'com.shellyorg.shelly.policy')
 
-sha256sums=('9f0041713d366610efb66d16fc2717dd5a655c1fc688617731187425f904be01'
+sha256sums=('824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
             'a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d'
             'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
             '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
-            '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d'
-            'cdd06e382f8d58f00d44b5f8d083e5ac212b31044410bdd463be09c16ec9150f'
-            '4adb5f069c67c1d22d0673643126b0a72770dbdb47850c196ce0c7970802083f')
+            '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d')
 # GitHub replaces "+" with "-" in archive top-level directory names.
 _source_dir="Shelly-ALPM-${pkgver//+/-}"
 
 prepare() {
   cd "$srcdir/${_source_dir}"
-  install -Dm644 "$srcdir/shelly-ui-id.po" "Shelly.Ui.Gtk/po/id.po"
-  install -Dm644 "$srcdir/shelly-notifications-id.po" "Shelly.Notifications.Zig/po/id.po"
 
   # fetch zig deps here so build() and check() run offline
   local dir
