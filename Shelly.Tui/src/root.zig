@@ -35,6 +35,7 @@ test "all source modules are included" {
     std.testing.refAllDecls(@import("services/shelly_cli.zig"));
     std.testing.refAllDecls(@import("services/shelly_operation.zig"));
     std.testing.refAllDecls(@import("services/ui_decode.zig"));
+    std.testing.refAllDecls(@import("services/url_opener.zig"));
     std.testing.refAllDecls(sudo_terminal);
     std.testing.refAllDecls(sudo_session);
     std.testing.refAllDecls(@import("views/app_view.zig"));
