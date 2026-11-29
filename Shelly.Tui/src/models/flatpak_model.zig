@@ -216,6 +216,12 @@ pub fn markInstalledFlatpaks(apps: []flatpak.AppstreamApp, installed: []const fl
     }
 }
 
+fn catalogUrls(apps: ?[]const flatpak.AppstreamApp, id: []const u8) flatpak.AppstreamUrls {
+    const list = apps orelse return .{};
+    for (list) |app| if (std.mem.eql(u8, app.Id, id)) return app.Urls;
+    return .{};
+}
+
 pub fn pollFlatpak(self: *Model) !void {
     const job = self.flatpak_state.flatpak_job orelse return;
     if (!job.done.load(.acquire)) return;
@@ -528,9 +534,11 @@ pub fn rebuildFlatpakFilter(self: *Model) Allocator.Error!void {
     self.flatpak_state.flatpak_rows.clearRetainingCapacity();
     const query = try self.flatpak_state.flatpak_field.buf.dupe();
     defer self.gpa.free(query);
+    const catalog_apps: ?[]const flatpak.AppstreamApp = if (self.flatpak_state.flatpak_catalog) |parsed| parsed.value else null;
     if (self.flatpak_state.flatpak_failure == null) {
         if (self.flatpak_state.flatpak_installed_only) {
             if (self.flatpak_state.flatpak_installed) |parsed| for (parsed.value) |*app| {
+                app.Urls = catalogUrls(catalog_apps, app.Id);
                 const row: flatpak_view.Row = .{ .installed = app };
                 if (row.matches(query)) try self.flatpak_state.flatpak_rows.append(self.gpa, row);
             };
@@ -1566,4 +1574,22 @@ test "flatpak input preserves search editing and delegates global navigation" {
     // A reused event context must not make the handler report a global key handled.
     try std.testing.expect(!try handleKey(model, &ctx, commands.bindings.next_tab, true));
     try std.testing.expect(model.flatpak_state.flatpak_list_active);
+}
+
+test "installed Flatpak rows inherit catalog URLs by id" {
+    const allocator = std.testing.allocator;
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.flatpak_state.flatpak_catalog = try std.json.parseFromSlice([]flatpak.AppstreamApp, allocator,
+        \\[{"Id":"org.example.Editor","Urls":{"homepage":"https://example.test","bugtracker":"https://example.test/issues"}}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed = try std.json.parseFromSlice([]flatpak.Flatpak, allocator,
+        \\[{"Id":"org.example.Editor","Arch":"x86_64","Branch":"stable","Remote":"flathub","InstallLevel":0}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed_only = true;
+    try rebuildFlatpakFilter(model);
+    try std.testing.expectEqual(@as(usize, 1), model.flatpak_state.flatpak_rows.items.len);
+    const installed = model.flatpak_state.flatpak_rows.items[0].installed;
+    try std.testing.expectEqualStrings("https://example.test", installed.Urls.homepage);
+    try std.testing.expectEqualStrings("https://example.test/issues", installed.Urls.bugtracker);
 }

@@ -29,6 +29,8 @@ pub const Flatpak = struct {
     Kind: FlatpakKind = .app,
     InstalledSize: i64 = 0,
     InstallLevel: InstallLevel = .system,
+    /// Catalog metadata copied by the TUI when both lists are available.
+    Urls: AppstreamUrls = .{},
 };
 
 pub const FlatpakSearchResponse = struct {

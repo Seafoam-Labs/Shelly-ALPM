@@ -247,20 +247,23 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
 
 fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     switch (row) {
-        .installed => |app| try fields.appendSlice(arena, &.{
-            .{ .label = "Description", .value = app.Summary },
-            .{ .label = "Name", .value = app.Name, .gap = true },
-            .{ .label = "ID", .value = app.Id },
-            .{ .label = "Version", .value = app.Version },
-            .{ .label = "Scope", .value = @tagName(app.InstallLevel) },
-            .{ .label = "Kind", .value = @tagName(app.Kind) },
-            .{ .label = "Architecture", .value = app.Arch },
-            .{ .label = "Branch", .value = app.Branch },
-            .{ .label = "Remote", .value = app.Remote },
-            .{ .label = "Ref", .value = app.Ref },
-            .{ .label = "Full ref", .value = app.FullRef },
-            .{ .label = "Size", .value = try formatSize(arena, app.InstalledSize) },
-        }),
+        .installed => |app| {
+            try fields.appendSlice(arena, &.{
+                .{ .label = "Description", .value = app.Summary },
+                .{ .label = "Name", .value = app.Name, .gap = true },
+                .{ .label = "ID", .value = app.Id },
+                .{ .label = "Version", .value = app.Version },
+                .{ .label = "Scope", .value = @tagName(app.InstallLevel) },
+                .{ .label = "Kind", .value = @tagName(app.Kind) },
+                .{ .label = "Architecture", .value = app.Arch },
+                .{ .label = "Branch", .value = app.Branch },
+                .{ .label = "Remote", .value = app.Remote },
+                .{ .label = "Ref", .value = app.Ref },
+                .{ .label = "Full ref", .value = app.FullRef },
+                .{ .label = "Size", .value = try formatSize(arena, app.InstalledSize) },
+            });
+            try appendUrls(arena, fields, app.Urls);
+        },
         .catalog => |app| {
             try fields.appendSlice(arena, &.{
                 .{ .label = "Summary", .value = app.Summary },
@@ -273,20 +276,24 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
                 .{ .label = "License", .value = app.ProjectLicense },
                 .{ .label = "Verified", .value = if (app.IsVerified) "Yes" else "No" },
             });
-            try appendUrl(arena, fields, "Homepage", app.Urls.homepage);
-            try appendUrl(arena, fields, "Bug tracker", app.Urls.bugtracker);
-            try appendUrl(arena, fields, "Donation", app.Urls.donation);
-            try appendUrl(arena, fields, "Translate", app.Urls.translate);
-            try appendUrl(arena, fields, "Source code", app.Urls.vcs_browser);
-            try appendUrl(arena, fields, "Help", app.Urls.help);
-            try appendUrl(arena, fields, "FAQ", app.Urls.faq);
-            try appendUrl(arena, fields, "Contact", app.Urls.contact);
-            try appendUrl(arena, fields, "Contribute", app.Urls.contribute);
-            try appendUrl(arena, fields, "Media", app.Urls.media);
+            try appendUrls(arena, fields, app.Urls);
             try detail_fields.listField(arena, fields, "Categories", app.Categories);
             for (app.Remotes, 0..) |remote, i| try fields.append(arena, .{ .label = if (i == 0) "Remotes" else "", .value = try std.fmt.allocPrint(arena, "{s} ({s})", .{ remote.Name, @tagName(remote.Scope) }) });
         },
     }
+}
+
+fn appendUrls(arena: Allocator, fields: *std.ArrayList(detail_fields.Field), urls: data.AppstreamUrls) Allocator.Error!void {
+    try appendUrl(arena, fields, "Homepage", urls.homepage);
+    try appendUrl(arena, fields, "Bug tracker", urls.bugtracker);
+    try appendUrl(arena, fields, "Donation", urls.donation);
+    try appendUrl(arena, fields, "Translate", urls.translate);
+    try appendUrl(arena, fields, "Source code", urls.vcs_browser);
+    try appendUrl(arena, fields, "Help", urls.help);
+    try appendUrl(arena, fields, "FAQ", urls.faq);
+    try appendUrl(arena, fields, "Contact", urls.contact);
+    try appendUrl(arena, fields, "Contribute", urls.contribute);
+    try appendUrl(arena, fields, "Media", urls.media);
 }
 
 fn appendUrl(arena: Allocator, fields: *std.ArrayList(detail_fields.Field), label: []const u8, value: []const u8) Allocator.Error!void {
@@ -392,6 +399,40 @@ test "linked Flatpak details expose AppStream URL regions" {
         },
     };
     var row: Row = .{ .catalog = &app };
+    const details: link_regions.DetailsContext = .{ .data = &row, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 48, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row_index| {
+        for (0..surface.size.width) |col| {
+            const uri = surface.buffer[row_index * surface.size.width + col].link.uri;
+            if (uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings(uri, regions.hit(@intCast(row_index), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
+}
+
+test "linked installed Flatpak details expose inherited URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var app: data.Flatpak = .{
+        .Id = "org.example.Editor",
+        .Name = "Editor",
+        .Arch = "x86_64",
+        .Branch = "stable",
+        .Remote = "flathub",
+        .Urls = .{ .homepage = "https://example.test" },
+    };
+    var row: Row = .{ .installed = &app };
     const details: link_regions.DetailsContext = .{ .data = &row, .regions = &regions };
     const surface = try drawDetailsLinked(@constCast(&details), .{
         .arena = arena.allocator(),
