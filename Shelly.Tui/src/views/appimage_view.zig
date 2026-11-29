@@ -9,6 +9,7 @@ const Allocator = std.mem.Allocator;
 const AppImage = @import("../models/appimage.zig").AppImage;
 const HeaderIcons = @import("../models/settings.zig").HeaderIcons;
 const detail_fields = @import("detail_fields.zig");
+const link_regions = @import("link_regions.zig");
 const formatSize = @import("detail_format.zig").formatSize;
 
 pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -22,9 +23,24 @@ pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
 
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const AppImage = @ptrCast(@alignCast(ptr));
-    const arena = ctx.arena;
     var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, app, &fields);
+    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
 
+pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const app: *const AppImage = @ptrCast(@alignCast(details.data));
+    var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, app, &fields);
+    return detail_fields.drawWithLinks(.{
+        .userdata = ptr,
+        .drawFn = drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    }, ctx, fields.items, details.regions);
+}
+
+fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = "Name", .value = app.Name },
         .{ .label = "Version", .value = app.Version, .gap = true },
@@ -57,8 +73,6 @@ pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
     try fields.appendSlice(arena, &.{
         .{ .label = "Size on disk", .value = try formatSize(arena, app.SizeOnDisk), .gap = true },
     });
-
-    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
 test "details render representative and sparse metadata at normal and narrow widths" {
@@ -426,4 +440,29 @@ pub fn drawConfigureButton(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Err
     var surface = try button.draw(ctx.withConstraints(.{ .width = width }, .{ .width = width, .height = 1 }));
     surface.widget.drawFn = drawConfigureButton;
     return surface;
+}
+
+test "linked AppImage details expose clickable update URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var app: AppImage = .{ .Name = "demo", .UpdateURl = "https://example.org/demo.AppImage", .UpdateType = .StaticUrl };
+    const details: link_regions.DetailsContext = .{ .data = &app, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 40, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row| {
+        for (0..surface.size.width) |col| {
+            if (surface.buffer[row * surface.size.width + col].link.uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings("https://example.org/demo.AppImage", regions.hit(@intCast(row), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
 }
