@@ -74,6 +74,19 @@ pub const AppstreamScreenshot = struct {
     Images: []const AppstreamImage = &.{},
 };
 
+ pub const AppstreamUrls = struct {
+    homepage: []const u8 = "",
+    bugtracker: []const u8 = "",
+    donation: []const u8 = "",
+    translate: []const u8 = "",
+    vcs_browser: []const u8 = "",
+    help: []const u8 = "",
+    faq: []const u8 = "",
+    contact: []const u8 = "",
+    contribute: []const u8 = "",
+    media: []const u8 = "",
+};
+
 pub const AppstreamApp = struct {
     /// Derived by the TUI from installed application IDs in either scope.
     Installed: bool = false,
@@ -86,6 +99,7 @@ pub const AppstreamApp = struct {
     DeveloperName: []const u8 = "",
     Categories: []const []const u8 = &.{},
     Screenshots: []const AppstreamScreenshot = &.{},
+    Urls: AppstreamUrls = .{},
     IsVerified: bool = false,
     Remotes: []const Remote = &.{},
 };
@@ -104,8 +118,25 @@ test "parse AppStream app metadata" {
     try std.testing.expectEqualStrings("Example", parsed.value.Name);
     try std.testing.expect(parsed.value.Screenshots[0].IsDefault);
     try std.testing.expectEqualStrings("https://example.test/screenshot.png", parsed.value.Screenshots[0].Images[0].Url);
+    try std.testing.expectEqualStrings("https://example.test", parsed.value.Urls.homepage);
     try std.testing.expectEqualStrings("Long description", parsed.value.Description);
     try std.testing.expectEqual(InstallLevel.user, parsed.value.Remotes[0].Scope);
+}
+
+test "parse AppStream URL metadata and ignore unknown URL types" {
+    const json =
+        \\{"Id":"org.example.App","Urls":{"homepage":"https://example.test","bugtracker":"https://example.test/issues","donation":"https://example.test/donate","custom":"https://example.test/custom"}}
+    ;
+    const parsed = try std.json.parseFromSlice(AppstreamApp, std.testing.allocator, json, .{
+        .ignore_unknown_fields = true,
+        .allocate = .alloc_always,
+    });
+    defer parsed.deinit();
+
+    try std.testing.expectEqualStrings("https://example.test", parsed.value.Urls.homepage);
+    try std.testing.expectEqualStrings("https://example.test/issues", parsed.value.Urls.bugtracker);
+    try std.testing.expectEqualStrings("https://example.test/donate", parsed.value.Urls.donation);
+    try std.testing.expectEqualStrings("", parsed.value.Urls.contact);
 }
 
 test "AppStream app metadata defaults missing optional fields" {
