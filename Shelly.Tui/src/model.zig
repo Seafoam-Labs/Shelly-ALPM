@@ -489,9 +489,27 @@ pub const Model = struct {
     }
 
     /// Source loading and query errors belong to their page, not shortcut hints.
-    pub fn footerStatus(self: *const Model) ?[]const u8 {
+    pub fn footerStatus(self: *Model) ?[]const u8 {
+        self.drainLinkFailure();
         if (self.quit_blocked_notice and self.operation_state.install_job != null) return "Operation in progress. Wait for it to finish before quitting.  ";
         return if (self.notice.len > 0) self.notice else null;
+    }
+
+    fn drainLinkFailure(self: *Model) void {
+        const regions = switch (self.active) {
+            .packages => &self.packages_state.link_regions,
+            .aur => &self.aur_state.link_regions,
+            .appimage => &self.appimage_state.link_regions,
+            else => return,
+        };
+        if (regions.takeFailure()) |err| {
+            const message = switch (err) {
+                error.NoLauncher => "Could not open the link: install xdg-utils or gio.",
+                error.SpawnFailed => "Could not open the link.",
+                error.UnsupportedScheme, error.InvalidUrl => "Could not open the link: unsupported address.",
+            };
+            self.setNotice(message) catch {};
+        }
     }
 
     pub fn statusText(self: *Model, arena: Allocator) Allocator.Error![]const u8 {
