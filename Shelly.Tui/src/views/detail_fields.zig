@@ -4,6 +4,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const diagnostics = @import("diagnostics");
 const link_regions = @import("link_regions.zig");
+const url_opener = @import("../services/url_opener.zig");
 const Allocator = std.mem.Allocator;
 
 pub const Field = struct {
@@ -34,11 +35,7 @@ fn displayValue(arena: Allocator, field: Field) Allocator.Error![]const u8 {
 
 fn hyperlink(field: Field) vaxis.Cell.Hyperlink {
     if (!field.preserve_url) return .{};
-    for (field.value) |byte| if (byte <= 0x20 or byte == 0x7f) return .{};
-    const uri = std.Uri.parse(field.value) catch return .{};
-    if (!std.ascii.eqlIgnoreCase(uri.scheme, "http") and !std.ascii.eqlIgnoreCase(uri.scheme, "https")) return .{};
-    const host = uri.host orelse return .{};
-    if (host.isEmpty()) return .{};
+    if (!url_opener.validate(field.value)) return .{};
     return .{ .uri = field.value };
 }
 

@@ -30,6 +30,8 @@ pub fn check(uri: []const u8) Service.ValidationError!void {
     if (host.isEmpty()) return error.InvalidUrl;
 }
 
+/// Shared eligibility predicate for rendered hyperlinks and click handling.
+/// Keep this as the single source of truth for supported URL schemes.
 pub fn validate(uri: []const u8) bool {
     check(uri) catch return false;
     return true;
