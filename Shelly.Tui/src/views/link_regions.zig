@@ -17,6 +17,7 @@ pub const LinkRegions = struct {
     open: *const fn (url_opener.Service, []const u8) url_opener.Service.Error!void = url_opener.Service.open,
     regions: std.ArrayListUnmanaged(Region) = .empty,
     failure: ?url_opener.Service.Error = null,
+    hovering: bool = false,
 
     pub fn init(allocator: Allocator) LinkRegions {
         return .{ .allocator = allocator };
@@ -80,6 +81,11 @@ pub const LinkRegions = struct {
             .mouse => |mouse| {
                 if (mouse.row < 0 or mouse.col < 0) return;
                 const uri = self.hit(@intCast(mouse.row), @intCast(mouse.col));
+                const hovering = uri != null;
+                if (hovering != self.hovering) {
+                    self.hovering = hovering;
+                    try ctx.setMouseShape(if (hovering) .pointer else .default);
+                }
                 if (mouse.type == .press and mouse.button == .left) {
                     if (uri) |target| {
                         const service: url_opener.Service = .{ .io = runtime.io };
@@ -90,9 +96,13 @@ pub const LinkRegions = struct {
                     }
                     return;
                 }
-                try ctx.setMouseShape(if (uri != null) .pointer else .default);
             },
-            .mouse_leave => try ctx.setMouseShape(.default),
+            .mouse_leave => {
+                if (self.hovering) {
+                    self.hovering = false;
+                    try ctx.setMouseShape(.default);
+                }
+            },
             else => {},
         }
     }
@@ -173,6 +183,7 @@ test "primary press opens the hit URI and consumes the event" {
     test_calls = 0;
     test_uri = "";
     var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
+    defer events.cmds.deinit(alloc);
     try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 3, .button = .left, .type = .press, .mods = .{} } });
     try std.testing.expectEqual(@as(usize, 1), test_calls);
     try std.testing.expectEqualStrings("https://example.org/click", test_uri);
@@ -189,6 +200,7 @@ test "press outside a link does not open or consume" {
     try regions.collect(surface);
     test_calls = 0;
     var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
+    defer events.cmds.deinit(alloc);
     try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 0, .button = .left, .type = .press, .mods = .{} } });
     try std.testing.expectEqual(@as(usize, 0), test_calls);
     try std.testing.expect(!events.consume_event);
@@ -203,6 +215,7 @@ test "open failures are recorded for the footer" {
     defer alloc.free(surface.buffer);
     try regions.collect(surface);
     var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
+    defer events.cmds.deinit(alloc);
     try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 3, .button = .left, .type = .press, .mods = .{} } });
     try std.testing.expect(events.consume_event);
     try std.testing.expectEqual(error.NoLauncher, regions.takeFailure().?);
@@ -221,7 +234,39 @@ test "contextEvent forwards to the page regions" {
     const details: DetailsContext = .{ .data = &data, .regions = &regions };
     test_calls = 0;
     var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
+    defer events.cmds.deinit(alloc);
     try contextEvent(@constCast(&details), &events, .{ .mouse = .{ .row = 0, .col = 2, .button = .left, .type = .press, .mods = .{} } });
     try std.testing.expectEqual(@as(usize, 1), test_calls);
     try std.testing.expectEqualStrings("https://example.org/context", test_uri);
+}
+
+test "hover shape only changes when the pointer enters or leaves a link" {
+    const alloc = std.testing.allocator;
+    var regions = LinkRegions.init(alloc);
+    defer regions.deinit();
+    const surface = try linkedSurface(alloc, 10, 1, "https://example.org/hover");
+    defer alloc.free(surface.buffer);
+    try regions.collect(surface);
+    var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
+    defer events.cmds.deinit(alloc);
+
+    try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 3, .button = .none, .type = .motion, .mods = .{} } });
+    try std.testing.expectEqual(@as(usize, 1), events.cmds.items.len);
+    try std.testing.expect(regions.hovering);
+
+    events.cmds.clearRetainingCapacity();
+    events.redraw = false;
+    try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 4, .button = .none, .type = .motion, .mods = .{} } });
+    try std.testing.expectEqual(@as(usize, 0), events.cmds.items.len);
+    try std.testing.expect(!events.redraw);
+
+    try regions.handleEvent(&events, .{ .mouse = .{ .row = 0, .col = 0, .button = .none, .type = .motion, .mods = .{} } });
+    try std.testing.expectEqual(@as(usize, 1), events.cmds.items.len);
+    try std.testing.expect(!regions.hovering);
+
+    events.cmds.clearRetainingCapacity();
+    events.redraw = false;
+    try regions.handleEvent(&events, .mouse_leave);
+    try std.testing.expectEqual(@as(usize, 0), events.cmds.items.len);
+    try std.testing.expect(!events.redraw);
 }
