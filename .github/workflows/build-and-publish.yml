@@ -24,6 +24,7 @@ jobs:
       rlpm: ${{ steps.filter.outputs.rlpm }}
       notifications: ${{ steps.filter.outputs.notifications }}
       pkgbuild: ${{ steps.filter.outputs.pkgbuild }}
+      localization: ${{ steps.filter.outputs.localization }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v3
@@ -97,6 +98,35 @@ jobs:
               - '.github/workflows/build-and-publish.yml'
               - 'Shelly.Notifications.Zig/**'
               - 'Shelly.Diagnostics/**'
+            localization:
+              - 'Shelly.Ui.Gtk/po/**'
+              - 'Shelly.Ui.Gtk/src/**'
+              - 'Shelly.Ui.Gtk/update-translations.sh'
+              - 'Shelly.Notifications.Zig/po/**'
+              - 'Shelly.Notifications.Zig/src/**'
+              - 'Shelly.Notifications.Zig/update-translations.sh'
+              - 'scripts/test-indonesian-localization.py'
+              - 'scripts/test-flatpak-integrate.py'
+              - 'shelly-flatpak-integrate'
+              - 'PKGBUILD'
+              - 'PKGBUILD-bin'
+              - 'PKGBUILD-git'
+              - 'PKGBUILD-split'
+              - 'PKGBUILD-split-git'
+              - '.SRCINFO'
+              - 'cachy/PKGBUILD'
+              - 'cachy/.SRCINFO'
+              - 'cachy/*.desktop'
+              - 'cachy/shelly-flatpak-integrate'
+              - 'packaging/arch/PKGBUILD'
+              - 'packaging/arch/.SRCINFO'
+              - 'packaging/devario/PKGBUILD'
+              - 'packaging/devario/.SRCINFO'
+              - 'packaging/arch/shelly-git/PKGBUILD'
+              - 'packaging/devario/shelly-git/PKGBUILD'
+              - 'com.shellyorg.shelly.desktop'
+              - 'com.shellyorg.shelly-notifications.desktop'
+              - '.github/workflows/build-and-publish.yml'
             pkgbuild:
               - 'PKGBUILD*'
               - '*.desktop'
@@ -407,6 +437,29 @@ jobs:
           desktop-file-validate com.shellyorg.shelly.desktop com.shellyorg.shelly-notifications.desktop
           bash -n shelly-flatpak-integrate
 
+  localization:
+    needs: changes
+    if: ${{ needs.changes.outputs.localization == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install validation tools
+        run: sudo apt-get update && sudo apt-get install -y gettext desktop-file-utils
+      - name: Validate Indonesian translations and package staging
+        run: python3 scripts/test-indonesian-localization.py
+      - name: Validate localized Flatpak desktop action
+        run: python3 scripts/test-flatpak-integrate.py
+      - name: Validate desktop entries and package shell syntax
+        run: |
+          desktop-file-validate com.shellyorg.shelly.desktop com.shellyorg.shelly-notifications.desktop
+          desktop-file-validate cachy/com.shellyorg.shelly.desktop cachy/com.shellyorg.shelly-notifications.desktop
+          bash -n PKGBUILD PKGBUILD-bin PKGBUILD-git PKGBUILD-split PKGBUILD-split-git
+          bash -n cachy/PKGBUILD packaging/arch/PKGBUILD packaging/devario/PKGBUILD
+          bash -n packaging/arch/shelly-git/PKGBUILD packaging/devario/shelly-git/PKGBUILD
+          bash -n shelly-flatpak-integrate cachy/shelly-flatpak-integrate
+
   all-pass:
     if: ${{ always() }}
     needs:
@@ -420,6 +473,7 @@ jobs:
       - key
       - notifications
       - pkgbuild
+      - localization
       - native-backends
       - rlpm
     runs-on: ubuntu-latest

@@ -19,24 +19,31 @@ esac
 makedepends+=('binutils' "${_shelly_native_depends[@]}")
 
 # Source tarball from GitHub release
+# The pinned release source predates these assets; SHA-256 pins upstream development files.
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALPM/archive/v${pkgver}.tar.gz"
         'shellybuild.conf'
         'com.shellyorg.shelly.desktop'
         'com.shellyorg.shelly-notifications.desktop'
         'shelly-flatpak-integrate'
-        'com.shellyorg.shelly.policy')
+        'com.shellyorg.shelly.policy'
+        "shelly-ui-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Ui.Gtk/po/id.po"
+        "shelly-notifications-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Notifications.Zig/po/id.po")
 
 sha256sums=('9f0041713d366610efb66d16fc2717dd5a655c1fc688617731187425f904be01'
-            '4126da205e91a3ba3b15453c2aeade92f67e16e3386a52aae32fbd3f2e4af9cc'
-            '4b7cb0e42eb322de9eb616d22ca05823f91d178db5b8b67497d497ed495aca9c'
-            'cf0dc0a6d1865b9010054b36941e7bf4d445c3e7549219889f07ab08283c5c0f'
-            '07bca40395c180578450c523ea052b036aa8197d8a871efcce55f937c101c323'
-            '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d')
+            '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
+            'a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d'
+            'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
+            '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
+            '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d'
+            'cdd06e382f8d58f00d44b5f8d083e5ac212b31044410bdd463be09c16ec9150f'
+            '4adb5f069c67c1d22d0673643126b0a72770dbdb47850c196ce0c7970802083f')
 # GitHub replaces "+" with "-" in archive top-level directory names.
 _source_dir="Shelly-ALPM-${pkgver//+/-}"
 
 prepare() {
   cd "$srcdir/${_source_dir}"
+  install -Dm644 "$srcdir/shelly-ui-id.po" "Shelly.Ui.Gtk/po/id.po"
+  install -Dm644 "$srcdir/shelly-notifications-id.po" "Shelly.Notifications.Zig/po/id.po"
 
   # fetch zig deps here so build() and check() run offline
   local dir

@@ -59,15 +59,26 @@ makedepends=(
 )
 checkdepends=('ripgrep')
 _srcdir=Shelly-ALPM
+# The pinned release source predates these assets; SHA-256 pins upstream development files.
 source=(
   "${_srcdir}::git+${url}.git#tag=v${pkgver}"
   "https://github.com/libarchive/libarchive/releases/download/v${_libarchive_ver}/libarchive-${_libarchive_ver}.tar.xz"
   'libarchive-shelly-cmake.patch'
+  "shelly-ui-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Ui.Gtk/po/id.po"
+  "shelly-notifications-id.po::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/Shelly.Notifications.Zig/po/id.po"
+  "com.shellyorg.shelly.desktop::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/com.shellyorg.shelly.desktop"
+  "com.shellyorg.shelly-notifications.desktop::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/com.shellyorg.shelly-notifications.desktop"
+  "shelly-flatpak-integrate::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/development/shelly-flatpak-integrate"
 )
 sha256sums=(
   'SKIP'
   'a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2'
   'd11923427f3b3ad6ecdc61f13c3b789af8799ed3013c2b9266a91ab3aee1439b'
+  'cdd06e382f8d58f00d44b5f8d083e5ac212b31044410bdd463be09c16ec9150f'
+  '4adb5f069c67c1d22d0673643126b0a72770dbdb47850c196ce0c7970802083f'
+  'a1f9b7b6032aa256f5b200259a92dcf9f66d76ace04003edbd6358baa6adb58d'
+  'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
+  '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
 )
 
 # Components with their own build.zig, in build order.
@@ -188,6 +199,11 @@ prepare() {
     patch -Np1 -i "${srcdir}/libarchive-shelly-cmake.patch"
   )
   cd "${_srcdir}"
+  install -Dm644 "${srcdir}/shelly-ui-id.po" "Shelly.Ui.Gtk/po/id.po"
+  install -Dm644 "${srcdir}/shelly-notifications-id.po" "Shelly.Notifications.Zig/po/id.po"
+  install -Dm644 "${srcdir}/com.shellyorg.shelly.desktop" "com.shellyorg.shelly.desktop"
+  install -Dm644 "${srcdir}/com.shellyorg.shelly-notifications.desktop" "com.shellyorg.shelly-notifications.desktop"
+  install -Dm755 "${srcdir}/shelly-flatpak-integrate" "shelly-flatpak-integrate"
 
   # Fetch Zig dependencies up front so build() and check() work offline.
   local dir

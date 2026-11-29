@@ -858,3 +858,16 @@ click "Restart later" unless the session is sacrificial.
   sets those flags.
 - [ ] `-Dexclude-fwupd=true` builds without the Firmware page, settings row and
   deep-link target; default builds are unaffected.
+
+## Indonesian localization
+
+Validate catalogs without installing anything using `python3 scripts/test-indonesian-localization.py --complete`. Ordinary CI omits `--complete` so new untranslated messages may fall back to English. Validate desktop files with `desktop-file-validate`.
+
+Test the freshly built GTK application and tray in a disposable Linux session. For the GTK language preference, use a non-C UTF-8 locale such as `en_US.UTF-8`; GNU gettext ignores the `LANGUAGE` override when `LC_MESSAGES` is C/POSIX (including `C.UTF-8`). For the tray, use an Indonesian process locale such as `id_ID.UTF-8`. Do not install test builds or change the system locale on a production host solely to test localization.
+
+- [ ] Both `shelly-ui.mo` and `shelly-notifications.mo` are packaged under `/usr/share/locale/id/LC_MESSAGES/`.
+- [ ] With the process locale set to `en_US.UTF-8`, select Bahasa Indonesia, restart Shelly, and confirm that the choice persists and the interface is Indonesian. Switch to English and then System Default, restarting each time.
+- [ ] Start the tray with `id_ID.UTF-8`; verify menu labels, last-check text, and update notifications. The tray uses the process locale, not the GTK language preference.
+- [ ] Inspect search, packages, AUR, Flatpak, AppImage, firmware, updates, maintenance, settings, and onboarding. Check narrow windows and enlarged text for clipping.
+- [ ] Use disposable transaction fixtures or firmware emulation to check installation/removal confirmations, conflicts, security warnings, recovery-key prompts, and progress text without changing real packages or flashing hardware.
+- [ ] Verify localized application menu keywords and Flatpak actions. Existing Flatpak desktop overrides are not rewritten when a Shelly action is already present.
