@@ -3,6 +3,8 @@ const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const diagnostics = @import("diagnostics");
+const link_regions = @import("link_regions.zig");
+const url_opener = @import("../services/url_opener.zig");
 const Allocator = std.mem.Allocator;
 
 pub const Field = struct {
@@ -33,18 +35,22 @@ fn displayValue(arena: Allocator, field: Field) Allocator.Error![]const u8 {
 
 fn hyperlink(field: Field) vaxis.Cell.Hyperlink {
     if (!field.preserve_url) return .{};
-    for (field.value) |byte| if (byte <= 0x20 or byte == 0x7f) return .{};
-    const uri = std.Uri.parse(field.value) catch return .{};
-    if (!std.ascii.eqlIgnoreCase(uri.scheme, "http") and !std.ascii.eqlIgnoreCase(uri.scheme, "https")) return .{};
-    const host = uri.host orelse return .{};
-    if (host.isEmpty()) return .{};
+    if (!url_opener.validate(field.value)) return .{};
     return .{ .uri = field.value };
 }
 
 pub fn draw(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field) Allocator.Error!vxfw.Surface {
+    return drawWithLinks(widget, ctx, fields, null);
+}
+
+pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field, regions: ?*link_regions.LinkRegions) Allocator.Error!vxfw.Surface {
     const arena = ctx.arena;
     const width = ctx.max.width orelse ctx.min.width;
-    if (width == 0) return .{ .size = .{ .width = 0, .height = 0 }, .widget = widget, .buffer = &.{}, .children = &.{} };
+    if (width == 0) {
+        const empty: vxfw.Surface = .{ .size = .{ .width = 0, .height = 0 }, .widget = widget, .buffer = &.{}, .children = &.{} };
+        if (regions) |r| try r.collect(empty);
+        return empty;
+    }
     // vaxis multiplies the surface dimensions as u16 before allocating cells.
     const max_rows = std.math.maxInt(u16) / width;
     const columns = width >= 36;
@@ -94,6 +100,7 @@ pub fn draw(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field) A
             @memcpy(surface.buffer[target .. target + child.surface.size.width], child.surface.buffer[source .. source + child.surface.size.width]);
         }
     }
+    if (regions) |r| try r.collect(surface);
     return surface;
 }
 
@@ -160,4 +167,32 @@ test "homepage hyperlinks survive wrapping and flattening without linking labels
     try std.testing.expectEqualStrings("", surface.buffer[0].link.uri);
     for ([_][]const u8{ "file:///tmp/package", "javascript:alert(1)", "https://example.org/\x1b[31m", "https://example.org/\npath", "https:///" }) |invalid|
         try std.testing.expectEqualStrings("", hyperlink(.{ .label = "URL", .value = invalid, .preserve_url = true }).uri);
+}
+
+test "drawWithLinks collects clickable regions from the flattened surface" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    const url = "https://example.org/project/releases?version=1#details";
+    var pkg: @import("../models/packages.zig").Package = .{};
+    const surface = try drawWithLinks(.{ .userdata = &pkg, .drawFn = @import("packages_view.zig").drawDetails }, .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 24, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    }, &.{.{ .label = "URL", .value = url, .preserve_url = true }}, &regions);
+    try std.testing.expect(regions.regions.items.len > 0);
+    var found = false;
+    for (0..surface.size.height) |row| {
+        for (0..surface.size.width) |col| {
+            const cell = surface.buffer[row * surface.size.width + col];
+            if (cell.link.uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings(url, regions.hit(@intCast(row), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
+    try std.testing.expect(regions.hit(0, 0) == null);
 }

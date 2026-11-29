@@ -35,6 +35,7 @@ test "all source modules are included" {
     std.testing.refAllDecls(@import("services/shelly_cli.zig"));
     std.testing.refAllDecls(@import("services/shelly_operation.zig"));
     std.testing.refAllDecls(@import("services/ui_decode.zig"));
+    std.testing.refAllDecls(@import("services/url_opener.zig"));
     std.testing.refAllDecls(sudo_terminal);
     std.testing.refAllDecls(sudo_session);
     std.testing.refAllDecls(@import("views/app_view.zig"));
@@ -52,6 +53,7 @@ test "all source modules are included" {
     std.testing.refAllDecls(@import("views/pkgbuild_view.zig"));
     std.testing.refAllDecls(@import("views/settings_view.zig"));
     std.testing.refAllDecls(@import("views/keybindings_view.zig"));
+    std.testing.refAllDecls(@import("views/link_regions.zig"));
     std.testing.refAllDecls(@import("views/source_highlight.zig"));
     std.testing.refAllDecls(@import("views/split_layout.zig"));
     std.testing.refAllDecls(@import("views/styles.zig"));
