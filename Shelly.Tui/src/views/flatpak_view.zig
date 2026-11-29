@@ -8,6 +8,8 @@ const vxfw = @import("vaxis").vxfw;
 const data = @import("../models/flatpak.zig");
 const Allocator = std.mem.Allocator;
 const formatSize = @import("detail_format.zig").formatSize;
+const detail_fields = @import("detail_fields.zig");
+const link_regions = @import("link_regions.zig");
 
 pub const Row = union(enum) {
     catalog: *const data.AppstreamApp,
@@ -224,12 +226,27 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
     return border.draw(ctx.withConstraints(size, .{ .width = size.width, .height = size.height }));
 }
 
-const detail_fields = @import("detail_fields.zig");
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const row: *const Row = @ptrCast(@alignCast(ptr));
-    const arena = ctx.arena;
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    switch (row.*) {
+    try appendFields(ctx.arena, row.*, &fields);
+    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
+
+pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const row: *const Row = @ptrCast(@alignCast(details.data));
+    var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, row.*, &fields);
+    return detail_fields.drawWithLinks(.{
+        .userdata = ptr,
+        .drawFn = drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    }, ctx, fields.items, details.regions);
+}
+
+fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
+    switch (row) {
         .installed => |app| try fields.appendSlice(arena, &.{
             .{ .label = "Description", .value = app.Summary },
             .{ .label = "Name", .value = app.Name, .gap = true },
@@ -256,11 +273,25 @@ pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
                 .{ .label = "License", .value = app.ProjectLicense },
                 .{ .label = "Verified", .value = if (app.IsVerified) "Yes" else "No" },
             });
-            try detail_fields.listField(arena, &fields, "Categories", app.Categories);
+            try appendUrl(arena, fields, "Homepage", app.Urls.homepage);
+            try appendUrl(arena, fields, "Bug tracker", app.Urls.bugtracker);
+            try appendUrl(arena, fields, "Donation", app.Urls.donation);
+            try appendUrl(arena, fields, "Translate", app.Urls.translate);
+            try appendUrl(arena, fields, "Source code", app.Urls.vcs_browser);
+            try appendUrl(arena, fields, "Help", app.Urls.help);
+            try appendUrl(arena, fields, "FAQ", app.Urls.faq);
+            try appendUrl(arena, fields, "Contact", app.Urls.contact);
+            try appendUrl(arena, fields, "Contribute", app.Urls.contribute);
+            try appendUrl(arena, fields, "Media", app.Urls.media);
+            try detail_fields.listField(arena, fields, "Categories", app.Categories);
             for (app.Remotes, 0..) |remote, i| try fields.append(arena, .{ .label = if (i == 0) "Remotes" else "", .value = try std.fmt.allocPrint(arena, "{s} ({s})", .{ remote.Name, @tagName(remote.Scope) }) });
         },
     }
-    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
+
+fn appendUrl(arena: Allocator, fields: *std.ArrayList(detail_fields.Field), label: []const u8, value: []const u8) Allocator.Error!void {
+    if (value.len == 0) return;
+    try fields.append(arena, .{ .label = label, .value = value, .preserve_url = true });
 }
 
 /// Borrows catalog category names. Model owns the options and handles selection.
@@ -344,4 +375,38 @@ test "reserved source panel keeps the chosen remote visible with many remotes" {
         try Collect.text(arena.allocator(), &output, surface);
         try std.testing.expect(std.mem.indexOf(u8, output.items, "> last-selected (system)") != null);
     }
+}
+
+test "linked Flatpak details expose AppStream URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var app: data.AppstreamApp = .{
+        .Id = "org.example.Editor",
+        .Name = "Editor",
+        .Urls = .{
+            .homepage = "https://example.test",
+            .bugtracker = "https://example.test/issues",
+        },
+    };
+    var row: Row = .{ .catalog = &app };
+    const details: link_regions.DetailsContext = .{ .data = &row, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 48, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row_index| {
+        for (0..surface.size.width) |col| {
+            const uri = surface.buffer[row_index * surface.size.width + col].link.uri;
+            if (uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings(uri, regions.hit(@intCast(row_index), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
 }

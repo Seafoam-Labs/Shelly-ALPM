@@ -499,6 +499,7 @@ pub const Model = struct {
         const regions = switch (self.active) {
             .packages => &self.packages_state.link_regions,
             .aur => &self.aur_state.link_regions,
+            .flatpak => &self.flatpak_state.link_regions,
             .appimage => &self.appimage_state.link_regions,
             else => return,
         };

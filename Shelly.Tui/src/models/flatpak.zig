@@ -74,7 +74,7 @@ pub const AppstreamScreenshot = struct {
     Images: []const AppstreamImage = &.{},
 };
 
- pub const AppstreamUrls = struct {
+pub const AppstreamUrls = struct {
     homepage: []const u8 = "",
     bugtracker: []const u8 = "",
     donation: []const u8 = "",
