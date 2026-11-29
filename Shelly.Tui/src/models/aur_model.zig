@@ -4,6 +4,7 @@ const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const aur_view = @import("../views/aur_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 const pkgbuild_view = @import("../views/pkgbuild_view.zig");
 const PkgBuild = @import("pkgbuild.zig").PkgBuild;
 const shelly_operation = @import("../services/shelly_operation.zig");
@@ -54,6 +55,8 @@ pub const State = struct {
     aur_details_cursor: ?u32 = null,
     aur_list_active: bool = false,
     aur_field: vxfw.TextField,
+    link_regions: link_regions.LinkRegions,
+    details_ctx: link_regions.DetailsContext = undefined,
 };
 
 pub const AurSearchJob = struct {
@@ -72,6 +75,7 @@ pub const AurSelection = struct { name: []const u8, installed: bool };
 
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
+        .link_regions = link_regions.LinkRegions.init(gpa),
         .aur_preview_button = .{ .label = "[PKGBUILD]", .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
         .aur_details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
         .aur_list = .{
@@ -94,6 +98,7 @@ pub fn deinit(self: *Model) void {
     const gpa = self.gpa;
 
     self.aur_state.aur_field.deinit();
+    self.aur_state.link_regions.deinit();
     clearAurSelection(self);
     self.aur_state.aur_selection.deinit(gpa);
     if (self.aur_state.aur_thread) |thread| thread.join();
@@ -505,14 +510,19 @@ pub fn onAurPreviewClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) anyerror!voi
 
 pub fn buildAurDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
     if (index > 1) return null;
-    const self: *const Model = @ptrCast(@alignCast(ptr));
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedAur(self) orelse return null;
     if (index == 1) {
         var button_widget = @constCast(&self.aur_state.aur_preview_button).widget();
         button_widget.drawFn = aur_view.drawPreviewButton;
         return button_widget;
     }
-    return .{ .userdata = @constCast(pkg), .drawFn = aur_view.drawDetails };
+    self.aur_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.aur_state.link_regions };
+    return .{
+        .userdata = &self.aur_state.details_ctx,
+        .drawFn = aur_view.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn buildAurRow(ptr: *const anyopaque, idx: usize, _: usize) ?vxfw.Widget {

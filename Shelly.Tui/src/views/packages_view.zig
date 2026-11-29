@@ -312,6 +312,7 @@ fn appendSection(arena: Allocator, lines: *std.ArrayList([]const u8), title: []c
 }
 
 const detail_fields = @import("components/detail_fields.zig");
+const link_regions = @import("components/link_regions.zig");
 const DetailField = detail_fields.Field;
 const listField = detail_fields.listField;
 
@@ -319,8 +320,24 @@ const listField = detail_fields.listField;
 /// labels, so continuation lines keep their indentation after resizing.
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const Package = @ptrCast(@alignCast(ptr));
-    const arena = ctx.arena;
     var fields: std.ArrayList(DetailField) = .empty;
+    try appendFields(ctx.arena, pkg, &fields);
+    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
+
+pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const pkg: *const Package = @ptrCast(@alignCast(details.data));
+    var fields: std.ArrayList(DetailField) = .empty;
+    try appendFields(ctx.arena, pkg, &fields);
+    return detail_fields.drawWithLinks(.{
+        .userdata = ptr,
+        .drawFn = drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    }, ctx, fields.items, details.regions);
+}
+
+fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(DetailField)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = "Description", .value = if (pkg.Description.len > 0) pkg.Description else "No description." },
         .{ .label = "Version", .value = pkg.Version, .gap = true },
@@ -336,13 +353,11 @@ pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
         .{ .label = "Disk usage", .value = try formatSize(arena, pkg.InstalledSize) },
     });
     if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = "Build date", .value = pkg.BuildDate });
-    try listField(arena, &fields, "Dependencies", pkg.Depends);
-    try listField(arena, &fields, "Optional", pkg.OptDepends);
-    try listField(arena, &fields, "Provides", pkg.Provides);
-    try listField(arena, &fields, "Conflicts", pkg.Conflicts);
-    try listField(arena, &fields, "Replaces", pkg.Replaces);
-
-    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+    try listField(arena, fields, "Dependencies", pkg.Depends);
+    try listField(arena, fields, "Optional", pkg.OptDepends);
+    try listField(arena, fields, "Provides", pkg.Provides);
+    try listField(arena, fields, "Conflicts", pkg.Conflicts);
+    try listField(arena, fields, "Replaces", pkg.Replaces);
 }
 
 test "details wrap long dependency names to the scroll viewport width" {
@@ -501,4 +516,29 @@ test "clicking a scrolled package row selects it and Down continues from it" {
     try std.testing.expectEqual(@as(usize, 0), state.selected_packages.items.len);
     _ = try packages_model.handleKey(model, &ctx, .{ .codepoint = vaxis.Key.down }, false);
     try std.testing.expectEqual(&packages[3], packages_model.selectedPackage(model).?);
+}
+
+test "linked package details expose clickable URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var pkg: Package = .{ .Name = "demo", .Url = "https://example.org/demo" };
+    const details: link_regions.DetailsContext = .{ .data = &pkg, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 40, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row| {
+        for (0..surface.size.width) |col| {
+            if (surface.buffer[row * surface.size.width + col].link.uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings("https://example.org/demo", regions.hit(@intCast(row), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
 }

@@ -228,6 +228,7 @@ pub fn detailsText(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]c
 }
 
 const detail_fields = @import("components/detail_fields.zig");
+const link_regions = @import("components/link_regions.zig");
 
 pub fn packageLink(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]const u8 {
     const base = std.mem.trimEnd(u8, std.mem.trim(u8, pkg.AurBaseUrl, " \t\r\n"), "/");
@@ -245,8 +246,24 @@ pub fn packageLink(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]c
 
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const AurPackage = @ptrCast(@alignCast(ptr));
-    const arena = ctx.arena;
     var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, pkg, &fields);
+    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
+
+pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const pkg: *const AurPackage = @ptrCast(@alignCast(details.data));
+    var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, pkg, &fields);
+    return detail_fields.drawWithLinks(.{
+        .userdata = ptr,
+        .drawFn = drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    }, ctx, fields.items, details.regions);
+}
+
+fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = "Description", .value = pkg.Description orelse "No description." },
         .{ .label = "Version", .value = pkg.Version, .gap = true },
@@ -267,9 +284,8 @@ pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
         .{ .label = "Submitted", .value = try formatEpoch(arena, pkg.FirstSubmitted), .gap = true },
         .{ .label = "Modified", .value = try formatEpoch(arena, pkg.LastModified) },
     });
-    if (pkg.Depends) |items| try detail_fields.listField(arena, &fields, "Dependencies", items);
-    if (pkg.MakeDepends) |items| try detail_fields.listField(arena, &fields, "Make deps", items);
-    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+    if (pkg.Depends) |items| try detail_fields.listField(arena, fields, "Dependencies", items);
+    if (pkg.MakeDepends) |items| try detail_fields.listField(arena, fields, "Make deps", items);
 }
 
 // ScrollView supplies unbounded constraints; buttons need a finite viewport.
@@ -320,4 +336,30 @@ test "package row names escape terminal control bytes without changing identity"
         try std.testing.expectEqualStrings(name, pkg.Name);
         try std.testing.expectEqualStrings(if (draw == drawSelectedAurRow) "x" else " ", surface.buffer[80 - selected_width + 1].char.grapheme);
     }
+}
+
+test "linked AUR details expose clickable URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var pkg: AurPackage = .{ .Name = "demo", .Url = "https://example.org/demo" };
+    const details: link_regions.DetailsContext = .{ .data = &pkg, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 40, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row| {
+        for (0..surface.size.width) |col| {
+            const uri = surface.buffer[row * surface.size.width + col].link.uri;
+            if (uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings(uri, regions.hit(@intCast(row), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
 }

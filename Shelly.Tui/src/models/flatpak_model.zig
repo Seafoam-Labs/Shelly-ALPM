@@ -7,6 +7,7 @@ const commands = @import("../commands.zig");
 const flatpak_images = @import("../services/flatpak_images.zig");
 const image_view = @import("../views/image_view.zig");
 const flatpak_view = @import("../views/flatpak_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 const shelly_operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -67,6 +68,8 @@ pub const State = struct {
     flatpak_category_button: vxfw.Button,
     flatpak_category_list: vxfw.ListView,
     refresh_flatpak_after_operation: bool = false,
+    link_regions: link_regions.LinkRegions,
+    details_ctx: link_regions.DetailsContext = undefined,
 };
 
 pub const FlatpakProbeJob = struct {
@@ -84,6 +87,7 @@ pub const FlatpakJob = struct {
 
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
+        .link_regions = link_regions.LinkRegions.init(gpa),
         .flatpak_details_scroll = .{ .item_count = 1, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakDetails } } },
         .screenshot_previous = .{ .label = "[<]", .userdata = model, .onClick = commands.Mouse.previousScreenshot, .style = screenshotButtonStyle },
         .screenshot_next = .{ .label = "[>]", .userdata = model, .onClick = commands.Mouse.nextScreenshot, .style = screenshotButtonStyle },
@@ -114,6 +118,7 @@ pub fn deinit(self: *Model) void {
     self.flatpak_state.flatpak_categories.deinit(gpa);
     if (self.flatpak_state.flatpak_category.len > 0) gpa.free(self.flatpak_state.flatpak_category);
     self.flatpak_state.flatpak_field.deinit();
+    self.flatpak_state.link_regions.deinit();
 }
 
 pub fn startFlatpakProbe(self: *Model, ctx: *vxfw.EventContext) !void {
@@ -209,6 +214,12 @@ pub fn markInstalledFlatpaks(apps: []flatpak.AppstreamApp, installed: []const fl
             }
         }
     }
+}
+
+fn catalogUrls(apps: ?[]const flatpak.AppstreamApp, id: []const u8) flatpak.AppstreamUrls {
+    const list = apps orelse return .{};
+    for (list) |app| if (std.mem.eql(u8, app.Id, id)) return app.Urls;
+    return .{};
 }
 
 pub fn pollFlatpak(self: *Model) !void {
@@ -523,9 +534,11 @@ pub fn rebuildFlatpakFilter(self: *Model) Allocator.Error!void {
     self.flatpak_state.flatpak_rows.clearRetainingCapacity();
     const query = try self.flatpak_state.flatpak_field.buf.dupe();
     defer self.gpa.free(query);
+    const catalog_apps: ?[]const flatpak.AppstreamApp = if (self.flatpak_state.flatpak_catalog) |parsed| parsed.value else null;
     if (self.flatpak_state.flatpak_failure == null) {
         if (self.flatpak_state.flatpak_installed_only) {
             if (self.flatpak_state.flatpak_installed) |parsed| for (parsed.value) |*app| {
+                app.Urls = catalogUrls(catalog_apps, app.Id);
                 const row: flatpak_view.Row = .{ .installed = app };
                 if (row.matches(query)) try self.flatpak_state.flatpak_rows.append(self.gpa, row);
             };
@@ -553,9 +566,15 @@ pub fn buildFlatpakRow(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widg
 }
 
 pub fn buildFlatpakDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    const self: *const Model = @ptrCast(@alignCast(ptr));
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     if (index != 0 or self.flatpak_state.flatpak_job != null or self.flatpak_state.flatpak_list.cursor >= self.flatpak_state.flatpak_rows.items.len) return null;
-    return .{ .userdata = @constCast(&self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor]), .drawFn = flatpak_view.drawDetails };
+    const row = &self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor];
+    self.flatpak_state.details_ctx = .{ .data = @constCast(row), .regions = &self.flatpak_state.link_regions };
+    return .{
+        .userdata = &self.flatpak_state.details_ctx,
+        .drawFn = flatpak_view.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
@@ -1555,4 +1574,22 @@ test "flatpak input preserves search editing and delegates global navigation" {
     // A reused event context must not make the handler report a global key handled.
     try std.testing.expect(!try handleKey(model, &ctx, commands.bindings.next_tab, true));
     try std.testing.expect(model.flatpak_state.flatpak_list_active);
+}
+
+test "installed Flatpak rows inherit catalog URLs by id" {
+    const allocator = std.testing.allocator;
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.flatpak_state.flatpak_catalog = try std.json.parseFromSlice([]flatpak.AppstreamApp, allocator,
+        \\[{"Id":"org.example.Editor","Urls":{"homepage":"https://example.test","bugtracker":"https://example.test/issues"}}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed = try std.json.parseFromSlice([]flatpak.Flatpak, allocator,
+        \\[{"Id":"org.example.Editor","Arch":"x86_64","Branch":"stable","Remote":"flathub","InstallLevel":0}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed_only = true;
+    try rebuildFlatpakFilter(model);
+    try std.testing.expectEqual(@as(usize, 1), model.flatpak_state.flatpak_rows.items.len);
+    const installed = model.flatpak_state.flatpak_rows.items[0].installed;
+    try std.testing.expectEqualStrings("https://example.test", installed.Urls.homepage);
+    try std.testing.expectEqualStrings("https://example.test/issues", installed.Urls.bugtracker);
 }
