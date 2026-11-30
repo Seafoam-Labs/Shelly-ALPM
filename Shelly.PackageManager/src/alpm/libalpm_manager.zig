@@ -5523,6 +5523,45 @@ test "ALPM init path overrides replace parsed host paths for target provisioning
     try testing.expectEqualStrings("/target" ++ @import("paths").admin_hooks, config.hook_directory.items[1]);
 }
 
+test "ALPM init path overrides widen provisioning hooks for Arch rlpm builds" {
+    const arena = try testing.allocator.create(std.heap.ArenaAllocator);
+    arena.* = .init(testing.allocator);
+    var config = try configuration.Configuration.Config.initialize_with_defaults(arena);
+    defer config.deinitialize();
+
+    try applyInitPathOverrides(&config, .{
+        .backend = .rlpm,
+        .root_directory = "/target",
+        .root_hooks_only = true,
+    });
+
+    const expected = @import("paths").provisioningHookDirectories(true);
+    try testing.expectEqual(expected.len, config.hook_directory.items.len);
+    for (expected, config.hook_directory.items) |directory, actual| {
+        const rooted = try std.fmt.allocPrint(arena.allocator(), "/target{s}", .{directory});
+        try testing.expectEqualStrings(rooted, actual);
+    }
+}
+
+test "ALPM init path overrides honor explicit provisioning hook directories verbatim" {
+    const arena = try testing.allocator.create(std.heap.ArenaAllocator);
+    arena.* = .init(testing.allocator);
+    var config = try configuration.Configuration.Config.initialize_with_defaults(arena);
+    defer config.deinitialize();
+
+    const explicit = [_][]const u8{ "/custom/one", "/custom/two" };
+    try applyInitPathOverrides(&config, .{
+        .backend = .rlpm,
+        .root_directory = "/target",
+        .root_hooks_only = true,
+        .hook_directories = &explicit,
+    });
+
+    try testing.expectEqual(@as(usize, 2), config.hook_directory.items.len);
+    try testing.expectEqualStrings("/target/custom/one", config.hook_directory.items[0]);
+    try testing.expectEqualStrings("/target/custom/two", config.hook_directory.items[1]);
+}
+
 test "provisioning log errors retain the hook name and mark setup incomplete" {
     var mgr = newErrorManager();
     defer mgr.dispatcher.deinit();
