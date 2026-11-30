@@ -1,8 +1,8 @@
 const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
-const runtime = @import("../runtime.zig");
-const url_opener = @import("../services/url_opener.zig");
+const runtime = @import("../../runtime.zig");
+const url_opener = @import("../../services/url_opener.zig");
 const Allocator = std.mem.Allocator;
 
 pub const Region = struct {
