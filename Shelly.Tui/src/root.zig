@@ -7,6 +7,7 @@ pub const model = @import("model.zig");
 /// that ShellyCli depends on. Do not import runtime.zig directly from
 /// another module — that would create a second copy of the globals.
 pub const runtime = @import("runtime.zig");
+pub const translations = @import("services/translations.zig");
 
 // Register new source modules here; main.zig has its own executable suite.
 test "all source modules are included" {
@@ -34,6 +35,7 @@ test "all source modules are included" {
     std.testing.refAllDecls(@import("services/keybindings.zig"));
     std.testing.refAllDecls(@import("services/shelly_cli.zig"));
     std.testing.refAllDecls(@import("services/shelly_operation.zig"));
+    std.testing.refAllDecls(translations);
     std.testing.refAllDecls(@import("services/ui_decode.zig"));
     std.testing.refAllDecls(@import("services/url_opener.zig"));
     std.testing.refAllDecls(sudo_terminal);

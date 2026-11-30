@@ -3,6 +3,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const Shelly_Tui = @import("Shelly_Tui");
 const Model = Shelly_Tui.model.Model;
+const translations = Shelly_Tui.translations;
 
 pub const panic = std.debug.FullPanic(panicWithTerminalRestore);
 
@@ -24,6 +25,13 @@ pub fn main(init: std.process.Init) !void {
     const model = try Model.init(init.gpa);
     defer model.deinit();
     model.loadSettings(init.io, init.environ_map);
+
+    // Initialize gettext after settings load and before the first draw or any
+    // worker start. The saved language preference will be applied here once
+    // Settings owns it.
+    if (!translations.init()) {
+        std.log.warn("Could not initialize TUI translations. Shelly may display untranslated text.", .{});
+    }
 
     var buffer: [1024]u8 = undefined;
     var app: vxfw.App = try .init(init.io, init.gpa, init.environ_map, &buffer);
