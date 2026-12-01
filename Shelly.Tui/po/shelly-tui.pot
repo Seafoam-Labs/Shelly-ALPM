@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 11:11-0300\n"
+"POT-Creation-Date: 2026-12-01 11:49-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -641,12 +641,167 @@ msgid_plural "{d} packages"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "[Configure update source]"
+msgstr ""
+
+msgid "The source cannot contain spaces or control characters."
+msgstr ""
+
+msgid "Enter the repository as owner/repo."
+msgstr ""
+
+msgid "Enter an HTTP or HTTPS source URL."
+msgstr ""
+
+msgid "Enter a Forgejo repository URL: https://host/owner/repo."
+msgstr ""
+
+msgid "[PKGBUILD]"
+msgstr ""
+
+msgid "All categories ▾"
+msgstr ""
+
+msgid "The Flatpak backend is unavailable. Refresh Flatpak before installing."
+msgstr ""
+
+msgid "No configured remote is available for this catalog entry."
+msgstr ""
+
+msgid "PKGBUILD changed."
+msgstr ""
+
+msgid "Security scan failed."
+msgstr ""
+
+msgid "Security scan: no findings reported by the CLI."
+msgstr ""
+
+msgid "Security scan completed."
+msgstr ""
+
+msgid "Scanning cached PKGBUILD…"
+msgstr ""
+
+msgid ""
+"Could not start the security scan. Close and reopen the preview to retry."
+msgstr ""
+
+msgid "No installed packages selected for removal."
+msgstr ""
+
+msgid "No packages selected."
+msgstr ""
+
+msgid "Reinstall"
+msgstr ""
+
 msgid "{d} uninstalled selection excluded"
 msgid_plural "{d} uninstalled selections excluded"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Unused dependencies and configuration will be kept.\n"
+msgstr ""
+
+msgid "No provider is available to select."
+msgstr ""
+
+msgid "Could not send the answer. The operation may have ended."
+msgstr ""
+
+msgid "unused Flatpak dependencies"
+msgstr ""
+
+msgid "standard packages"
+msgstr ""
+
+msgid ""
+"Lock removal was blocked. Retry after the background database check finishes."
+msgstr ""
+
+msgid "Shelly directory ownership"
+msgstr ""
+
+msgid "database locks"
+msgstr ""
+
+msgid ""
+"Add repository {s}?\n"
+"Server: {s}\n"
+"Signing key: {s}\n"
+"Confirm only if this fingerprint matches the repository's official "
+"instructions. Shelly will import and locally sign this key if needed. This "
+"grants trust in the package keyring."
+msgstr ""
+
+msgid ""
+"Add repository {s}?\n"
+"Server: {s}\n"
+"Configure only: no signing key will be imported or trusted."
+msgstr ""
+
+msgid ""
+"Remove repository {s}?\n"
+"\n"
+"Shelly edits the main configuration file. If this repository is defined in "
+"an included file, it may remain configured."
+msgstr ""
+
+msgid "Could not interrupt sudo authentication."
+msgstr ""
+
+msgid "Could not send authentication input safely. No credentials were logged."
+msgstr ""
+
+msgid "Could not display operation review: {s}"
+msgstr ""
+
+msgid "package databases"
+msgstr ""
+
+msgid ""
+"Could not load TUI settings; using system-only defaults. Open Settings for "
+"details."
+msgstr ""
+
+msgid "Could not read the shared AUR source. Reload Settings to retry."
+msgstr ""
+
+msgid ""
+"Settings file changes could not be applied. Previous settings remain active; "
+"check Settings for details."
+msgstr ""
+
+msgid ""
+"Settings file changed. Changes will apply after the operation; for pending "
+"Settings edits, Reload uses the file and Save keeps your edits."
+msgstr ""
+
+msgid ""
+"Could not write all keybindings to the settings file. Check Settings for "
+"details."
+msgstr ""
+
+msgid "Settings could not be initialized"
+msgstr ""
+
 msgid "Text only"
+msgstr ""
+
+msgid "Flatpak applications and runtimes (system + user)"
+msgstr ""
+
+msgid "all enabled package sources"
+msgstr ""
+
+msgid "AUR packages"
+msgstr ""
+
+msgid "system packages"
+msgstr ""
+
+msgid "The active configuration is missing and the pacfile is empty."
 msgstr ""
 
 msgid "List pacfiles"
@@ -665,6 +820,89 @@ msgid "Clear stale database locks"
 msgstr ""
 
 msgid "Repository"
+msgstr ""
+
+msgid "Looking for pending configuration files…"
+msgstr ""
+
+msgid "Could not list pending configuration files. Try again."
+msgstr ""
+
+msgid "No pending configuration files."
+msgstr ""
+
+msgid "Waiting to scan for pacfiles…"
+msgstr ""
+
+msgid "Previous preview is still finishing…"
+msgstr ""
+
+msgid "Pacfile diff (active → pending)"
+msgstr ""
+
+msgid "Pacfile contents"
+msgstr ""
+
+msgid "Could not read the selected pacfile."
+msgstr ""
+
+msgid "A file disappeared or the diff command is unavailable."
+msgstr ""
+
+msgid ""
+"Could not compare the files. Check file access and ensure diff is installed."
+msgstr ""
+
+msgid "Comparing configuration files…"
+msgstr ""
+
+msgid "Reading pacfile…"
+msgstr ""
+
+msgid "Checking repository configuration…"
+msgstr ""
+
+msgid "Loading repositories…"
+msgstr ""
+
+msgid "Could not reload repositories."
+msgstr ""
+
+msgid "Repository is still configured. Check the included configuration files."
+msgstr ""
+
+msgid "The added repository is missing from the configuration."
+msgstr ""
+
+msgid "Could not reload the repository list to verify the change."
+msgstr ""
+
+msgid "Repository is configured."
+msgstr ""
+
+msgid "Repository is no longer configured."
+msgstr ""
+
+msgid "Could not load repositories."
+msgstr ""
+
+msgid "No repositories are configured."
+msgstr ""
+
+msgid ""
+"Enter a repository name using letters, numbers, dots, underscores, or "
+"hyphens."
+msgstr ""
+
+msgid "Enter an HTTPS, HTTP, or file URL."
+msgstr ""
+
+msgid "Server URLs must be a single line without spaces or comments."
+msgstr ""
+
+msgid ""
+"Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it "
+"blank."
 msgstr ""
 
 msgid "Updates"
@@ -737,6 +975,69 @@ msgid "Added repository"
 msgstr ""
 
 msgid "Removed repository"
+msgstr ""
+
+msgid "Applying cleanup…"
+msgstr ""
+
+msgid "Cancelling cleanup…"
+msgstr ""
+
+msgid "Installing…"
+msgstr ""
+
+msgid ""
+"Removal currently supports system, AUR, Flatpak and AppImage packages only."
+msgstr ""
+
+msgid "Operations require an operation handle."
+msgstr ""
+
+msgid "The operation was cancelled before startup."
+msgstr ""
+
+msgid "Could not prepare the authorization environment."
+msgstr ""
+
+msgid "Could not prepare the requested package operation."
+msgstr ""
+
+msgid "Another operation is using the authorization session."
+msgstr ""
+
+msgid "Could not locate the authorization launcher."
+msgstr ""
+
+msgid "Could not start the isolated authorization session."
+msgstr ""
+
+msgid "Could not start the requested package operation."
+msgstr ""
+
+msgid ""
+"Could not collect the operation result for the requested package. Its final "
+"status could not be confirmed."
+msgstr ""
+
+msgid "The operation was cancelled. Refresh package state before retrying."
+msgstr ""
+
+msgid ""
+"Could not read operation output; the final status could not be confirmed."
+msgstr ""
+
+msgid ""
+"Operation output contained an invalid, incomplete, or unsupported message. "
+"Check package state before retrying."
+msgstr ""
+
+msgid ""
+"The command exited without confirming completion. Check package state before "
+"retrying."
+msgstr ""
+
+msgid ""
+"The requested package operation failed. Shelly returned no error details."
 msgstr ""
 
 msgid "Name"
@@ -898,6 +1199,9 @@ msgstr ""
 msgid "Could not load AUR packages. Refresh to retry."
 msgstr ""
 
+msgid "Searching AUR for '{s}'…"
+msgstr ""
+
 msgid "Could not search the configured AUR service."
 msgstr ""
 
@@ -932,25 +1236,7 @@ msgstr ""
 msgid "Package"
 msgstr ""
 
-msgid "yes"
-msgstr ""
-
-msgid "no"
-msgstr ""
-
-msgid "Licenses:     "
-msgstr ""
-
-msgid "Depends:       "
-msgstr ""
-
-msgid "Make deps:     "
-msgstr ""
-
 msgid "Package base"
-msgstr ""
-
-msgid "Maintainer"
 msgstr ""
 
 msgid "Votes"
@@ -959,10 +1245,28 @@ msgstr ""
 msgid "Popularity"
 msgstr ""
 
+msgid "Maintainer"
+msgstr ""
+
 msgid "Out of date"
 msgstr ""
 
 msgid "URL"
+msgstr ""
+
+msgid "Licenses: "
+msgstr ""
+
+msgid "Dependencies"
+msgstr ""
+
+msgid "Make deps"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
+
+msgid "Modified"
 msgstr ""
 
 msgid "Atoll page"
@@ -972,18 +1276,6 @@ msgid "AUR page"
 msgstr ""
 
 msgid "Licenses"
-msgstr ""
-
-msgid "Submitted"
-msgstr ""
-
-msgid "Modified"
-msgstr ""
-
-msgid "Dependencies"
-msgstr ""
-
-msgid "Make deps"
 msgstr ""
 
 msgid "{d} selected package"
@@ -997,10 +1289,58 @@ msgstr ""
 msgid "[Remove]"
 msgstr ""
 
+msgid "ID"
+msgstr ""
+
+msgid "Scope"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Architecture"
+msgstr ""
+
+msgid "Branch"
+msgstr ""
+
+msgid "Remote"
+msgstr ""
+
+msgid "Ref"
+msgstr ""
+
+msgid "Full ref"
+msgstr ""
+
+msgid "Installed size"
+msgstr ""
+
+msgid "Developer"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "Verified"
+msgstr ""
+
+msgid "Remotes"
+msgstr ""
+
+msgid "Catalog metadata — permissions are not queried."
+msgstr ""
+
 msgid "Checking Flatpak backend…"
 msgstr ""
 
+msgid "Flatpak backend check failed: {s}"
+msgstr ""
+
 msgid "Loading Flatpaks…"
+msgstr ""
+
+msgid "Flatpak query failed: {s}"
 msgstr ""
 
 msgid "{d} installed Flatpak"
@@ -1040,46 +1380,18 @@ msgid ""
 "No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
 msgstr ""
 
-msgid "ID"
+msgid ""
+"Choose a remote and installation scope.\n"
+"\n"
 msgstr ""
 
-msgid "Scope"
-msgstr ""
-
-msgid "Kind"
-msgstr ""
-
-msgid "Architecture"
-msgstr ""
-
-msgid "Branch"
-msgstr ""
-
-msgid "Remote"
-msgstr ""
-
-msgid "Ref"
-msgstr ""
-
-msgid "Full ref"
+msgid "Install {s} — Remote"
 msgstr ""
 
 msgid "Size"
 msgstr ""
 
 msgid "Summary"
-msgstr ""
-
-msgid "Developer"
-msgstr ""
-
-msgid "License"
-msgstr ""
-
-msgid "Verified"
-msgstr ""
-
-msgid "Remotes"
 msgstr ""
 
 msgid "Homepage"
@@ -1249,6 +1561,15 @@ msgstr ""
 msgid "Loading screenshot…"
 msgstr ""
 
+msgid "General"
+msgstr ""
+
+msgid "AUR catalog"
+msgstr ""
+
+msgid "File picker"
+msgstr ""
+
 msgid "Settings are locked while an operation is running."
 msgstr ""
 
@@ -1332,7 +1653,28 @@ msgstr ""
 msgid "Show hidden files"
 msgstr ""
 
+msgid "Remove: {s}"
+msgstr ""
+
+msgid ""
+"[{s}] Remove unused dependencies{s}\n"
+"{s}"
+msgstr ""
+
 msgid " (skips .pacsave backups)"
+msgstr ""
+
+msgid ""
+"[{s}] Skip database refresh\n"
+"{s}"
+msgstr ""
+
+msgid ""
+"\n"
+"Scope: {s}\n"
+"Remote: {s}\n"
+"Branch: {s}\n"
+"Architecture: {s}"
 msgstr ""
 
 msgid "remote default"
@@ -1404,15 +1746,29 @@ msgstr ""
 msgid " AppImages excluded."
 msgstr ""
 
+msgid "{s} {s} successfully.{s}"
+msgstr ""
+
 msgid ""
 "\n"
 "Refreshing package state…"
+msgstr ""
+
+msgid ""
+"Declined {s} for {s}.\n"
+"{s}"
 msgstr ""
 
 msgid "Cleanup was cancelled."
 msgstr ""
 
 msgid "Some dependency changes may already have completed."
+msgstr ""
+
+msgid ""
+"Could not {s} {s}.\n"
+"\n"
+"{s}{s}"
 msgstr ""
 
 msgid "repair"
@@ -1503,19 +1859,16 @@ msgstr[1] ""
 msgid "Unknown"
 msgstr ""
 
-msgid "Installed from"
+msgid "{s} (inferred)"
 msgstr ""
 
-msgid "Licenses: "
+msgid "Installed from"
 msgstr ""
 
 msgid "Groups: "
 msgstr ""
 
 msgid "Download size"
-msgstr ""
-
-msgid "Installed size"
 msgstr ""
 
 msgid "Build date"
@@ -1564,10 +1917,28 @@ msgstr ""
 msgid "This file is empty."
 msgstr ""
 
+msgid "PKGBUILD unavailable for {s}."
+msgstr ""
+
 msgid "[diff omitted: display limit]"
 msgstr ""
 
 msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr ""
+
+msgid "Migration: {s} → {s} ({s})"
+msgstr ""
+
+msgid "Download: {d} bytes"
+msgstr ""
+
+msgid "Installed size change: {d} bytes"
+msgstr ""
+
+msgid " [installed]"
+msgstr ""
+
+msgid " [selected]"
 msgstr ""
 
 msgid "{d} finding"
@@ -1581,9 +1952,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Security scan"
-msgstr ""
-
-msgid "Security scan: no findings reported by the CLI."
 msgstr ""
 
 msgid "Security scan: results not supplied by the CLI."
@@ -1617,6 +1985,12 @@ msgid "[Approve]"
 msgstr ""
 
 msgid "[Decline]"
+msgstr ""
+
+msgid "Could not load PKGBUILD preview ({s})."
+msgstr ""
+
+msgid "Fetching PKGBUILD for {s}…"
 msgstr ""
 
 msgid "PKGBUILD review"
@@ -1719,6 +2093,9 @@ msgid "Choose the interface language. Restart Shelly TUI after changing it."
 msgstr ""
 
 msgid "Show AUR searches, installed packages, and updates."
+msgstr ""
+
+msgid "Show Flatpak applications and updates. Backend: {s}."
 msgstr ""
 
 msgid "Show installed AppImages and their metadata."

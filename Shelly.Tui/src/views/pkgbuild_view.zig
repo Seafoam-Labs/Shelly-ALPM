@@ -122,7 +122,7 @@ pub const Document = struct {
             if (build.PkgBuild) |content| {
                 try sourceStyled(alloc, &lines, content, &remaining, .shell);
             } else {
-                const message = try std.fmt.allocPrint(alloc, "PKGBUILD unavailable for {s}.", .{build.Name});
+                const message = try copy.format(alloc, translations._("PKGBUILD unavailable for {s}."), &.{.{ .str = build.Name }});
                 try source(alloc, &lines, message, &remaining);
             }
             if (build.Scan) |scan| {
@@ -209,14 +209,14 @@ pub const Document = struct {
                     }
                 }
                 for (request.migrations) |migration| {
-                    const text = try std.fmt.allocPrint(alloc, "Migration: {s} → {s} ({s})", .{ migration.path, migration.destination, migration.origin });
+                    const text = try copy.format(alloc, translations._("Migration: {s} → {s} ({s})"), &.{ .{ .str = migration.path }, .{ .str = migration.destination }, .{ .str = migration.origin } });
                     try prose(alloc, &lines, text, &remaining);
                 }
                 if (request.total_download_size) |size| {
-                    try prose(alloc, &lines, try std.fmt.allocPrint(alloc, "Download: {d} bytes", .{size}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Download: {d} bytes"), &.{.{ .int = @intCast(size) }}), &remaining);
                 }
                 if (request.net_installed_size) |size| {
-                    try prose(alloc, &lines, try std.fmt.allocPrint(alloc, "Installed size change: {d} bytes", .{size}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Installed size change: {d} bytes"), &.{.{ .int = @intCast(size) }}), &remaining);
                 }
             },
             inline .select_one, .select_many => |request| {
@@ -224,8 +224,8 @@ pub const Document = struct {
                 for (request.options) |option| {
                     try append(alloc, &lines, "", .{ .kind = .plain });
                     const text = try std.fmt.allocPrint(alloc, "{d}: {s}{s}{s}", .{
-                        option.index,                                    option.name,
-                        if (option.is_installed) " [installed]" else "", if (option.is_selected) " [selected]" else "",
+                        option.index,                                                    option.name,
+                        if (option.is_installed) translations._(" [installed]") else "", if (option.is_selected) translations._(" [selected]") else "",
                     });
                     try prose(alloc, &lines, text, &remaining);
                     if (option.description.len > 0)
@@ -433,11 +433,11 @@ pub const View = struct {
         });
         if (self.loading or self.failure != null) {
             var text: vxfw.Text = .{ .text = if (self.failure) |err|
-                self.failure_text orelse try std.fmt.allocPrint(ctx.arena, "Could not load PKGBUILD preview ({s}).", .{@errorName(err)})
+                self.failure_text orelse try copy.format(ctx.arena, translations._("Could not load PKGBUILD preview ({s})."), &.{.{ .str = @errorName(err) }})
             else if (self.scan_status.len > 0)
                 self.scan_status
             else
-                try std.fmt.allocPrint(ctx.arena, "Fetching PKGBUILD for {f}…", .{@import("diagnostics").safe(self.name)}) };
+                try copy.format(ctx.arena, translations._("Fetching PKGBUILD for {s}…"), &.{.{ .str = try @import("diagnostics").sanitizeAlloc(ctx.arena, self.name) }}) };
             try children.append(ctx.arena, .{
                 .origin = .{ .row = body_start, .col = 0 },
                 .surface = try text.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height })),
@@ -931,7 +931,7 @@ pub fn drawChoice(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.S
     const option: *const operation.Option = @ptrCast(@alignCast(ptr));
     const width = ctx.max.width orelse ctx.min.width;
     const spans = try ctx.arena.alloc(vxfw.RichText.TextSpan, 2);
-    spans[0] = .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {d}: {f}{s}", .{ if (option.is_selected) "x" else " ", option.index, @import("diagnostics").safe(option.name), if (option.is_installed) " [installed]" else "" }), .style = .{ .bold = true } };
+    spans[0] = .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {d}: {f}{s}", .{ if (option.is_selected) "x" else " ", option.index, @import("diagnostics").safe(option.name), if (option.is_installed) translations._(" [installed]") else "" }), .style = .{ .bold = true } };
     spans[1] = .{ .text = if (option.description.len > 0) try std.fmt.allocPrint(ctx.arena, "\n    {f}", .{@import("diagnostics").safe(option.description)}) else "", .style = styles.secondary };
     const rich = try ctx.arena.create(vxfw.RichText);
     rich.* = .{ .text = spans, .softwrap = true };

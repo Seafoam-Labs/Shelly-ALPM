@@ -50,14 +50,56 @@ pub const Row = union(enum) {
 
     pub fn details(self: Row, arena: Allocator) Allocator.Error![]const u8 {
         return switch (self) {
-            .installed => |app| std.fmt.allocPrint(arena, "{f}\n\nName: {f}\nID: {f}\nVersion: {f}\nScope: {s}\nKind: {s}\nArchitecture: {f}\nBranch: {f}\nRemote: {f}\nRef: {f}\nFull ref: {f}\nInstalled size: {s}", .{ diagnostics.safe(app.Summary), diagnostics.safe(app.Name), diagnostics.safe(app.Id), diagnostics.safe(app.Version), @tagName(app.InstallLevel), @tagName(app.Kind), diagnostics.safe(app.Arch), diagnostics.safe(app.Branch), diagnostics.safe(app.Remote), diagnostics.safe(app.Ref), diagnostics.safe(app.FullRef), try formatSize(arena, app.InstalledSize) }),
+            .installed => |app| std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}", .{
+                diagnostics.safe(app.Summary),
+                translations._("Name"),
+                diagnostics.safe(app.Name),
+                translations._("ID"),
+                diagnostics.safe(app.Id),
+                translations._("Version"),
+                diagnostics.safe(app.Version),
+                translations._("Scope"),
+                @tagName(app.InstallLevel),
+                translations._("Kind"),
+                @tagName(app.Kind),
+                translations._("Architecture"),
+                diagnostics.safe(app.Arch),
+                translations._("Branch"),
+                diagnostics.safe(app.Branch),
+                translations._("Remote"),
+                diagnostics.safe(app.Remote),
+                translations._("Ref"),
+                diagnostics.safe(app.Ref),
+                translations._("Full ref"),
+                diagnostics.safe(app.FullRef),
+                translations._("Installed size"),
+                try formatSize(arena, app.InstalledSize),
+            }),
             .catalog => |app| blk: {
                 var remotes: std.ArrayList(u8) = .empty;
                 for (app.Remotes, 0..) |remote, i| {
                     const text = try std.fmt.allocPrint(arena, "{s}{f} ({s})", .{ if (i == 0) "" else ", ", diagnostics.safe(remote.Name), @tagName(remote.Scope) });
                     try remotes.appendSlice(arena, text);
                 }
-                break :blk std.fmt.allocPrint(arena, "{f}\n\nName: {f}\nID: {f}\nType: {f}\nDeveloper: {f}\nLicense: {f}\nVerified: {s}\nRemotes: {s}\n\n{f}\n\nCatalog metadata — permissions are not queried.", .{ diagnostics.safe(app.Summary), diagnostics.safe(app.Name), diagnostics.safe(app.Id), diagnostics.safe(app.Type), diagnostics.safe(app.DeveloperName), diagnostics.safe(app.ProjectLicense), if (app.IsVerified) "yes" else "no", remotes.items, diagnostics.safe(app.Description) });
+                break :blk std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n\n{f}\n\n{s}", .{
+                    diagnostics.safe(app.Summary),
+                    translations._("Name"),
+                    diagnostics.safe(app.Name),
+                    translations._("ID"),
+                    diagnostics.safe(app.Id),
+                    translations._("Type"),
+                    diagnostics.safe(app.Type),
+                    translations._("Developer"),
+                    diagnostics.safe(app.DeveloperName),
+                    translations._("License"),
+                    diagnostics.safe(app.ProjectLicense),
+                    translations._("Verified"),
+                    if (app.IsVerified) translations._("Yes") else translations._("No"),
+                    translations._("Remotes"),
+                    remotes.items,
+                    diagnostics.safe(app.Description),
+                    translations._("Catalog metadata — permissions are not queried."),
+                });
             },
         };
     }
@@ -96,9 +138,9 @@ pub const View = struct {
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.checking_backend) return translations._("Checking Flatpak backend…");
-        if (self.backend_failure) |err| return std.fmt.allocPrint(arena, "Flatpak backend check failed: {s}", .{@errorName(err)});
+        if (self.backend_failure) |err| return copy.format(arena, translations._("Flatpak backend check failed: {s}"), &.{.{ .str = @errorName(err) }});
         if (self.loading) return translations._("Loading Flatpaks…");
-        if (self.failure) |err| return std.fmt.allocPrint(arena, "Flatpak query failed: {s}", .{@errorName(err)});
+        if (self.failure) |err| return copy.format(arena, translations._("Flatpak query failed: {s}"), &.{.{ .str = @errorName(err) }});
         return if (self.installed_only)
             copy.countPlural(arena, "{d} installed Flatpak", "{d} installed Flatpaks", self.count, &.{})
         else
@@ -220,7 +262,7 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
     const framed = size.width >= 2 and size.height >= 3;
     const inner_height = size.height -| @as(u16, if (framed) 2 else 0);
     var lines: std.ArrayList(u8) = .empty;
-    if (inner_height >= 3) try lines.appendSlice(ctx.arena, "Choose a remote and installation scope.\n\n");
+    if (inner_height >= 3) try lines.appendSlice(ctx.arena, translations._("Choose a remote and installation scope.\n\n"));
     const capacity = @max(@as(usize, 1), inner_height -| @as(u16, if (inner_height >= 3) 2 else 0));
     const start = @min(selected -| (capacity / 2), app.Remotes.len -| capacity);
     for (start..@min(app.Remotes.len, start + capacity)) |index| {
@@ -229,7 +271,7 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
     }
     var text: vxfw.Text = .{ .text = lines.items, .softwrap = false, .overflow = .ellipsis };
     if (!framed) return text.draw(ctx);
-    const labels = [_]Border.BorderLabel{.{ .text = try std.fmt.allocPrint(ctx.arena, "Install {f} — Remote", .{diagnostics.safe(app.Id)}), .alignment = .top_left }};
+    const labels = [_]Border.BorderLabel{.{ .text = try copy.format(ctx.arena, translations._("Install {s} — Remote"), &.{.{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }}), .alignment = .top_left }};
     var border: Border = .{ .child = text.widget(), .labels = &labels };
     return border.draw(ctx.withConstraints(size, .{ .width = size.width, .height = size.height }));
 }

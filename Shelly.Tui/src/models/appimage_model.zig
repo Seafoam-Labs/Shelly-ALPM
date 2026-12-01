@@ -7,6 +7,7 @@ const Allocator = std.mem.Allocator;
 const Paths = @import("../services/appimage_paths.zig").AppImagePaths;
 const operation_model = @import("operation_model.zig");
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 
 const LoadState = struct {
     result: ?std.json.Parsed([]AppImage) = null,
@@ -17,7 +18,7 @@ const LoadState = struct {
 pub const State = struct {
     source_draft: ?*SourceDraft = null,
     source_open: bool = false,
-    source_button: vxfw.Button = .{ .label = "[Configure update source]", .onClick = commands.Mouse.configureSource },
+    source_button: vxfw.Button = .{ .label = "", .onClick = commands.Mouse.configureSource },
     install_form: ?*Form = null,
     install_closing: ?*Form = null,
     refresh_after_operation: bool = false,
@@ -379,6 +380,7 @@ fn initializeWidgets(self: *Model) void {
         state.list_view = .{ .item_count = @intCast(state.items().len), .children = .{ .builder = .{ .userdata = self, .buildFn = buildRow } } };
         state.list_view.jumpToItem(@intCast(state.cursor));
         const styles = @import("../views/components/styles.zig");
+        state.source_button.label = translations._("[Configure update source]");
         state.source_button.userdata = self;
         state.source_button.style = styles.action_button;
         state.details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = self, .buildFn = buildDetails } } };
@@ -1386,18 +1388,18 @@ const SourceSaveJob = struct {
 fn sourceValidationError(source: []const u8, update_type: UpdateType) ?[]const u8 {
     if (update_type == .None) return null;
     const trimmed = std.mem.trim(u8, source, &std.ascii.whitespace);
-    for (trimmed) |byte| if (byte <= 0x20 or byte == 0x7f) return "The source cannot contain spaces or control characters.";
+    for (trimmed) |byte| if (byte <= 0x20 or byte == 0x7f) return translations._("The source cannot contain spaces or control characters.");
     switch (update_type) {
         .None => unreachable,
         .GitHub, .GitLab, .Codeberg => {
             if (trimmed.len == 0 or trimmed[0] == '/' or trimmed[trimmed.len - 1] == '/' or std.mem.count(u8, trimmed, "/") != 1)
-                return "Enter the repository as owner/repo.";
+                return translations._("Enter the repository as owner/repo.");
         },
         .StaticUrl, .Forgejo, .Zsync => {
             const url = if (update_type == .Zsync and std.ascii.startsWithIgnoreCase(trimmed, "zsync|")) trimmed[6..] else trimmed;
-            const uri = std.Uri.parse(url) catch return "Enter an HTTP or HTTPS source URL.";
+            const uri = std.Uri.parse(url) catch return translations._("Enter an HTTP or HTTPS source URL.");
             if ((!std.ascii.eqlIgnoreCase(uri.scheme, "https") and !std.ascii.eqlIgnoreCase(uri.scheme, "http")) or uri.host == null or uri.host.?.isEmpty())
-                return "Enter an HTTP or HTTPS source URL.";
+                return translations._("Enter an HTTP or HTTPS source URL.");
             if (update_type == .Forgejo) {
                 var path = switch (uri.path) {
                     .raw => |value| value,
@@ -1406,7 +1408,7 @@ fn sourceValidationError(source: []const u8, update_type: UpdateType) ?[]const u
                 path = std.mem.trimEnd(u8, path, "/");
                 if (std.mem.endsWith(u8, path, "/releases")) path = path[0 .. path.len - 9];
                 if (uri.user != null or uri.password != null or uri.query != null or uri.fragment != null or path.len == 0 or path[0] != '/' or std.mem.count(u8, path, "/") != 2 or std.mem.indexOf(u8, path, "//") != null)
-                    return "Enter a Forgejo repository URL: https://host/owner/repo.";
+                    return translations._("Enter a Forgejo repository URL: https://host/owner/repo.");
             }
         },
     }

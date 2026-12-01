@@ -9,6 +9,7 @@ const preferences = @import("../models/settings.zig");
 const Settings = preferences.Settings;
 const languages = @import("../services/languages.zig");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const diagnostics = @import("diagnostics");
 const Allocator = std.mem.Allocator;
 
@@ -292,7 +293,7 @@ pub const View = struct {
         if (self.language_open or self.previewSelection() == preferences.language_index) return translations._("Choose the interface language. Restart Shelly TUI after changing it.");
         return switch (self.previewSelection()) {
             0 => translations._("Show AUR searches, installed packages, and updates."),
-            1 => try std.fmt.allocPrint(arena, "Show Flatpak applications and updates. Backend: {s}.", .{self.backendStatus()}),
+            1 => try copy.format(arena, translations._("Show Flatpak applications and updates. Backend: {s}."), &.{.{ .str = self.backendStatus() }}),
             preferences.appimage_index => translations._("Show installed AppImages and their metadata."),
             preferences.atoll_index => translations._("Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."),
             preferences.header_index => translations._("Choose text-only, Nerd Font, or ASCII icons for page headers and the AppImage browser."),

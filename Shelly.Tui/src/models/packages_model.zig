@@ -13,6 +13,7 @@ const Package = @import("packages.zig").Package;
 const Selection = @import("packages.zig").Selection;
 
 const Allocator = std.mem.Allocator;
+const translations = @import("../services/translations.zig");
 
 const coordinator = @import("../model.zig");
 const Model = coordinator.Model;
@@ -432,7 +433,7 @@ pub fn handleKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key, global_c
                 const prompt = try self.gpa.create(operation_model.SudoPrompt);
                 errdefer self.gpa.destroy(prompt);
                 prompt.* = .{
-                    .name = try self.gpa.dupe(u8, "package databases"),
+                    .name = try self.gpa.dupe(u8, translations._("package databases")),
                     .backend = .standard,
                     .action = .sync,
                 };

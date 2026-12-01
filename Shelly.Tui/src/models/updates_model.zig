@@ -15,6 +15,7 @@ const CheckUpdates = @import("sync.zig").CheckUpdates;
 const ParsedCheckUpdates = @import("sync.zig").ParsedCheckUpdates;
 
 const Allocator = std.mem.Allocator;
+const translations = @import("../services/translations.zig");
 const OperationBackend = shelly_operation.Backend;
 
 const coordinator = @import("../model.zig");
@@ -172,13 +173,13 @@ pub fn upgradeFromUpdates(self: *Model, backend: OperationBackend) !void {
     if (backend == .aur and !updatesView(self).canUpgradeAur()) return;
     if (backend == .appimage and !updatesView(self).canUpgradeAppImage()) return;
     if (backend == .flatpak) {
-        if (updatesView(self).canUpgradeFlatpak()) try flatpak_model.openFlatpakPrompt(self, .upgrade, "Flatpak applications and runtimes (system + user)", null);
+        if (updatesView(self).canUpgradeFlatpak()) try flatpak_model.openFlatpakPrompt(self, .upgrade, translations._("Flatpak applications and runtimes (system + user)"), null);
         return;
     }
     const prompt = try self.gpa.create(SudoPrompt);
     errdefer self.gpa.destroy(prompt);
     prompt.* = .{
-        .name = try self.gpa.dupe(u8, if (backend == .all) "all enabled package sources" else if (backend == .appimage) "AppImages" else if (backend == .aur) "AUR packages" else "system packages"),
+        .name = try self.gpa.dupe(u8, if (backend == .all) translations._("all enabled package sources") else if (backend == .appimage) "AppImages" else if (backend == .aur) translations._("AUR packages") else translations._("system packages")),
         .backend = backend,
         .action = .upgrade,
         .elevated = backend != .appimage,

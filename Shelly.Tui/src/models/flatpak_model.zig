@@ -14,6 +14,7 @@ const vxfw = vaxis.vxfw;
 const shelly_cli = @import("../services/shelly_cli.zig");
 const ShellyCli = shelly_cli.ShellyCli;
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 const Package = @import("packages.zig").Package;
 
 const flatpak = @import("flatpak.zig");
@@ -91,7 +92,7 @@ pub fn init(gpa: Allocator, model: *Model) State {
         .flatpak_details_scroll = .{ .item_count = 1, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakDetails } } },
         .screenshot_previous = .{ .label = "[<]", .userdata = model, .onClick = commands.Mouse.previousScreenshot, .style = screenshotButtonStyle },
         .screenshot_next = .{ .label = "[>]", .userdata = model, .onClick = commands.Mouse.nextScreenshot, .style = screenshotButtonStyle },
-        .flatpak_category_button = .{ .label = "All categories ▾", .userdata = model, .onClick = commands.Mouse.toggleCategories, .style = styles.action_button },
+        .flatpak_category_button = .{ .label = translations._("All categories ▾"), .userdata = model, .onClick = commands.Mouse.toggleCategories, .style = styles.action_button },
         .flatpak_category_list = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakCategory } } },
         .flatpak_field = .{ .buf = .init(gpa), .userdata = model, .onChange = onFlatpakQueryChange },
         .flatpak_list = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakRow } } },
@@ -618,11 +619,11 @@ pub fn flatpakView(self: *Model) flatpak_view.View {
 pub fn openFlatpakInstallChoice(self: *Model, app: *const flatpak.AppstreamApp) !void {
     if (self.operation_state.install_job != null) return;
     if (!self.settings_state.settings.flatpak_enabled or !self.flatpak_state.flatpak_available) {
-        try self.setNotice("The Flatpak backend is unavailable. Refresh Flatpak before installing.");
+        try self.setNotice(translations._("The Flatpak backend is unavailable. Refresh Flatpak before installing."));
         return;
     }
     if (app.Remotes.len == 0) {
-        try self.setNotice("No configured remote is available for this catalog entry.");
+        try self.setNotice(translations._("No configured remote is available for this catalog entry."));
         return;
     }
     var selected: usize = 0;

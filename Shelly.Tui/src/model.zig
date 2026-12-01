@@ -194,7 +194,7 @@ pub const Model = struct {
                         if (!self.help_open) if (self.operation_state.install_job) |job| {
                             if (job.snapshot(runtime.io).authenticating) {
                                 job.sendAuthentication(runtime.io, "\x03") catch {
-                                    try self.setNotice("Could not interrupt sudo authentication.");
+                                    try self.setNotice(translations._("Could not interrupt sudo authentication."));
                                 };
                                 return ctx.consumeAndRedraw();
                             }

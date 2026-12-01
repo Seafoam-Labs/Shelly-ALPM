@@ -17,6 +17,7 @@ const footer_view = @import("../views/footer_view.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 
 const flatpak = @import("flatpak.zig");
@@ -112,13 +113,13 @@ pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Ma
     self.settings_state.settings_store = settings_service.Store.init(self.gpa, env) catch |err| {
         refreshLanguageOptions(self, io, self.settings_state.settings.language);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not load TUI settings; using system-only defaults. Open Settings for details.") catch {};
+        self.setNotice(translations._("Could not load TUI settings; using system-only defaults. Open Settings for details.")) catch {};
         return;
     };
     var saved = self.settings_state.settings_store.?.load(io) catch |err| {
         refreshLanguageOptions(self, io, self.settings_state.settings.language);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not load TUI settings; using system-only defaults. Open Settings for details.") catch {};
+        self.setNotice(translations._("Could not load TUI settings; using system-only defaults. Open Settings for details.")) catch {};
         return;
     };
     self.settings_state.startup_language = saved.language;
@@ -127,7 +128,7 @@ pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Ma
     saved.atoll_aur_enabled = loadSharedSource(self, io) catch |err| {
         applySettings(self, saved);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not read the shared AUR source. Reload Settings to retry.") catch {};
+        self.setNotice(translations._("Could not read the shared AUR source. Reload Settings to retry.")) catch {};
         syncSettingsFile(self, io);
         return;
     };
@@ -316,21 +317,21 @@ pub fn reloadSettings(self: *Model, ctx: *vxfw.EventContext) !void {
     try self.focusActiveTab(ctx);
 }
 
-const invalid_file_notice = "Settings file changes could not be applied. Previous settings remain active; check Settings for details.";
-const deferred_file_notice = "Settings file changed. Changes will apply after the operation; for pending Settings edits, Reload uses the file and Save keeps your edits.";
+const invalid_file_notice: [:0]const u8 = translations.N_("Settings file changes could not be applied. Previous settings remain active; check Settings for details.");
+const deferred_file_notice: [:0]const u8 = translations.N_("Settings file changed. Changes will apply after the operation; for pending Settings edits, Reload uses the file and Save keeps your edits.");
 
 fn syncSettingsFile(self: *Model, io: std.Io) void {
     const store = self.settings_state.settings_store orelse return;
     store.ensureKeybindings(io) catch |err| {
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not write all keybindings to the settings file. Check Settings for details.") catch {};
+        self.setNotice(translations._("Could not write all keybindings to the settings file. Check Settings for details.")) catch {};
         return;
     };
     self.settings_state.watch_fingerprint = store.fingerprint(io) catch null;
     self.settings_state.watch_error = null;
     self.settings_state.watch_read_failed = false;
     self.settings_state.watch_deferred = false;
-    if (std.mem.eql(u8, self.notice, invalid_file_notice) or std.mem.eql(u8, self.notice, deferred_file_notice)) self.setNotice("") catch {};
+    if (std.mem.eql(u8, self.notice, translations._(invalid_file_notice)) or std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) self.setNotice("") catch {};
 }
 
 fn watchWidget(self: *Model) vxfw.Widget {
@@ -359,7 +360,7 @@ fn onWatchTick(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anye
 fn fileWarning(self: *Model, ctx: *vxfw.EventContext, err: anyerror) !void {
     self.settings_state.settings_failure = err;
     self.settings_state.watch_error = err;
-    try self.setNotice(invalid_file_notice);
+    try self.setNotice(translations._(invalid_file_notice));
     ctx.redraw = true;
 }
 
@@ -375,7 +376,7 @@ fn pollSettingsFile(self: *Model, ctx: *vxfw.EventContext) !void {
     if (self.settings_state.watch_fingerprint == fingerprint and !self.settings_state.watch_read_failed) {
         if (self.settings_state.watch_deferred) {
             self.settings_state.watch_deferred = false;
-            if (std.mem.eql(u8, self.notice, deferred_file_notice)) {
+            if (std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) {
                 try self.setNotice("");
                 ctx.redraw = true;
             }
@@ -385,7 +386,7 @@ fn pollSettingsFile(self: *Model, ctx: *vxfw.EventContext) !void {
     if (self.operation_state.install_job != null or self.appimage_state.install_form != null or self.appimage_state.source_open or hasChanges(self) or self.settings_state.keybinding_capture or self.settings_state.header_open or self.settings_state.language_open) {
         if (!self.settings_state.watch_deferred) {
             self.settings_state.watch_deferred = true;
-            try self.setNotice(deferred_file_notice);
+            try self.setNotice(translations._(deferred_file_notice));
             ctx.redraw = true;
         }
         return;
@@ -404,7 +405,7 @@ fn pollSettingsFile(self: *Model, ctx: *vxfw.EventContext) !void {
     applySettings(self, saved);
     self.settings_state.watch_error = null;
     self.settings_state.watch_deferred = false;
-    if (std.mem.eql(u8, self.notice, invalid_file_notice) or std.mem.eql(u8, self.notice, deferred_file_notice)) try self.setNotice("");
+    if (std.mem.eql(u8, self.notice, translations._(invalid_file_notice)) or std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) try self.setNotice("");
     syncSettingsFile(self, ctx.io);
     if (saved.flatpak_enabled and !self.flatpak_state.flatpak_checked) try flatpak_model.startFlatpakProbe(self, ctx);
     // Recheck updates after external source changes.
@@ -437,7 +438,7 @@ pub fn settingsView(self: *Model) settings_view.View {
         .show_save_notice = self.settings_state.save_notice_until != null and self.settings_state.settings_failure == null,
         .selected = self.settings_state.settings_selected,
         .home = if (self.settings_state.cli_environment) |env| env.get("HOME") else null,
-        .path = if (self.settings_state.settings_store) |store| store.path else "Settings could not be initialized",
+        .path = if (self.settings_state.settings_store) |store| store.path else translations._("Settings could not be initialized"),
         .failure = self.settings_state.settings_failure,
         .flatpak_checked = self.flatpak_state.flatpak_checked,
         .flatpak_available = self.flatpak_state.flatpak_available,

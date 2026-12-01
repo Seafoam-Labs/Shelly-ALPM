@@ -17,6 +17,7 @@ const Package = @import("packages.zig").Package;
 const AurPackage = @import("packages.zig").AurPackage;
 
 const Allocator = std.mem.Allocator;
+const translations = @import("../services/translations.zig");
 const OperationBackend = shelly_operation.Backend;
 
 const coordinator = @import("../model.zig");
@@ -76,7 +77,7 @@ pub const AurSelection = struct { name: []const u8, installed: bool };
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
         .link_regions = link_regions.LinkRegions.init(gpa),
-        .aur_preview_button = .{ .label = "[PKGBUILD]", .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
+        .aur_preview_button = .{ .label = translations._("[PKGBUILD]"), .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
         .aur_details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
         .aur_list = .{
             .item_count = 0,

@@ -14,6 +14,7 @@ const shelly_cli = @import("../services/shelly_cli.zig");
 const ShellyCli = shelly_cli.ShellyCli;
 const copy_text = @import("../i18n/copy.zig");
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 const Package = @import("packages.zig").Package;
 const AurPackage = @import("packages.zig").AurPackage;
 const packageTarget = @import("packages.zig").packageTarget;
@@ -234,7 +235,7 @@ pub fn pollPkgbuild(self: *Model, ctx: *vxfw.EventContext) !void {
     }
     if (job.mode == .atoll_scan) {
         const build = scannedPkgbuild(job) catch |err| {
-            self.operation_state.pkgbuild_scan_status = if (err == error.ReviewedPkgbuildChanged) "PKGBUILD changed." else "Security scan failed.";
+            self.operation_state.pkgbuild_scan_status = if (err == error.ReviewedPkgbuildChanged) translations._("PKGBUILD changed.") else translations._("Security scan failed.");
             const original = job.expected_content orelse {
                 self.operation_state.pkgbuild_failure = error.NoPkgbuildData;
                 return;
@@ -243,7 +244,7 @@ pub fn pollPkgbuild(self: *Model, ctx: *vxfw.EventContext) !void {
             return;
         };
         publishPkgbuild(self, build);
-        self.operation_state.pkgbuild_scan_status = if (build.Scan.?.findings.len == 0) "Security scan: no findings reported by the CLI." else "Security scan completed.";
+        self.operation_state.pkgbuild_scan_status = if (build.Scan.?.findings.len == 0) translations._("Security scan: no findings reported by the CLI.") else translations._("Security scan completed.");
         return;
     }
     self.operation_state.pkgbuild_failure = job.failure;
@@ -253,9 +254,9 @@ pub fn pollPkgbuild(self: *Model, ctx: *vxfw.EventContext) !void {
             return;
         };
         if (job.atoll and build.PkgBuild != null and self.overlay != null and self.overlay.? == .pkgbuild) {
-            self.operation_state.pkgbuild_scan_status = "Scanning cached PKGBUILD…";
+            self.operation_state.pkgbuild_scan_status = translations._("Scanning cached PKGBUILD…");
             startPkgbuildRequest(self, ctx, build.PkgBuild) catch {
-                self.operation_state.pkgbuild_scan_status = "Could not start the security scan. Close and reopen the preview to retry.";
+                self.operation_state.pkgbuild_scan_status = translations._("Could not start the security scan. Close and reopen the preview to retry.");
                 publishPkgbuild(self, build);
             };
             return;
@@ -453,12 +454,12 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
         }
     }
     if (targets.items.len == 0) {
-        try self.setNotice(if (action == .remove) "No installed packages selected for removal." else "No packages selected.");
+        try self.setNotice(if (action == .remove) translations._("No installed packages selected for removal.") else translations._("No packages selected."));
         return;
     }
     const groups = [_]struct { label: []const u8, names: []const []const u8 }{
-        .{ .label = "Install", .names = available_names.items },
-        .{ .label = if (action == .remove) "Remove" else "Reinstall", .names = installed_names.items },
+        .{ .label = translations._("Install"), .names = available_names.items },
+        .{ .label = if (action == .remove) translations._("Remove") else translations._("Reinstall"), .names = installed_names.items },
     };
     for (groups) |group| {
         if (group.names.len == 0) continue;
@@ -475,7 +476,7 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
         defer self.gpa.free(note);
         try review.appendSlice(self.gpa, note);
     }
-    if (action == .remove and backend != .standard and backend != .aur) try review.appendSlice(self.gpa, "Unused dependencies and configuration will be kept.\n");
+    if (action == .remove and backend != .standard and backend != .aur) try review.appendSlice(self.gpa, translations._("Unused dependencies and configuration will be kept.\n"));
     const prompt = try self.gpa.create(SudoPrompt);
     prompt.* = .{ .name = "", .backend = backend, .action = action };
     errdefer prompt.deinit(self.gpa);
@@ -588,13 +589,13 @@ pub fn answerOperationQuestion(self: *Model, approve: bool) !void {
             if (!approve) return;
             break :blk dependencyAnswer(self, &indices) catch |err| {
                 if (err != error.NoProvider) return err;
-                self.operation_state.answer_error = "No provider is available to select.";
+                self.operation_state.answer_error = translations._("No provider is available to select.");
                 return;
             };
         },
     };
     job.sendAnswer(runtime.io, shelly_operation.questionId(question), answer) catch {
-        self.operation_state.answer_error = "Could not send the answer. The operation may have ended.";
+        self.operation_state.answer_error = translations._("Could not send the answer. The operation may have ended.");
         return;
     };
     if (!approve and job.request.action != .purify and (std.mem.eql(u8, job.request.backend, "standard") or std.mem.eql(u8, job.request.backend, "aur"))) resetPackageSelection(self);
@@ -624,7 +625,7 @@ fn sendAuthenticationKey(job: *shelly_operation.Operation, key: vaxis.Key) !void
 
 pub fn startCleanup(self: *Model, ctx: *vxfw.EventContext, backend: OperationBackend) !void {
     if (self.overlay != null or self.operation_state.install_job != null) return ctx.consumeEvent();
-    const name = try self.gpa.dupe(u8, if (backend == .flatpak) "unused Flatpak dependencies" else "standard packages");
+    const name = try self.gpa.dupe(u8, if (backend == .flatpak) translations._("unused Flatpak dependencies") else translations._("standard packages"));
     errdefer self.gpa.free(name);
     const prompt = try self.gpa.create(SudoPrompt);
     errdefer self.gpa.destroy(prompt);
@@ -638,7 +639,7 @@ pub fn startCleanup(self: *Model, ctx: *vxfw.EventContext, backend: OperationBac
 fn databaseRepairBlocked(self: *Model) !bool {
     const aur_job = self.aur_state.aur_job;
     if (self.updates_state.updates_job == null and !(aur_job != null and aur_job.?.installed_only)) return false;
-    try self.setNotice("Lock removal was blocked. Retry after the background database check finishes.");
+    try self.setNotice(translations._("Lock removal was blocked. Retry after the background database check finishes."));
     return true;
 }
 
@@ -648,7 +649,7 @@ pub fn openRepair(self: *Model, ctx: *vxfw.EventContext, action: enum { repair_p
     const prompt = try self.gpa.create(SudoPrompt);
     errdefer self.gpa.destroy(prompt);
     prompt.* = .{
-        .name = try self.gpa.dupe(u8, if (action == .repair_permissions) "Shelly directory ownership" else "database locks"),
+        .name = try self.gpa.dupe(u8, if (action == .repair_permissions) translations._("Shelly directory ownership") else translations._("database locks")),
         .backend = .standard,
         .elevated = action == .repair_permissions,
         .action = if (action == .repair_permissions) .repair_permissions else .repair_database,
@@ -667,14 +668,25 @@ pub fn openRepositoryPrompt(self: *Model, ctx: *vxfw.EventContext, name: []const
     errdefer if (owned_url) |server| self.gpa.free(server);
     const owned_fingerprint = if (fingerprint) |key| try self.gpa.dupe(u8, key) else null;
     errdefer if (owned_fingerprint) |key| self.gpa.free(key);
-    const safe = @import("diagnostics").safe;
-    const review = if (owned_url) |server|
-        if (owned_fingerprint) |key|
-            try std.fmt.allocPrint(self.gpa, "Add repository {f}?\nServer: {f}\nSigning key: {s}\nConfirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring.", .{ safe(name), safe(server), key })
+    const safe_name = try @import("diagnostics").sanitizeAlloc(self.gpa, name);
+    defer self.gpa.free(safe_name);
+    const review = if (owned_url) |server| blk: {
+        const safe_server = try @import("diagnostics").sanitizeAlloc(self.gpa, server);
+        defer self.gpa.free(safe_server);
+        break :blk if (owned_fingerprint) |key|
+            try copy_text.format(self.gpa, translations._("Add repository {s}?\nServer: {s}\nSigning key: {s}\nConfirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring."), &.{
+                .{ .str = safe_name },
+                .{ .str = safe_server },
+                .{ .str = key },
+            })
         else
-            try std.fmt.allocPrint(self.gpa, "Add repository {f}?\nServer: {f}\nConfigure only: no signing key will be imported or trusted.", .{ safe(name), safe(server) })
-    else
-        try std.fmt.allocPrint(self.gpa, "Remove repository {f}?\n\nShelly edits the main configuration file. If this repository is defined in an included file, it may remain configured.", .{@import("diagnostics").safe(name)});
+            try copy_text.format(self.gpa, translations._("Add repository {s}?\nServer: {s}\nConfigure only: no signing key will be imported or trusted."), &.{
+                .{ .str = safe_name },
+                .{ .str = safe_server },
+            });
+    } else try copy_text.format(self.gpa, translations._("Remove repository {s}?\n\nShelly edits the main configuration file. If this repository is defined in an included file, it may remain configured."), &.{
+        .{ .str = safe_name },
+    });
     prompt.* = .{
         .name = owned_name,
         .repository_url = owned_url,
@@ -702,7 +714,7 @@ pub fn runMouseOperationAction(self: *Model, ctx: *vxfw.EventContext, action: co
                 const job = self.operation_state.install_job orelse return;
                 if (!job.snapshot(runtime.io).authenticating) return;
                 job.sendAuthentication(runtime.io, "\x03") catch {
-                    try self.setNotice("Could not interrupt sudo authentication.");
+                    try self.setNotice(translations._("Could not interrupt sudo authentication."));
                 };
                 return ctx.consumeAndRedraw();
             }
@@ -744,7 +756,7 @@ pub fn handleSudoKey(self: *Model, prompt: *SudoPrompt, ctx: *vxfw.EventContext,
     if (prompt.state == .running) if (self.operation_state.install_job) |job| {
         if (job.snapshot(runtime.io).authenticating) {
             sendAuthenticationKey(job, key) catch {
-                try self.setNotice("Could not send authentication input safely. No credentials were logged.");
+                try self.setNotice(translations._("Could not send authentication input safely. No credentials were logged."));
             };
             return ctx.consumeAndRedraw();
         }
@@ -815,7 +827,9 @@ pub fn pollInstall(self: *Model) !bool {
                 var owned = message;
                 owned.deinit();
                 job.closeInput(runtime.io);
-                const detail = try std.fmt.allocPrint(self.gpa, "Could not display operation review: {s}", .{@errorName(err)});
+                const detail = try copy_text.format(self.gpa, translations._("Could not display operation review: {s}"), &.{
+                    .{ .str = @errorName(err) },
+                });
                 defer self.gpa.free(detail);
                 try self.setNotice(detail);
             };

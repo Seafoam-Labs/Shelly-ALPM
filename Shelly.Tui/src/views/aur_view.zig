@@ -113,7 +113,7 @@ pub const View = struct {
         if (self.catalog_page > 0 and self.aur_failed) return .{ .text = translations._("Could not load AUR packages. Refresh to retry."), .red = true };
         if (self.searching) {
             return .{
-                .text = try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query}),
+                .text = try copy.format(arena, translations._("Searching AUR for '{s}'…"), &.{.{ .str = self.aur_query }}),
                 .red = false,
             };
         }
@@ -136,7 +136,7 @@ pub const View = struct {
         if (self.catalog_page > 0 and self.searching) return translations._("Loading AUR packages…");
         if (self.catalog_page > 0 and self.aur_failed) return translations._("Could not load AUR packages. Refresh to retry.");
         if (self.searching) {
-            return try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query});
+            return try copy.format(arena, translations._("Searching AUR for '{s}'…"), &.{.{ .str = self.aur_query }});
         }
         if (self.aur_failed) return translations._("Could not search the configured AUR service.");
         if (self.installed_only) return copy.countPlural(arena, "{d} installed AUR package", "{d} installed AUR packages", self.result_count, &.{});
@@ -219,21 +219,21 @@ pub fn detailsText(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]c
     try lines.append(arena, pkg.Description orelse translations._("No description."));
     try lines.append(arena, "");
 
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Installed:       {s}", .{if (pkg.Installed) translations._("yes") else translations._("no")}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Version:         {s}", .{pkg.Version}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Package base:    {s}", .{pkg.PackageBase}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Votes:           {d}", .{pkg.NumVotes}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Popularity:      {d:.2}", .{pkg.Popularity}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Maintainer:      {s}", .{pkg.Maintainer orelse "—"}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Out of date:     {s}", .{if (pkg.OutOfDate != null) translations._("yes") else translations._("no")}));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed"), if (pkg.Installed) translations._("Yes") else translations._("No") }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Version"), pkg.Version }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Package base"), pkg.PackageBase }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {d}", .{ translations._("Votes"), pkg.NumVotes }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {d:.2}", .{ translations._("Popularity"), pkg.Popularity }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Maintainer"), pkg.Maintainer orelse "—" }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Out of date"), if (pkg.OutOfDate != null) translations._("Yes") else translations._("No") }));
     if (pkg.Url) |url| {
-        try lines.append(arena, try std.fmt.allocPrint(arena, "URL:             {s}", .{url}));
+        try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("URL"), url }));
     }
-    if (pkg.License) |licenses| try appendDetailList(arena, &lines, translations._("Licenses:     "), licenses);
-    if (pkg.Depends) |depends| try appendDetailList(arena, &lines, translations._("Depends:       "), depends);
-    if (pkg.MakeDepends) |make_depends| try appendDetailList(arena, &lines, translations._("Make deps:     "), make_depends);
-    try lines.append(arena, try std.fmt.allocPrint(arena, "First submitted: {s}", .{try formatEpoch(arena, pkg.FirstSubmitted)}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Last modified:   {s}", .{try formatEpoch(arena, pkg.LastModified)}));
+    if (pkg.License) |licenses| try appendDetailList(arena, &lines, translations._("Licenses: "), licenses);
+    if (pkg.Depends) |depends| try appendDetailList(arena, &lines, try std.fmt.allocPrint(arena, "{s}: ", .{translations._("Dependencies")}), depends);
+    if (pkg.MakeDepends) |make_depends| try appendDetailList(arena, &lines, try std.fmt.allocPrint(arena, "{s}: ", .{translations._("Make deps")}), make_depends);
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Submitted"), try formatEpoch(arena, pkg.FirstSubmitted) }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Modified"), try formatEpoch(arena, pkg.LastModified) }));
 
     return try std.mem.join(arena, "\n", lines.items);
 }

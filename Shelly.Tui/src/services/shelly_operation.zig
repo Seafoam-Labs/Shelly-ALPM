@@ -394,7 +394,7 @@ pub const Operation = struct {
             .yes_no, .transaction, .pkgbuild => |accepted| {
                 if (!accepted) self.user_declined = true;
                 if (self.request.action == .purify) {
-                    self.progress.update(if (accepted) "Applying cleanup…" else "Cancelling cleanup…", null);
+                    self.progress.update(if (accepted) translations._("Applying cleanup…") else translations._("Cancelling cleanup…"), null);
                 }
             },
             else => {},
@@ -445,7 +445,7 @@ pub const Operation = struct {
                 self.progress.update(text_value, progress.percent);
             },
             inline .flatpak_progress, .appimage_progress => |progress| {
-                self.progress.update(progress.status orelse "Installing…", progress.percentage);
+                self.progress.update(progress.status orelse translations._("Installing…"), progress.percentage);
             },
             .unknown => {},
         }
@@ -597,23 +597,23 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
     var result: OperationResult = .{};
     if (request.action == .remove and !std.mem.eql(u8, request.backend, "standard") and !std.mem.eql(u8, request.backend, "aur") and !isFlatpak(request) and !std.mem.eql(u8, request.backend, "appimage")) {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "Removal currently supports system, AUR, Flatpak and AppImage packages only.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Removal currently supports system, AUR, Flatpak and AppImage packages only.")) catch "";
         return result;
     }
     if (operation == null) {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "Operations require an operation handle.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Operations require an operation handle.")) catch "";
         return result;
     }
     const active = operation.?;
     if (active.cancel_requested.load(.acquire)) {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "The operation was cancelled before startup.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("The operation was cancelled before startup.")) catch "";
         return result;
     }
     var auth_environment = request.environ_map.clone(alloc) catch {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "Could not prepare the authorization environment.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Could not prepare the authorization environment.")) catch "";
         return result;
     };
     defer auth_environment.deinit();
@@ -622,7 +622,7 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
     _ = auth_environment.swapRemove("SHELLY_TUI_ASKPASS_SOCKET");
     const argv = operationArgv(alloc, request) catch {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "Could not prepare the requested package operation.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Could not prepare the requested package operation.")) catch "";
         return result;
     };
     defer alloc.free(argv);
@@ -634,7 +634,7 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
     const use_auth_terminal = elevated(request) or request.action == .repair_database;
     if (use_auth_terminal) session.acquire() catch {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "Another operation is using the authorization session.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Another operation is using the authorization session.")) catch "";
         return result;
     };
     defer if (use_auth_terminal) session.release();
@@ -645,21 +645,21 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
         if (request.launcher_bin == null) {
             owned_launcher = std.process.executablePathAlloc(io, alloc) catch {
                 result.failed = true;
-                result.error_detail = alloc.dupe(u8, "Could not locate the authorization launcher.") catch "";
+                result.error_detail = alloc.dupe(u8, translations._("Could not locate the authorization launcher.")) catch "";
                 return result;
             };
         }
         const executable = request.launcher_bin orelse owned_launcher.?;
         session.ensure(io, executable, &auth_environment, &active.cancel_requested) catch {
             result.failed = true;
-            result.error_detail = alloc.dupe(u8, "Could not start the isolated authorization session.") catch "";
+            result.error_detail = alloc.dupe(u8, translations._("Could not start the isolated authorization session.")) catch "";
             return result;
         };
         terminal = session.terminal;
     }
     if (active.cancel_requested.load(.acquire)) {
         result.failed = true;
-        result.error_detail = alloc.dupe(u8, "The operation was cancelled before startup.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("The operation was cancelled before startup.")) catch "";
         return result;
     }
     var child = (if (use_auth_terminal) session.spawn(io, alloc, argv, &auth_environment, &active.cancel_requested) else sudo_session.Process.spawn(io, .{
@@ -670,7 +670,7 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
         .stderr = .pipe,
         .pgid = 0,
     })) catch {
-        result.error_detail = alloc.dupe(u8, "Could not start the requested package operation.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Could not start the requested package operation.")) catch "";
         result.failed = true;
         return result;
     };
@@ -745,7 +745,7 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
 
     if (operation) |op| op.closeInput(io);
     const term = child.wait(io) catch {
-        result.error_detail = alloc.dupe(u8, "Could not collect the operation result for the requested package. Its final status could not be confirmed.") catch "";
+        result.error_detail = alloc.dupe(u8, translations._("Could not collect the operation result for the requested package. Its final status could not be confirmed.")) catch "";
         result.failed = true;
         return result;
     };
@@ -764,19 +764,19 @@ fn runInstall(io: std.Io, alloc: std.mem.Allocator, request: OperationRequest, o
     const missing_completion = (request.action == .upgrade or request.action == .sync or request.action.isRepositoryMutation() or interactive(request)) and (!stream.transaction_done or stream.transaction_depth != 0);
     if (term != .exited or term.exited != 0 or read_failed or stream.failed or stream.transaction_cancelled or missing_completion or result.declined) {
         const detail = if (stream.transaction_cancelled)
-            "The operation was cancelled. Refresh package state before retrying."
+            translations._("The operation was cancelled. Refresh package state before retrying.")
         else if (stream.error_len > 0)
             stream.error_text[0..stream.error_len]
         else if (read_failed)
-            "Could not read operation output; the final status could not be confirmed."
+            translations._("Could not read operation output; the final status could not be confirmed.")
         else if (stream.failed)
-            "Operation output contained an invalid, incomplete, or unsupported message. Check package state before retrying."
+            translations._("Operation output contained an invalid, incomplete, or unsupported message. Check package state before retrying.")
         else if (missing_completion and term == .exited and term.exited == 0)
-            "The command exited without confirming completion. Check package state before retrying."
+            translations._("The command exited without confirming completion. Check package state before retrying.")
         else if (stderr_len > 0)
             std.mem.trim(u8, stderr_tail[0..stderr_len], " \t\r\n")
         else
-            "The requested package operation failed. Shelly returned no error details.";
+            translations._("The requested package operation failed. Shelly returned no error details.");
         result.error_detail = diagnostics.sanitizeAlloc(alloc, detail) catch "";
         result.failed = true;
     }

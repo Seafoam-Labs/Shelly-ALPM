@@ -5,6 +5,7 @@ const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -35,22 +36,24 @@ pub const View = struct {
             const targets = if (self.review.len > 0)
                 std.mem.trim(u8, self.review, "\r\n")
             else
-                try std.fmt.allocPrint(arena, "Remove: {f}", .{diagnostics.safe(self.name)});
-            return std.fmt.allocPrint(arena, "[{s}] Remove unused dependencies{s}\n{s}", .{
-                if (self.remove_unused_dependencies) "x" else " ",
-                if (self.remove_unused_dependencies) translations._(" (skips .pacsave backups)") else "",
-                targets,
+                try copy.format(arena, translations._("Remove: {s}"), &.{.{ .str = try diagnostics.sanitizeAlloc(arena, self.name) }});
+            return copy.format(arena, translations._("[{s}] Remove unused dependencies{s}\n{s}"), &.{
+                .{ .str = if (self.remove_unused_dependencies) "x" else " " },
+                .{ .str = if (self.remove_unused_dependencies) translations._(" (skips .pacsave backups)") else "" },
+                .{ .str = targets },
             });
         }
-        if (self.action.isRepositoryMutation()) return std.fmt.allocPrint(arena, "[{s}] Skip database refresh\n{s}", .{
-            if (self.skip_repository_sync) "x" else " ",
-            std.mem.trim(u8, self.review, "\r\n"),
+        if (self.action.isRepositoryMutation()) return copy.format(arena, translations._("[{s}] Skip database refresh\n{s}"), &.{
+            .{ .str = if (self.skip_repository_sync) "x" else " " },
+            .{ .str = std.mem.trim(u8, self.review, "\r\n") },
         });
         if (self.review.len > 0) return std.mem.trim(u8, self.review, "\r\n");
         const target = if (self.target) |value|
-            try std.fmt.allocPrint(arena, "\nScope: {s}\nRemote: {f}\nBranch: {f}\nArchitecture: {f}", .{
-                @tagName(value.scope),                                                                          diagnostics.safe(value.remote),
-                diagnostics.safe(if (value.branch.len > 0) value.branch else translations._("remote default")), diagnostics.safe(if (value.arch.len > 0) value.arch else translations._("remote default")),
+            try copy.format(arena, translations._("\nScope: {s}\nRemote: {s}\nBranch: {s}\nArchitecture: {s}"), &.{
+                .{ .str = @tagName(value.scope) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, value.remote) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.branch.len > 0) value.branch else translations._("remote default")) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.arch.len > 0) value.arch else translations._("remote default")) },
             })
         else
             "";
@@ -82,18 +85,26 @@ pub const View = struct {
         const outcome = switch (self.state) {
             .entering => unreachable,
             .running => "",
-            .succeeded => try std.fmt.allocPrint(arena, "{s} {f} successfully.{s}", .{ self.action.completed(), diagnostics.safe(self.name), if (self.refresh_pending) translations._("\nRefreshing package state…") else "" }),
-            .declined => try std.fmt.allocPrint(arena, "Declined {s} for {f}.\n{s}", .{ @tagName(self.action), diagnostics.safe(self.name), if (self.action == .purify) translations._("Cleanup was cancelled.") else translations._("Some dependency changes may already have completed.") }),
-            .failed => try std.fmt.allocPrint(arena, "Could not {s} {f}.\n\n{f}{s}", .{
-                switch (self.action) {
+            .succeeded => try copy.format(arena, translations._("{s} {s} successfully.{s}"), &.{
+                .{ .str = self.action.completed() },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                .{ .str = if (self.refresh_pending) translations._("\nRefreshing package state…") else "" },
+            }),
+            .declined => try copy.format(arena, translations._("Declined {s} for {s}.\n{s}"), &.{
+                .{ .str = @tagName(self.action) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                .{ .str = if (self.action == .purify) translations._("Cleanup was cancelled.") else translations._("Some dependency changes may already have completed.") },
+            }),
+            .failed => try copy.format(arena, translations._("Could not {s} {s}.\n\n{s}{s}"), &.{
+                .{ .str = switch (self.action) {
                     .repair_permissions, .repair_database => translations._("repair"),
                     .repository_add => translations._("add repository"),
                     .repository_remove => translations._("remove repository"),
                     else => @tagName(self.action),
-                },
-                diagnostics.safe(self.name),
-                diagnostics.safe(if (self.detail.len > 0) self.detail else translations._("Shelly returned no error details.")),
-                if (self.combined) translations._("\nSome sources may already have completed. Package state will be refreshed.") else "",
+                } },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (self.detail.len > 0) self.detail else translations._("Shelly returned no error details.")) },
+                .{ .str = if (self.combined) translations._("\nSome sources may already have completed. Package state will be refreshed.") else "" },
             }),
         };
         const progress = if (if (self.state == .running) self.progress.percent else null) |reported| blk: {

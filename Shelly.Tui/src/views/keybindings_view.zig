@@ -13,15 +13,15 @@ pub const row_count = keybindings.editable.len;
 
 const Section = struct { name: [:0]const u8, ids: []const commands.Id };
 const sections = [_]Section{
-    .{ .name = "General", .ids = &.{ .quit, .help, .next_tab, .previous_tab, .refresh, .narrow_view, .widen_view } },
-    .{ .name = "Packages", .ids = &.{ .install, .remove, .refresh_list, .sync_packages, .sort_package_name, .sort_package_repository, .filter, .clear_selection } },
-    .{ .name = "Updates", .ids = &.{ .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage } },
-    .{ .name = "AUR catalog", .ids = &.{ .previous_catalog_page, .next_catalog_page } },
-    .{ .name = "Flatpak details", .ids = &.{ .categories, .previous_screenshot, .next_screenshot } },
-    .{ .name = "PKGBUILD", .ids = &.{ .preview, .toggle_wrap } },
-    .{ .name = "AppImages", .ids = &.{.configure_updates} },
-    .{ .name = "Utilities", .ids = &.{.pacfile_compare} },
-    .{ .name = "File picker", .ids = &.{.toggle_hidden} },
+    .{ .name = translations.N_("General"), .ids = &.{ .quit, .help, .next_tab, .previous_tab, .refresh, .narrow_view, .widen_view } },
+    .{ .name = translations.N_("Packages"), .ids = &.{ .install, .remove, .refresh_list, .sync_packages, .sort_package_name, .sort_package_repository, .filter, .clear_selection } },
+    .{ .name = translations.N_("Updates"), .ids = &.{ .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage } },
+    .{ .name = translations.N_("AUR catalog"), .ids = &.{ .previous_catalog_page, .next_catalog_page } },
+    .{ .name = translations.N_("Flatpak details"), .ids = &.{ .categories, .previous_screenshot, .next_screenshot } },
+    .{ .name = translations.N_("PKGBUILD"), .ids = &.{ .preview, .toggle_wrap } },
+    .{ .name = translations.N_("AppImages"), .ids = &.{.configure_updates} },
+    .{ .name = translations.N_("Utilities"), .ids = &.{.pacfile_compare} },
+    .{ .name = translations.N_("File picker"), .ids = &.{.toggle_hidden} },
 };
 
 fn commandIndex(id: commands.Id) usize {

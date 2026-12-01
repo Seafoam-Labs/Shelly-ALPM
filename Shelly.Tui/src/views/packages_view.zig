@@ -294,7 +294,7 @@ pub fn drawSelectedRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!v
 fn installedFromText(arena: Allocator, pkg: *const Package) Allocator.Error![]const u8 {
     const origin = pkg.InstalledFrom orelse return translations._("Unknown");
     if (!pkg.InstalledFromInferred) return origin;
-    return std.fmt.allocPrint(arena, "{s} (inferred)", .{origin});
+    return copy.format(arena, translations._("{s} (inferred)"), &.{.{ .str = origin }});
 }
 
 pub fn detailsText(arena: Allocator, pkg: *const Package) Allocator.Error![]const u8 {
@@ -378,7 +378,7 @@ fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(De
         .{ .label = translations._("Download size"), .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
         .{ .label = translations._("Disk usage"), .value = try formatSize(arena, pkg.InstalledSize) },
     });
-    if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = "Build date", .value = pkg.BuildDate });
+    if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = translations._("Build date"), .value = pkg.BuildDate });
     try listField(arena, fields, translations._("Dependencies"), pkg.Depends);
     try listField(arena, fields, translations._("Optional"), pkg.OptDepends);
     try listField(arena, fields, translations._("Provides"), pkg.Provides);
