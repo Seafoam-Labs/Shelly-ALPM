@@ -1,4 +1,5 @@
 const styles = @import("components/styles.zig");
+const action_row = @import("components/action_row.zig");
 const std = @import("std");
 const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
@@ -288,8 +289,10 @@ pub const Panel = struct {
         const children = try ctx.arena.alloc(vxfw.SubSurface, if (actions) (if (entering) 3 else 2) else 1);
         children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = output };
         if (actions and entering) {
-            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, translations._("[Confirm]"), .confirm) };
-            children[2] = .{ .origin = .{ .row = review_height, .col = 10 }, .surface = try drawActionButton(ctx, view.owner.?, translations._("[Cancel]"), .cancel) };
+            const confirm = translations._("[Confirm]");
+            const cancel = translations._("[Cancel]");
+            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, confirm, .confirm) };
+            children[2] = .{ .origin = .{ .row = review_height, .col = action_row.column(ctx, .{ confirm, cancel }, 1, 1) }, .surface = try drawActionButton(ctx, view.owner.?, cancel, .cancel) };
         } else if (actions) {
             children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, if (cancel_auth) translations._("[Cancel]") else translations._("[Close]"), if (cancel_auth) .cancel else .close) };
         }
@@ -322,7 +325,7 @@ const ActionButton = struct {
 pub fn drawActionButton(ctx: vxfw.DrawContext, owner: *@import("../model.zig").Model, label: []const u8, action: commands.Mouse.OperationAction) Allocator.Error!vxfw.Surface {
     const button = try ctx.arena.create(ActionButton);
     button.* = .{ .owner = owner, .label = label, .action = action };
-    return ActionButton.draw(button, ctx.withConstraints(.{}, .{ .width = @min(ctx.max.size().width, @as(u16, @intCast(label.len))), .height = 1 }));
+    return ActionButton.draw(button, ctx.withConstraints(.{}, .{ .width = @min(ctx.max.size().width, action_row.labelWidth(ctx, label)), .height = 1 }));
 }
 
 test "direct sudo authentication has no password field and sanitizes terminal output" {

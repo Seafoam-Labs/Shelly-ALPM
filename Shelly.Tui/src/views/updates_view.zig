@@ -1,4 +1,5 @@
 const styles = @import("components/styles.zig");
+const action_row = @import("components/action_row.zig");
 const std = @import("std");
 const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
@@ -172,7 +173,7 @@ pub const View = struct {
                 .surface = try label.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = content_height - top })),
             });
         }
-        if (!empty and row_width >= table_min_width and top < content_height) {
+        if (!empty and row_width >= minimumWidth(ctx) and top < content_height) {
             const heading = try drawColumns(ctx.withConstraints(.{}, .{ .width = row_width, .height = 1 }), .{ .source = translations._("Source"), .name = translations._("Package"), .current = translations._("Upgrade"), .available = "" }, true);
             try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(top), .col = @intCast(table_col) }, .surface = heading });
             top += if (content_height >= 10) @as(u16, 2) else 1;
@@ -214,31 +215,31 @@ pub const View = struct {
 
     fn appendActions(self: *const View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!u16 {
         const size = ctx.max.size();
-        var action_row: u16 = 0;
+        var button_row: u16 = 0;
         if (self.owner) |owner| {
             if (owner.settings_state.settings.expanded_mouse_support and !self.loading and owner.overlay == null and owner.operation_state.install_job == null) {
                 var col: u16 = 0;
                 for ([_]commands.Updates{ .refresh, .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage }) |action| {
                     if (!self.allows(action)) continue;
                     const button = &owner.updates_state.buttons[@backingInt(action)];
-                    const width: u16 = @intCast(button.label.len);
+                    const width = action_row.labelWidth(ctx, button.label);
                     if (width > size.width) continue;
                     if (width > size.width -| col) {
-                        if (action_row + 1 >= size.height -| 1) break;
-                        action_row += 1;
+                        if (button_row + 1 >= size.height -| 1) break;
+                        button_row += 1;
                         col = 0;
                     }
-                    if (action_row >= size.height -| 1) break;
+                    if (button_row >= size.height -| 1) break;
                     try children.append(ctx.arena, .{
-                        .origin = .{ .row = action_row, .col = col },
+                        .origin = .{ .row = button_row, .col = col },
                         .surface = try UpdateButton.draw(button, ctx.withConstraints(.{}, .{ .width = width, .height = 1 })),
                     });
                     col += width + 1;
                 }
-                if (col > 0) action_row += 1;
+                if (col > 0) button_row += 1;
             }
         }
-        return action_row;
+        return button_row;
     }
 
     pub fn sourceSummary(self: View, arena: Allocator) Allocator.Error![]const u8 {
@@ -279,7 +280,23 @@ fn groupStart(comptime drawItem: anytype) type {
     };
 }
 
-const table_min_width = 56;
+const source_min_width: u16 = 14;
+const name_min_width: u16 = 28;
+const upgrade_min_width: u16 = 12;
+
+const Columns = struct { source: u16, name: u16, upgrade: u16 };
+
+fn columns(ctx: vxfw.DrawContext, width: u16) Columns {
+    const source = @max(source_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Source")))));
+    const name = @max(name_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Package")))));
+    return .{ .source = source, .name = name, .upgrade = width -| source -| name -| 2 };
+}
+
+fn minimumWidth(ctx: vxfw.DrawContext) u16 {
+    const base = columns(ctx, 0);
+    const upgrade = @max(upgrade_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Upgrade")))));
+    return base.source + base.name + 2 + upgrade;
+}
 
 fn tableWidth(ctx: vxfw.DrawContext, data: *const sync.CheckUpdates) Allocator.Error!u16 {
     var upgrade_width: usize = 0;
@@ -287,8 +304,9 @@ fn tableWidth(ctx: vxfw.DrawContext, data: *const sync.CheckUpdates) Allocator.E
     for (data.Aur) |pkg| try measureUpgrade(ctx, &upgrade_width, version(pkg.Version), version(pkg.NewVersion));
     for (data.Flatpak) |pkg| try measureUpgrade(ctx, &upgrade_width, version(pkg.Version), flatpakVersion(&pkg));
     for (data.AppImage) |pkg| try measureUpgrade(ctx, &upgrade_width, "—", version(pkg.Version));
-    const natural_width = 44 + @min(upgrade_width, 68);
-    return @intCast(@min(ctx.max.width.?, @max(table_min_width, natural_width)));
+    const base = columns(ctx, 0);
+    const natural_width = @as(usize, base.source) + @as(usize, base.name) + 2 + @min(upgrade_width, 68);
+    return @intCast(@min(@as(usize, ctx.max.width.?), @max(@as(usize, minimumWidth(ctx)), natural_width)));
 }
 
 fn measureUpgrade(ctx: vxfw.DrawContext, widest: *usize, current: []const u8, available: []const u8) Allocator.Error!void {
@@ -320,10 +338,8 @@ const ColumnRow = struct {
 /// Both the headings and rows use terminal-cell constraints, rather than byte padding.
 fn drawColumns(ctx: vxfw.DrawContext, entry: Entry, heading: bool) Allocator.Error!vxfw.Surface {
     const width = ctx.max.width.?;
-    const source_width = 14;
-    const name_width = 28;
-    const upgrade_width = width - source_width - name_width - 2;
-    const widths = [_]u16{ source_width, name_width, upgrade_width };
+    const layout = columns(ctx, width);
+    const widths = [_]u16{ layout.source, layout.name, layout.upgrade };
     const upgrade = if (heading) entry.current else try std.fmt.allocPrint(ctx.arena, "{s} ---> {s}", .{ entry.current, entry.available });
     const values = [_][]const u8{ entry.source, entry.name, upgrade };
     const row_data = try ctx.arena.create(ColumnRow);
@@ -351,7 +367,7 @@ fn drawEntry(parent_ctx: vxfw.DrawContext, entry: Entry) Allocator.Error!vxfw.Su
     // ScrollView permits unbounded children. Keep this document at its viewport width.
     const width = parent_ctx.max.width orelse parent_ctx.min.width;
     const ctx = parent_ctx.withConstraints(.{}, .{ .width = width, .height = parent_ctx.max.height });
-    if (ctx.max.width.? >= table_min_width) return drawColumns(ctx, entry, false);
+    if (ctx.max.width.? >= minimumWidth(ctx)) return drawColumns(ctx, entry, false);
     const spans = [_]vxfw.RichText.TextSpan{
         .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(entry.name)}), .style = .{ .bold = true } },
         .{ .text = try std.fmt.allocPrint(ctx.arena, "  [{f}]\n", .{diagnostics.safe(entry.source)}), .style = styles.secondary },

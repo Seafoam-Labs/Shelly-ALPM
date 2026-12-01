@@ -114,10 +114,13 @@ pub const View = struct {
         const right_w = if (split) max.width - left_w else max.width;
         const list_width = left_w -| @as(u16, if (split) 1 else 0);
         const search_height: u16 = if (max.width >= 2 and max.height >= 8) 3 else 1;
-        const selector_width: u16 = @min(list_width, 21);
+        const selector_label = if (self.category_button != null) try std.fmt.allocPrint(arena, "{f} ▾", .{diagnostics.safe(if (self.category.len == 0) translations._("All categories") else self.category)}) else "";
+        const selector_label_width: u16 = if (self.category_button != null) @intCast(ctx.stringWidth(selector_label)) else 0;
+        const selector_width: u16 = if (self.category_button != null) @min(list_width, @max(21, selector_label_width + 2)) else 0;
+        const selector_border = search_height == 3 and selector_width >= selector_label_width + 2;
         const has_selector = self.category_button != null;
-        const side_by_side = !has_selector or list_width >= 33;
-        const search_width = if (has_selector and side_by_side) list_width - selector_width - 1 else list_width;
+        const side_by_side = !has_selector or list_width >= selector_width + 12;
+        const search_width = if (has_selector and side_by_side) list_width -| selector_width -| 1 else list_width;
         const search_row: u16 = if (side_by_side) 1 else 1 + search_height;
         const list_row = 1 + search_height + @as(u16, if (side_by_side) 0 else search_height);
         const list_height = max.height -| (list_row + 1);
@@ -135,10 +138,10 @@ pub const View = struct {
             });
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .flatpak, .search);
             if (self.category_button) |button| {
-                button.label = try std.fmt.allocPrint(arena, "{f} ▾", .{diagnostics.safe(if (self.category.len == 0) translations._("All categories") else self.category)});
+                button.label = selector_label;
                 var border: Border = .{ .child = categoryButtonWidget(button) };
                 const selector_ctx = ctx.withConstraints(.{ .width = selector_width, .height = search_height }, .{ .width = selector_width, .height = search_height });
-                try children.append(arena, .{ .origin = .{ .row = 1, .col = if (side_by_side) @intCast(search_width + 1) else 0 }, .surface = if (search_height == 3) try border.draw(selector_ctx) else try categoryButtonWidget(button).draw(selector_ctx) });
+                try children.append(arena, .{ .origin = .{ .row = 1, .col = if (side_by_side) @intCast(search_width + 1) else 0 }, .surface = if (selector_border) try border.draw(selector_ctx) else try categoryButtonWidget(button).draw(selector_ctx) });
             }
             const message = self.contentMessage();
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };

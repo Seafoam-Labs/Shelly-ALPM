@@ -65,13 +65,13 @@ pub const Panel = struct {
                 try lines.appendSlice(arena, &.{
                     translations._("Adding a repository"),
                     "",
-                    translations._("Use a mirror for your distro and architecture. Follow the repository's guide\nfor the full fingerprint and any required keyring package. Leave the\nfingerprint blank to keep existing trust."),
+                    translations._("Use a mirror for your distro and architecture. Follow the repository's guide for the full fingerprint and any required keyring package. Leave the fingerprint blank to keep existing trust."),
                     "",
                     translations._("After adding"),
                     "",
-                    translations._("Installs and updates still use your signature policy. If refresh fails,\nthe entry may be saved. Fix the error and refresh again."),
+                    translations._("Installs and updates still use your signature policy. If refresh fails, the entry may be saved. Fix the error and refresh again."),
                     "",
-                    translations._("Shelly edits its active config: /etc/shelly.conf by default on Devario\nor /etc/pacman.conf with the pacman profile."),
+                    translations._("Shelly edits its active config: /etc/shelly.conf by default on Devario or /etc/pacman.conf with the pacman profile."),
                     "",
                 });
             },

@@ -427,7 +427,8 @@ const SourceEditor = struct {
                 try styles.hoverLabel(ctx.arena, &surface);
             try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = surface });
             if (index == 2 and draft.update_type != .None and size.width > 0) {
-                const col: u16 = if (size.width > 8) 8 else 0;
+                const source_col: u16 = @intCast(ctx.stringWidth(translations._("Source:")) + 1);
+                const col: u16 = if (size.width > source_col) source_col else 0;
                 try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = @intCast(col) }, .surface = try draft.field.draw(ctx.withConstraints(.{}, .{ .width = size.width - col, .height = 1 })) });
             }
         }

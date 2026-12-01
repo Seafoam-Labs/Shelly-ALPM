@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 10:44-0300\n"
+"POT-Creation-Date: 2026-12-01 11:11-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -991,6 +991,12 @@ msgid_plural "{d} selected packages"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "[Install]"
+msgstr ""
+
+msgid "[Remove]"
+msgstr ""
+
 msgid "Checking Flatpak backend…"
 msgstr ""
 
@@ -1158,9 +1164,8 @@ msgid "Adding a repository"
 msgstr ""
 
 msgid ""
-"Use a mirror for your distro and architecture. Follow the repository's "
-"guide\n"
-"for the full fingerprint and any required keyring package. Leave the\n"
+"Use a mirror for your distro and architecture. Follow the repository's guide "
+"for the full fingerprint and any required keyring package. Leave the "
 "fingerprint blank to keep existing trust."
 msgstr ""
 
@@ -1168,13 +1173,13 @@ msgid "After adding"
 msgstr ""
 
 msgid ""
-"Installs and updates still use your signature policy. If refresh fails,\n"
-"the entry may be saved. Fix the error and refresh again."
+"Installs and updates still use your signature policy. If refresh fails, the "
+"entry may be saved. Fix the error and refresh again."
 msgstr ""
 
 msgid ""
-"Shelly edits its active config: /etc/shelly.conf by default on Devario\n"
-"or /etc/pacman.conf with the pacman profile."
+"Shelly edits its active config: /etc/shelly.conf by default on Devario or /"
+"etc/pacman.conf with the pacman profile."
 msgstr ""
 
 msgid "Vim navigation"
@@ -1843,9 +1848,6 @@ msgid "Manage repositories. Some require separate keyring setup; see Help."
 msgstr ""
 
 msgid "[Add]"
-msgstr ""
-
-msgid "[Remove]"
 msgstr ""
 
 msgid "Repository name"

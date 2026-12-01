@@ -5,6 +5,7 @@ const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
 const keybindings = @import("../services/keybindings.zig");
 const translations = @import("../services/translations.zig");
+const action_row = @import("components/action_row.zig");
 const styles = @import("components/styles.zig");
 const Allocator = std.mem.Allocator;
 
@@ -95,10 +96,19 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
     const gap: u16 = 1;
     // Stack rows when columns would leave fewer than 12 cells for names.
     const stacked = width < key_width + gap + 12;
-    const footer: u16 = if (view.mouse_capture and size.height >= 2)
-        (if (view.can_save and width < 15 and size.height >= 3) 2 else 1)
+    var longest_name: u16 = 0;
+    for (keybindings.editable) |id| longest_name = @max(longest_name, action_row.labelWidth(ctx, title(id)));
+    const save_label = translations._("[Save]");
+    const cancel_label = translations._("[Cancel]");
+    const save_width = action_row.labelWidth(ctx, save_label);
+    const cancel_width = action_row.labelWidth(ctx, cancel_label);
+    const footer_actions_width = save_width + 1 + cancel_width;
+    const footer: u16 = if (!view.mouse_capture or size.height < 2)
+        0
+    else if (view.can_save and size.height >= 3 and width < footer_actions_width)
+        2
     else
-        0;
+        1;
     const status: u16 = if (size.height - footer >= 2 and (view.failure != null or view.busy)) 1 else 0;
     const available = size.height - status - footer;
     const row_height: usize = if (stacked and available >= 2) 2 else 1;
@@ -135,7 +145,7 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
         if (stacked) {
             try line(line_ctx, &children, row, col, if (item.continuation or row_height == 1) label else name, if (item.continuation or row_height == 1) binding_style else style);
         } else {
-            const name_width = @min(24, width - key_width - gap);
+            const name_width = @min(@max(24, longest_name), width - key_width - gap);
             try line(line_ctx.withConstraints(.{}, .{ .width = name_width, .height = 1 }), &children, row, col, name, style);
             try line(line_ctx.withConstraints(.{}, .{ .width = key_width, .height = 1 }), &children, row, col + name_width + gap, label, binding_style);
         }
@@ -148,11 +158,11 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
     if (footer > 0) if (view.owner) |owner| {
         const button_row = size.height - footer;
         if (status > 0) children.items[children.items.len - 1].origin.row = @intCast(available);
-        if (view.can_save and (footer == 2 or width >= 15)) {
-            try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, 6), .height = 1 }), &children, button_row, 0, translations._("[Save]"), styles.action);
+        if (view.can_save and (footer == 2 or width >= footer_actions_width)) {
+            try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, save_width), .height = 1 }), &children, button_row, 0, save_label, styles.action);
             try bindClick(ctx, &children.items[children.items.len - 1].surface, owner, .save);
         }
-        try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, 8), .height = 1 }), &children, size.height - 1, if (view.can_save and footer == 1 and width >= 15) 7 else 0, translations._("[Cancel]"), styles.action);
+        try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, cancel_width), .height = 1 }), &children, size.height - 1, if (view.can_save and footer == 1 and width >= footer_actions_width) save_width + 1 else 0, cancel_label, styles.action);
         try bindClick(ctx, &children.items[children.items.len - 1].surface, owner, .cancel);
     };
     return .{ .size = size, .widget = widget, .buffer = &.{}, .children = children.items };

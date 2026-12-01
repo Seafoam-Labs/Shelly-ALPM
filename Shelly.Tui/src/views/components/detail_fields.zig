@@ -119,6 +119,14 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
     return surface;
 }
 
+test "detail label columns use terminal cells for translated and wide labels" {
+    vxfw.DrawContext.init(.unicode);
+    const ctx: vxfw.DrawContext = .{ .arena = undefined, .min = .{}, .max = .{ .width = 80 }, .cell_size = .{ .width = 10, .height = 20 } };
+    try std.testing.expectEqual(@as(u16, 12), labelColumn(ctx, &.{.{ .label = "Name", .value = "" }}));
+    try std.testing.expectEqual(@as(u16, 14), labelColumn(ctx, &.{.{ .label = "更新更新更新更", .value = "" }}));
+    try std.testing.expectEqual(@as(u16, 16), valueColumn(ctx, &.{.{ .label = "更新更新更新更", .value = "" }}));
+}
+
 test "oversized details stay within the vaxis surface cell limit" {
     vxfw.DrawContext.init(.unicode);
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);

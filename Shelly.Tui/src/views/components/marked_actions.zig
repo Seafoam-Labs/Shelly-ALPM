@@ -4,6 +4,8 @@ const vxfw = @import("vaxis").vxfw;
 const commands = @import("../../commands.zig");
 const app = @import("../../model.zig");
 const copy = @import("../../i18n/copy.zig");
+const translations = @import("../../services/translations.zig");
+const action_row = @import("action_row.zig");
 const Allocator = std.mem.Allocator;
 
 pub fn append(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16, owner: ?*app.Model, count: usize, removable: bool) Allocator.Error!u16 {
@@ -29,8 +31,15 @@ const Header = struct {
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         const caption = try copy.countPlural(ctx.arena, "{d} selected package", "{d} selected packages", self.count, &.{});
         var label: vxfw.Text = .{ .text = caption, .softwrap = false };
-        const actions_width: u16 = if (self.removable) 18 else 9;
-        const separate = size.width < caption.len + 1 + actions_width;
+        const install_label = translations._("[Install]");
+        const remove_label = translations._("[Remove]");
+        var actions_width: u16 = 0;
+        for ([_]commands.PackageAction{ .install, .remove }) |action| {
+            if (action == .remove and !self.removable) continue;
+            if (actions_width > 0) actions_width += 1;
+            actions_width += action_row.labelWidth(ctx, if (action == .install) install_label else remove_label);
+        }
+        const separate = size.width < @as(u16, @intCast(ctx.stringWidth(caption))) + 1 + actions_width;
         var row: u16 = 0;
         var col: u16 = 0;
         if (!separate or size.height >= 3) {
@@ -41,7 +50,7 @@ const Header = struct {
             if (action == .remove and !self.removable) continue;
             const button = try ctx.arena.create(Button);
             button.* = .{ .header = self, .action = action };
-            const width: u16 = @intCast(button.label().len);
+            const width = action_row.labelWidth(ctx, button.label());
             if (@as(u32, col) + width > size.width) {
                 row += 1;
                 col = 0;
@@ -59,7 +68,7 @@ const Button = struct {
     action: commands.PackageAction,
 
     fn label(self: Button) []const u8 {
-        return if (self.action == .install) "[Install]" else "[Remove]";
+        return if (self.action == .install) translations._("[Install]") else translations._("[Remove]");
     }
 
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {

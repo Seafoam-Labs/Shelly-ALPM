@@ -46,10 +46,11 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
     }
     if (show_shortcuts and !context.quit_blocked and !context.settings_capture and !context.appimage_path) {
         const quit_key = try commands.label(ctx.arena, .quit);
+        const quit_description = translations._(" Quit");
         try shortcuts.append(ctx.arena, .{
             .key = quit_key,
-            .description = translations._(" Quit"),
-            .width = ctx.stringWidth(quit_key) + ctx.stringWidth(" Quit"),
+            .description = quit_description,
+            .width = ctx.stringWidth(quit_key) + ctx.stringWidth(quit_description),
         });
     }
     const notice = std.mem.trimEnd(u8, status orelse "", " ");

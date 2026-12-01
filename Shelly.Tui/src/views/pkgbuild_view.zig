@@ -1,3 +1,4 @@
+const action_row = @import("components/action_row.zig");
 const styles = @import("components/styles.zig");
 const std = @import("std");
 const Allocator = std.mem.Allocator;
@@ -418,8 +419,11 @@ pub const View = struct {
         const note_text = if (self.loading) "" else if (self.answer_error.len > 0) self.answer_error else self.scan_status;
         const note_height: u16 = if (note_text.len > 0) 1 else 0;
         const body_start: u16 = @intFromBool(self.back != null);
-        const actions = if (self.choice_owner) |owner| owner.settings_state.settings.expanded_mouse_support and self.review and inner_width >= 10 and inner_height >= 3 else false;
-        const stack_cleanup_actions = actions and self.cleanup_review and !self.choices and inner_width < 18;
+        const approve_label = if (self.choices) translations._("[Confirm]") else translations._("[Approve]");
+        const decline_label = if (self.cleanup_review) translations._("[Cancel]") else translations._("[Decline]");
+        const actions_width = action_row.width(ctx, .{ approve_label, decline_label }, 1);
+        const actions = if (self.choice_owner) |owner| owner.settings_state.settings.expanded_mouse_support and self.review and inner_width >= action_row.labelWidth(ctx, approve_label) and inner_height >= 3 else false;
+        const stack_cleanup_actions = actions and self.cleanup_review and !self.choices and inner_width < actions_width;
         const action_height: u16 = if (stack_cleanup_actions) 2 else @intFromBool(actions);
         const body_height = inner_height -| (body_start + note_height + action_height);
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
@@ -464,11 +468,11 @@ pub const View = struct {
             const owner = self.choice_owner.?;
             try children.append(ctx.arena, .{
                 .origin = .{ .row = inner_height - action_height, .col = 0 },
-                .surface = try buttons.drawActionButton(ctx, owner, if (self.choices) translations._("[Confirm]") else translations._("[Approve]"), .approve),
+                .surface = try buttons.drawActionButton(ctx, owner, approve_label, .approve),
             });
-            if (!self.choices and (self.cleanup_review or inner_width >= 19)) try children.append(ctx.arena, .{
-                .origin = .{ .row = inner_height - 1, .col = if (stack_cleanup_actions) 0 else 10 },
-                .surface = try buttons.drawActionButton(ctx, owner, if (self.cleanup_review) translations._("[Cancel]") else translations._("[Decline]"), .decline),
+            if (!self.choices and (self.cleanup_review or inner_width >= actions_width)) try children.append(ctx.arena, .{
+                .origin = .{ .row = inner_height - 1, .col = if (stack_cleanup_actions) 0 else action_row.column(ctx, .{ approve_label, decline_label }, 1, 1) },
+                .surface = try buttons.drawActionButton(ctx, owner, decline_label, .decline),
             });
         }
         const content: vxfw.Surface = .{

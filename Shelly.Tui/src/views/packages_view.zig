@@ -159,9 +159,16 @@ pub fn selectedColumnWidth(ctx: vxfw.DrawContext) u16 {
     return @max(3, width);
 }
 
+fn packageColumnWidth(ctx: vxfw.DrawContext) u16 {
+    return @intCast(ctx.stringWidth(translations._("Packages")));
+}
+
+fn repositoryColumnWidth(ctx: vxfw.DrawContext) u16 {
+    return @intCast(ctx.stringWidth(translations._("Repository")));
+}
+
 fn minimumTableWidth(ctx: vxfw.DrawContext) u16 {
-    const package_width: u16 = @intCast(ctx.stringWidth(translations._("Packages")));
-    return @max(30, marker_width + package_width + 1 + selectedColumnWidth(ctx));
+    return selectedColumnWidth(ctx) + marker_width + packageColumnWidth(ctx) + 1 + repositoryColumnWidth(ctx) + 1;
 }
 
 pub fn checkboxColumn(ctx: vxfw.DrawContext, width: u16) u16 {
@@ -170,7 +177,7 @@ pub fn checkboxColumn(ctx: vxfw.DrawContext, width: u16) u16 {
 
 fn repositoryColumn(ctx: vxfw.DrawContext, width: u16) u16 {
     const available = width - selectedColumnWidth(ctx);
-    return available - @max(11, available / 3);
+    return available -| @max(repositoryColumnWidth(ctx) + 1, available / 3);
 }
 
 const SortHeader = struct {
@@ -184,8 +191,9 @@ const SortHeader = struct {
         const header = try vxfw.Surface.init(ctx.arena, .{ .userdata = self, .drawFn = draw, .eventHandler = handleEvent }, ctx.max.size());
         @memset(header.buffer, .{});
         const sort = self.model.packages_state.sort;
-        const name_label = if (sort != null and sort.?.column == .name) (if (sort.?.descending) "Packages↓" else "Packages↑") else translations._("Packages");
-        const repo_label = if (sort != null and sort.?.column == .repository) (if (sort.?.descending) "Repository↓" else "Repository↑") else translations._("Repository");
+        const arrow = if (sort != null and sort.?.descending) "↓" else "↑";
+        const name_label = if (sort != null and sort.?.column == .name) try std.fmt.allocPrint(ctx.arena, "{s}{s}", .{ translations._("Packages"), arrow }) else translations._("Packages");
+        const repo_label = if (sort != null and sort.?.column == .repository) try std.fmt.allocPrint(ctx.arena, "{s}{s}", .{ translations._("Repository"), arrow }) else translations._("Repository");
         const name_start = self.gutter + marker_width;
         try drawColumn(ctx, header.buffer, name_start, self.repository - name_start, name_label, styles.emphasis);
         try drawColumn(ctx, header.buffer, self.repository, self.selected - self.repository, repo_label, styles.emphasis);
@@ -486,6 +494,17 @@ test "package rows show repository and escape terminal control bytes without cha
         try std.testing.expect(std.mem.indexOfAny(u8, text.items, "\x1b\r\x7f") == null);
         try std.testing.expectEqualStrings(name, pkg.Name);
     }
+}
+
+test "table minimum leaves room for translated headers and sort arrows" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 80, .height = 1 }, .cell_size = .{ .width = 10, .height = 20 } };
+    const width = minimumTableWidth(ctx);
+    const repository = repositoryColumn(ctx, width);
+    try std.testing.expect(repository - marker_width >= packageColumnWidth(ctx) + 1);
+    try std.testing.expect(width - selectedColumnWidth(ctx) - repository >= repositoryColumnWidth(ctx) + 1);
 }
 
 test "selected package names escape terminal control bytes" {

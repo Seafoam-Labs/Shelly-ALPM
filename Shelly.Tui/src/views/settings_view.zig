@@ -173,7 +173,7 @@ pub const View = struct {
 
     fn appendPath(self: *const View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16) Allocator.Error!void {
         const prefix = translations._("Config: ");
-        const available = ctx.max.size().width -| prefix.len;
+        const available = ctx.max.size().width -| @as(u16, @intCast(ctx.stringWidth(prefix)));
         var path: []const u8 = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(self.path)});
         if (ctx.stringWidth(path) > available) {
             if (self.home) |home| {
