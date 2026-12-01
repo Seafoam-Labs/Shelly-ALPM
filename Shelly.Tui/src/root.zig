@@ -9,6 +9,7 @@ pub const model = @import("model.zig");
 pub const runtime = @import("runtime.zig");
 pub const translations = @import("services/translations.zig");
 pub const languages = @import("services/languages.zig");
+pub const settings_service = @import("services/settings.zig");
 
 // Register new source modules here; main.zig has its own executable suite.
 test "all source modules are included" {
