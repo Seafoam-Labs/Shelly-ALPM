@@ -214,10 +214,10 @@ pub const Document = struct {
                     try prose(alloc, &lines, text, &remaining);
                 }
                 if (request.total_download_size) |size| {
-                    try prose(alloc, &lines, try copy.format(alloc, translations._("Download: {d} bytes"), &.{.{ .int = @intCast(size) }}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Download: {d} bytes"), &.{.{ .int = size }}), &remaining);
                 }
                 if (request.net_installed_size) |size| {
-                    try prose(alloc, &lines, try copy.format(alloc, translations._("Installed size change: {d} bytes"), &.{.{ .int = @intCast(size) }}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Installed size change: {d} bytes"), &.{.{ .signed = size }}), &remaining);
                 }
             },
             inline .select_one, .select_many => |request| {

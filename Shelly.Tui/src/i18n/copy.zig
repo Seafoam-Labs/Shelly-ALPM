@@ -3,6 +3,7 @@ const translations = @import("../services/translations.zig");
 
 pub const Arg = union(enum) {
     int: u64,
+    signed: i64,
     str: []const u8,
 };
 
@@ -46,7 +47,7 @@ pub fn format(
 
         const arg = args[arg_index];
         const matches = switch (arg) {
-            .int => std.mem.eql(u8, token, "d"),
+            .int, .signed => std.mem.eql(u8, token, "d"),
             .str => std.mem.eql(u8, token, "s"),
         };
         if (!matches) {
@@ -57,6 +58,11 @@ pub fn format(
 
         switch (arg) {
             .int => |value| {
+                var buffer: [32]u8 = undefined;
+                const text = std.fmt.bufPrint(&buffer, "{d}", .{value}) catch unreachable;
+                try out.appendSlice(arena, text);
+            },
+            .signed => |value| {
                 var buffer: [32]u8 = undefined;
                 const text = std.fmt.bufPrint(&buffer, "{d}", .{value}) catch unreachable;
                 try out.appendSlice(arena, text);
@@ -84,6 +90,13 @@ pub fn countPlural(
     buffer[0] = .{ .int = @intCast(n) };
     @memcpy(buffer[1..count], extra);
     return format(arena, template, buffer[0..count]);
+}
+
+test "format renders signed placeholders" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const text = try format(arena_state.allocator(), "{d} bytes", &.{.{ .signed = -3072 }});
+    try std.testing.expectEqualStrings("-3072 bytes", text);
 }
 
 test "countPlural formats plural templates" {
