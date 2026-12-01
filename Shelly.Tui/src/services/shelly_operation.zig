@@ -46,15 +46,15 @@ pub const Action = enum {
 
     pub fn completed(self: Action) [:0]const u8 {
         return switch (self) {
-            .install => translations._("Installed"),
-            .remove => translations._("Removed"),
-            .upgrade => translations._("Upgraded"),
-            .sync => translations._("Synchronized"),
-            .purify => translations._("Cleaned"),
-            .repair_permissions => translations._("Repaired"),
-            .repair_database => translations._("Checked"),
-            .repository_add => translations._("Added repository"),
-            .repository_remove => translations._("Removed repository"),
+            .install => translations._("Installation complete"),
+            .remove => translations._("Removal complete"),
+            .upgrade => translations._("Upgrade complete"),
+            .sync => translations._("Synchronization complete"),
+            .purify => translations._("Cleanup complete"),
+            .repair_permissions => translations._("Repair complete"),
+            .repair_database => translations._("Check complete"),
+            .repository_add => translations._("Repository added"),
+            .repository_remove => translations._("Repository removed"),
         };
     }
 };
