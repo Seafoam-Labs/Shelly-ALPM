@@ -57,7 +57,7 @@ pub const Row = union(enum) {
                 translations._("ID"),
                 diagnostics.safe(app.Id),
                 translations._("Version"),
-                diagnostics.safe(app.Version),
+                diagnostics.safe(if (app.Version.len > 0) app.Version else translations._("Unknown")),
                 translations._("Scope"),
                 @tagName(app.InstallLevel),
                 translations._("Kind"),
@@ -81,12 +81,14 @@ pub const Row = union(enum) {
                     const text = try std.fmt.allocPrint(arena, "{s}{f} ({s})", .{ if (i == 0) "" else ", ", diagnostics.safe(remote.Name), @tagName(remote.Scope) });
                     try remotes.appendSlice(arena, text);
                 }
-                break :blk std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n\n{f}\n\n{s}", .{
+                break :blk std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n\n{f}\n\n{s}", .{
                     diagnostics.safe(app.Summary),
                     translations._("Name"),
                     diagnostics.safe(app.Name),
                     translations._("ID"),
                     diagnostics.safe(app.Id),
+                    translations._("Version"),
+                    if (data.catalogVersion(app).len > 0) data.catalogVersion(app) else translations._("Unknown"),
                     translations._("Type"),
                     diagnostics.safe(app.Type),
                     translations._("Developer"),
@@ -238,19 +240,29 @@ pub const View = struct {
 
 fn drawCatalog(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const data.AppstreamApp = @ptrCast(@alignCast(ptr));
-    const spans = [_]vxfw.RichText.TextSpan{
+    const version = data.catalogVersion(app);
+    var spans = [_]vxfw.RichText.TextSpan{
         .{ .text = if (app.Installed) "● " else "  ", .style = .{ .fg = .{ .index = 2 } } },
         .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(if (app.Name.len > 0) app.Name else app.Id)}), .style = .{ .bold = true } },
+        .{ .text = "", .style = styles.secondary },
     };
-    var label: vxfw.RichText = .{ .text = &spans, .softwrap = false, .overflow = .ellipsis };
+    var count: usize = 2;
+    if (version.len > 0) {
+        spans[2] = .{ .text = try std.fmt.allocPrint(ctx.arena, "  {s}", .{version}), .style = styles.secondary };
+        count = 3;
+    }
+    var label: vxfw.RichText = .{ .text = spans[0..count], .softwrap = false, .overflow = .ellipsis };
     return label.draw(ctx);
 }
 
 fn drawInstalled(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const data.Flatpak = @ptrCast(@alignCast(ptr));
+    const name = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(if (app.Name.len > 0) app.Name else app.Id)});
+    const name_width = if (app.Version.len > 0) try std.fmt.allocPrint(ctx.arena, "{s} ({s})", .{ name, app.Version }) else name;
     const spans = [_]vxfw.RichText.TextSpan{
         .{ .text = "● ", .style = .{ .fg = .{ .index = 2 } } },
-        .{ .text = try std.fmt.allocPrint(ctx.arena, "{f} ({s})", .{ diagnostics.safe(if (app.Name.len > 0) app.Name else app.Id), @tagName(app.InstallLevel) }), .style = .{ .bold = true } },
+        .{ .text = name_width, .style = .{ .bold = true } },
+        .{ .text = try std.fmt.allocPrint(ctx.arena, " ({s})", .{@tagName(app.InstallLevel)}), .style = styles.secondary },
     };
     var label: vxfw.RichText = .{ .text = &spans, .softwrap = false, .overflow = .ellipsis };
     return label.draw(ctx);
@@ -271,7 +283,12 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
     }
     var text: vxfw.Text = .{ .text = lines.items, .softwrap = false, .overflow = .ellipsis };
     if (!framed) return text.draw(ctx);
-    const labels = [_]Border.BorderLabel{.{ .text = try copy.format(ctx.arena, translations._("Install {s} — Remote"), &.{.{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }}), .alignment = .top_left }};
+    const version = data.catalogVersion(app);
+    const title = if (version.len > 0)
+        try copy.format(ctx.arena, translations._("Install {s} — {s}"), &.{ .{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }, .{ .str = version } })
+    else
+        try copy.format(ctx.arena, translations._("Install {s} — Remote"), &.{.{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }});
+    const labels = [_]Border.BorderLabel{.{ .text = title, .alignment = .top_left }};
     var border: Border = .{ .child = text.widget(), .labels = &labels };
     return border.draw(ctx.withConstraints(size, .{ .width = size.width, .height = size.height }));
 }
@@ -302,7 +319,7 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
                 .{ .label = translations._("Description"), .value = app.Summary },
                 .{ .label = translations._("Name"), .value = app.Name, .gap = true },
                 .{ .label = translations._("ID"), .value = app.Id },
-                .{ .label = translations._("Version"), .value = app.Version },
+                .{ .label = translations._("Version"), .value = if (app.Version.len > 0) app.Version else translations._("Unknown") },
                 .{ .label = translations._("Scope"), .value = @tagName(app.InstallLevel) },
                 .{ .label = translations._("Kind"), .value = @tagName(app.Kind) },
                 .{ .label = translations._("Architecture"), .value = app.Arch },
@@ -320,6 +337,7 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
                 .{ .label = translations._("Description"), .value = app.Description, .gap = true },
                 .{ .label = translations._("Name"), .value = app.Name, .gap = true },
                 .{ .label = translations._("ID"), .value = app.Id },
+                .{ .label = translations._("Version"), .value = if (data.catalogVersion(app).len > 0) data.catalogVersion(app) else translations._("Unknown") },
                 .{ .label = translations._("Installed"), .value = if (app.Installed) translations._("Yes") else translations._("No") },
                 .{ .label = translations._("Type"), .value = app.Type },
                 .{ .label = translations._("Developer"), .value = app.DeveloperName },
@@ -417,7 +435,7 @@ test "reserved source panel keeps the chosen remote visible with many remotes" {
     defer arena.deinit();
     var remotes: [20]data.Remote = @splat(.{ .Name = "other", .Scope = .system });
     remotes[19].Name = "last-selected";
-    const app: data.AppstreamApp = .{ .Id = "org.example.Editor", .Remotes = &remotes };
+    const app: data.AppstreamApp = .{ .Id = "org.example.Editor", .Remotes = &remotes, .Releases = &.{.{ .Version = "1.2.3" }} };
     const Collect = struct {
         fn text(alloc: Allocator, output: *std.ArrayList(u8), surface: vxfw.Surface) Allocator.Error!void {
             for (surface.buffer) |cell| try output.appendSlice(alloc, cell.char.grapheme);
@@ -431,6 +449,7 @@ test "reserved source panel keeps the chosen remote visible with many remotes" {
         var output: std.ArrayList(u8) = .empty;
         try Collect.text(arena.allocator(), &output, surface);
         try std.testing.expect(std.mem.indexOf(u8, output.items, "> last-selected (system)") != null);
+        try std.testing.expect(std.mem.indexOf(u8, output.items, "1.2.3") != null);
     }
 }
 

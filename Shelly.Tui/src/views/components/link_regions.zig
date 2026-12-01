@@ -111,6 +111,9 @@ pub const LinkRegions = struct {
 pub const DetailsContext = struct {
     data: *anyopaque,
     regions: *LinkRegions,
+    action: ?vxfw.Widget = null,
+    action_row: u16 = 0,
+    viewport_height: u16 = 0,
 };
 
 pub fn contextEvent(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {

@@ -78,7 +78,7 @@ pub fn init(gpa: Allocator, model: *Model) State {
     return .{
         .link_regions = link_regions.LinkRegions.init(gpa),
         .aur_preview_button = .{ .label = translations._("[PKGBUILD]"), .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
-        .aur_details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
+        .aur_details_scroll = .{ .item_count = 1, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
         .aur_list = .{
             .item_count = 0,
             .children = .{ .builder = .{
@@ -509,16 +509,19 @@ pub fn onAurPreviewClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) anyerror!voi
     ctx.consumeAndRedraw();
 }
 
+fn previewButtonWidget(self: *Model) vxfw.Widget {
+    var widget = @constCast(&self.aur_state.aur_preview_button).widget();
+    widget.drawFn = aur_view.drawPreviewButton;
+    return widget;
+}
+
 pub fn buildAurDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    if (index > 1) return null;
+    if (index != 0) return null;
     const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedAur(self) orelse return null;
-    if (index == 1) {
-        var button_widget = @constCast(&self.aur_state.aur_preview_button).widget();
-        button_widget.drawFn = aur_view.drawPreviewButton;
-        return button_widget;
-    }
-    self.aur_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.aur_state.link_regions };
+    self.aur_state.details_ctx.data = @constCast(pkg);
+    self.aur_state.details_ctx.regions = &self.aur_state.link_regions;
+    self.aur_state.details_ctx.action = previewButtonWidget(@constCast(self));
     return .{
         .userdata = &self.aur_state.details_ctx,
         .drawFn = aur_view.drawDetailsLinked,
@@ -632,10 +635,17 @@ pub fn handleDetailsKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key, g
         ctx.consumeAndRedraw();
         return true;
     }
+    if (commands.matches(key, .next) and !self.aur_state.aur_preview_button.focused) {
+        const details = self.aur_state.details_ctx;
+        const top: u16 = @intCast(@max(self.aur_state.aur_details_scroll.scroll.vertical_offset, 0));
+        if (details.action_row > 0 and details.viewport_height > 0 and details.action_row >= top and details.action_row < top +| details.viewport_height) {
+            self.aur_state.aur_preview_button.focused = true;
+            ctx.consumeAndRedraw();
+            return true;
+        }
+    }
     if (commands.matches(key, .next) and !self.aur_state.aur_details_scroll.scroll.has_more_vertical) {
         self.aur_state.aur_preview_button.focused = true;
-        self.aur_state.aur_details_scroll.cursor = 1;
-        self.aur_state.aur_details_scroll.scroll.wants_cursor = true;
         ctx.consumeAndRedraw();
         return true;
     }
@@ -918,20 +928,28 @@ test "AUR details button is keyboard accessible and opens the selected preview" 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const draw_ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{ .width = 40 }, .max = .{ .width = 40, .height = null }, .cell_size = .{ .width = 10, .height = 20 } };
+    model.aur_state.details_ctx.viewport_height = 100;
     const details = try buildAurDetails(model, 0, 0).?.draw(draw_ctx);
     try std.testing.expectEqual(@as(u16, 40), details.size.width);
-    const button = try buildAurDetails(model, 1, 0).?.draw(draw_ctx);
-    try std.testing.expectEqual(@as(u16, 1), button.size.height);
-    try std.testing.expectEqual(@as(u16, @intCast(draw_ctx.stringWidth(model.aur_state.aur_preview_button.label))), button.size.width);
+    try std.testing.expectEqual(@as(u16, 100), model.aur_state.details_ctx.viewport_height);
+    var has_button = false;
+    for (details.children) |child| {
+        if (child.surface.widget.userdata == @as(*anyopaque, @ptrCast(&model.aur_state.aur_preview_button))) has_button = true;
+    }
+    try std.testing.expect(has_button);
+    try std.testing.expect(model.aur_state.details_ctx.action_row > 0);
     var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
     defer ctx.cmds.deinit(std.testing.allocator);
-    model.aur_state.aur_details_scroll.scroll.has_more_vertical = false;
+    model.aur_state.aur_details_scroll.scroll.has_more_vertical = true;
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.next });
     try std.testing.expect(model.aur_state.aur_preview_button.focused);
     try std.testing.expect(model.commandContext().preview_button);
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.previous });
     try std.testing.expect(!model.aur_state.aur_preview_button.focused);
+    model.aur_state.details_ctx.viewport_height = 0;
+    model.aur_state.aur_details_scroll.scroll.has_more_vertical = false;
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.next });
+    try std.testing.expect(model.aur_state.aur_preview_button.focused);
     // A pending fetch prevents this interaction test from starting a subprocess.
     const pending = try std.testing.allocator.create(PkgbuildJob);
     pending.* = .{ .name = try std.testing.allocator.dupe(u8, "demo") };

@@ -86,6 +86,7 @@ pub const View = struct {
             if (split and remaining > 0) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .aur, .results);
         }
         if (show_pane and pane_height >= 2 and right_w >= 2) {
+            if (self.model) |model| model.aur_state.details_ctx.viewport_height = pane_height -| 2;
             const pane_ctx = ctx.withConstraints(.{}, .{ .width = right_w, .height = pane_height });
             const surface = if (self.help) |panel|
                 try panel.draw(pane_ctx)
@@ -258,23 +259,23 @@ pub fn packageLink(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]c
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const AurPackage = @ptrCast(@alignCast(ptr));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, pkg, &fields);
+    _ = try appendFields(ctx.arena, pkg, &fields);
     return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
 pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
-    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const details: *link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
     const pkg: *const AurPackage = @ptrCast(@alignCast(details.data));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, pkg, &fields);
-    return detail_fields.drawWithLinks(.{
+    const action_after = try appendFields(ctx.arena, pkg, &fields);
+    return detail_fields.drawWithAction(.{
         .userdata = ptr,
         .drawFn = drawDetailsLinked,
         .eventHandler = link_regions.contextEvent,
-    }, ctx, fields.items, details.regions);
+    }, ctx, fields.items, details.regions, action_after, details.action, &details.action_row);
 }
 
-fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
+fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!usize {
     try fields.appendSlice(arena, &.{
         .{ .label = translations._("Description"), .value = pkg.Description orelse translations._("No description.") },
         .{ .label = translations._("Version"), .value = pkg.Version, .gap = true },
@@ -288,8 +289,10 @@ fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList
     if (pkg.Url) |url| try fields.append(arena, .{ .label = translations._("URL"), .value = url, .preserve_url = true });
     const page = try packageLink(arena, pkg);
     try fields.append(arena, .{ .label = if (std.mem.indexOf(u8, page, "/package/") != null) translations._("Atoll page") else translations._("AUR page"), .value = page, .preserve_url = true });
+    var action_after = fields.items.len - 1;
     if (pkg.License) |items| if (items.len > 0) {
         try fields.append(arena, .{ .label = translations._("Licenses"), .value = try std.mem.join(arena, ", ", items) });
+        action_after = fields.items.len - 1;
     };
     try fields.appendSlice(arena, &.{
         .{ .label = translations._("Submitted"), .value = try formatEpoch(arena, pkg.FirstSubmitted), .gap = true },
@@ -297,6 +300,7 @@ fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList
     });
     if (pkg.Depends) |items| try detail_fields.listField(arena, fields, translations._("Dependencies"), items);
     if (pkg.MakeDepends) |items| try detail_fields.listField(arena, fields, translations._("Make deps"), items);
+    return action_after;
 }
 
 // ScrollView supplies unbounded constraints; buttons need a finite viewport.

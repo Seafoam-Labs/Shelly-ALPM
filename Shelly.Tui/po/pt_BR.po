@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 11:49-0300\n"
+"POT-Creation-Date: 2026-12-01 12:09-0300\n"
 "PO-Revision-Date: 2026-12-01 11:49-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -1369,6 +1369,9 @@ msgstr "[Remover]"
 msgid "ID"
 msgstr "ID"
 
+msgid "Unknown"
+msgstr "Desconhecido"
+
 msgid "Scope"
 msgstr "Escopo"
 
@@ -1467,6 +1470,9 @@ msgid ""
 msgstr ""
 "Escolha um remoto e o escopo de instalação.\n"
 "\n"
+
+msgid "Install {s} — {s}"
+msgstr "Instalar {s} — {s}"
 
 msgid "Install {s} — Remote"
 msgstr "Instalar {s} — Remoto"
@@ -1993,9 +1999,6 @@ msgid "{d} of {d} package"
 msgid_plural "{d} of {d} packages"
 msgstr[0] "{d} de {d} pacote"
 msgstr[1] "{d} de {d} pacotes"
-
-msgid "Unknown"
-msgstr "Desconhecido"
 
 msgid "{s} (inferred)"
 msgstr "{s} (inferido)"

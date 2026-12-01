@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 11:49-0300\n"
+"POT-Creation-Date: 2026-12-01 12:09-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1292,6 +1292,9 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
+msgid "Unknown"
+msgstr ""
+
 msgid "Scope"
 msgstr ""
 
@@ -1383,6 +1386,9 @@ msgstr ""
 msgid ""
 "Choose a remote and installation scope.\n"
 "\n"
+msgstr ""
+
+msgid "Install {s} — {s}"
 msgstr ""
 
 msgid "Install {s} — Remote"
@@ -1855,9 +1861,6 @@ msgid "{d} of {d} package"
 msgid_plural "{d} of {d} packages"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Unknown"
-msgstr ""
 
 msgid "{s} (inferred)"
 msgstr ""
