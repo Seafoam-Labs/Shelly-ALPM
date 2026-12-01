@@ -14,6 +14,7 @@ const Selection = @import("../models/packages.zig").Selection;
 const appendDetailList = @import("components/detail_format.zig").appendDetailList;
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const formatSize = @import("components/detail_format.zig").formatSize;
 
 /// Borrows display state and widgets owned by the application.
@@ -137,9 +138,18 @@ pub const View = struct {
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.loading) return translations._("Loading packages…");
         if (self.load_failed) return translations._("Could not load the package list.");
-        if (self.selected_count > 0) return std.fmt.allocPrint(arena, "{d} selected · {d} installed · {d} available", .{ self.selected_count, self.selected_installed, self.selected_count - self.selected_installed });
-        if (self.installed_only) return std.fmt.allocPrint(arena, "{d} installed matches", .{self.filtered_count});
-        return std.fmt.allocPrint(arena, "{d} of {d} packages", .{ self.filtered_count, self.package_count });
+        if (self.selected_count > 0) {
+            const selected = try copy.countPlural(arena, "selected package", "selected packages", self.selected_count);
+            const installed = try copy.countPlural(arena, "installed package", "installed packages", self.selected_installed);
+            const available = try copy.countPlural(arena, "available package", "available packages", self.selected_count - self.selected_installed);
+            return std.fmt.allocPrint(arena, "{s} · {s} · {s}", .{ selected, installed, available });
+        }
+        if (self.installed_only) return copy.countPlural(arena, "installed match", "installed matches", self.filtered_count);
+        return std.fmt.allocPrint(arena, "{d}/{d} {s}", .{
+            self.filtered_count,
+            self.package_count,
+            translations.ngettextCount("package", "packages", self.package_count),
+        });
     }
 };
 

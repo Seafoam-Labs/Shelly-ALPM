@@ -859,7 +859,7 @@ test "native batch selection survives filtering and confirms mixed targets" {
     prompt = model.overlay.?.sudo;
     try std.testing.expectEqual(@as(usize, 1), prompt.targets.len);
     try std.testing.expectEqualStrings("installed", prompt.targets[0]);
-    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selections excluded.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selection excluded.") != null);
     try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "Remove (1): installed") != null);
     operation_model.closeOverlay(model);
     try std.testing.expectEqual(@as(usize, 0), model.packages_state.selected_packages.items.len);

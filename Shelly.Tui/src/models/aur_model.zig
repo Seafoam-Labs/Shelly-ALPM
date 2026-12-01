@@ -780,7 +780,7 @@ test "operation PKGBUILD review owns each revision and returns to progress" {
     try operation_model.showOperationQuestion(model, first);
     try std.testing.expect(model.overlay.? == .pkgbuild);
     try std.testing.expect(operation_model.pkgbuildView(model).review);
-    try std.testing.expectEqualStrings("Security scan: 1 finding, 1 critical.", model.operation_state.pkgbuild_document.?.lines[0]);
+    try std.testing.expectEqualStrings("Security scan: 1 finding, 1 critical finding.", model.operation_state.pkgbuild_document.?.lines[0]);
     try std.testing.expectEqual(pkgbuild_view.Action.approve, operation_model.pkgbuildView(model).handleKey(.{ .codepoint = 'y' }).?);
     vxfw.DrawContext.init(.unicode);
     for ([_]Tab{ .aur, .upgrade }) |tab| {
@@ -1057,7 +1057,7 @@ test "AUR removal uses installed selections from list and details and excludes a
     try std.testing.expectEqual(@as(usize, 2), prompt.targets.len);
     try std.testing.expectEqualStrings("first-git", prompt.targets[0]);
     try std.testing.expectEqualStrings("second-git", prompt.targets[1]);
-    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selections excluded.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selection excluded.") != null);
     try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "Remove (2): first-git, second-git") != null);
     operation_model.closeOverlay(model);
     try std.testing.expectEqual(@as(usize, 0), model.aur_state.aur_selection.items.len);

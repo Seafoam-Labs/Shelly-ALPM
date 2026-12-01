@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-30 21:51-0300\n"
+"POT-Creation-Date: 2026-12-01 08:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,6 +15,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Language-Name: LANGUAGE\n"
+
+msgid "package"
+msgid_plural "packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "uninstalled selection excluded"
+msgid_plural "uninstalled selections excluded"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Text only"
 msgstr ""
@@ -286,6 +296,19 @@ msgstr ""
 msgid "Installed AUR query failed"
 msgstr ""
 
+msgid "installed AUR package"
+msgid_plural "installed AUR packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "AUR result"
+msgid_plural "AUR results"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "for"
+msgstr ""
+
 msgid "Package"
 msgstr ""
 
@@ -346,17 +369,26 @@ msgstr ""
 msgid "Make deps"
 msgstr ""
 
+msgid "selected package"
+msgid_plural "selected packages"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Checking Flatpak backend…"
 msgstr ""
 
 msgid "Loading Flatpaks…"
 msgstr ""
 
-msgid "installed Flatpaks"
-msgstr ""
+msgid "installed Flatpak"
+msgid_plural "installed Flatpaks"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "catalog apps"
-msgstr ""
+msgid "catalog app"
+msgid_plural "catalog apps"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "All categories"
 msgstr ""
@@ -807,6 +839,21 @@ msgstr ""
 msgid "Select a package to see details."
 msgstr ""
 
+msgid "installed package"
+msgid_plural "installed packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "available package"
+msgid_plural "available packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "installed match"
+msgid_plural "installed matches"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Unknown"
 msgstr ""
 
@@ -878,6 +925,19 @@ msgid "[diff omitted: display limit]"
 msgstr ""
 
 msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr ""
+
+msgid "finding"
+msgid_plural "findings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "critical finding"
+msgid_plural "critical findings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Security scan"
 msgstr ""
 
 msgid "Security scan: no findings reported by the CLI."
@@ -1077,6 +1137,14 @@ msgstr ""
 msgid "Update check failed"
 msgstr ""
 
+msgid "update"
+msgid_plural "updates"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "System"
+msgstr ""
+
 msgid "Updates have not been checked."
 msgstr ""
 
@@ -1096,9 +1164,6 @@ msgid " · Flatpak unavailable"
 msgstr ""
 
 msgid "Update available"
-msgstr ""
-
-msgid "System"
 msgstr ""
 
 msgid "Configuration files"

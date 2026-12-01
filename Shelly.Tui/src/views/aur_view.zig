@@ -7,6 +7,7 @@ const vxfw = vaxis.vxfw;
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const help_view = @import("help_view.zig");
 const pkgbuild_view = @import("pkgbuild_view.zig");
 const Allocator = std.mem.Allocator;
@@ -138,10 +139,12 @@ pub const View = struct {
             return try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query});
         }
         if (self.aur_failed) return translations._("Could not search the configured AUR service.");
-        if (self.installed_only) return std.fmt.allocPrint(arena, "{d} installed AUR packages", .{self.result_count});
+        if (self.installed_only) return copy.countPlural(arena, "installed AUR package", "installed AUR packages", self.result_count);
         if (self.aur_query.len == 0) return "AUR";
-        return try std.fmt.allocPrint(arena, "{d} AUR results for '{s}'", .{
-            self.result_count, self.aur_query,
+        return try std.fmt.allocPrint(arena, "{s} {s} '{s}'", .{
+            try copy.countPlural(arena, "AUR result", "AUR results", self.result_count),
+            translations._("for"),
+            self.aur_query,
         });
     }
 };

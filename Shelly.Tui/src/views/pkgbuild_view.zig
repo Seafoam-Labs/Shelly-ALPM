@@ -9,6 +9,7 @@ const operation = @import("../services/shelly_operation.zig");
 const highlight = @import("components/source_highlight.zig");
 const PkgBuild = @import("../models/pkgbuild.zig").PkgBuild;
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 
 // Only unwrap the CLI's known diff presentation tags; source files remain literal.
 fn diffText(line: []const u8) []const u8 {
@@ -255,9 +256,14 @@ pub const Document = struct {
         for (warnings) |finding| {
             if (std.ascii.eqlIgnoreCase(finding.Severity, "Critical")) critical += 1 else if (!std.ascii.eqlIgnoreCase(finding.Severity, "Info")) has_warning = true;
         }
-        const summary = if (warnings.len > 0)
-            if (critical > 0) try std.fmt.allocPrint(alloc, "Security scan: {d} finding{s}, {d} critical.", .{ warnings.len, if (warnings.len == 1) "" else "s", critical }) else try std.fmt.allocPrint(alloc, "Security scan: {d} finding{s}.", .{ warnings.len, if (warnings.len == 1) "" else "s" })
-        else if (reported) translations._("Security scan: no findings reported by the CLI.") else translations._("Security scan: results not supplied by the CLI.");
+        const summary = if (warnings.len > 0) blk: {
+            const findings = try copy.countPlural(alloc, "finding", "findings", warnings.len);
+            if (critical > 0) {
+                const critical_findings = try copy.countPlural(alloc, "critical finding", "critical findings", critical);
+                break :blk try std.fmt.allocPrint(alloc, "{s}: {s}, {s}.", .{ translations._("Security scan"), findings, critical_findings });
+            }
+            break :blk try std.fmt.allocPrint(alloc, "{s}: {s}.", .{ translations._("Security scan"), findings });
+        } else if (reported) translations._("Security scan: no findings reported by the CLI.") else translations._("Security scan: results not supplied by the CLI.");
         const style: vaxis.Style = if (warnings.len > 0) findingStyle(if (critical > 0) "Critical" else if (has_warning) "Warning" else "Info") else if (reported) .{ .fg = .{ .index = 2 }, .bold = true } else styles.emphasis;
         try append(alloc, lines, try displayText(alloc, lines, summary, remaining), .{ .kind = .plain, .style = style });
         for (warnings) |finding| {
@@ -937,7 +943,7 @@ test "install review presents owned colored scan findings before source and keep
     var document = try Document.fromQuestionForAction(std.testing.allocator, message.value.question, .install);
     defer document.deinit();
     message.deinit(); // The review document owns every displayed field.
-    try std.testing.expectEqualStrings("Security scan: 2 findings, 1 critical.", document.lines[0]);
+    try std.testing.expectEqualStrings("Security scan: 2 findings, 1 critical finding.", document.lines[0]);
     try std.testing.expectEqual(@as(u8, 1), document.rows[0].spans[0].style.fg.index);
     const text = try std.mem.join(std.testing.allocator, "\n", document.lines);
     defer std.testing.allocator.free(text);

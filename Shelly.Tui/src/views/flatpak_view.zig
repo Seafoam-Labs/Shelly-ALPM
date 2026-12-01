@@ -5,6 +5,7 @@ const std = @import("std");
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const vxfw = @import("vaxis").vxfw;
 const data = @import("../models/flatpak.zig");
 const Allocator = std.mem.Allocator;
@@ -98,7 +99,10 @@ pub const View = struct {
         if (self.backend_failure) |err| return std.fmt.allocPrint(arena, "Flatpak backend check failed: {s}", .{@errorName(err)});
         if (self.loading) return translations._("Loading Flatpaks…");
         if (self.failure) |err| return std.fmt.allocPrint(arena, "Flatpak query failed: {s}", .{@errorName(err)});
-        return std.fmt.allocPrint(arena, "{d} {s}", .{ self.count, if (self.installed_only) translations._("installed Flatpaks") else translations._("catalog apps") });
+        return if (self.installed_only)
+            copy.countPlural(arena, "installed Flatpak", "installed Flatpaks", self.count)
+        else
+            copy.countPlural(arena, "catalog app", "catalog apps", self.count);
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {

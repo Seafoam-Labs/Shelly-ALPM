@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-30 21:51-0300\n"
+"POT-Creation-Date: 2026-12-01 08:48-0300\n"
 "PO-Revision-Date: 2026-11-30 21:28-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -16,6 +16,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Language-Name: Português (Brasil)\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "package"
+msgid_plural "packages"
+msgstr[0] "pacote"
+msgstr[1] "pacotes"
+
+msgid "uninstalled selection excluded"
+msgid_plural "uninstalled selections excluded"
+msgstr[0] "seleção não instalada excluída"
+msgstr[1] "seleções não instaladas excluídas"
 
 msgid "Text only"
 msgstr ""
@@ -287,6 +297,19 @@ msgstr ""
 msgid "Installed AUR query failed"
 msgstr ""
 
+msgid "installed AUR package"
+msgid_plural "installed AUR packages"
+msgstr[0] "pacote AUR instalado"
+msgstr[1] "pacotes AUR instalados"
+
+msgid "AUR result"
+msgid_plural "AUR results"
+msgstr[0] "resultado da AUR"
+msgstr[1] "resultados da AUR"
+
+msgid "for"
+msgstr "para"
+
 msgid "Package"
 msgstr ""
 
@@ -347,17 +370,26 @@ msgstr ""
 msgid "Make deps"
 msgstr ""
 
+msgid "selected package"
+msgid_plural "selected packages"
+msgstr[0] "pacote selecionado"
+msgstr[1] "pacotes selecionados"
+
 msgid "Checking Flatpak backend…"
 msgstr ""
 
 msgid "Loading Flatpaks…"
 msgstr ""
 
-msgid "installed Flatpaks"
-msgstr ""
+msgid "installed Flatpak"
+msgid_plural "installed Flatpaks"
+msgstr[0] "Flatpak instalado"
+msgstr[1] "Flatpaks instalados"
 
-msgid "catalog apps"
-msgstr ""
+msgid "catalog app"
+msgid_plural "catalog apps"
+msgstr[0] "aplicativo do catálogo"
+msgstr[1] "aplicativos do catálogo"
 
 msgid "All categories"
 msgstr ""
@@ -808,6 +840,21 @@ msgstr ""
 msgid "Select a package to see details."
 msgstr ""
 
+msgid "installed package"
+msgid_plural "installed packages"
+msgstr[0] "pacote instalado"
+msgstr[1] "pacotes instalados"
+
+msgid "available package"
+msgid_plural "available packages"
+msgstr[0] "pacote disponível"
+msgstr[1] "pacotes disponíveis"
+
+msgid "installed match"
+msgid_plural "installed matches"
+msgstr[0] "correspondência instalada"
+msgstr[1] "correspondências instaladas"
+
 msgid "Unknown"
 msgstr ""
 
@@ -879,6 +926,19 @@ msgid "[diff omitted: display limit]"
 msgstr ""
 
 msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr ""
+
+msgid "finding"
+msgid_plural "findings"
+msgstr[0] "constatação"
+msgstr[1] "constatações"
+
+msgid "critical finding"
+msgid_plural "critical findings"
+msgstr[0] "constatação crítica"
+msgstr[1] "constatações críticas"
+
+msgid "Security scan"
 msgstr ""
 
 msgid "Security scan: no findings reported by the CLI."
@@ -1078,6 +1138,14 @@ msgstr ""
 msgid "Update check failed"
 msgstr ""
 
+msgid "update"
+msgid_plural "updates"
+msgstr[0] "atualização"
+msgstr[1] "atualizações"
+
+msgid "System"
+msgstr "Sistema"
+
 msgid "Updates have not been checked."
 msgstr ""
 
@@ -1097,9 +1165,6 @@ msgid " · Flatpak unavailable"
 msgstr ""
 
 msgid "Update available"
-msgstr ""
-
-msgid "System"
 msgstr ""
 
 msgid "Configuration files"

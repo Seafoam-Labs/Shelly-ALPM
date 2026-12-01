@@ -3,6 +3,7 @@ const std = @import("std");
 const vxfw = @import("vaxis").vxfw;
 const commands = @import("../../commands.zig");
 const app = @import("../../model.zig");
+const copy = @import("../../i18n/copy.zig");
 const Allocator = std.mem.Allocator;
 
 pub fn append(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16, owner: ?*app.Model, count: usize, removable: bool) Allocator.Error!u16 {
@@ -26,7 +27,7 @@ const Header = struct {
         const self: *Header = @ptrCast(@alignCast(ptr));
         const size = ctx.max.size();
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
-        const caption = try std.fmt.allocPrint(ctx.arena, "{d} selected", .{self.count});
+        const caption = try copy.countPlural(ctx.arena, "selected package", "selected packages", self.count);
         var label: vxfw.Text = .{ .text = caption, .softwrap = false };
         const actions_width: u16 = if (self.removable) 18 else 9;
         const separate = size.width < caption.len + 1 + actions_width;
@@ -109,10 +110,10 @@ test "marked header clicks open the batch prompt for each package source" {
             const ctx: vxfw.DrawContext = .{ .arena = alloc, .min = .{}, .max = .{ .width = 32, .height = 6 }, .cell_size = .{ .width = 10, .height = 20 } };
             var children: std.ArrayList(vxfw.SubSurface) = .empty;
             try std.testing.expectEqual(0, try append(ctx, &children, 4, model, 0, false));
-            try std.testing.expectEqual(1, try append(ctx, &children, 4, model, 1, true));
+            try std.testing.expectEqual(2, try append(ctx, &children, 4, model, 1, true));
             const surface = children.items[0].surface;
             var hits: std.ArrayList(vxfw.HitResult) = .empty;
-            try surface.hitTest(alloc, &hits, .{ .row = 0, .col = if (action == .install) 15 else 25 });
+            try surface.hitTest(alloc, &hits, .{ .row = 1, .col = if (action == .install) 2 else 12 });
             const hit = hits.getLast();
             var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
             try hit.widget.handleEvent(&events, .{ .mouse = .{ .row = @intCast(hit.local.row), .col = @intCast(hit.local.col), .button = .left, .type = .press, .mods = .{} } });

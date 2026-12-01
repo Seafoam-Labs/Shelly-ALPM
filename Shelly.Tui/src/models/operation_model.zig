@@ -12,6 +12,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const shelly_cli = @import("../services/shelly_cli.zig");
 const ShellyCli = shelly_cli.ShellyCli;
+const copy_text = @import("../i18n/copy.zig");
 const runtime = @import("../runtime.zig");
 const Package = @import("packages.zig").Package;
 const AurPackage = @import("packages.zig").AurPackage;
@@ -468,7 +469,9 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
         try review.appendSlice(self.gpa, line);
     }
     if (excluded > 0) {
-        const note = try std.fmt.allocPrint(self.gpa, "{d} uninstalled selections excluded.\n", .{excluded});
+        const excluded_count = try copy_text.countPlural(self.gpa, "uninstalled selection excluded", "uninstalled selections excluded", excluded);
+        defer self.gpa.free(excluded_count);
+        const note = try std.fmt.allocPrint(self.gpa, "{s}.\n", .{excluded_count});
         defer self.gpa.free(note);
         try review.appendSlice(self.gpa, note);
     }
@@ -476,7 +479,7 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
     const prompt = try self.gpa.create(SudoPrompt);
     prompt.* = .{ .name = "", .backend = backend, .action = action };
     errdefer prompt.deinit(self.gpa);
-    prompt.name = if (targets.items.len == 1) try self.gpa.dupe(u8, targets.items[0]) else try std.fmt.allocPrint(self.gpa, "{d} packages", .{targets.items.len});
+    prompt.name = if (targets.items.len == 1) try self.gpa.dupe(u8, targets.items[0]) else try copy_text.countPlural(self.gpa, "package", "packages", targets.items.len);
     var owned: std.ArrayList([]const u8) = .empty;
     errdefer {
         for (owned.items) |target| self.gpa.free(target);

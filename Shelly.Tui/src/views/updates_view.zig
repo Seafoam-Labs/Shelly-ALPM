@@ -4,6 +4,7 @@ const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const sync = @import("../models/sync.zig");
@@ -103,7 +104,14 @@ pub const View = struct {
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.loading) return translations._("Checking for updates…");
         if (self.failed) return translations._("Update check failed");
-        if (self.data) |data| return std.fmt.allocPrint(arena, "{d} updates — System: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{ data.count(), data.Packages.len, data.Aur.len, data.Flatpak.len, data.AppImage.len });
+        if (self.data) |data| return std.fmt.allocPrint(arena, "{s} — {s}: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{
+            try copy.countPlural(arena, "update", "updates", data.count()),
+            translations._("System"),
+            data.Packages.len,
+            data.Aur.len,
+            data.Flatpak.len,
+            data.AppImage.len,
+        });
         return translations._("Updates have not been checked.");
     }
 
