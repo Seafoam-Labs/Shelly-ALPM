@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 10:07-0300\n"
+"POT-Creation-Date: 2026-12-01 10:19-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,6 +15,626 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Language-Name: LANGUAGE\n"
+
+msgid "View file"
+msgstr ""
+
+msgid "Browse files"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Previous update-source control"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next update-source control"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Change the selected update-source control"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Discard the update-source draft"
+msgstr ""
+
+msgid "Hide hidden"
+msgstr ""
+
+msgid "Show hidden"
+msgstr ""
+
+msgid "Toggle hidden files and folders in the AppImage browser"
+msgstr ""
+
+msgid "Open/Install"
+msgstr ""
+
+msgid "Open a folder or review AppImage installation"
+msgstr ""
+
+msgid "Return to installed AppImages"
+msgstr ""
+
+msgid "Narrow panel"
+msgstr ""
+
+msgid "Reduce left panel width (package pages and Settings)"
+msgstr ""
+
+msgid "Widen panel"
+msgstr ""
+
+msgid "Increase left panel width (package pages and Settings)"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Choose a Flatpak category; All categories clears the filter"
+msgstr ""
+
+msgid "Previous image"
+msgstr ""
+
+msgid "Show the previous Flatpak screenshot"
+msgstr ""
+
+msgid "Next image"
+msgstr ""
+
+msgid "Show the next Flatpak screenshot"
+msgstr ""
+
+msgid "Retry image"
+msgstr ""
+
+msgid "Retry loading the Flatpak screenshot"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Reload available and installed packages"
+msgstr ""
+
+msgid "Sync"
+msgstr ""
+
+msgid "Synchronize package databases and reload the list"
+msgstr ""
+
+msgid "Sort by name"
+msgstr ""
+
+msgid "Sort by package name or reverse the name order"
+msgstr ""
+
+msgid "Sort by repository"
+msgstr ""
+
+msgid "Sort by repository or reverse the repository order"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear all package selections, including entries hidden by filters"
+msgstr ""
+
+msgid "Browse"
+msgstr ""
+
+msgid "Move from search into the package list"
+msgstr ""
+
+msgid "Move from search into the package list (also Esc)"
+msgstr ""
+
+msgid "Toggle selection of the highlighted package"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "Install/reinstall selection, or the highlighted package (list focus)"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid ""
+"Remove installed selections, or the highlighted installed package (list "
+"focus)"
+msgstr ""
+
+msgid "Next package (also j)"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Return to editing the search field"
+msgstr ""
+
+msgid "Toggle selection (alternative to Enter)"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Toggle all / installed packages; selection survives filtering"
+msgstr ""
+
+msgid "View PKGBUILD"
+msgstr ""
+
+msgid "Activate the PKGBUILD preview button"
+msgstr ""
+
+msgid "Scroll up"
+msgstr ""
+
+msgid "Scroll package details up (also k)"
+msgstr ""
+
+msgid "Scroll down"
+msgstr ""
+
+msgid "Scroll package details down (also j)"
+msgstr ""
+
+msgid "Install/reinstall selection, or the displayed package"
+msgstr ""
+
+msgid "Remove installed selections, or the displayed installed package"
+msgstr ""
+
+msgid "PKGBUILD"
+msgstr ""
+
+msgid "Preview the PKGBUILD and supplied related files"
+msgstr ""
+
+msgid "Packages"
+msgstr ""
+
+msgid "Return to the selected package"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Close details and return to browsing"
+msgstr ""
+
+msgid "Toggle selection of the highlighted AUR package"
+msgstr ""
+
+msgid "Submit the AUR search; Enter on an unchanged query opens details"
+msgstr ""
+
+msgid "Open details of the highlighted entry"
+msgstr ""
+
+msgid "Clear all AUR selections, including other search results"
+msgstr ""
+
+msgid "Install/reinstall selected AUR packages, or the highlighted package"
+msgstr ""
+
+msgid "Remove installed AUR selections, or the highlighted installed package"
+msgstr ""
+
+msgid "Preview source in the details pane"
+msgstr ""
+
+msgid "Focus AUR package details"
+msgstr ""
+
+msgid "Return to editing the AUR query"
+msgstr ""
+
+msgid "Focus Flatpak details"
+msgstr ""
+
+msgid "Return to editing the filter"
+msgstr ""
+
+msgid "Choose a remote and installation scope"
+msgstr ""
+
+msgid "Remove the highlighted Flatpak"
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Load the previous AUR catalog page"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "Load the next AUR catalog page"
+msgstr ""
+
+msgid "Previous result"
+msgstr ""
+
+msgid "Next result"
+msgstr ""
+
+msgid "Toggle browsing / installed packages"
+msgstr ""
+
+msgid "Refresh the current package list"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Advance through the repository fields or review the addition"
+msgstr ""
+
+msgid "Back to the repository list"
+msgstr ""
+
+msgid "Repositories"
+msgstr ""
+
+msgid "Focus the repository list"
+msgstr ""
+
+msgid "Select the previous Utility"
+msgstr ""
+
+msgid "Select the next Utility"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add a repository"
+msgstr ""
+
+msgid "Review removal of the selected repository"
+msgstr ""
+
+msgid "Reload configured repositories"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Focus the Utilities actions"
+msgstr ""
+
+msgid "Return to pacfile results"
+msgstr ""
+
+msgid "Scroll the diff up"
+msgstr ""
+
+msgid "Scroll the diff down"
+msgstr ""
+
+msgid "Unwrap"
+msgstr ""
+
+msgid "Wrap"
+msgstr ""
+
+msgid "Toggle diff wrapping"
+msgstr ""
+
+msgid "Rescan"
+msgstr ""
+
+msgid "Refresh the pacfile list"
+msgstr ""
+
+msgid "Diff"
+msgstr ""
+
+msgid "Compare the selected pacfile with the active configuration"
+msgstr ""
+
+msgid "Move up in the active pane"
+msgstr ""
+
+msgid "Move down in the active pane"
+msgstr ""
+
+msgid "Switch between actions and results"
+msgstr ""
+
+msgid "Page up"
+msgstr ""
+
+msgid "Move up by a page"
+msgstr ""
+
+msgid "Page down"
+msgstr ""
+
+msgid "Move down by a page"
+msgstr ""
+
+msgid "Update all"
+msgstr ""
+
+msgid "Upgrade all enabled package sources"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Upgrade native system packages"
+msgstr ""
+
+msgid "AUR"
+msgstr ""
+
+msgid "Upgrade AUR packages with PKGBUILD review"
+msgstr ""
+
+msgid "Flatpak"
+msgstr ""
+
+msgid "Upgrade system and user Flatpaks"
+msgstr ""
+
+msgid "AppImages"
+msgstr ""
+
+msgid "Upgrade all configured AppImages with available updates"
+msgstr ""
+
+msgid "Check for updates again"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Scroll updates up"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Scroll updates down"
+msgstr ""
+
+msgid "Scroll updates up half a page"
+msgstr ""
+
+msgid "Scroll updates down half a page"
+msgstr ""
+
+msgid "Configure"
+msgstr ""
+
+msgid "Configure the selected AppImage update source"
+msgstr ""
+
+msgid "Configure updates"
+msgstr ""
+
+msgid "Edit the selected AppImage update source"
+msgstr ""
+
+msgid "Install an AppImage from a local path"
+msgstr ""
+
+msgid "Remove the selected AppImage"
+msgstr ""
+
+msgid "Previous AppImage or scroll up"
+msgstr ""
+
+msgid "Next AppImage or scroll down"
+msgstr ""
+
+msgid "Move between the list and details"
+msgstr ""
+
+msgid "Reload installed AppImages"
+msgstr ""
+
+msgid "Cancel key capture without changing the binding"
+msgstr ""
+
+msgid "Previous header style"
+msgstr ""
+
+msgid "Next header style"
+msgstr ""
+
+msgid "Use this header style in the pending settings"
+msgstr ""
+
+msgid "Close the dropdown without changing the style"
+msgstr ""
+
+msgid "Previous setting or command"
+msgstr ""
+
+msgid "Next setting or command"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Focus the expanded editor (also l); Left or h returns to settings"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Toggle"
+msgstr ""
+
+msgid "Capture a replacement key"
+msgstr ""
+
+msgid "Activate the selected preference or action"
+msgstr ""
+
+msgid "Activate the selected setting or action (alternative)"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Restore the selected command's default binding without saving"
+msgstr ""
+
+msgid "Return to preferences, keeping pending edits"
+msgstr ""
+
+msgid "Save and apply pending settings"
+msgstr ""
+
+msgid "Reload"
+msgstr ""
+
+msgid "Discard pending edits and reload saved preferences"
+msgstr ""
+
+msgid "Toggle refresh"
+msgstr ""
+
+msgid "Toggle skipping the package database refresh"
+msgstr ""
+
+msgid "Toggle removal of unused dependencies"
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Confirm and run the operation"
+msgstr ""
+
+msgid "Dismiss confirmation without starting the operation"
+msgstr ""
+
+msgid "Cancel auth"
+msgstr ""
+
+msgid "Interrupt sudo authentication; typed credentials are sent without echo"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Dismiss the operation result"
+msgstr ""
+
+msgid "Approve"
+msgstr ""
+
+msgid "Approve the current transaction or PKGBUILD review"
+msgstr ""
+
+msgid "Decline"
+msgstr ""
+
+msgid "Decline the current review"
+msgstr ""
+
+msgid "Decline the current review (alternative)"
+msgstr ""
+
+msgid "Toggle source wrapping (enabled by default)"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Scroll source horizontally left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Scroll source horizontally right"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Fetch the PKGBUILD preview again"
+msgstr ""
+
+msgid "Return to package details"
+msgstr ""
+
+msgid "Highlight the previous dependency"
+msgstr ""
+
+msgid "Highlight the next dependency"
+msgstr ""
+
+msgid "Check or uncheck an optional dependency"
+msgstr ""
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submit checked dependencies; leave all unchecked to install none"
+msgstr ""
+
+msgid "Submit the highlighted provider"
+msgstr ""
+
+msgid "Previous choice"
+msgstr ""
+
+msgid "Next choice"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Apply the highlighted category"
+msgstr ""
+
+msgid "Confirm the chosen remote and scope"
+msgstr ""
+
+msgid "Return without confirming"
+msgstr ""
+
+msgid "Scroll up by a page"
+msgstr ""
+
+msgid "Scroll down by a page"
+msgstr ""
+
+msgid "Scroll review/output up"
+msgstr ""
+
+msgid "Scroll review/output down"
+msgstr ""
 
 msgid "{d} package"
 msgid_plural "{d} packages"
@@ -29,7 +649,22 @@ msgstr[1] ""
 msgid "Text only"
 msgstr ""
 
-msgid "Packages"
+msgid "List pacfiles"
+msgstr ""
+
+msgid "Clean standard packages"
+msgstr ""
+
+msgid "Clean unused Flatpaks"
+msgstr ""
+
+msgid "Repair directory permissions"
+msgstr ""
+
+msgid "Clear stale database locks"
+msgstr ""
+
+msgid "Repository"
 msgstr ""
 
 msgid "Updates"
@@ -62,16 +697,7 @@ msgstr ""
 msgid "Settings — source preferences are saved for future sessions"
 msgstr ""
 
-msgid "Install"
-msgstr ""
-
-msgid "Remove"
-msgstr ""
-
 msgid "Upgrade"
-msgstr ""
-
-msgid "Sync"
 msgstr ""
 
 msgid "Clean"
@@ -87,9 +713,6 @@ msgid "Add repository"
 msgstr ""
 
 msgid "Remove repository"
-msgstr ""
-
-msgid "Installed"
 msgstr ""
 
 msgid "Removed"
@@ -129,9 +752,6 @@ msgid "No description."
 msgstr ""
 
 msgid "Update type"
-msgstr ""
-
-msgid "Repository"
 msgstr ""
 
 msgid "Update URL"
@@ -249,9 +869,6 @@ msgid "[Save]"
 msgstr ""
 
 msgid "[Cancel]"
-msgstr ""
-
-msgid "Back"
 msgstr ""
 
 msgid "Help"
@@ -399,9 +1016,6 @@ msgstr ""
 msgid "Flatpak details"
 msgstr ""
 
-msgid "Categories"
-msgstr ""
-
 msgid ""
 "Flatpak is enabled, but its backend could not be used. Install the Shelly "
 "Flatpak backend to use this source."
@@ -484,12 +1098,6 @@ msgid "Contribute"
 msgstr ""
 
 msgid "Media"
-msgstr ""
-
-msgid "Browse"
-msgstr ""
-
-msgid "Select"
 msgstr ""
 
 msgid "Scroll"
@@ -631,9 +1239,6 @@ msgstr ""
 msgid "All / Installed"
 msgstr ""
 
-msgid "Update all"
-msgstr ""
-
 msgid "Update system"
 msgstr ""
 
@@ -665,9 +1270,6 @@ msgid "Sync package databases"
 msgstr ""
 
 msgid "Sort by package name"
-msgstr ""
-
-msgid "Sort by repository"
 msgstr ""
 
 msgid "Compare pacfile"
@@ -827,9 +1429,6 @@ msgstr ""
 msgid "No packages match."
 msgstr ""
 
-msgid "Details"
-msgstr ""
-
 msgid "Package details unavailable."
 msgstr ""
 
@@ -949,9 +1548,6 @@ msgid "Finding"
 msgstr ""
 
 msgid "Scanner"
-msgstr ""
-
-msgid "PKGBUILD"
 msgstr ""
 
 msgid "Matched"
@@ -1140,9 +1736,6 @@ msgid "{d} update"
 msgid_plural "{d} updates"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "System"
-msgstr ""
 
 msgid "Updates have not been checked."
 msgstr ""

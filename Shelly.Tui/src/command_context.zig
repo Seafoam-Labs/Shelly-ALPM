@@ -7,6 +7,7 @@ const flatpak_model = @import("models/flatpak_model.zig");
 const updates_model = @import("models/updates_model.zig");
 const settings_model = @import("models/settings_model.zig");
 const operation_model = @import("models/operation_model.zig");
+const translations = @import("services/translations.zig");
 
 pub fn resolve(self: *Model) commands.Context {
     var context: commands.Context = .{ .tab_count = self.visibleTabs().len, .quit_blocked = self.operation_state.install_job != null };
@@ -146,7 +147,7 @@ pub fn resolve(self: *Model) commands.Context {
             context.pacfile_preview = state.preview_open;
             context.source_wrap = state.preview_wrap;
             context.pacfile_can_compare = state.selected == .pacfiles and state.results_focused and state.message() == null;
-            context.utilities_action = if (context.pacfile_can_compare) "View file" else if (state.selected == .pacfiles) "Browse files" else state.selected.label();
+            context.utilities_action = if (context.pacfile_can_compare) translations.N_("View file") else if (state.selected == .pacfiles) translations.N_("Browse files") else state.selected.label();
             context.utilities_has_results = self.utilities_state.selected == .pacfiles;
             context.utilities_results = self.utilities_state.results_focused;
         },

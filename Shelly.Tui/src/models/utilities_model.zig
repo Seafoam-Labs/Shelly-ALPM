@@ -5,6 +5,7 @@ const vxfw = vaxis.vxfw;
 const Model = @import("../model.zig").Model;
 const operation_model = @import("operation_model.zig");
 const commands = @import("../commands.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
 const utilities_view = @import("../views/utilities_view.zig");
@@ -123,12 +124,12 @@ pub const Task = enum {
 
     pub fn label(self: Task) [:0]const u8 {
         return switch (self) {
-            .pacfiles => "List pacfiles",
-            .cleanup => "Clean standard packages",
-            .flatpak_cleanup => "Clean unused Flatpaks",
-            .repair_permissions => "Repair directory permissions",
-            .repair_database => "Clear stale database locks",
-            .repository => "Repository",
+            .pacfiles => translations.N_("List pacfiles"),
+            .cleanup => translations.N_("Clean standard packages"),
+            .flatpak_cleanup => translations.N_("Clean unused Flatpaks"),
+            .repair_permissions => translations.N_("Repair directory permissions"),
+            .repair_database => translations.N_("Clear stale database locks"),
+            .repository => translations.N_("Repository"),
         };
     }
 

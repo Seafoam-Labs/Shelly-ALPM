@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 10:07-0300\n"
+"POT-Creation-Date: 2026-12-01 10:19-0300\n"
 "PO-Revision-Date: 2026-11-30 21:28-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -16,6 +16,637 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Language-Name: Português (Brasil)\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "View file"
+msgstr "Ver arquivo"
+
+msgid "Browse files"
+msgstr "Navegar pelos arquivos"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Previous update-source control"
+msgstr "Controle anterior da fonte de atualização"
+
+msgid "Next"
+msgstr "Próximo"
+
+msgid "Next update-source control"
+msgstr "Próximo controle da fonte de atualização"
+
+msgid "Select"
+msgstr "Selecionar"
+
+msgid "Change the selected update-source control"
+msgstr "Alterar o controle selecionado da fonte de atualização"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Discard the update-source draft"
+msgstr "Descartar o rascunho da fonte de atualização"
+
+msgid "Hide hidden"
+msgstr "Ocultar ocultos"
+
+msgid "Show hidden"
+msgstr "Mostrar ocultos"
+
+msgid "Toggle hidden files and folders in the AppImage browser"
+msgstr "Alternar arquivos e pastas ocultos no navegador de AppImages"
+
+msgid "Open/Install"
+msgstr "Abrir/Instalar"
+
+msgid "Open a folder or review AppImage installation"
+msgstr "Abrir uma pasta ou revisar a instalação do AppImage"
+
+msgid "Return to installed AppImages"
+msgstr "Voltar para os AppImages instalados"
+
+msgid "Narrow panel"
+msgstr "Estreitar painel"
+
+msgid "Reduce left panel width (package pages and Settings)"
+msgstr ""
+"Reduzir a largura do painel esquerdo (páginas de pacotes e Configurações)"
+
+msgid "Widen panel"
+msgstr "Alargar painel"
+
+msgid "Increase left panel width (package pages and Settings)"
+msgstr ""
+"Aumentar a largura do painel esquerdo (páginas de pacotes e Configurações)"
+
+msgid "Categories"
+msgstr "Categorias"
+
+msgid "Choose a Flatpak category; All categories clears the filter"
+msgstr "Escolher uma categoria do Flatpak; Todas as categorias limpa o filtro"
+
+msgid "Previous image"
+msgstr "Imagem anterior"
+
+msgid "Show the previous Flatpak screenshot"
+msgstr "Mostrar a captura de tela anterior do Flatpak"
+
+msgid "Next image"
+msgstr "Próxima imagem"
+
+msgid "Show the next Flatpak screenshot"
+msgstr "Mostrar a próxima captura de tela do Flatpak"
+
+msgid "Retry image"
+msgstr "Tentar imagem novamente"
+
+msgid "Retry loading the Flatpak screenshot"
+msgstr "Tentar carregar a captura de tela do Flatpak novamente"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Reload available and installed packages"
+msgstr "Recarregar pacotes disponíveis e instalados"
+
+msgid "Sync"
+msgstr "Sincronizar"
+
+msgid "Synchronize package databases and reload the list"
+msgstr "Sincronizar bancos de dados de pacotes e recarregar a lista"
+
+msgid "Sort by name"
+msgstr "Ordenar por nome"
+
+msgid "Sort by package name or reverse the name order"
+msgstr "Ordenar por nome do pacote ou inverter a ordem dos nomes"
+
+msgid "Sort by repository"
+msgstr "Ordenar por repositório"
+
+msgid "Sort by repository or reverse the repository order"
+msgstr "Ordenar por repositório ou inverter a ordem dos repositórios"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Clear all package selections, including entries hidden by filters"
+msgstr ""
+"Limpar todas as seleções de pacotes, incluindo entradas ocultas pelos filtros"
+
+msgid "Browse"
+msgstr "Navegar"
+
+msgid "Move from search into the package list"
+msgstr "Mover da busca para a lista de pacotes"
+
+msgid "Move from search into the package list (also Esc)"
+msgstr "Mover da busca para a lista de pacotes (também Esc)"
+
+msgid "Toggle selection of the highlighted package"
+msgstr "Alternar a seleção do pacote destacado"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Install/reinstall selection, or the highlighted package (list focus)"
+msgstr "Instalar/reinstalar a seleção ou o pacote destacado (foco na lista)"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid ""
+"Remove installed selections, or the highlighted installed package (list "
+"focus)"
+msgstr ""
+"Remover as seleções instaladas ou o pacote instalado destacado (foco na "
+"lista)"
+
+msgid "Next package (also j)"
+msgstr "Próximo pacote (também j)"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Return to editing the search field"
+msgstr "Voltar a editar o campo de busca"
+
+msgid "Toggle selection (alternative to Enter)"
+msgstr "Alternar seleção (alternativa ao Enter)"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Toggle all / installed packages; selection survives filtering"
+msgstr "Alternar entre todos/instalados; a seleção é mantida ao filtrar"
+
+msgid "View PKGBUILD"
+msgstr "Ver PKGBUILD"
+
+msgid "Activate the PKGBUILD preview button"
+msgstr "Ativar o botão de pré-visualização do PKGBUILD"
+
+msgid "Scroll up"
+msgstr "Rolar para cima"
+
+msgid "Scroll package details up (also k)"
+msgstr "Rolar os detalhes do pacote para cima (também k)"
+
+msgid "Scroll down"
+msgstr "Rolar para baixo"
+
+msgid "Scroll package details down (also j)"
+msgstr "Rolar os detalhes do pacote para baixo (também j)"
+
+msgid "Install/reinstall selection, or the displayed package"
+msgstr "Instalar/reinstalar a seleção ou o pacote exibido"
+
+msgid "Remove installed selections, or the displayed installed package"
+msgstr "Remover as seleções instaladas ou o pacote instalado exibido"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Preview the PKGBUILD and supplied related files"
+msgstr "Pré-visualizar o PKGBUILD e os arquivos relacionados fornecidos"
+
+msgid "Packages"
+msgstr "Pacotes"
+
+msgid "Return to the selected package"
+msgstr "Voltar ao pacote selecionado"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Close details and return to browsing"
+msgstr "Fechar os detalhes e voltar à navegação"
+
+msgid "Toggle selection of the highlighted AUR package"
+msgstr "Alternar a seleção do pacote AUR destacado"
+
+msgid "Submit the AUR search; Enter on an unchanged query opens details"
+msgstr ""
+"Enviar a busca da AUR; Enter em uma consulta inalterada abre os detalhes"
+
+msgid "Open details of the highlighted entry"
+msgstr "Abrir os detalhes da entrada destacada"
+
+msgid "Clear all AUR selections, including other search results"
+msgstr "Limpar todas as seleções da AUR, incluindo outros resultados de busca"
+
+msgid "Install/reinstall selected AUR packages, or the highlighted package"
+msgstr "Instalar/reinstalar os pacotes AUR selecionados ou o pacote destacado"
+
+msgid "Remove installed AUR selections, or the highlighted installed package"
+msgstr "Remover as seleções AUR instaladas ou o pacote instalado destacado"
+
+msgid "Preview source in the details pane"
+msgstr "Pré-visualizar o código-fonte no painel de detalhes"
+
+msgid "Focus AUR package details"
+msgstr "Focar os detalhes do pacote AUR"
+
+msgid "Return to editing the AUR query"
+msgstr "Voltar a editar a consulta da AUR"
+
+msgid "Focus Flatpak details"
+msgstr "Focar os detalhes do Flatpak"
+
+msgid "Return to editing the filter"
+msgstr "Voltar a editar o filtro"
+
+msgid "Choose a remote and installation scope"
+msgstr "Escolher um remote e um escopo de instalação"
+
+msgid "Remove the highlighted Flatpak"
+msgstr "Remover o Flatpak destacado"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "Load the previous AUR catalog page"
+msgstr "Carregar a página anterior do catálogo da AUR"
+
+msgid "Next page"
+msgstr "Próxima página"
+
+msgid "Load the next AUR catalog page"
+msgstr "Carregar a próxima página do catálogo da AUR"
+
+msgid "Previous result"
+msgstr "Resultado anterior"
+
+msgid "Next result"
+msgstr "Próximo resultado"
+
+msgid "Toggle browsing / installed packages"
+msgstr "Alternar entre navegação e pacotes instalados"
+
+msgid "Refresh the current package list"
+msgstr "Atualizar a lista de pacotes atual"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Advance through the repository fields or review the addition"
+msgstr "Avançar pelos campos do repositório ou revisar a adição"
+
+msgid "Back to the repository list"
+msgstr "Voltar para a lista de repositórios"
+
+msgid "Repositories"
+msgstr "Repositórios"
+
+msgid "Focus the repository list"
+msgstr "Focar a lista de repositórios"
+
+msgid "Select the previous Utility"
+msgstr "Selecionar o utilitário anterior"
+
+msgid "Select the next Utility"
+msgstr "Selecionar o próximo utilitário"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "Add a repository"
+msgstr "Adicionar um repositório"
+
+msgid "Review removal of the selected repository"
+msgstr "Revisar a remoção do repositório selecionado"
+
+msgid "Reload configured repositories"
+msgstr "Recarregar os repositórios configurados"
+
+msgid "Actions"
+msgstr "Ações"
+
+msgid "Focus the Utilities actions"
+msgstr "Focar as ações dos utilitários"
+
+msgid "Return to pacfile results"
+msgstr "Voltar para os resultados de pacfiles"
+
+msgid "Scroll the diff up"
+msgstr "Rolar o diff para cima"
+
+msgid "Scroll the diff down"
+msgstr "Rolar o diff para baixo"
+
+msgid "Unwrap"
+msgstr "Desativar quebra"
+
+msgid "Wrap"
+msgstr "Quebrar linhas"
+
+msgid "Toggle diff wrapping"
+msgstr "Alternar a quebra de linha do diff"
+
+msgid "Rescan"
+msgstr "Verificar novamente"
+
+msgid "Refresh the pacfile list"
+msgstr "Atualizar a lista de pacfiles"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Compare the selected pacfile with the active configuration"
+msgstr "Comparar o pacfile selecionado com a configuração ativa"
+
+msgid "Move up in the active pane"
+msgstr "Mover para cima no painel ativo"
+
+msgid "Move down in the active pane"
+msgstr "Mover para baixo no painel ativo"
+
+msgid "Switch between actions and results"
+msgstr "Alternar entre ações e resultados"
+
+msgid "Page up"
+msgstr "Página acima"
+
+msgid "Move up by a page"
+msgstr "Mover uma página para cima"
+
+msgid "Page down"
+msgstr "Página abaixo"
+
+msgid "Move down by a page"
+msgstr "Mover uma página para baixo"
+
+msgid "Update all"
+msgstr "Atualizar tudo"
+
+msgid "Upgrade all enabled package sources"
+msgstr "Atualizar todas as fontes de pacotes ativadas"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Upgrade native system packages"
+msgstr "Atualizar pacotes nativos do sistema"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Upgrade AUR packages with PKGBUILD review"
+msgstr "Atualizar pacotes AUR com revisão de PKGBUILD"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Upgrade system and user Flatpaks"
+msgstr "Atualizar Flatpaks de sistema e de usuário"
+
+msgid "AppImages"
+msgstr "AppImages"
+
+msgid "Upgrade all configured AppImages with available updates"
+msgstr "Atualizar todos os AppImages configurados com atualizações disponíveis"
+
+msgid "Check for updates again"
+msgstr "Verificar atualizações novamente"
+
+msgid "Up"
+msgstr "Acima"
+
+msgid "Scroll updates up"
+msgstr "Rolar as atualizações para cima"
+
+msgid "Down"
+msgstr "Abaixo"
+
+msgid "Scroll updates down"
+msgstr "Rolar as atualizações para baixo"
+
+msgid "Scroll updates up half a page"
+msgstr "Rolar as atualizações meia página para cima"
+
+msgid "Scroll updates down half a page"
+msgstr "Rolar as atualizações meia página para baixo"
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "Configure the selected AppImage update source"
+msgstr "Configurar a fonte de atualização do AppImage selecionado"
+
+msgid "Configure updates"
+msgstr "Configurar atualizações"
+
+msgid "Edit the selected AppImage update source"
+msgstr "Editar a fonte de atualização do AppImage selecionado"
+
+msgid "Install an AppImage from a local path"
+msgstr "Instalar um AppImage a partir de um caminho local"
+
+msgid "Remove the selected AppImage"
+msgstr "Remover o AppImage selecionado"
+
+msgid "Previous AppImage or scroll up"
+msgstr "AppImage anterior ou rolar para cima"
+
+msgid "Next AppImage or scroll down"
+msgstr "Próximo AppImage ou rolar para baixo"
+
+msgid "Move between the list and details"
+msgstr "Mover entre a lista e os detalhes"
+
+msgid "Reload installed AppImages"
+msgstr "Recarregar AppImages instalados"
+
+msgid "Cancel key capture without changing the binding"
+msgstr "Cancelar a captura de tecla sem alterar o atalho"
+
+msgid "Previous header style"
+msgstr "Estilo de cabeçalho anterior"
+
+msgid "Next header style"
+msgstr "Próximo estilo de cabeçalho"
+
+msgid "Use this header style in the pending settings"
+msgstr "Usar este estilo de cabeçalho nas configurações pendentes"
+
+msgid "Close the dropdown without changing the style"
+msgstr "Fechar a lista sem alterar o estilo"
+
+msgid "Previous setting or command"
+msgstr "Configuração ou comando anterior"
+
+msgid "Next setting or command"
+msgstr "Próxima configuração ou comando"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Focus the expanded editor (also l); Left or h returns to settings"
+msgstr ""
+"Focar o editor expandido (também l); Esquerda ou h retorna às configurações"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Toggle"
+msgstr "Alternar"
+
+msgid "Capture a replacement key"
+msgstr "Capturar uma tecla substituta"
+
+msgid "Activate the selected preference or action"
+msgstr "Ativar a preferência ou ação selecionada"
+
+msgid "Activate the selected setting or action (alternative)"
+msgstr "Ativar a configuração ou ação selecionada (alternativa)"
+
+msgid "Default"
+msgstr "Padrão"
+
+msgid "Restore the selected command's default binding without saving"
+msgstr "Restaurar o atalho padrão do comando selecionado sem salvar"
+
+msgid "Return to preferences, keeping pending edits"
+msgstr "Voltar às preferências mantendo edições pendentes"
+
+msgid "Save and apply pending settings"
+msgstr "Salvar e aplicar configurações pendentes"
+
+msgid "Reload"
+msgstr "Recarregar"
+
+msgid "Discard pending edits and reload saved preferences"
+msgstr "Descartar edições pendentes e recarregar preferências salvas"
+
+msgid "Toggle refresh"
+msgstr "Alternar atualização"
+
+msgid "Toggle skipping the package database refresh"
+msgstr "Alternar a opção de ignorar a atualização do banco de dados"
+
+msgid "Toggle removal of unused dependencies"
+msgstr "Alternar a remoção de dependências não utilizadas"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Confirm and run the operation"
+msgstr "Confirmar e executar a operação"
+
+msgid "Dismiss confirmation without starting the operation"
+msgstr "Fechar a confirmação sem iniciar a operação"
+
+msgid "Cancel auth"
+msgstr "Cancelar autenticação"
+
+msgid "Interrupt sudo authentication; typed credentials are sent without echo"
+msgstr ""
+"Interromper a autenticação sudo; as credenciais digitadas são enviadas sem "
+"eco"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Dismiss the operation result"
+msgstr "Fechar o resultado da operação"
+
+msgid "Approve"
+msgstr "Aprovar"
+
+msgid "Approve the current transaction or PKGBUILD review"
+msgstr "Aprovar a transação atual ou a revisão do PKGBUILD"
+
+msgid "Decline"
+msgstr "Recusar"
+
+msgid "Decline the current review"
+msgstr "Recusar a revisão atual"
+
+msgid "Decline the current review (alternative)"
+msgstr "Recusar a revisão atual (alternativa)"
+
+msgid "Toggle source wrapping (enabled by default)"
+msgstr "Alternar a quebra de linha do código-fonte (ativada por padrão)"
+
+msgid "Left"
+msgstr "Esquerda"
+
+msgid "Scroll source horizontally left"
+msgstr "Rolar o código-fonte horizontalmente para a esquerda"
+
+msgid "Right"
+msgstr "Direita"
+
+msgid "Scroll source horizontally right"
+msgstr "Rolar o código-fonte horizontalmente para a direita"
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Fetch the PKGBUILD preview again"
+msgstr "Buscar a pré-visualização do PKGBUILD novamente"
+
+msgid "Return to package details"
+msgstr "Voltar aos detalhes do pacote"
+
+msgid "Highlight the previous dependency"
+msgstr "Destacar a dependência anterior"
+
+msgid "Highlight the next dependency"
+msgstr "Destacar a próxima dependência"
+
+msgid "Check or uncheck an optional dependency"
+msgstr "Marcar ou desmarcar uma dependência opcional"
+
+msgid "Submit"
+msgstr "Enviar"
+
+msgid "Submit checked dependencies; leave all unchecked to install none"
+msgstr ""
+"Enviar as dependências marcadas; deixe todas desmarcadas para não instalar "
+"nenhuma"
+
+msgid "Submit the highlighted provider"
+msgstr "Enviar o provedor destacado"
+
+msgid "Previous choice"
+msgstr "Escolha anterior"
+
+msgid "Next choice"
+msgstr "Próxima escolha"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Apply the highlighted category"
+msgstr "Aplicar a categoria destacada"
+
+msgid "Confirm the chosen remote and scope"
+msgstr "Confirmar o remote e o escopo escolhidos"
+
+msgid "Return without confirming"
+msgstr "Voltar sem confirmar"
+
+msgid "Scroll up by a page"
+msgstr "Rolar uma página para cima"
+
+msgid "Scroll down by a page"
+msgstr "Rolar uma página para baixo"
+
+msgid "Scroll review/output up"
+msgstr "Rolar a revisão/saída para cima"
+
+msgid "Scroll review/output down"
+msgstr "Rolar a revisão/saída para baixo"
 
 msgid "{d} package"
 msgid_plural "{d} packages"
@@ -30,8 +661,23 @@ msgstr[1] "{d} seleções não instaladas excluídas"
 msgid "Text only"
 msgstr "Somente texto"
 
-msgid "Packages"
-msgstr "Pacotes"
+msgid "List pacfiles"
+msgstr "Listar pacfiles"
+
+msgid "Clean standard packages"
+msgstr "Limpar pacotes padrão"
+
+msgid "Clean unused Flatpaks"
+msgstr "Limpar Flatpaks não utilizados"
+
+msgid "Repair directory permissions"
+msgstr "Reparar permissões de diretórios"
+
+msgid "Clear stale database locks"
+msgstr "Limpar bloqueios obsoletos do banco de dados"
+
+msgid "Repository"
+msgstr "Repositório"
 
 msgid "Updates"
 msgstr "Atualizações"
@@ -64,17 +710,8 @@ msgid "Settings — source preferences are saved for future sessions"
 msgstr ""
 "Configurações — as preferências de fontes são salvas para sessões futuras"
 
-msgid "Install"
-msgstr "Instalar"
-
-msgid "Remove"
-msgstr "Remover"
-
 msgid "Upgrade"
 msgstr "Atualizar"
-
-msgid "Sync"
-msgstr "Sincronizar"
 
 msgid "Clean"
 msgstr "Limpar"
@@ -90,9 +727,6 @@ msgstr "Adicionar repositório"
 
 msgid "Remove repository"
 msgstr "Remover repositório"
-
-msgid "Installed"
-msgstr "Instalado"
 
 msgid "Removed"
 msgstr "Removido"
@@ -132,9 +766,6 @@ msgstr "Sem descrição."
 
 msgid "Update type"
 msgstr "Tipo de atualização"
-
-msgid "Repository"
-msgstr "Repositório"
 
 msgid "Update URL"
 msgstr "URL de atualização"
@@ -255,9 +886,6 @@ msgstr "[Salvar]"
 
 msgid "[Cancel]"
 msgstr "[Cancelar]"
-
-msgid "Back"
-msgstr "Voltar"
 
 msgid "Help"
 msgstr "Ajuda"
@@ -405,9 +1033,6 @@ msgstr "Aplicativos Flatpak"
 msgid "Flatpak details"
 msgstr "Detalhes do Flatpak"
 
-msgid "Categories"
-msgstr "Categorias"
-
 msgid ""
 "Flatpak is enabled, but its backend could not be used. Install the Shelly "
 "Flatpak backend to use this source."
@@ -495,12 +1120,6 @@ msgstr "Contribuir"
 
 msgid "Media"
 msgstr "Mídia"
-
-msgid "Browse"
-msgstr "Navegar"
-
-msgid "Select"
-msgstr "Selecionar"
 
 msgid "Scroll"
 msgstr "Rolar"
@@ -648,9 +1267,6 @@ msgstr "Atualizar lista de pacotes"
 msgid "All / Installed"
 msgstr "Todos / Instalados"
 
-msgid "Update all"
-msgstr "Atualizar tudo"
-
 msgid "Update system"
 msgstr "Atualizar sistema"
 
@@ -683,9 +1299,6 @@ msgstr "Sincronizar bancos de dados de pacotes"
 
 msgid "Sort by package name"
 msgstr "Ordenar por nome do pacote"
-
-msgid "Sort by repository"
-msgstr "Ordenar por repositório"
 
 msgid "Compare pacfile"
 msgstr "Comparar pacfile"
@@ -867,9 +1480,6 @@ msgstr "Não foi possível carregar a lista de pacotes."
 msgid "No packages match."
 msgstr "Nenhum pacote corresponde."
 
-msgid "Details"
-msgstr "Detalhes"
-
 msgid "Package details unavailable."
 msgstr "Detalhes do pacote indisponíveis."
 
@@ -993,9 +1603,6 @@ msgstr "Constatação"
 msgid "Scanner"
 msgstr "Scanner"
 
-msgid "PKGBUILD"
-msgstr "PKGBUILD"
-
 msgid "Matched"
 msgstr "Correspondência"
 
@@ -1102,7 +1709,7 @@ msgid "Show Flatpak screenshots"
 msgstr "Mostrar capturas de tela do Flatpak"
 
 msgid "Expanded Mouse Support"
-msgstr "Suporte expandido a mouse"
+msgstr "Suporte expandido ao mouse"
 
 msgid "Show footer shortcuts"
 msgstr "Mostrar atalhos no rodapé"
@@ -1192,9 +1799,6 @@ msgid "{d} update"
 msgid_plural "{d} updates"
 msgstr[0] "{d} atualização"
 msgstr[1] "{d} atualizações"
-
-msgid "System"
-msgstr "Sistema"
 
 msgid "Updates have not been checked."
 msgstr "As atualizações ainda não foram verificadas."
