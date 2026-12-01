@@ -1,9 +1,10 @@
 //! AUR searches, installed listings, batch selection, and details.
-const styles = @import("../views/styles.zig");
+const styles = @import("../views/components/styles.zig");
 const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const aur_view = @import("../views/aur_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 const pkgbuild_view = @import("../views/pkgbuild_view.zig");
 const PkgBuild = @import("pkgbuild.zig").PkgBuild;
 const shelly_operation = @import("../services/shelly_operation.zig");
@@ -54,6 +55,8 @@ pub const State = struct {
     aur_details_cursor: ?u32 = null,
     aur_list_active: bool = false,
     aur_field: vxfw.TextField,
+    link_regions: link_regions.LinkRegions,
+    details_ctx: link_regions.DetailsContext = undefined,
 };
 
 pub const AurSearchJob = struct {
@@ -72,6 +75,7 @@ pub const AurSelection = struct { name: []const u8, installed: bool };
 
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
+        .link_regions = link_regions.LinkRegions.init(gpa),
         .aur_preview_button = .{ .label = "[PKGBUILD]", .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
         .aur_details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
         .aur_list = .{
@@ -94,6 +98,7 @@ pub fn deinit(self: *Model) void {
     const gpa = self.gpa;
 
     self.aur_state.aur_field.deinit();
+    self.aur_state.link_regions.deinit();
     clearAurSelection(self);
     self.aur_state.aur_selection.deinit(gpa);
     if (self.aur_state.aur_thread) |thread| thread.join();
@@ -470,7 +475,7 @@ pub fn aurView(self: *Model) aur_view.View {
     }
     return .{
         .model = self,
-        .result_list = @import("../views/result_list.zig").widget(self, .aur),
+        .result_list = @import("../views/components/result_list.zig").widget(self, .aur),
         .list_percent = self.list_percent.aur,
         .aur_field = &self.aur_state.aur_field,
         .selected = selectedAur(self),
@@ -505,14 +510,19 @@ pub fn onAurPreviewClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) anyerror!voi
 
 pub fn buildAurDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
     if (index > 1) return null;
-    const self: *const Model = @ptrCast(@alignCast(ptr));
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedAur(self) orelse return null;
     if (index == 1) {
         var button_widget = @constCast(&self.aur_state.aur_preview_button).widget();
         button_widget.drawFn = aur_view.drawPreviewButton;
         return button_widget;
     }
-    return .{ .userdata = @constCast(pkg), .drawFn = aur_view.drawDetails };
+    self.aur_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.aur_state.link_regions };
+    return .{
+        .userdata = &self.aur_state.details_ctx,
+        .drawFn = aur_view.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn buildAurRow(ptr: *const anyopaque, idx: usize, _: usize) ?vxfw.Widget {
@@ -866,7 +876,7 @@ test "AUR preview replaces the details pane and preserves search and selection" 
         var preview_found = false;
         for (surface.children) |child| {
             try std.testing.expectEqual(@as(u8, 0), child.z_index);
-            if (@import("../views/pane_focus.zig").testContainsWidget(child.surface, model.operation_state.pkgbuild_scroll.widget())) {
+            if (@import("../views/components/pane_focus.zig").testContainsWidget(child.surface, model.operation_state.pkgbuild_scroll.widget())) {
                 preview_found = true;
                 try std.testing.expectEqual(size.width >= 64, child.origin.col > 0);
             }
@@ -1203,7 +1213,7 @@ test "mouse opens the AUR preview and returns to package details in wide and com
         const button = &model.operation_state.preview_back;
         const point = PreviewButtonTest.find(surface, button, 0, 0) orelse return error.MissingBack;
         try std.testing.expect(point.row > 0);
-        if (size.width >= 64) try std.testing.expect(point.col >= @import("../views/split_layout.zig").listWidth(size.width, model.list_percent.aur));
+        if (size.width >= 64) try std.testing.expect(point.col >= @import("../views/components/split_layout.zig").listWidth(size.width, model.list_percent.aur));
         var hits: std.ArrayList(vxfw.HitResult) = .empty;
         try surface.hitTest(arena.allocator(), &hits, point);
         const target = hits.pop().?;
