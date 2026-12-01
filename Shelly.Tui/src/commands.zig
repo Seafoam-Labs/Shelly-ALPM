@@ -31,7 +31,7 @@ pub const Mouse = struct {
         }
     }
 
-    pub const SettingsTarget = union(enum) { control: usize, header: usize };
+    pub const SettingsTarget = union(enum) { control: usize, header: usize, language: usize };
     pub const BindingTarget = union(enum) { binding: usize, scroll_down: bool, save, cancel };
     pub const closePacfilePreview = @import("models/utilities_model.zig").closePreviewFromMouse;
     pub const repositoryControl = @import("models/utilities_model.zig").repositoryControl;

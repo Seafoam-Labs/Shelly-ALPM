@@ -8,6 +8,7 @@ pub const model = @import("model.zig");
 /// another module — that would create a second copy of the globals.
 pub const runtime = @import("runtime.zig");
 pub const translations = @import("services/translations.zig");
+pub const languages = @import("services/languages.zig");
 
 // Register new source modules here; main.zig has its own executable suite.
 test "all source modules are included" {
@@ -33,6 +34,7 @@ test "all source modules are included" {
     std.testing.refAllDecls(@import("services/appimage_paths.zig"));
     std.testing.refAllDecls(@import("services/settings.zig"));
     std.testing.refAllDecls(@import("services/keybindings.zig"));
+    std.testing.refAllDecls(languages);
     std.testing.refAllDecls(@import("services/shelly_cli.zig"));
     std.testing.refAllDecls(@import("services/shelly_operation.zig"));
     std.testing.refAllDecls(translations);

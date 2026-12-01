@@ -18,6 +18,7 @@ const diagnostics = @import("diagnostics");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("runtime.zig");
+const translations = @import("services/translations.zig");
 const Package = @import("models/packages.zig").Package;
 const AurPackage = @import("models/packages.zig").AurPackage;
 
@@ -36,7 +37,7 @@ pub const Tab = enum {
     settings,
     utilities,
 
-    pub const always: []const Tab = &.{ .packages, .upgrade,.utilities, .settings};
+    pub const always: []const Tab = &.{ .packages, .upgrade, .utilities, .settings };
 
     pub const all: []const Tab = &.{ .packages, .aur, .flatpak, .appimage, .upgrade, .utilities, .settings };
 
@@ -568,6 +569,7 @@ pub const Model = struct {
     pub fn footerStatus(self: *Model) ?[]const u8 {
         self.drainLinkFailure();
         if (self.quit_blocked_notice and self.operation_state.install_job != null) return "Operation in progress. Wait for it to finish before quitting.  ";
+        if (self.settings_state.language_restart_required) return translations._("Restart Shelly TUI to apply the language change.");
         if (self.active == .utilities and self.overlay == null and !self.help_open) {
             if (utilities_model.previewRetryStatus(&self.utilities_state)) |status| return status;
         }

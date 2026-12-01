@@ -7,6 +7,8 @@ const vxfw = vaxis.vxfw;
 const Border = @import("components/border.zig");
 const preferences = @import("../models/settings.zig");
 const Settings = preferences.Settings;
+const languages = @import("../services/languages.zig");
+const translations = @import("../services/translations.zig");
 const diagnostics = @import("diagnostics");
 const Allocator = std.mem.Allocator;
 
@@ -20,6 +22,10 @@ pub const View = struct {
     on_action: ?*const fn (*anyopaque, *vxfw.EventContext, Action) anyerror!void = null,
     header_open: bool = false,
     header_selected: usize = 0,
+    language_open: bool = false,
+    language_selected: usize = 0,
+    language_options: []const languages.Option = &.{},
+    language_restart_required: bool = false,
     keybindings_open: bool = false,
     binding_selected: usize = 0,
     capturing: bool = false,
@@ -45,7 +51,7 @@ pub const View = struct {
         const content: vxfw.Widget = .{ .userdata = body, .drawFn = drawBody };
         const labels = [_]Border.BorderLabel{.{ .text = if (self.keybindings_open) try self.bindingHeader(ctx.arena) else "Settings", .alignment = .top_left }};
         var border: Border = .{ .child = content, .labels = &labels, .style = styles.emphasis };
-        const show_notice = (self.dirty or self.show_save_notice) and size.width > 0 and size.height >= 5;
+        const show_notice = (self.dirty or self.show_save_notice or self.language_restart_required) and size.width > 0 and size.height >= 5;
         const notice_height: u16 = @intFromBool(show_notice);
         const height = size.height -| (2 + notice_height);
         try children.append(ctx.arena, .{
@@ -58,7 +64,7 @@ pub const View = struct {
                 try content.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = height })),
         });
         if (show_notice) {
-            const text = if (self.dirty) "Unsaved changes" else "Settings saved";
+            const text = if (self.language_restart_required) translations._("Restart Shelly TUI to apply the language change.") else if (self.dirty) translations._("Unsaved changes") else translations._("Settings saved");
             const width: u16 = @intCast(@min(size.width, ctx.stringWidth(text)));
             try body.appendRow(ctx.withConstraints(.{}, .{ .width = width, .height = 1 }), children, 1, (size.width - width) / 2, .{ .text = text, .emphasis = true });
         }
@@ -89,9 +95,9 @@ pub const View = struct {
 
         var rows: std.ArrayList(Row) = .empty;
         const form = [_]struct { heading: ?[]const u8 = null, control: ?usize = null }{
-            .{ .heading = "Package sources" },                .{ .control = 0 },                              .{ .control = 1 },                        .{ .control = preferences.appimage_index },    .{ .control = preferences.atoll_index },
-            .{ .heading = "" },                               .{ .heading = "Appearance and accessibility" }, .{ .control = preferences.header_index }, .{ .control = preferences.screenshots_index }, .{ .control = preferences.footer_shortcuts_index },
-            .{ .control = preferences.expanded_mouse_index }, .{ .heading = "" },                             .{ .heading = "Keyboard" },               .{ .control = preferences.keybindings_index },
+            .{ .heading = "Package sources" },                  .{ .control = 0 },                                .{ .control = 1 },                        .{ .control = preferences.appimage_index }, .{ .control = preferences.atoll_index },
+            .{ .heading = "" },                                 .{ .heading = "Appearance and accessibility" },   .{ .control = preferences.header_index }, .{ .control = preferences.language_index }, .{ .control = preferences.screenshots_index },
+            .{ .control = preferences.footer_shortcuts_index }, .{ .control = preferences.expanded_mouse_index }, .{ .heading = "" },                       .{ .heading = "Keyboard" },                 .{ .control = preferences.keybindings_index },
         };
         var selected_line: usize = 0;
         for (form) |item| {
@@ -100,7 +106,7 @@ pub const View = struct {
                 continue;
             }
             const index = item.control.?;
-            const selected = self.selected == index and !self.header_open and !self.keybindings_open;
+            const selected = self.selected == index and !self.header_open and !self.language_open and !self.keybindings_open;
             if (selected) selected_line = rows.items.len;
             try rows.append(ctx.arena, .{ .text = try self.controlText(ctx.arena, index), .action = .{ .control = index }, .selected = selected });
             if (index == preferences.header_index and self.header_open and self.pane == .full) {
@@ -110,6 +116,16 @@ pub const View = struct {
                         .text = try std.fmt.allocPrint(ctx.arena, "    [{s}] {s}", .{ if (style == self.settings.header_icons) "x" else " ", style.title() }),
                         .action = .{ .header = option },
                         .selected = option == self.header_selected,
+                    });
+                }
+            }
+            if (index == preferences.language_index and self.language_open and self.pane == .full) {
+                for (self.language_options, 0..) |language_option, option| {
+                    if (option == self.language_selected) selected_line = rows.items.len;
+                    try rows.append(ctx.arena, .{
+                        .text = try std.fmt.allocPrint(ctx.arena, "    [{s}] {s}", .{ if (preferences.Language.eql(language_option.language, self.settings.language)) "x" else " ", languageLabel(&language_option) }),
+                        .action = .{ .language = option },
+                        .selected = option == self.language_selected,
                     });
                 }
             }
@@ -147,7 +163,7 @@ pub const View = struct {
                 try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = @intCast(left_width) }, .surface = try help.draw(ctx.withConstraints(.{}, .{ .width = width, .height = pane_height })) });
                 continue;
             };
-            const labels = [_]Border.BorderLabel{.{ .text = if (!right) "Settings" else if (self.keybindings_open or self.previewSelection() == preferences.keybindings_index) try self.bindingHeader(ctx.arena) else if (self.header_open or self.previewSelection() == preferences.header_index) "Icons" else "Details", .alignment = .top_left }};
+            const labels = [_]Border.BorderLabel{.{ .text = if (!right) "Settings" else if (self.keybindings_open or self.previewSelection() == preferences.keybindings_index) try self.bindingHeader(ctx.arena) else if (self.header_open or self.previewSelection() == preferences.header_index) translations._("Icons") else if (self.language_open or self.previewSelection() == preferences.language_index) translations._("Language") else "Details", .alignment = .top_left }};
             var border: Border = .{ .child = .{ .userdata = pane, .drawFn = drawBody }, .labels = &labels, .style = styles.emphasis };
             const width = if (right) size.width - left_width else left_width;
             try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = if (right) @intCast(left_width) else 0 }, .surface = try border.draw(ctx.withConstraints(.{ .width = width, .height = pane_height }, .{ .width = width, .height = pane_height })) });
@@ -194,7 +210,9 @@ pub const View = struct {
         const available = size.height - error_height;
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         const show_headers = self.header_open or self.previewSelection() == preferences.header_index;
-        const text_height: u16 = if (show_headers) @min(available -| 3, 2) else available;
+        const show_languages = self.language_open or self.previewSelection() == preferences.language_index;
+        const show_options = show_headers or show_languages;
+        const text_height: u16 = if (show_options) @min(available -| 3, 2) else available;
         if (text_height > 0) {
             var text: vxfw.Text = .{ .text = try self.description(ctx.arena), .softwrap = true, .overflow = .ellipsis, .width_basis = .parent, .style = styles.secondary };
             try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = 0 }, .surface = try text.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = text_height })) });
@@ -203,6 +221,11 @@ pub const View = struct {
             const row: u16 = @intCast(text_height + index);
             if (row >= available) break;
             try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, row, 0, .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {s}", .{ if (style == self.settings.header_icons) "x" else " ", style.title() }), .action = .{ .header = index }, .selected = self.header_open and index == self.header_selected });
+        };
+        if (show_languages) for (self.language_options, 0..) |language_option, index| {
+            const row: u16 = @intCast(text_height + index);
+            if (row >= available) break;
+            try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, row, 0, .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {s}", .{ if (preferences.Language.eql(language_option.language, self.settings.language)) "x" else " ", languageLabel(&language_option) }), .action = .{ .language = index }, .selected = self.language_open and index == self.language_selected });
         };
         if (error_height > 0) try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, size.height - 1, 0, .{ .text = if (self.busy) "Settings are locked while an operation is running." else try std.fmt.allocPrint(ctx.arena, "Settings error: {s}", .{@errorName(self.failure.?)}), .emphasis = true });
         return .{ .size = size, .widget = .{ .userdata = ptr, .drawFn = drawBody }, .buffer = &.{}, .children = children.items };
@@ -216,12 +239,26 @@ pub const View = struct {
         return self.selected;
     }
 
+    fn languageLabel(language: *const languages.Option) []const u8 {
+        if (language.language.slice().len == 0) return translations._("System default");
+        return language.text();
+    }
+
+    fn selectedLanguageLabel(self: *const View) []const u8 {
+        for (self.language_options) |*option| {
+            if (preferences.Language.eql(option.language, self.settings.language)) return languageLabel(option);
+        }
+        if (self.settings.language.slice().len == 0) return translations._("System default");
+        return self.settings.language.slice();
+    }
+
     fn actionRow(self: *const View, index: usize) Row {
         return .{ .text = if (index == preferences.save_index) "[Save changes]" else "[Discard changes]", .action = .{ .control = index }, .selected = self.selected == index, .emphasis = self.dirty };
     }
 
     fn controlText(self: *const View, arena: Allocator, index: usize) Allocator.Error![]const u8 {
-        if (index == preferences.header_index) return std.fmt.allocPrint(arena, "Icons       {s} {s}", .{ self.settings.header_icons.title(), if (self.header_open) "▴" else "▾" });
+        if (index == preferences.header_index) return std.fmt.allocPrint(arena, "{s}  {s} {s}", .{ translations._("Icons"), self.settings.header_icons.title(), if (self.header_open) "▴" else "▾" });
+        if (index == preferences.language_index) return std.fmt.allocPrint(arena, "{s}  {s} {s}", .{ translations._("Language"), self.selectedLanguageLabel(), if (self.language_open) "▴" else "▾" });
         if (index == preferences.keybindings_index) return "[Configure keybindings]";
         const enabled = switch (index) {
             0 => self.settings.aur_enabled,
@@ -252,6 +289,7 @@ pub const View = struct {
             .nerd_font => "Nerd Font icons require a compatible font in your terminal.",
             .ascii => "Use ASCII symbols in page headers and the AppImage browser.",
         };
+        if (self.language_open or self.previewSelection() == preferences.language_index) return translations._("Choose the interface language. Restart Shelly TUI after changing it.");
         return switch (self.previewSelection()) {
             0 => "Show AUR searches, installed packages, and updates.",
             1 => try std.fmt.allocPrint(arena, "Show Flatpak applications and updates. Backend: {s}.", .{self.backendStatus()}),
@@ -392,6 +430,36 @@ test "Save and Discard use separate rows and display their own details" {
         try std.testing.expect(save_row != null and discard_row != null);
         try std.testing.expectEqual(save_row.? + 1, discard_row.?);
     }
+}
+
+test "language choices render in both panes" {
+    vxfw.DrawContext.init(.unicode);
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const options = [_]languages.Option{
+        .{ .language = .{} },
+        languages.Option.init(preferences.Language.fromCode("en").?, "English"),
+        languages.Option.init(preferences.Language.fromCode("pt_BR").?, "Português (Brasil)"),
+    };
+    var view: View = .{
+        .settings = .{ .language = options[2].language },
+        .selected = preferences.language_index,
+        .language_open = true,
+        .language_selected = 2,
+        .language_options = &options,
+        .path = "settings.json",
+        .failure = null,
+        .flatpak_checked = false,
+        .flatpak_available = false,
+        .checking = false,
+        .busy = false,
+    };
+    const surface = try View.drawBody(&view, .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 120, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } });
+    const left = surface.children[0].surface;
+    const right = surface.children[1].surface;
+    if (!try LayoutTest.contains(left, "Português", arena.allocator())) return error.LeftPortugueseMissing;
+    if (!try LayoutTest.contains(right, "English", arena.allocator())) return error.RightEnglishMissing;
+    if (!try LayoutTest.contains(right, "Português", arena.allocator())) return error.RightPortugueseMissing;
 }
 
 test "settings split resizes both panes and help replaces only the right pane" {

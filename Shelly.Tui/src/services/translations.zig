@@ -12,35 +12,31 @@ extern fn textdomain(domainname: [*:0]const u8) ?[*:0]const u8;
 extern fn dgettext(domainname: [*:0]const u8, msgid: [*:0]const u8) [*:0]const u8;
 extern fn dngettext(domainname: [*:0]const u8, msgid1: [*:0]const u8, msgid2: [*:0]const u8, n: c_ulong) [*:0]const u8;
 extern fn setenv(name: [*:0]const u8, value: [*:0]const u8, overwrite: c_int) c_int;
-extern fn getenv(name: [*:0]const u8) ?[*:0]const u8;
 
 pub fn init() bool {
     return initWith(null, null);
 }
 
-pub fn initWithLocale(override_locale: ?[:0]const u8) bool {
+pub fn initWithLocale(override_locale: ?[]const u8) bool {
     return initWith(override_locale, null);
 }
 
-pub fn initWith(override_locale: ?[:0]const u8, locale_dir: ?[:0]const u8) bool {
+pub fn initWith(override_locale: ?[]const u8, locale_dir: ?[:0]const u8) bool {
     _ = setlocale(LC_ALL, "");
 
     if (override_locale) |locale| {
-        _ = setenv("LANGUAGE", locale.ptr, 1);
+        var locale_buffer: [64]u8 = undefined;
+        const value = std.mem.printSentinel(&locale_buffer, "{s}", .{locale}, 0) catch return false;
+        _ = setenv("LANGUAGE", value.ptr, 1);
     }
 
-    const directory = locale_dir orelse envLocaleDir() orelse default_locale_dir;
+    const directory = locale_dir orelse default_locale_dir;
     const directory_ok = bindtextdomain(domain, directory.ptr) != null;
     const codeset_ok = bind_textdomain_codeset(domain, "UTF-8") != null;
     const domain_ok = textdomain(domain) != null;
     return directory_ok and codeset_ok and domain_ok;
 }
 
-fn envLocaleDir() ?[:0]const u8 {
-    const value = getenv("SHELLY_LOCALE_DIR") orelse return null;
-    if (value[0] == 0) return null;
-    return std.mem.span(value);
-}
 pub fn _(msgid: [:0]const u8) [:0]const u8 {
     return std.mem.span(dgettext(domain, msgid.ptr));
 }
@@ -51,6 +47,11 @@ pub fn N_(msgid: [:0]const u8) [:0]const u8 {
 
 pub fn ngettext(singular: [:0]const u8, plural: [:0]const u8, n: c_ulong) [:0]const u8 {
     return std.mem.span(dngettext(domain, singular.ptr, plural.ptr, n));
+}
+
+pub fn ngettextCount(singular: [:0]const u8, plural: [:0]const u8, n: usize) [:0]const u8 {
+    const limit: usize = std.math.maxInt(c_ulong);
+    return ngettext(singular, plural, @intCast(@min(n, limit)));
 }
 
 // Contextual MO entries use "msgctxt\x04msgid" as their lookup key.
@@ -84,6 +85,7 @@ test "N_ returns the source message without a lookup" {
 test "uninitialized lookups fall back to the source text" {
     try std.testing.expectEqualStrings("Install", @"_"("Install"));
     try std.testing.expectEqualStrings("{d} packages", ngettext("{d} package", "{d} packages", 2));
+    try std.testing.expectEqualStrings("{d} packages", ngettextCount("{d} package", "{d} packages", 2));
     try std.testing.expectEqualStrings("Open", pgettext("verb", "Open"));
     try std.testing.expectEqualStrings("{d} file", npgettext("file", "{d} file", "{d} files", 1));
     try std.testing.expectEqualStrings("{d} files", npgettext("file", "{d} file", "{d} files", 2));

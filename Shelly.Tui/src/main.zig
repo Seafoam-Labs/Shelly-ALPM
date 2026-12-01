@@ -4,6 +4,7 @@ const vxfw = vaxis.vxfw;
 const Shelly_Tui = @import("Shelly_Tui");
 const Model = Shelly_Tui.model.Model;
 const translations = Shelly_Tui.translations;
+const languages = Shelly_Tui.languages;
 
 pub const panic = std.debug.FullPanic(panicWithTerminalRestore);
 
@@ -27,9 +28,10 @@ pub fn main(init: std.process.Init) !void {
     model.loadSettings(init.io, init.environ_map);
 
     // Initialize gettext after settings load and before the first draw or any
-    // worker start. The saved language preference will be applied here once
-    // Settings owns it.
-    if (!translations.init()) {
+    // worker start. Discovery and runtime share the effective locale root.
+    const language = model.settings_state.settings.language.slice();
+    const locale_dir = languages.localeRoot(init.arena.allocator(), init.environ_map) catch null;
+    if (!translations.initWith(if (language.len == 0) null else language, locale_dir)) {
         std.log.warn("Could not initialize TUI translations. Shelly may display untranslated text.", .{});
     }
 
