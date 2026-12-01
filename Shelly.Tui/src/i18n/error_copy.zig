@@ -36,7 +36,7 @@ pub fn describe(component: []const u8, problem: []const u8, err: anyerror) Error
 
 pub fn render(arena: std.mem.Allocator, item: ErrorCopy, multiline: bool) std.mem.Allocator.Error![]const u8 {
     var out: std.ArrayList(u8) = .empty;
-    try out.appendSlice(arena, try copy.format(arena, translations._("Error: [{s}] {s}"), &.{
+    try out.appendSlice(arena, try copy.format(arena, translations._("Error: [{s0}] {s1}"), &.{
         .{ .str = item.component },
         .{ .str = item.problem },
     }));

@@ -210,7 +210,7 @@ pub const Document = struct {
                     }
                 }
                 for (request.migrations) |migration| {
-                    const text = try copy.format(alloc, translations._("Migration: {s} → {s} ({s})"), &.{ .{ .str = migration.path }, .{ .str = migration.destination }, .{ .str = migration.origin } });
+                    const text = try copy.format(alloc, translations._("Migration: {s0} → {s1} ({s2})"), &.{ .{ .str = migration.path }, .{ .str = migration.destination }, .{ .str = migration.origin } });
                     try prose(alloc, &lines, text, &remaining);
                 }
                 if (request.total_download_size) |size| {

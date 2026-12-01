@@ -1,13 +1,23 @@
 const std = @import("std");
 
-const PlaceholderCounts = struct {
-    d: usize = 0,
-    s: usize = 0,
+const Placeholder = struct {
+    kind: u8,
+    index: usize,
+    indexed: bool,
 
-    fn eql(a: PlaceholderCounts, b: PlaceholderCounts) bool {
-        return a.d == b.d and a.s == b.s;
+    fn lessThan(_: void, a: Placeholder, b: Placeholder) bool {
+        if (a.kind != b.kind) return a.kind < b.kind;
+        return a.index < b.index;
     }
 };
+
+fn placeholdersEqual(a: []const Placeholder, b: []const Placeholder) bool {
+    if (a.len != b.len) return false;
+    for (a, b) |x, y| {
+        if (x.kind != y.kind or x.index != y.index) return false;
+    }
+    return true;
+}
 
 const Field = union(enum) {
     none,
@@ -71,7 +81,7 @@ fn checkCatalog(allocator: std.mem.Allocator, path: []const u8, bytes: []const u
     while (lines.next()) |raw_line| {
         const line = std.mem.trim(u8, raw_line, " \t\r");
         if (line.len == 0) {
-            if (!finishEntry(path, &entry, &checked)) ok = false;
+            if (!finishEntry(allocator, path, &entry, &checked)) ok = false;
             entry.reset();
             field = .none;
             continue;
@@ -122,51 +132,55 @@ fn checkCatalog(allocator: std.mem.Allocator, path: []const u8, bytes: []const u
             }
         }
     }
-    if (!finishEntry(path, &entry, &checked)) ok = false;
+    if (!finishEntry(allocator, path, &entry, &checked)) ok = false;
     if (ok) std.debug.print("{s}: checked {d} entries\n", .{ path, checked });
     return ok;
 }
 
-fn finishEntry(path: []const u8, entry: *Entry, checked: *usize) bool {
+fn finishEntry(allocator: std.mem.Allocator, path: []const u8, entry: *Entry, checked: *usize) bool {
     if (entry.msgid.items.len == 0) return true;
     checked.* += 1;
-    const source = tokenize(entry.msgid.items) catch {
-        report(path, entry.msgid.items, "invalid placeholder in msgid");
+    const source = tokenize(allocator, entry.msgid.items) catch |err| {
+        report(path, entry.msgid.items, @errorName(err));
         return false;
     };
+    defer allocator.free(source);
     if (entry.msgid_plural.items.len > 0) {
-        const plural = tokenize(entry.msgid_plural.items) catch {
-            report(path, entry.msgid.items, "invalid placeholder in msgid_plural");
+        const plural = tokenize(allocator, entry.msgid_plural.items) catch |err| {
+            report(path, entry.msgid.items, @errorName(err));
             return false;
         };
-        if (!source.eql(plural)) {
+        defer allocator.free(plural);
+        if (!placeholdersEqual(source, plural)) {
             report(path, entry.msgid.items, "singular/plural source placeholders differ");
             return false;
         }
     }
 
     var ok = true;
-    if (entry.msgstr.items.len > 0 and !checkTranslation(path, entry.msgid.items, entry.msgstr.items, source)) ok = false;
+    if (entry.msgstr.items.len > 0 and !checkTranslation(allocator, path, entry.msgid.items, entry.msgstr.items, source)) ok = false;
     for (entry.forms.items) |form| {
-        if (form.items.len > 0 and !checkTranslation(path, entry.msgid.items, form.items, source)) ok = false;
+        if (form.items.len > 0 and !checkTranslation(allocator, path, entry.msgid.items, form.items, source)) ok = false;
     }
     return ok;
 }
 
-fn checkTranslation(path: []const u8, msgid: []const u8, translation: []const u8, source: PlaceholderCounts) bool {
-    const actual = tokenize(translation) catch {
-        report(path, msgid, "invalid placeholder in translation");
+fn checkTranslation(allocator: std.mem.Allocator, path: []const u8, msgid: []const u8, translation: []const u8, source: []const Placeholder) bool {
+    const actual = tokenize(allocator, translation) catch |err| {
+        report(path, msgid, @errorName(err));
         return false;
     };
-    if (!source.eql(actual)) {
+    defer allocator.free(actual);
+    if (!placeholdersEqual(source, actual)) {
         report(path, msgid, "translation placeholders differ from source");
         return false;
     }
     return true;
 }
 
-fn tokenize(text: []const u8) !PlaceholderCounts {
-    var counts: PlaceholderCounts = .{};
+fn tokenize(allocator: std.mem.Allocator, text: []const u8) ![]Placeholder {
+    var list: std.ArrayList(Placeholder) = .empty;
+    errdefer list.deinit(allocator);
     var index: usize = 0;
     while (index < text.len) {
         if (text[index] == '{' and index + 1 < text.len and text[index + 1] == '{') {
@@ -183,16 +197,24 @@ fn tokenize(text: []const u8) !PlaceholderCounts {
         }
         const end = std.mem.indexOfScalarPos(u8, text, index + 1, '}') orelse return error.UnclosedPlaceholder;
         const token = text[index + 1 .. end];
-        if (std.mem.eql(u8, token, "d")) {
-            counts.d += 1;
-        } else if (std.mem.eql(u8, token, "s")) {
-            counts.s += 1;
-        } else {
-            return error.UnsupportedPlaceholder;
+        if (token.len == 0 or (token[0] != 'd' and token[0] != 's')) return error.UnsupportedPlaceholder;
+        var placeholder: Placeholder = .{ .kind = token[0], .index = 0, .indexed = false };
+        if (token.len > 1) {
+            placeholder.index = std.fmt.parseInt(usize, token[1..], 10) catch return error.UnsupportedPlaceholder;
+            placeholder.indexed = true;
         }
+        try list.append(allocator, placeholder);
         index = end + 1;
     }
-    return counts;
+    if (list.items.len > 1) {
+        for (list.items) |placeholder| {
+            if (!placeholder.indexed) return error.UnindexedPlaceholder;
+        }
+    } else if (list.items.len == 1) {
+        list.items[0].index = 0;
+    }
+    std.mem.sort(Placeholder, list.items, {}, Placeholder.lessThan);
+    return list.toOwnedSlice(allocator);
 }
 
 fn appendQuoted(allocator: std.mem.Allocator, target: *std.ArrayList(u8), line: []const u8, key_len: usize) !void {

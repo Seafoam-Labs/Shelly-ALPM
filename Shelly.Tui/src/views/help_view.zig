@@ -101,7 +101,7 @@ pub const Panel = struct {
         }
         if (self.context.mode == .search) try lines.append(arena, translations._("While editing search, letters and Left/Right edit the text."));
         if (self.context.mode == .authentication) try lines.append(arena, translations._("Enter starts sudo authentication in a private terminal. No password is collected before starting."));
-        if (self.context.authenticating) try lines.append(arena, try copy.format(arena, translations._("Follow sudo's password or fingerprint prompt. Password input is not echoed. {s} or {s} interrupts authentication; Backspace and Ctrl+u edit input."), &.{
+        if (self.context.authenticating) try lines.append(arena, try copy.format(arena, translations._("Follow sudo's password or fingerprint prompt. Password input is not echoed. {s0} or {s1} interrupts authentication; Backspace and Ctrl+u edit input."), &.{
             .{ .str = try commands.label(arena, .quit) },
             .{ .str = try commands.label(arena, .cancel) },
         }));

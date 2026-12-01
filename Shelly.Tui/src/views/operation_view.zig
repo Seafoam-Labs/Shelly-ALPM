@@ -38,19 +38,19 @@ pub const View = struct {
                 std.mem.trim(u8, self.review, "\r\n")
             else
                 try copy.format(arena, translations._("Remove: {s}"), &.{.{ .str = try diagnostics.sanitizeAlloc(arena, self.name) }});
-            return copy.format(arena, translations._("[{s}] Remove unused dependencies{s}\n{s}"), &.{
+            return copy.format(arena, translations._("[{s0}] Remove unused dependencies{s1}\n{s2}"), &.{
                 .{ .str = if (self.remove_unused_dependencies) "x" else " " },
                 .{ .str = if (self.remove_unused_dependencies) translations._(" (skips .pacsave backups)") else "" },
                 .{ .str = targets },
             });
         }
-        if (self.action.isRepositoryMutation()) return copy.format(arena, translations._("[{s}] Skip database refresh\n{s}"), &.{
+        if (self.action.isRepositoryMutation()) return copy.format(arena, translations._("[{s0}] Skip database refresh\n{s1}"), &.{
             .{ .str = if (self.skip_repository_sync) "x" else " " },
             .{ .str = std.mem.trim(u8, self.review, "\r\n") },
         });
         if (self.review.len > 0) return std.mem.trim(u8, self.review, "\r\n");
         const target = if (self.target) |value|
-            try copy.format(arena, translations._("\nScope: {s}\nRemote: {s}\nBranch: {s}\nArchitecture: {s}"), &.{
+            try copy.format(arena, translations._("\nScope: {s0}\nRemote: {s1}\nBranch: {s2}\nArchitecture: {s3}"), &.{
                 .{ .str = @tagName(value.scope) },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, value.remote) },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.branch.len > 0) value.branch else translations._("remote default")) },
@@ -86,18 +86,18 @@ pub const View = struct {
         const outcome = switch (self.state) {
             .entering => unreachable,
             .running => "",
-            .succeeded => try copy.format(arena, translations._("{s} {s} successfully.{s}"), &.{
+            .succeeded => try copy.format(arena, translations._("{s0} {s1} successfully.{s2}"), &.{
                 .{ .str = self.action.completed() },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
                 .{ .str = if (self.refresh_pending) translations._("\nRefreshing package state…") else "" },
             }),
-            .declined => try copy.format(arena, translations._("Declined {s} for {s}.\n{s}"), &.{
+            .declined => try copy.format(arena, translations._("Declined {s0} for {s1}.\n{s2}"), &.{
                 .{ .str = @tagName(self.action) },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
                 .{ .str = if (self.action == .purify) translations._("Cleanup was cancelled.") else translations._("Some dependency changes may already have completed.") },
             }),
             .failed => blk: {
-                const problem = try copy.format(arena, translations._("Could not {s} {s}."), &.{
+                const problem = try copy.format(arena, translations._("Could not {s0} {s1}."), &.{
                     .{ .str = switch (self.action) {
                         .repair_permissions, .repair_database => translations._("repair"),
                         .repository_add => translations._("add repository"),

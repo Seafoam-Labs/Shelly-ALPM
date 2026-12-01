@@ -154,7 +154,7 @@ pub const View = struct {
             return std.fmt.allocPrint(arena, "{s} · {s} · {s}", .{ selected, installed, available });
         }
         if (self.installed_only) return copy.countPlural(arena, "{d} installed match", "{d} installed matches", self.filtered_count, &.{});
-        return copy.format(arena, translations.ngettextCount("{d} of {d} package", "{d} of {d} packages", self.package_count), &.{
+        return copy.format(arena, translations.ngettextCount("{d0} of {d1} package", "{d0} of {d1} packages", self.package_count), &.{
             .{ .int = self.filtered_count },
             .{ .int = self.package_count },
         });

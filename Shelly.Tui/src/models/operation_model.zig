@@ -689,13 +689,13 @@ pub fn openRepositoryPrompt(self: *Model, ctx: *vxfw.EventContext, name: []const
         const safe_server = try @import("diagnostics").sanitizeAlloc(self.gpa, server);
         defer self.gpa.free(safe_server);
         break :blk if (owned_fingerprint) |key|
-            try copy_text.format(self.gpa, translations._("Add repository {s}?\nServer: {s}\nSigning key: {s}\nConfirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring."), &.{
+            try copy_text.format(self.gpa, translations._("Add repository {s0}?\nServer: {s1}\nSigning key: {s2}\nConfirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring."), &.{
                 .{ .str = safe_name },
                 .{ .str = safe_server },
                 .{ .str = key },
             })
         else
-            try copy_text.format(self.gpa, translations._("Add repository {s}?\nServer: {s}\nConfigure only: no signing key will be imported or trusted."), &.{
+            try copy_text.format(self.gpa, translations._("Add repository {s0}?\nServer: {s1}\nConfigure only: no signing key will be imported or trusted."), &.{
                 .{ .str = safe_name },
                 .{ .str = safe_server },
             });

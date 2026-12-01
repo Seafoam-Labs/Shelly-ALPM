@@ -8,6 +8,9 @@ pub const Arg = union(enum) {
 };
 
 /// Format a translated template containing `{d}` and `{s}` placeholders.
+/// Multi-argument templates use explicit indices (`{s0}`, `{d1}`) so
+/// translations can reorder placeholders without changing argument meaning.
+/// A lone unindexed placeholder is treated as index 0.
 pub fn format(
     arena: std.mem.Allocator,
     template: []const u8,
@@ -39,22 +42,36 @@ pub fn format(
             break;
         };
         const token = template[index + 1 .. end];
-        if (arg_index >= args.len) {
+        if (token.len == 0 or (token[0] != 'd' and token[0] != 's')) {
+            try out.appendSlice(arena, template[index .. end + 1]);
+            index = end + 1;
+            continue;
+        }
+        const placeholder_index = if (token.len > 1)
+            std.fmt.parseInt(usize, token[1..], 10) catch {
+                try out.appendSlice(arena, template[index .. end + 1]);
+                index = end + 1;
+                continue;
+            }
+        else
+            arg_index;
+        if (placeholder_index >= args.len) {
             try out.appendSlice(arena, template[index .. end + 1]);
             index = end + 1;
             continue;
         }
 
-        const arg = args[arg_index];
+        const arg = args[placeholder_index];
         const matches = switch (arg) {
-            .int, .signed => std.mem.eql(u8, token, "d"),
-            .str => std.mem.eql(u8, token, "s"),
+            .int, .signed => token[0] == 'd',
+            .str => token[0] == 's',
         };
         if (!matches) {
             try out.appendSlice(arena, template[index .. end + 1]);
             index = end + 1;
             continue;
         }
+        if (token.len == 1) arg_index += 1;
 
         switch (arg) {
             .int => |value| {
@@ -69,7 +86,6 @@ pub fn format(
             },
             .str => |value| try out.appendSlice(arena, value),
         }
-        arg_index += 1;
         index = end + 1;
     }
     return out.toOwnedSlice(arena);
@@ -111,7 +127,9 @@ test "format supports reordered placeholders and escaped braces" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    try std.testing.expectEqualStrings("2 selected of 5", try format(arena, "{d} selected of {d}", &.{ .{ .int = 2 }, .{ .int = 5 } }));
-    try std.testing.expectEqualStrings("app: 3", try format(arena, "{s}: {d}", &.{ .{ .str = "app" }, .{ .int = 3 } }));
+    try std.testing.expectEqualStrings("2 selected of 5", try format(arena, "{d0} selected of {d1}", &.{ .{ .int = 2 }, .{ .int = 5 } }));
+    try std.testing.expectEqualStrings("app: 3", try format(arena, "{s0}: {d1}", &.{ .{ .str = "app" }, .{ .int = 3 } }));
+    try std.testing.expectEqualStrings("5 of 2", try format(arena, "{d1} of {d0}", &.{ .{ .int = 2 }, .{ .int = 5 } }));
+    try std.testing.expectEqualStrings("beta alpha", try format(arena, "{s1} {s0}", &.{ .{ .str = "alpha" }, .{ .str = "beta" } }));
     try std.testing.expectEqualStrings("{literal} 4", try format(arena, "{{literal}} {d}", &.{.{ .int = 4 }}));
 }

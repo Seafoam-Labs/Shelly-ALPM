@@ -149,7 +149,7 @@ pub const View = struct {
         if (self.aur_failed) return self.failureText(arena, translations._("The AUR search could not be completed."));
         if (self.installed_only) return copy.countPlural(arena, "{d} installed AUR package", "{d} installed AUR packages", self.result_count, &.{});
         if (self.aur_query.len == 0) return "AUR";
-        return copy.countPlural(arena, "{d} AUR result for '{s}'", "{d} AUR results for '{s}'", self.result_count, &.{
+        return copy.countPlural(arena, "{d0} AUR result for '{s1}'", "{d0} AUR results for '{s1}'", self.result_count, &.{
             .{ .str = self.aur_query },
         });
     }

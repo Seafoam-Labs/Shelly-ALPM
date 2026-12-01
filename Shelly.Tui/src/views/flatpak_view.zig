@@ -304,7 +304,7 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
     if (!framed) return text.draw(ctx);
     const version = data.catalogVersion(app);
     const title = if (version.len > 0)
-        try copy.format(ctx.arena, translations._("Install {s} — {s}"), &.{ .{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }, .{ .str = version } })
+        try copy.format(ctx.arena, translations._("Install {s0} — {s1}"), &.{ .{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }, .{ .str = version } })
     else
         try copy.format(ctx.arena, translations._("Install {s} — Remote"), &.{.{ .str = try diagnostics.sanitizeAlloc(ctx.arena, app.Id) }});
     const labels = [_]Border.BorderLabel{.{ .text = title, .alignment = .top_left }};
