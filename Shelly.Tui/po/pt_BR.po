@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 10:19-0300\n"
+"POT-Creation-Date: 2026-12-01 10:36-0300\n"
 "PO-Revision-Date: 2026-11-30 21:28-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -890,6 +890,9 @@ msgstr "[Cancelar]"
 msgid "Help"
 msgstr "Ajuda"
 
+msgid "Page"
+msgstr "Página"
+
 msgid "AUR details"
 msgstr "Detalhes da AUR"
 
@@ -940,11 +943,11 @@ msgid_plural "{d} AUR results for '{s}'"
 msgstr[0] "{d} resultado da AUR para '{s}'"
 msgstr[1] "{d} resultados da AUR para '{s}'"
 
-msgid "Package"
-msgstr "Pacote"
-
 msgid "Selected"
 msgstr "Selecionado"
+
+msgid "Package"
+msgstr "Pacote"
 
 msgid "yes"
 msgstr "sim"

@@ -143,7 +143,7 @@ const ActionRow = struct {
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *ActionRow = @ptrCast(@alignCast(ptr));
         const label: vxfw.Text = .{
-            .text = self.task.label(),
+            .text = translations._(self.task.label()),
             .softwrap = false,
             .overflow = .ellipsis,
             .width_basis = .parent,

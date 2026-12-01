@@ -58,8 +58,8 @@ fn ResultList(comptime kind: Kind) type {
             const gutter: u16 = if (list.draw_cursor) 2 else 0;
             const width = surface.size.width -| gutter;
             const checkbox_start = switch (kind) {
-                .packages => gutter + @import("../packages_view.zig").checkboxColumn(width),
-                .aur => gutter + @import("../aur_view.zig").checkboxColumn(width),
+                .packages => gutter + @import("../packages_view.zig").checkboxColumn(ctx, width),
+                .aur => gutter + @import("../aur_view.zig").checkboxColumn(ctx, width),
                 else => null,
             };
             rows.* = .{ .model = model, .identities = ids, .checkbox_start = checkbox_start };

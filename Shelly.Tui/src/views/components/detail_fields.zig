@@ -39,6 +39,21 @@ fn hyperlink(field: Field) vaxis.Cell.Hyperlink {
     return .{ .uri = field.value };
 }
 
+pub fn labelColumn(ctx: vxfw.DrawContext, fields: []const Field) u16 {
+    const width = ctx.max.width orelse ctx.min.width;
+    var longest: u16 = 0;
+    for (fields) |field| {
+        const label_width: u16 = @intCast(ctx.stringWidth(field.label));
+        longest = @max(longest, label_width);
+    }
+    return @min(@max(12, longest), width -| 12);
+}
+
+pub fn valueColumn(ctx: vxfw.DrawContext, fields: []const Field) u16 {
+    if ((ctx.max.width orelse ctx.min.width) < 36) return 0;
+    return labelColumn(ctx, fields) + 2;
+}
+
 pub fn draw(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field) Allocator.Error!vxfw.Surface {
     return drawWithLinks(widget, ctx, fields, null);
 }
@@ -54,8 +69,8 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
     // vaxis multiplies the surface dimensions as u16 before allocating cells.
     const max_rows = std.math.maxInt(u16) / width;
     const columns = width >= 36;
-    const label_width: u16 = if (columns) 12 else width;
-    const value_col: u16 = if (columns) 14 else 0;
+    const label_width: u16 = if (columns) labelColumn(ctx, fields) else width;
+    const value_col: u16 = if (columns) label_width + 2 else 0;
     const value_width = width - value_col;
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
     var row: u16 = 0;
@@ -65,7 +80,7 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
             if (max_rows - row == 1) break;
             row += 1;
         }
-        var label: vxfw.Text = .{ .text = field.label, .style = styles.emphasis };
+        var label: vxfw.Text = .{ .text = field.label, .style = styles.emphasis, .softwrap = false, .overflow = .ellipsis };
         const label_surface = try label.draw(ctx.withConstraints(.{}, .{ .width = label_width, .height = max_rows - row }));
         try children.append(arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = label_surface });
         const value_row = row + if (columns) @as(u16, 0) else label_surface.size.height;

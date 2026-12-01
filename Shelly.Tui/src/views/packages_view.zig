@@ -153,15 +153,23 @@ pub const View = struct {
 };
 
 const marker_width = 2;
-const selected_width: u16 = "Selected".len;
-const minimum_table_width = 30;
 
-pub fn checkboxColumn(width: u16) u16 {
-    return if (width >= minimum_table_width) width - selected_width else width -| 3;
+pub fn selectedColumnWidth(ctx: vxfw.DrawContext) u16 {
+    const width: u16 = @intCast(ctx.stringWidth(translations._("Selected")));
+    return @max(3, width);
 }
 
-fn repositoryColumn(width: u16) u16 {
-    const available = width - selected_width;
+fn minimumTableWidth(ctx: vxfw.DrawContext) u16 {
+    const package_width: u16 = @intCast(ctx.stringWidth(translations._("Packages")));
+    return @max(30, marker_width + package_width + 1 + selectedColumnWidth(ctx));
+}
+
+pub fn checkboxColumn(ctx: vxfw.DrawContext, width: u16) u16 {
+    return if (width >= minimumTableWidth(ctx)) width - selectedColumnWidth(ctx) else width -| 3;
+}
+
+fn repositoryColumn(ctx: vxfw.DrawContext, width: u16) u16 {
+    const available = width - selectedColumnWidth(ctx);
     return available - @max(11, available / 3);
 }
 
@@ -181,7 +189,7 @@ const SortHeader = struct {
         const name_start = self.gutter + marker_width;
         try drawColumn(ctx, header.buffer, name_start, self.repository - name_start, name_label, styles.emphasis);
         try drawColumn(ctx, header.buffer, self.repository, self.selected - self.repository, repo_label, styles.emphasis);
-        try drawColumn(ctx, header.buffer, self.selected, selected_width, translations._("Selected"), styles.emphasis);
+        try drawColumn(ctx, header.buffer, self.selected, selectedColumnWidth(ctx), translations._("Selected"), styles.emphasis);
         return header;
     }
 
@@ -201,11 +209,11 @@ fn drawPackageTable(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw
     const size = ctx.max.size();
     const gutter: u16 = if (list.draw_cursor) 2 else 0;
     const width = size.width -| gutter;
-    if (width < minimum_table_width or size.height < 2) return drawPackageList(model, ctx);
+    if (width < minimumTableWidth(ctx) or size.height < 2) return drawPackageList(model, ctx);
 
-    const repo = repositoryColumn(width);
+    const repo = repositoryColumn(ctx, width);
     const hit = try ctx.arena.create(SortHeader);
-    hit.* = .{ .model = model, .gutter = gutter, .repository = gutter + repo, .selected = size.width - selected_width };
+    hit.* = .{ .model = model, .gutter = gutter, .repository = gutter + repo, .selected = size.width - selectedColumnWidth(ctx) };
     const header = try SortHeader.draw(hit, ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }));
     const children = try ctx.arena.alloc(vxfw.SubSurface, 2);
     children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = header };
@@ -240,8 +248,8 @@ fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext, selected: bool) Allocator.Err
     const arena = ctx.arena;
 
     const width = ctx.max.width orelse ctx.min.width;
-    const table = width >= minimum_table_width;
-    const checkbox_col = checkboxColumn(width);
+    const table = width >= minimumTableWidth(ctx);
+    const checkbox_col = checkboxColumn(ctx, width);
     const name = try diagnostics.sanitizeAlloc(arena, pkg.Name);
     const repository = try diagnostics.sanitizeAlloc(arena, pkg.Repository);
     const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = if (selected) drawMarkedPackageRow else drawPackageRow };
@@ -250,7 +258,7 @@ fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext, selected: bool) Allocator.Err
     if (pkg.Installed)
         try drawColumn(ctx, surface.buffer, 0, @min(marker_width, checkbox_col), "●", .{ .fg = .{ .index = 2 } });
     if (table) {
-        const repo = repositoryColumn(width);
+        const repo = repositoryColumn(ctx, width);
         try drawColumn(ctx, surface.buffer, marker_width, repo - marker_width - 1, name, styles.emphasis);
         try drawColumn(ctx, surface.buffer, repo, checkbox_col - repo - 1, repository, styles.secondary);
     } else {
@@ -429,7 +437,10 @@ test "structured details align wrapped values and stack fields in narrow panes" 
             .cell_size = .{ .width = 10, .height = 20 },
         });
         try std.testing.expect(surface.buffer[0].style.bold);
-        const value_col: usize = if (width >= 36) 14 else 0;
+        const detail_ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{ .width = width }, .max = .{}, .cell_size = .{ .width = 10, .height = 20 } };
+        var fields: std.ArrayList(DetailField) = .empty;
+        try appendFields(arena.allocator(), &pkg, &fields);
+        const value_col: usize = detail_fields.valueColumn(detail_ctx, fields.items);
         const value_row: usize = if (width >= 36) 0 else 1;
         try std.testing.expectEqualStrings("D", surface.buffer[value_row * width + value_col].char.grapheme);
         var rendered: std.ArrayList(u8) = .empty;
@@ -439,7 +450,7 @@ test "structured details align wrapped values and stack fields in narrow panes" 
             try std.testing.expectEqual(value_col, index % width);
         }
         if (width >= 36) {
-            for (surface.buffer[width .. width + 14]) |cell|
+            for (surface.buffer[width .. width + value_col]) |cell|
                 try std.testing.expectEqualStrings(" ", cell.char.grapheme);
         }
     }
@@ -453,8 +464,8 @@ test "selection checkbox is independent of the installed indicator" {
     const ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 40, .height = 1 }, .cell_size = .{ .width = 10, .height = 20 } };
     const marked = try drawMarkedPackageRow(&pkg, ctx);
     const unmarked = try drawPackageRow(&pkg, ctx);
-    try std.testing.expectEqualStrings("x", marked.buffer[40 - selected_width + 1].char.grapheme);
-    try std.testing.expectEqualStrings(" ", unmarked.buffer[40 - selected_width + 1].char.grapheme);
+    try std.testing.expectEqualStrings("x", marked.buffer[checkboxColumn(ctx, 40) + 1].char.grapheme);
+    try std.testing.expectEqualStrings(" ", unmarked.buffer[checkboxColumn(ctx, 40) + 1].char.grapheme);
     try std.testing.expectEqualStrings("●", marked.buffer[0].char.grapheme);
     try std.testing.expectEqualStrings("●", unmarked.buffer[0].char.grapheme);
 }
@@ -471,7 +482,7 @@ test "package rows show repository and escape terminal control bytes without cha
         var text: std.ArrayList(u8) = .empty;
         for (surface.buffer) |cell| try text.appendSlice(arena.allocator(), cell.char.grapheme);
         try std.testing.expect(std.mem.indexOf(u8, text.items, "demo\\x1b[31m\\x0d\\x7f") != null);
-        try std.testing.expectEqualStrings("e", surface.buffer[repositoryColumn(80)].char.grapheme);
+        try std.testing.expectEqualStrings("e", surface.buffer[repositoryColumn(ctx, 80)].char.grapheme);
         try std.testing.expect(std.mem.indexOfAny(u8, text.items, "\x1b\r\x7f") == null);
         try std.testing.expectEqualStrings(name, pkg.Name);
     }

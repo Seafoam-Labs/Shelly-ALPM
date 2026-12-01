@@ -63,7 +63,7 @@ pub const View = struct {
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .aur, .search);
             const message = try self.aurMessage(arena);
             var label: vxfw.Text = .{ .text = if (message) |item| item.text else "", .style = if (message != null and message.?.red) .{ .fg = .{ .index = 1 } } else styles.secondary };
-            const page_label = [_]Border.BorderLabel{.{ .text = if (!self.installed_only and self.catalog_page > 0) try std.fmt.allocPrint(arena, "Page {d}/{d}", .{ self.catalog_page, @max(1, self.catalog_total_pages) }) else "", .alignment = .top_left }};
+            const page_label = [_]Border.BorderLabel{.{ .text = if (!self.installed_only and self.catalog_page > 0) try std.fmt.allocPrint(arena, " {s} {d}/{d} ", .{ translations._("Page"), self.catalog_page, @max(1, self.catalog_total_pages) }) else "", .alignment = .top_left }};
             const content: vxfw.Widget = if (message != null) label.widget() else blk: {
                 const table = try arena.create(AurTable);
                 table.* = .{ .content = self.result_list orelse self.aur_list.widget(), .list = self.aur_list, .longest_name = self.longest_name };
@@ -148,11 +148,19 @@ pub const View = struct {
 };
 
 const marker_width = 2;
-const selected_width: u16 = "Selected".len;
-const minimum_table_width = marker_width + "Package".len + 1 + selected_width;
 
-pub fn checkboxColumn(width: u16) u16 {
-    return if (width >= minimum_table_width) width - selected_width else width -| 3;
+pub fn selectedColumnWidth(ctx: vxfw.DrawContext) u16 {
+    const width: u16 = @intCast(ctx.stringWidth(translations._("Selected")));
+    return @max(3, width);
+}
+
+fn minimumTableWidth(ctx: vxfw.DrawContext) u16 {
+    const package_width: u16 = @intCast(ctx.stringWidth(translations._("Package")));
+    return marker_width + package_width + 1 + selectedColumnWidth(ctx);
+}
+
+pub fn checkboxColumn(ctx: vxfw.DrawContext, width: u16) u16 {
+    return if (width >= minimumTableWidth(ctx)) width - selectedColumnWidth(ctx) else width -| 3;
 }
 
 const AurTable = struct {
@@ -166,16 +174,17 @@ fn drawAurTable(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Sur
     const list = table.list;
     const size = ctx.max.size();
     const gutter: u16 = if (list.draw_cursor) 2 else 0;
-    if (size.height < 2 or size.width -| gutter < minimum_table_width) return table.content.draw(ctx);
+    if (size.height < 2 or size.width -| gutter < minimumTableWidth(ctx)) return table.content.draw(ctx);
 
-    const preferred = @max(@as(u16, "Package".len), table.longest_name);
-    const table_width = @min(size.width, preferred +| (gutter + minimum_table_width - "Package".len));
-    const selected_col = table_width - selected_width;
+    const package_width: u16 = @intCast(ctx.stringWidth(translations._("Package")));
+    const preferred = @max(package_width, table.longest_name);
+    const table_width = @min(size.width, preferred +| (gutter + minimumTableWidth(ctx) - package_width));
+    const selected_col = table_width - selectedColumnWidth(ctx);
     const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = drawAurTable };
     const header = try vxfw.Surface.init(ctx.arena, widget, .{ .width = size.width, .height = 1 });
     @memset(header.buffer, .{});
     try drawColumn(ctx, header.buffer, gutter + marker_width, selected_col - gutter - marker_width, translations._("Package"), styles.emphasis);
-    try drawColumn(ctx, header.buffer, selected_col, selected_width, translations._("Selected"), styles.emphasis);
+    try drawColumn(ctx, header.buffer, selected_col, selectedColumnWidth(ctx), translations._("Selected"), styles.emphasis);
     const children = try ctx.arena.alloc(vxfw.SubSurface, 2);
     children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = header };
     children[1] = .{ .origin = .{ .row = 1, .col = 0 }, .surface = try table.content.draw(ctx.withConstraints(.{}, .{ .width = table_width, .height = size.height - 1 })) };
@@ -193,7 +202,7 @@ pub fn drawSelectedAurRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Erro
 fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext, selected: bool) Allocator.Error!vxfw.Surface {
     const pkg: *const AurPackage = @ptrCast(@alignCast(ptr));
     const width = ctx.max.width orelse ctx.min.width;
-    const checkbox_col = checkboxColumn(width);
+    const checkbox_col = checkboxColumn(ctx, width);
     const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = if (selected) drawSelectedAurRow else drawAurRow };
     const surface = try vxfw.Surface.init(ctx.arena, widget, .{ .width = width, .height = 1 });
     @memset(surface.buffer, .{});
@@ -336,7 +345,7 @@ test "package row names escape terminal control bytes without changing identity"
         try std.testing.expect(std.mem.indexOf(u8, text.items, "demo\\x1b[31m\\x0d\\x7f") != null);
         try std.testing.expect(std.mem.indexOfAny(u8, text.items, "\x1b\r\x7f") == null);
         try std.testing.expectEqualStrings(name, pkg.Name);
-        try std.testing.expectEqualStrings(if (draw == drawSelectedAurRow) "x" else " ", surface.buffer[80 - selected_width + 1].char.grapheme);
+        try std.testing.expectEqualStrings(if (draw == drawSelectedAurRow) "x" else " ", surface.buffer[checkboxColumn(ctx, 80) + 1].char.grapheme);
     }
 }
 
