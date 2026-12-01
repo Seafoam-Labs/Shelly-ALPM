@@ -100,9 +100,9 @@ pub const View = struct {
         if (self.loading) return translations._("Loading Flatpaks…");
         if (self.failure) |err| return std.fmt.allocPrint(arena, "Flatpak query failed: {s}", .{@errorName(err)});
         return if (self.installed_only)
-            copy.countPlural(arena, "installed Flatpak", "installed Flatpaks", self.count)
+            copy.countPlural(arena, "{d} installed Flatpak", "{d} installed Flatpaks", self.count, &.{})
         else
-            copy.countPlural(arena, "catalog app", "catalog apps", self.count);
+            copy.countPlural(arena, "{d} catalog app", "{d} catalog apps", self.count, &.{});
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {

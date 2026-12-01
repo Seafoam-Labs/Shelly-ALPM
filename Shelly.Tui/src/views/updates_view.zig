@@ -105,7 +105,7 @@ pub const View = struct {
         if (self.loading) return translations._("Checking for updates…");
         if (self.failed) return translations._("Update check failed");
         if (self.data) |data| return std.fmt.allocPrint(arena, "{s} — {s}: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{
-            try copy.countPlural(arena, "update", "updates", data.count()),
+            try copy.countPlural(arena, "{d} update", "{d} updates", data.count(), &.{}),
             translations._("System"),
             data.Packages.len,
             data.Aur.len,

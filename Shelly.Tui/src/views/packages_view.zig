@@ -139,16 +139,15 @@ pub const View = struct {
         if (self.loading) return translations._("Loading packages…");
         if (self.load_failed) return translations._("Could not load the package list.");
         if (self.selected_count > 0) {
-            const selected = try copy.countPlural(arena, "selected package", "selected packages", self.selected_count);
-            const installed = try copy.countPlural(arena, "installed package", "installed packages", self.selected_installed);
-            const available = try copy.countPlural(arena, "available package", "available packages", self.selected_count - self.selected_installed);
+            const selected = try copy.countPlural(arena, "{d} selected package", "{d} selected packages", self.selected_count, &.{});
+            const installed = try copy.countPlural(arena, "{d} installed package", "{d} installed packages", self.selected_installed, &.{});
+            const available = try copy.countPlural(arena, "{d} available package", "{d} available packages", self.selected_count - self.selected_installed, &.{});
             return std.fmt.allocPrint(arena, "{s} · {s} · {s}", .{ selected, installed, available });
         }
-        if (self.installed_only) return copy.countPlural(arena, "installed match", "installed matches", self.filtered_count);
-        return std.fmt.allocPrint(arena, "{d}/{d} {s}", .{
-            self.filtered_count,
-            self.package_count,
-            translations.ngettextCount("package", "packages", self.package_count),
+        if (self.installed_only) return copy.countPlural(arena, "{d} installed match", "{d} installed matches", self.filtered_count, &.{});
+        return copy.format(arena, translations.ngettextCount("{d} of {d} package", "{d} of {d} packages", self.package_count), &.{
+            .{ .int = self.filtered_count },
+            .{ .int = self.package_count },
         });
     }
 };

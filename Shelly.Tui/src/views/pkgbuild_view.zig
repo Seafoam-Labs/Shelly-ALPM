@@ -257,9 +257,9 @@ pub const Document = struct {
             if (std.ascii.eqlIgnoreCase(finding.Severity, "Critical")) critical += 1 else if (!std.ascii.eqlIgnoreCase(finding.Severity, "Info")) has_warning = true;
         }
         const summary = if (warnings.len > 0) blk: {
-            const findings = try copy.countPlural(alloc, "finding", "findings", warnings.len);
+            const findings = try copy.countPlural(alloc, "{d} finding", "{d} findings", warnings.len, &.{});
             if (critical > 0) {
-                const critical_findings = try copy.countPlural(alloc, "critical finding", "critical findings", critical);
+                const critical_findings = try copy.countPlural(alloc, "{d} critical finding", "{d} critical findings", critical, &.{});
                 break :blk try std.fmt.allocPrint(alloc, "{s}: {s}, {s}.", .{ translations._("Security scan"), findings, critical_findings });
             }
             break :blk try std.fmt.allocPrint(alloc, "{s}: {s}.", .{ translations._("Security scan"), findings });

@@ -27,7 +27,7 @@ const Header = struct {
         const self: *Header = @ptrCast(@alignCast(ptr));
         const size = ctx.max.size();
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
-        const caption = try copy.countPlural(ctx.arena, "selected package", "selected packages", self.count);
+        const caption = try copy.countPlural(ctx.arena, "{d} selected package", "{d} selected packages", self.count, &.{});
         var label: vxfw.Text = .{ .text = caption, .softwrap = false };
         const actions_width: u16 = if (self.removable) 18 else 9;
         const separate = size.width < caption.len + 1 + actions_width;

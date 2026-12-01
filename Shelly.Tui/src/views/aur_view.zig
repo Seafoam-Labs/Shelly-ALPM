@@ -139,12 +139,10 @@ pub const View = struct {
             return try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query});
         }
         if (self.aur_failed) return translations._("Could not search the configured AUR service.");
-        if (self.installed_only) return copy.countPlural(arena, "installed AUR package", "installed AUR packages", self.result_count);
+        if (self.installed_only) return copy.countPlural(arena, "{d} installed AUR package", "{d} installed AUR packages", self.result_count, &.{});
         if (self.aur_query.len == 0) return "AUR";
-        return try std.fmt.allocPrint(arena, "{s} {s} '{s}'", .{
-            try copy.countPlural(arena, "AUR result", "AUR results", self.result_count),
-            translations._("for"),
-            self.aur_query,
+        return copy.countPlural(arena, "{d} AUR result for '{s}'", "{d} AUR results for '{s}'", self.result_count, &.{
+            .{ .str = self.aur_query },
         });
     }
 };
