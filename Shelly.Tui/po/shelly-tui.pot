@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-30 21:28-0300\n"
+"POT-Creation-Date: 2026-11-30 21:51-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,946 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Language-Name: LANGUAGE\n"
 
-msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgid "Text only"
+msgstr ""
+
+msgid "Packages"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Utilities"
+msgstr ""
+
+msgid "Operation in progress. Wait for it to finish before quitting.  "
+msgstr ""
+
+msgid "Restart Shelly TUI to apply the language change."
+msgstr ""
+
+msgid "Could not open the link: install xdg-utils or gio."
+msgstr ""
+
+msgid "Could not open the link."
+msgstr ""
+
+msgid "Could not open the link: unsupported address."
+msgstr ""
+
+msgid "Installed AppImages"
+msgstr ""
+
+msgid "Settings — source preferences are saved for future sessions"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Upgrade"
+msgstr ""
+
+msgid "Sync"
+msgstr ""
+
+msgid "Clean"
+msgstr ""
+
+msgid "Repair"
+msgstr ""
+
+msgid "Clear stale"
+msgstr ""
+
+msgid "Add repository"
+msgstr ""
+
+msgid "Remove repository"
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Removed"
+msgstr ""
+
+msgid "Upgraded"
+msgstr ""
+
+msgid "Synchronized"
+msgstr ""
+
+msgid "Cleaned"
+msgstr ""
+
+msgid "Repaired"
+msgstr ""
+
+msgid "Checked"
+msgstr ""
+
+msgid "Added repository"
+msgstr ""
+
+msgid "Removed repository"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "No description."
+msgstr ""
+
+msgid "Update type"
+msgstr ""
+
+msgid "Repository"
+msgstr ""
+
+msgid "Update URL"
+msgstr ""
+
+msgid "Prereleases"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Install path"
+msgstr ""
+
+msgid "Size on disk"
+msgstr ""
+
+msgid "Could not load AppImages."
+msgstr ""
+
+msgid "Loading AppImages…"
+msgstr ""
+
+msgid "No installed AppImages."
+msgstr ""
+
+msgid "Configure update source"
+msgstr ""
+
+msgid "AppImage details"
+msgstr ""
+
+msgid "Select an AppImage to see details."
+msgstr ""
+
+msgid "Permission denied. Choose a readable file or folder."
+msgstr ""
+
+msgid "This location no longer exists. Check the path and try again."
+msgstr ""
+
+msgid "Part of this path is not a folder. Check the path."
+msgstr ""
+
+msgid "Choose an AppImage file to install."
+msgstr ""
+
+msgid "Choose a file ending in .AppImage."
+msgstr ""
+
+msgid "Enter a path or select an AppImage."
+msgstr ""
+
+msgid "This path contains invalid characters. Correct it and try again."
+msgstr ""
+
+msgid "This path is too long. Try a shorter path."
+msgstr ""
+
+msgid "This path contains a link loop. Choose another path."
+msgstr ""
+
+msgid "Not enough resources to open this location. Try again later."
+msgstr ""
+
+msgid "Could not read this location. Check the path and try again."
+msgstr ""
+
+msgid "Install AppImage"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "No matching AppImages or folders."
+msgstr ""
+
+msgid "Suggestions limited; type a longer path."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Source: disabled"
+msgstr ""
+
+msgid "Source:"
+msgstr ""
+
+msgid "Example: owner/repo (not a full URL)"
+msgstr ""
+
+msgid "Example: https://example.org/Application.AppImage (direct download)"
+msgstr ""
+
+msgid "Example: https://forge.example.org/owner/repo"
+msgstr ""
+
+msgid "Example: https://example.org/Application.AppImage.zsync"
+msgstr ""
+
+msgid "[x] Allow prereleases"
+msgstr ""
+
+msgid "[ ] Allow prereleases"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "[Save]"
+msgstr ""
+
+msgid "[Cancel]"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "AUR details"
+msgstr ""
+
+msgid "Waiting for search results…"
+msgstr ""
+
+msgid "Select a result to see details."
+msgstr ""
+
+msgid "Loading installed AUR packages…"
+msgstr ""
+
+msgid "Could not load installed AUR packages."
+msgstr ""
+
+msgid "Loading AUR packages…"
+msgstr ""
+
+msgid "Could not load AUR packages. Refresh to retry."
+msgstr ""
+
+msgid "Could not search the configured AUR service."
+msgstr ""
+
+msgid "No installed AUR packages match the filter."
+msgstr ""
+
+msgid "No AUR packages to display."
+msgstr ""
+
+msgid "Search the AUR to browse packages."
+msgstr ""
+
+msgid "No AUR packages matched."
+msgstr ""
+
+msgid "Installed AUR query failed"
+msgstr ""
+
+msgid "Package"
+msgstr ""
+
+msgid "Selected"
+msgstr ""
+
+msgid "yes"
+msgstr ""
+
+msgid "no"
+msgstr ""
+
+msgid "Licenses:     "
+msgstr ""
+
+msgid "Depends:       "
+msgstr ""
+
+msgid "Make deps:     "
+msgstr ""
+
+msgid "Package base"
+msgstr ""
+
+msgid "Maintainer"
+msgstr ""
+
+msgid "Votes"
+msgstr ""
+
+msgid "Popularity"
+msgstr ""
+
+msgid "Out of date"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Atoll page"
+msgstr ""
+
+msgid "AUR page"
+msgstr ""
+
+msgid "Licenses"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
+msgid "Dependencies"
+msgstr ""
+
+msgid "Make deps"
+msgstr ""
+
+msgid "Checking Flatpak backend…"
+msgstr ""
+
+msgid "Loading Flatpaks…"
+msgstr ""
+
+msgid "installed Flatpaks"
+msgstr ""
+
+msgid "catalog apps"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "Installed Flatpaks"
+msgstr ""
+
+msgid "Flatpak applications"
+msgstr ""
+
+msgid "Flatpak details"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid ""
+"Flatpak is enabled, but its backend could not be used. Install the Shelly "
+"Flatpak backend to use this source."
+msgstr ""
+
+msgid "Could not load Flatpaks."
+msgstr ""
+
+msgid "Flatpak list not loaded yet."
+msgstr ""
+
+msgid ""
+"No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
+msgstr ""
+
+msgid "ID"
+msgstr ""
+
+msgid "Scope"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Architecture"
+msgstr ""
+
+msgid "Branch"
+msgstr ""
+
+msgid "Remote"
+msgstr ""
+
+msgid "Ref"
+msgstr ""
+
+msgid "Full ref"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Developer"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "Verified"
+msgstr ""
+
+msgid "Remotes"
+msgstr ""
+
+msgid "Homepage"
+msgstr ""
+
+msgid "Bug tracker"
+msgstr ""
+
+msgid "Donation"
+msgstr ""
+
+msgid "Translate"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "FAQ"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Contribute"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "Browse"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Scroll"
+msgstr ""
+
+msgid " Quit"
+msgstr ""
+
+msgid "Packages browsing"
+msgstr ""
+
+msgid "Packages list"
+msgstr ""
+
+msgid "Package details"
+msgstr ""
+
+msgid "AUR browsing"
+msgstr ""
+
+msgid "Flatpak browsing"
+msgstr ""
+
+msgid "AppImage browsing"
+msgstr ""
+
+msgid "Authentication"
+msgstr ""
+
+msgid "Confirmation"
+msgstr ""
+
+msgid "Operation progress"
+msgstr ""
+
+msgid "Operation result"
+msgstr ""
+
+msgid "Operation review"
+msgstr ""
+
+msgid "PKGBUILD preview"
+msgstr ""
+
+msgid "Operation choices"
+msgstr ""
+
+msgid "Flatpak categories"
+msgstr ""
+
+msgid "Remote and scope"
+msgstr ""
+
+msgid "Adding a repository"
+msgstr ""
+
+msgid "After adding"
+msgstr ""
+
+msgid "Vim navigation"
+msgstr ""
+
+msgid "Return to search"
+msgstr ""
+
+msgid "While editing search, h/j/k/l remain ordinary text."
+msgstr ""
+
+msgid "The operation continues while help is open."
+msgstr ""
+
+msgid "While editing search, letters and Left/Right edit the text."
+msgstr ""
+
+msgid ""
+"Enter starts sudo authentication in a private terminal. No password is "
+"collected before starting."
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "Open/close help; return to the previous focus"
+msgstr ""
+
+msgid "Next enabled page (while browsing)"
+msgstr ""
+
+msgid "Previous enabled page (while browsing)"
+msgstr ""
+
+msgid "Quit the application"
+msgstr ""
+
+msgid "Quitting is disabled until the package operation finishes."
+msgstr ""
+
+msgid "Screenshot"
+msgstr ""
+
+msgid "Could not load screenshot"
+msgstr ""
+
+msgid "Loading screenshot…"
+msgstr ""
+
+msgid "Settings are locked while an operation is running."
+msgstr ""
+
+msgid ""
+"Reserved for navigation, confirmation, or text editing. Try another key."
+msgstr ""
+
+msgid "Already assigned to another action in this context. Try another key."
+msgstr ""
+
+msgid "Use Ctrl, Alt, or a function key for actions active in text fields."
+msgstr ""
+
+msgid ""
+"Unsupported key. Use ASCII or function keys. Shift+letters is unsupported."
+msgstr ""
+
+msgid "Quit"
+msgstr ""
+
+msgid "Next tab"
+msgstr ""
+
+msgid "Previous tab"
+msgstr ""
+
+msgid "Refresh / Reload"
+msgstr ""
+
+msgid "Refresh package list"
+msgstr ""
+
+msgid "All / Installed"
+msgstr ""
+
+msgid "Update all"
+msgstr ""
+
+msgid "Update system"
+msgstr ""
+
+msgid "Update AUR"
+msgstr ""
+
+msgid "Update Flatpak"
+msgstr ""
+
+msgid "Update AppImages"
+msgstr ""
+
+msgid "Previous AUR page"
+msgstr ""
+
+msgid "Next AUR page"
+msgstr ""
+
+msgid "Previous screenshot"
+msgstr ""
+
+msgid "Next screenshot"
+msgstr ""
+
+msgid "Clear selections"
+msgstr ""
+
+msgid "Sync package databases"
+msgstr ""
+
+msgid "Sort by package name"
+msgstr ""
+
+msgid "Sort by repository"
+msgstr ""
+
+msgid "Compare pacfile"
+msgstr ""
+
+msgid "Toggle source wrapping"
+msgstr ""
+
+msgid "Narrow left panel"
+msgstr ""
+
+msgid "Widen left panel"
+msgstr ""
+
+msgid "Show hidden files"
+msgstr ""
+
+msgid " (skips .pacsave backups)"
+msgstr ""
+
+msgid "remote default"
+msgstr ""
+
+msgid ""
+"System packages, AUR, and system/user Flatpaks. PKGBUILDs require review."
+msgstr ""
+
+msgid ""
+"System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require "
+"review."
+msgstr ""
+
+msgid "System packages and system/user Flatpaks. AUR excluded."
+msgstr ""
+
+msgid "Full system upgrade. AUR and Flatpak excluded."
+msgstr ""
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories. This requires administrator authorization."
+msgstr ""
+
+msgid ""
+"Authenticate to prepare the cleanup plan. You can review the list before "
+"approving removal."
+msgstr ""
+
+msgid ""
+"Continue only if no package manager or update check is running. Removing a "
+"system database lock requires administrator authorization."
+msgstr ""
+
+msgid "Refreshes metadata from the configured system repositories."
+msgstr ""
+
+msgid ""
+"Updates all configured AppImages with available updates as your user. "
+"Application configuration is kept."
+msgstr ""
+
+msgid ""
+"Updates system and user Flatpaks as the invoking user. System changes may "
+"require a Flatpak authorization agent."
+msgstr ""
+
+msgid "Configuration and unused dependencies will be kept."
+msgstr ""
+
+msgid ""
+"Uses the selected remote and scope. Shelly handles dependencies and review."
+msgstr ""
+
+msgid "Unused dependencies and configuration will be kept."
+msgstr ""
+
+msgid ""
+"Upgrade AUR packages and required dependencies. PKGBUILDs require review."
+msgstr ""
+
+msgid "PKGBUILDs require review before installation."
+msgstr ""
+
+msgid " AppImages included."
+msgstr ""
+
+msgid " AppImages excluded."
+msgstr ""
+
+msgid ""
+"\n"
+"Refreshing package state…"
+msgstr ""
+
+msgid "Cleanup was cancelled."
+msgstr ""
+
+msgid "Some dependency changes may already have completed."
+msgstr ""
+
+msgid "repair"
+msgstr ""
+
+msgid "add repository"
+msgstr ""
+
+msgid "remove repository"
+msgstr ""
+
+msgid "Shelly returned no error details."
+msgstr ""
+
+msgid ""
+"\n"
+"Some sources may already have completed. Package state will be refreshed."
+msgstr ""
+
+msgid "Waiting for authentication…"
+msgstr ""
+
+msgid "Waiting for progress…"
+msgstr ""
+
+msgid "Enlarge the terminal to view the operation."
+msgstr ""
+
+msgid "Confirm lock removal"
+msgstr ""
+
+msgid "Confirm cleanup"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Complete"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Declined"
+msgstr ""
+
+msgid "[Confirm]"
+msgstr ""
+
+msgid "[Close]"
+msgstr ""
+
+msgid "Loading packages…"
+msgstr ""
+
+msgid "Could not load the package list."
+msgstr ""
+
+msgid "No packages match."
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Package details unavailable."
+msgstr ""
+
+msgid "Select a package to see details."
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Installed from"
+msgstr ""
+
+msgid "Licenses: "
+msgstr ""
+
+msgid "Groups: "
+msgstr ""
+
+msgid "Download size"
+msgstr ""
+
+msgid "Installed size"
+msgstr ""
+
+msgid "Build date"
+msgstr ""
+
+msgid "Optional dependencies"
+msgstr ""
+
+msgid "Provides"
+msgstr ""
+
+msgid "Conflicts"
+msgstr ""
+
+msgid "Replaces"
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Disk usage"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Requested packages"
+msgstr ""
+
+msgid "Runtime dependencies"
+msgstr ""
+
+msgid "Build dependencies"
+msgstr ""
+
+msgid "Check dependencies"
+msgstr ""
+
+msgid ""
+"Some content could not be displayed. Review the full source before approving."
+msgstr ""
+
+msgid "The files are identical."
+msgstr ""
+
+msgid "This file is empty."
+msgstr ""
+
+msgid "[diff omitted: display limit]"
+msgstr ""
+
+msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr ""
+
+msgid "Security scan: no findings reported by the CLI."
+msgstr ""
+
+msgid "Security scan: results not supplied by the CLI."
+msgstr ""
+
+msgid "Finding"
+msgstr ""
+
+msgid "Scanner"
+msgstr ""
+
+msgid "PKGBUILD"
+msgstr ""
+
+msgid "Matched"
+msgstr ""
+
+msgid "[source omitted: display limit]"
+msgstr ""
+
+msgid "[text omitted: display limit]"
+msgstr ""
+
+msgid "[line omitted: invalid UTF-8]"
+msgstr ""
+
+msgid "[line omitted: display limit]"
+msgstr ""
+
+msgid "Enlarge the pane to view this content."
+msgstr ""
+
+msgid "[Approve]"
+msgstr ""
+
+msgid "[Decline]"
+msgstr ""
+
+msgid "PKGBUILD review"
+msgstr ""
+
+msgid "Transaction review"
+msgstr ""
+
+msgid "Dependency selection"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "Not checked"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Unavailable or check failed"
+msgstr ""
+
+msgid "Package sources"
+msgstr ""
+
+msgid "Appearance and accessibility"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Settings error"
 msgstr ""
 
 msgid "Icons"
@@ -25,14 +964,198 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-msgid "Restart Shelly TUI to apply the language change."
+msgid "Config: "
 msgstr ""
 
-msgid "Settings saved"
+msgid "Keybindings"
+msgstr ""
+
+msgid " · Press a replacement key"
 msgstr ""
 
 msgid "System default"
 msgstr ""
 
-msgid "Unsaved changes"
+msgid "[Save changes]"
+msgstr ""
+
+msgid "[Discard changes]"
+msgstr ""
+
+msgid "[Configure keybindings]"
+msgstr ""
+
+msgid "Enable AUR"
+msgstr ""
+
+msgid "Enable Flatpak"
+msgstr ""
+
+msgid "Enable AppImage"
+msgstr ""
+
+msgid "Use Atoll-backed AUR"
+msgstr ""
+
+msgid "Show Flatpak screenshots"
+msgstr ""
+
+msgid "Expanded Mouse Support"
+msgstr ""
+
+msgid "Show footer shortcuts"
+msgstr ""
+
+msgid "Show page and file names without icons."
+msgstr ""
+
+msgid "Nerd Font icons require a compatible font in your terminal."
+msgstr ""
+
+msgid "Use ASCII symbols in page headers and the AppImage browser."
+msgstr ""
+
+msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgstr ""
+
+msgid "Show AUR searches, installed packages, and updates."
+msgstr ""
+
+msgid "Show installed AppImages and their metadata."
+msgstr ""
+
+msgid "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."
+msgstr ""
+
+msgid ""
+"Choose text-only, Nerd Font, or ASCII icons for page headers and the "
+"AppImage browser."
+msgstr ""
+
+msgid ""
+"Show mouse buttons for package actions, updates, previews, and operation "
+"dialogs."
+msgstr ""
+
+msgid "Show keyboard shortcuts at the bottom of each page."
+msgstr ""
+
+msgid "Show images in Flatpak details when the terminal supports them."
+msgstr ""
+
+msgid ""
+"Configure shortcuts without changing navigation or authentication input."
+msgstr ""
+
+msgid "Save and apply all pending preferences and keybinding edits."
+msgstr ""
+
+msgid "Discard pending edits and return to the currently active settings."
+msgstr ""
+
+msgid "[Refresh]"
+msgstr ""
+
+msgid "[Upgrade all]"
+msgstr ""
+
+msgid "[Upgrade system]"
+msgstr ""
+
+msgid "[Upgrade AUR]"
+msgstr ""
+
+msgid "[Upgrade Flatpak]"
+msgstr ""
+
+msgid "[Upgrade AppImage]"
+msgstr ""
+
+msgid "Checking for updates…"
+msgstr ""
+
+msgid "Update check failed"
+msgstr ""
+
+msgid "Updates have not been checked."
+msgstr ""
+
+msgid "Could not check for updates."
+msgstr ""
+
+msgid "No update data received."
+msgstr ""
+
+msgid "No updates reported for checked sources."
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid " · Flatpak unavailable"
+msgstr ""
+
+msgid "Update available"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Configuration files"
+msgstr ""
+
+msgid "Cleanup"
+msgstr ""
+
+msgid ""
+"Review orphaned packages and corrupted cache entries before removing them. "
+"Administrator authorization is required to build the cleanup plan."
+msgstr ""
+
+msgid ""
+"Review unused Flatpak dependencies in system and user installations before "
+"removing them."
+msgstr ""
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories."
+msgstr ""
+
+msgid ""
+"Remove leftover db.lck files from the configured system database and "
+"Shelly’s update-check cache."
+msgstr ""
+
+msgid "Preview .pacnew, .pacsave, and .pacorig files left by package changes."
+msgstr ""
+
+msgid "[Retry]"
+msgstr ""
+
+msgid "[Preview]"
+msgstr ""
+
+msgid "[Diff]"
+msgstr ""
+
+msgid "[Review]"
+msgstr ""
+
+msgid "Manage repositories. Some require separate keyring setup; see Help."
+msgstr ""
+
+msgid "[Add]"
+msgstr ""
+
+msgid "[Remove]"
+msgstr ""
+
+msgid "Repository name"
+msgstr ""
+
+msgid "Repository mirror URL"
+msgstr ""
+
+msgid "Key fingerprint (optional)"
 msgstr ""
