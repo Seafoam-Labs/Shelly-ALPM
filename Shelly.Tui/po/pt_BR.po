@@ -1,8 +1,12 @@
+# Shelly TUI Brazilian Portuguese translation.
+# Copyright (C) 2026 Seafoam Labs.
+# This file is distributed under the same license as the Shelly-ALPM / Shelly: TUI package.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 09:00-0300\n"
+"POT-Creation-Date: 2026-12-01 10:07-0300\n"
 "PO-Revision-Date: 2026-11-30 21:28-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -24,274 +28,279 @@ msgstr[0] "{d} seleção não instalada excluída"
 msgstr[1] "{d} seleções não instaladas excluídas"
 
 msgid "Text only"
-msgstr ""
+msgstr "Somente texto"
 
 msgid "Packages"
-msgstr ""
+msgstr "Pacotes"
 
 msgid "Updates"
-msgstr ""
+msgstr "Atualizações"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configurações"
 
 msgid "Utilities"
-msgstr ""
+msgstr "Utilidades"
 
 msgid "Operation in progress. Wait for it to finish before quitting.  "
-msgstr ""
+msgstr "Operação em andamento. Aguarde a conclusão antes de sair.  "
 
 msgid "Restart Shelly TUI to apply the language change."
 msgstr "Reinicie o Shelly TUI para aplicar a alteração de idioma."
 
 msgid "Could not open the link: install xdg-utils or gio."
-msgstr ""
+msgstr "Não foi possível abrir o link: instale xdg-utils ou gio."
 
 msgid "Could not open the link."
-msgstr ""
+msgstr "Não foi possível abrir o link."
 
 msgid "Could not open the link: unsupported address."
-msgstr ""
+msgstr "Não foi possível abrir o link: endereço não suportado."
 
 msgid "Installed AppImages"
-msgstr ""
+msgstr "AppImages instalados"
 
 msgid "Settings — source preferences are saved for future sessions"
 msgstr ""
+"Configurações — as preferências de fontes são salvas para sessões futuras"
 
 msgid "Install"
-msgstr ""
+msgstr "Instalar"
 
 msgid "Remove"
-msgstr ""
+msgstr "Remover"
 
 msgid "Upgrade"
-msgstr ""
+msgstr "Atualizar"
 
 msgid "Sync"
-msgstr ""
+msgstr "Sincronizar"
 
 msgid "Clean"
-msgstr ""
+msgstr "Limpar"
 
 msgid "Repair"
-msgstr ""
+msgstr "Reparar"
 
 msgid "Clear stale"
-msgstr ""
+msgstr "Limpar obsoleto"
 
 msgid "Add repository"
-msgstr ""
+msgstr "Adicionar repositório"
 
 msgid "Remove repository"
-msgstr ""
+msgstr "Remover repositório"
 
 msgid "Installed"
-msgstr ""
+msgstr "Instalado"
 
 msgid "Removed"
-msgstr ""
+msgstr "Removido"
 
 msgid "Upgraded"
-msgstr ""
+msgstr "Atualizado"
 
 msgid "Synchronized"
-msgstr ""
+msgstr "Sincronizado"
 
 msgid "Cleaned"
-msgstr ""
+msgstr "Limpo"
 
 msgid "Repaired"
-msgstr ""
+msgstr "Reparado"
 
 msgid "Checked"
-msgstr ""
+msgstr "Verificado"
 
 msgid "Added repository"
-msgstr ""
+msgstr "Repositório adicionado"
 
 msgid "Removed repository"
-msgstr ""
+msgstr "Repositório removido"
 
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 msgid "Version"
-msgstr ""
+msgstr "Versão"
 
 msgid "Description"
-msgstr ""
+msgstr "Descrição"
 
 msgid "No description."
-msgstr ""
+msgstr "Sem descrição."
 
 msgid "Update type"
-msgstr ""
+msgstr "Tipo de atualização"
 
 msgid "Repository"
-msgstr ""
+msgstr "Repositório"
 
 msgid "Update URL"
-msgstr ""
+msgstr "URL de atualização"
 
 msgid "Prereleases"
-msgstr ""
+msgstr "Pré-lançamentos"
 
 msgid "Yes"
-msgstr ""
+msgstr "Sim"
 
 msgid "No"
-msgstr ""
+msgstr "Não"
 
 msgid "Install path"
-msgstr ""
+msgstr "Caminho de instalação"
 
 msgid "Size on disk"
-msgstr ""
+msgstr "Tamanho em disco"
 
 msgid "Could not load AppImages."
-msgstr ""
+msgstr "Não foi possível carregar os AppImages."
 
 msgid "Loading AppImages…"
-msgstr ""
+msgstr "Carregando AppImages…"
 
 msgid "No installed AppImages."
-msgstr ""
+msgstr "Nenhum AppImage instalado."
 
 msgid "Configure update source"
-msgstr ""
+msgstr "Configurar fonte de atualização"
 
 msgid "AppImage details"
-msgstr ""
+msgstr "Detalhes do AppImage"
 
 msgid "Select an AppImage to see details."
-msgstr ""
+msgstr "Selecione um AppImage para ver os detalhes."
 
 msgid "Permission denied. Choose a readable file or folder."
-msgstr ""
+msgstr "Permissão negada. Escolha um arquivo ou pasta legível."
 
 msgid "This location no longer exists. Check the path and try again."
-msgstr ""
+msgstr "Este local não existe mais. Verifique o caminho e tente novamente."
 
 msgid "Part of this path is not a folder. Check the path."
-msgstr ""
+msgstr "Parte deste caminho não é uma pasta. Verifique o caminho."
 
 msgid "Choose an AppImage file to install."
-msgstr ""
+msgstr "Escolha um arquivo AppImage para instalar."
 
 msgid "Choose a file ending in .AppImage."
-msgstr ""
+msgstr "Escolha um arquivo com a extensão .AppImage."
 
 msgid "Enter a path or select an AppImage."
-msgstr ""
+msgstr "Digite um caminho ou selecione um AppImage."
 
 msgid "This path contains invalid characters. Correct it and try again."
-msgstr ""
+msgstr "Este caminho contém caracteres inválidos. Corrija-o e tente novamente."
 
 msgid "This path is too long. Try a shorter path."
-msgstr ""
+msgstr "Este caminho é muito longo. Tente um caminho mais curto."
 
 msgid "This path contains a link loop. Choose another path."
-msgstr ""
+msgstr "Este caminho contém um loop de links. Escolha outro caminho."
 
 msgid "Not enough resources to open this location. Try again later."
 msgstr ""
+"Não há recursos suficientes para abrir este local. Tente novamente mais "
+"tarde."
 
 msgid "Could not read this location. Check the path and try again."
 msgstr ""
+"Não foi possível ler este local. Verifique o caminho e tente novamente."
 
 msgid "Install AppImage"
-msgstr ""
+msgstr "Instalar AppImage"
 
 msgid "Loading…"
-msgstr ""
+msgstr "Carregando…"
 
 msgid "No matching AppImages or folders."
-msgstr ""
+msgstr "Nenhum AppImage ou pasta correspondente."
 
 msgid "Suggestions limited; type a longer path."
-msgstr ""
+msgstr "Sugestões limitadas; digite um caminho mais longo."
 
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 msgid "Source: disabled"
-msgstr ""
+msgstr "Fonte: desativada"
 
 msgid "Source:"
-msgstr ""
+msgstr "Fonte:"
 
 msgid "Example: owner/repo (not a full URL)"
-msgstr ""
+msgstr "Exemplo: owner/repo (não é uma URL completa)"
 
 msgid "Example: https://example.org/Application.AppImage (direct download)"
-msgstr ""
+msgstr "Exemplo: https://example.org/Application.AppImage (download direto)"
 
 msgid "Example: https://forge.example.org/owner/repo"
-msgstr ""
+msgstr "Exemplo: https://forge.example.org/owner/repo"
 
 msgid "Example: https://example.org/Application.AppImage.zsync"
-msgstr ""
+msgstr "Exemplo: https://example.org/Application.AppImage.zsync"
 
 msgid "[x] Allow prereleases"
-msgstr ""
+msgstr "[x] Permitir pré-lançamentos"
 
 msgid "[ ] Allow prereleases"
-msgstr ""
+msgstr "[ ] Permitir pré-lançamentos"
 
 msgid "Saving…"
-msgstr ""
+msgstr "Salvando…"
 
 msgid "[Save]"
-msgstr ""
+msgstr "[Salvar]"
 
 msgid "[Cancel]"
-msgstr ""
+msgstr "[Cancelar]"
 
 msgid "Back"
-msgstr ""
+msgstr "Voltar"
 
 msgid "Help"
-msgstr ""
+msgstr "Ajuda"
 
 msgid "AUR details"
-msgstr ""
+msgstr "Detalhes da AUR"
 
 msgid "Waiting for search results…"
-msgstr ""
+msgstr "Aguardando resultados da busca…"
 
 msgid "Select a result to see details."
-msgstr ""
+msgstr "Selecione um resultado para ver os detalhes."
 
 msgid "Loading installed AUR packages…"
-msgstr ""
+msgstr "Carregando pacotes AUR instalados…"
 
 msgid "Could not load installed AUR packages."
-msgstr ""
+msgstr "Não foi possível carregar os pacotes AUR instalados."
 
 msgid "Loading AUR packages…"
-msgstr ""
+msgstr "Carregando pacotes AUR…"
 
 msgid "Could not load AUR packages. Refresh to retry."
 msgstr ""
+"Não foi possível carregar os pacotes AUR. Atualize para tentar novamente."
 
 msgid "Could not search the configured AUR service."
-msgstr ""
+msgstr "Não foi possível pesquisar pelo serviço AUR pré-configurado."
 
 msgid "No installed AUR packages match the filter."
-msgstr ""
+msgstr "Nenhum pacote AUR instalado corresponde ao filtro."
 
 msgid "No AUR packages to display."
-msgstr ""
+msgstr "Nenhum pacote AUR para exibir."
 
 msgid "Search the AUR to browse packages."
-msgstr ""
+msgstr "Pesquise na AUR para navegar pelos pacotes."
 
 msgid "No AUR packages matched."
-msgstr ""
+msgstr "Nenhum pacote AUR encontrado."
 
 msgid "Installed AUR query failed"
-msgstr ""
+msgstr "Falha na consulta de AUR instalados"
 
 msgid "{d} installed AUR package"
 msgid_plural "{d} installed AUR packages"
@@ -304,64 +313,64 @@ msgstr[0] "{d} resultado da AUR para '{s}'"
 msgstr[1] "{d} resultados da AUR para '{s}'"
 
 msgid "Package"
-msgstr ""
+msgstr "Pacote"
 
 msgid "Selected"
-msgstr ""
+msgstr "Selecionado"
 
 msgid "yes"
-msgstr ""
+msgstr "sim"
 
 msgid "no"
-msgstr ""
+msgstr "não"
 
 msgid "Licenses:     "
-msgstr ""
+msgstr "Licenças:     "
 
 msgid "Depends:       "
-msgstr ""
+msgstr "Dependências:  "
 
 msgid "Make deps:     "
-msgstr ""
+msgstr "Dep. de build: "
 
 msgid "Package base"
-msgstr ""
+msgstr "Pacote base"
 
 msgid "Maintainer"
-msgstr ""
+msgstr "Mantenedor"
 
 msgid "Votes"
-msgstr ""
+msgstr "Votos"
 
 msgid "Popularity"
-msgstr ""
+msgstr "Popularidade"
 
 msgid "Out of date"
-msgstr ""
+msgstr "Desatualizado"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid "Atoll page"
-msgstr ""
+msgstr "Página do Atoll"
 
 msgid "AUR page"
-msgstr ""
+msgstr "Página da AUR"
 
 msgid "Licenses"
-msgstr ""
+msgstr "Licenças"
 
 msgid "Submitted"
-msgstr ""
+msgstr "Enviado"
 
 msgid "Modified"
-msgstr ""
+msgstr "Modificado"
 
 msgid "Dependencies"
-msgstr ""
+msgstr "Dependências"
 
 msgid "Make deps"
-msgstr ""
+msgstr "Dependências de build"
 
 msgid "{d} selected package"
 msgid_plural "{d} selected packages"
@@ -369,10 +378,10 @@ msgstr[0] "{d} pacote selecionado"
 msgstr[1] "{d} pacotes selecionados"
 
 msgid "Checking Flatpak backend…"
-msgstr ""
+msgstr "Verificando backend do Flatpak…"
 
 msgid "Loading Flatpaks…"
-msgstr ""
+msgstr "Carregando Flatpaks…"
 
 msgid "{d} installed Flatpak"
 msgid_plural "{d} installed Flatpaks"
@@ -385,453 +394,487 @@ msgstr[0] "{d} aplicativo do catálogo"
 msgstr[1] "{d} aplicativos do catálogo"
 
 msgid "All categories"
-msgstr ""
+msgstr "Todas as categorias"
 
 msgid "Installed Flatpaks"
-msgstr ""
+msgstr "Flatpaks instalados"
 
 msgid "Flatpak applications"
-msgstr ""
+msgstr "Aplicativos Flatpak"
 
 msgid "Flatpak details"
-msgstr ""
+msgstr "Detalhes do Flatpak"
 
 msgid "Categories"
-msgstr ""
+msgstr "Categorias"
 
 msgid ""
 "Flatpak is enabled, but its backend could not be used. Install the Shelly "
 "Flatpak backend to use this source."
 msgstr ""
+"O Flatpak está ativado, mas seu backend não pôde ser usado. Instale o "
+"backend Flatpak do Shelly para usar esta fonte."
 
 msgid "Could not load Flatpaks."
-msgstr ""
+msgstr "Não foi possível carregar os Flatpaks."
 
 msgid "Flatpak list not loaded yet."
-msgstr ""
+msgstr "A lista de Flatpaks ainda não foi carregada."
 
 msgid ""
 "No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
 msgstr ""
+"Nenhum Flatpak corresponde. Os catálogos refletem os remotes configurados e "
+"os metadados em cache."
 
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 msgid "Scope"
-msgstr ""
+msgstr "Escopo"
 
 msgid "Kind"
-msgstr ""
+msgstr "Tipo"
 
 msgid "Architecture"
-msgstr ""
+msgstr "Arquitetura"
 
 msgid "Branch"
-msgstr ""
+msgstr "Branch"
 
 msgid "Remote"
-msgstr ""
+msgstr "Remoto"
 
 msgid "Ref"
-msgstr ""
+msgstr "Ref"
 
 msgid "Full ref"
-msgstr ""
+msgstr "Ref completa"
 
 msgid "Size"
-msgstr ""
+msgstr "Tamanho"
 
 msgid "Summary"
-msgstr ""
+msgstr "Resumo"
 
 msgid "Developer"
-msgstr ""
+msgstr "Desenvolvedor"
 
 msgid "License"
-msgstr ""
+msgstr "Licença"
 
 msgid "Verified"
-msgstr ""
+msgstr "Verificado"
 
 msgid "Remotes"
-msgstr ""
+msgstr "Remotos"
 
 msgid "Homepage"
-msgstr ""
+msgstr "Página inicial"
 
 msgid "Bug tracker"
-msgstr ""
+msgstr "Rastreador de bugs"
 
 msgid "Donation"
-msgstr ""
+msgstr "Doações"
 
 msgid "Translate"
-msgstr ""
+msgstr "Traduzir"
 
 msgid "Source code"
-msgstr ""
+msgstr "Código-fonte"
 
 msgid "FAQ"
-msgstr ""
+msgstr "Perguntas Frequentes"
 
 msgid "Contact"
-msgstr ""
+msgstr "Contato"
 
 msgid "Contribute"
-msgstr ""
+msgstr "Contribuir"
 
 msgid "Media"
-msgstr ""
+msgstr "Mídia"
 
 msgid "Browse"
-msgstr ""
+msgstr "Navegar"
 
 msgid "Select"
-msgstr ""
+msgstr "Selecionar"
 
 msgid "Scroll"
-msgstr ""
+msgstr "Rolar"
 
 msgid " Quit"
-msgstr ""
+msgstr " Sair"
 
 msgid "Packages browsing"
-msgstr ""
+msgstr "Navegação de pacotes"
 
 msgid "Packages list"
-msgstr ""
+msgstr "Lista de pacotes"
 
 msgid "Package details"
-msgstr ""
+msgstr "Detalhes do pacote"
 
 msgid "AUR browsing"
-msgstr ""
+msgstr "Navegação da AUR"
 
 msgid "Flatpak browsing"
-msgstr ""
+msgstr "Navegação do Flatpak"
 
 msgid "AppImage browsing"
-msgstr ""
+msgstr "Navegação de AppImages"
 
 msgid "Authentication"
-msgstr ""
+msgstr "Autenticação"
 
 msgid "Confirmation"
-msgstr ""
+msgstr "Confirmação"
 
 msgid "Operation progress"
-msgstr ""
+msgstr "Progresso da operação"
 
 msgid "Operation result"
-msgstr ""
+msgstr "Resultado da operação"
 
 msgid "Operation review"
-msgstr ""
+msgstr "Revisão da operação"
 
 msgid "PKGBUILD preview"
-msgstr ""
+msgstr "Pré-visualização do PKGBUILD"
 
 msgid "Operation choices"
-msgstr ""
+msgstr "Escolhas da operação"
 
 msgid "Flatpak categories"
-msgstr ""
+msgstr "Categorias do Flatpak"
 
 msgid "Remote and scope"
-msgstr ""
+msgstr "Remote e escopo"
 
 msgid "Adding a repository"
-msgstr ""
+msgstr "Adicionando um repositório"
 
 msgid "After adding"
-msgstr ""
+msgstr "Após adicionar"
 
 msgid "Vim navigation"
-msgstr ""
+msgstr "Navegação Vim"
 
 msgid "Return to search"
-msgstr ""
+msgstr "Voltar para a busca"
 
 msgid "While editing search, h/j/k/l remain ordinary text."
-msgstr ""
+msgstr "Ao editar a busca, h/j/k/l permanecem como texto comum."
 
 msgid "The operation continues while help is open."
-msgstr ""
+msgstr "A operação continua enquanto a ajuda estiver aberta."
 
 msgid "While editing search, letters and Left/Right edit the text."
-msgstr ""
+msgstr "Ao editar a busca, letras e Esquerda/Direita editam o texto."
 
 msgid ""
 "Enter starts sudo authentication in a private terminal. No password is "
 "collected before starting."
 msgstr ""
+"Enter inicia a autenticação sudo em um terminal privado. Nenhuma senha é "
+"coletada antes de iniciar."
 
 msgid "Application"
-msgstr ""
+msgstr "Aplicativo"
 
 msgid "Open/close help; return to the previous focus"
-msgstr ""
+msgstr "Abrir/fechar a ajuda; retornar ao foco anterior"
 
 msgid "Next enabled page (while browsing)"
-msgstr ""
+msgstr "Próxima página ativada (durante a navegação)"
 
 msgid "Previous enabled page (while browsing)"
-msgstr ""
+msgstr "Página ativada anterior (durante a navegação)"
 
 msgid "Quit the application"
-msgstr ""
+msgstr "Sair do aplicativo"
 
 msgid "Quitting is disabled until the package operation finishes."
-msgstr ""
+msgstr "Sair está desativado até que a operação de pacotes termine."
 
 msgid "Screenshot"
-msgstr ""
+msgstr "Captura de tela"
 
 msgid "Could not load screenshot"
-msgstr ""
+msgstr "Não foi possível carregar a captura de tela"
 
 msgid "Loading screenshot…"
-msgstr ""
+msgstr "Carregando captura de tela…"
 
 msgid "Settings are locked while an operation is running."
 msgstr ""
+"As configurações estão bloqueadas enquanto uma operação estiver em execução."
 
 msgid ""
 "Reserved for navigation, confirmation, or text editing. Try another key."
 msgstr ""
+"Reservada para navegação, confirmação ou edição de texto. Tente outra tecla."
 
 msgid "Already assigned to another action in this context. Try another key."
-msgstr ""
+msgstr "Já atribuída a outra ação neste contexto. Tente outra tecla."
 
 msgid "Use Ctrl, Alt, or a function key for actions active in text fields."
 msgstr ""
+"Use Ctrl, Alt ou uma tecla de função para ações ativas em campos de texto."
 
 msgid ""
 "Unsupported key. Use ASCII or function keys. Shift+letters is unsupported."
 msgstr ""
+"Tecla não suportada. Use teclas ASCII ou de função. Shift+letras não é "
+"suportado."
 
 msgid "Quit"
-msgstr ""
+msgstr "Sair"
 
 msgid "Next tab"
-msgstr ""
+msgstr "Próxima aba"
 
 msgid "Previous tab"
-msgstr ""
+msgstr "Aba anterior"
 
 msgid "Refresh / Reload"
-msgstr ""
+msgstr "Atualizar / Recarregar"
 
 msgid "Refresh package list"
-msgstr ""
+msgstr "Atualizar lista de pacotes"
 
 msgid "All / Installed"
-msgstr ""
+msgstr "Todos / Instalados"
 
 msgid "Update all"
-msgstr ""
+msgstr "Atualizar tudo"
 
 msgid "Update system"
-msgstr ""
+msgstr "Atualizar sistema"
 
 msgid "Update AUR"
-msgstr ""
+msgstr "Atualizar AUR"
 
 msgid "Update Flatpak"
-msgstr ""
+msgstr "Atualizar Flatpak"
 
 msgid "Update AppImages"
-msgstr ""
+msgstr "Atualizar AppImages"
 
 msgid "Previous AUR page"
-msgstr ""
+msgstr "Página anterior da AUR"
 
 msgid "Next AUR page"
-msgstr ""
+msgstr "Próxima página da AUR"
 
 msgid "Previous screenshot"
-msgstr ""
+msgstr "Captura de tela anterior"
 
 msgid "Next screenshot"
-msgstr ""
+msgstr "Próxima captura de tela"
 
 msgid "Clear selections"
-msgstr ""
+msgstr "Limpar seleções"
 
 msgid "Sync package databases"
-msgstr ""
+msgstr "Sincronizar bancos de dados de pacotes"
 
 msgid "Sort by package name"
-msgstr ""
+msgstr "Ordenar por nome do pacote"
 
 msgid "Sort by repository"
-msgstr ""
+msgstr "Ordenar por repositório"
 
 msgid "Compare pacfile"
-msgstr ""
+msgstr "Comparar pacfile"
 
 msgid "Toggle source wrapping"
-msgstr ""
+msgstr "Alternar quebra de linha do código-fonte"
 
 msgid "Narrow left panel"
-msgstr ""
+msgstr "Estreitar painel esquerdo"
 
 msgid "Widen left panel"
-msgstr ""
+msgstr "Alargar painel esquerdo"
 
 msgid "Show hidden files"
-msgstr ""
+msgstr "Mostrar arquivos ocultos"
 
 msgid " (skips .pacsave backups)"
-msgstr ""
+msgstr " (ignora backups .pacsave)"
 
 msgid "remote default"
-msgstr ""
+msgstr "padrão do remote"
 
 msgid ""
 "System packages, AUR, and system/user Flatpaks. PKGBUILDs require review."
 msgstr ""
+"Pacotes do sistema, AUR e Flatpaks de sistema/usuário. PKGBUILDs exigem "
+"revisão."
 
 msgid ""
 "System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require "
 "review."
 msgstr ""
+"Pacotes do sistema e AUR. Flatpak desativado ou indisponível. PKGBUILDs "
+"exigem revisão."
 
 msgid "System packages and system/user Flatpaks. AUR excluded."
-msgstr ""
+msgstr "Pacotes do sistema e Flatpaks de sistema/usuário. AUR excluída."
 
 msgid "Full system upgrade. AUR and Flatpak excluded."
-msgstr ""
+msgstr "Atualização completa do sistema. AUR e Flatpak excluídos."
 
 msgid ""
 "Restore your ownership of Shelly’s configuration, cache, and data "
 "directories. This requires administrator authorization."
 msgstr ""
+"Restaura sua propriedade dos diretórios de configuração, cache e dados do "
+"Shelly. Isso requer autorização de administrador."
 
 msgid ""
 "Authenticate to prepare the cleanup plan. You can review the list before "
 "approving removal."
 msgstr ""
+"Autentique-se para preparar o plano de limpeza. Você pode revisar a lista "
+"antes de aprovar a remoção."
 
 msgid ""
 "Continue only if no package manager or update check is running. Removing a "
 "system database lock requires administrator authorization."
 msgstr ""
+"Continue apenas se nenhum gerenciador de pacotes ou verificação de "
+"atualizações estiver em execução. Remover um bloqueio do banco de dados do "
+"sistema requer autorização de administrador."
 
 msgid "Refreshes metadata from the configured system repositories."
-msgstr ""
+msgstr "Atualiza os metadados dos repositórios do sistema configurados."
 
 msgid ""
 "Updates all configured AppImages with available updates as your user. "
 "Application configuration is kept."
 msgstr ""
+"Atualiza todos os AppImages configurados com atualizações disponíveis como "
+"seu usuário. A configuração dos aplicativos é mantida."
 
 msgid ""
 "Updates system and user Flatpaks as the invoking user. System changes may "
 "require a Flatpak authorization agent."
 msgstr ""
+"Atualiza Flatpaks de sistema e de usuário como o usuário que invocou. "
+"Alterações no sistema podem exigir um agente de autorização do Flatpak."
 
 msgid "Configuration and unused dependencies will be kept."
-msgstr ""
+msgstr "A configuração e as dependências não utilizadas serão mantidas."
 
 msgid ""
 "Uses the selected remote and scope. Shelly handles dependencies and review."
 msgstr ""
+"Usa o remote e o escopo selecionados. O Shelly cuida das dependências e da "
+"revisão."
 
 msgid "Unused dependencies and configuration will be kept."
-msgstr ""
+msgstr "As dependências não utilizadas e a configuração serão mantidas."
 
 msgid ""
 "Upgrade AUR packages and required dependencies. PKGBUILDs require review."
 msgstr ""
+"Atualiza pacotes AUR e dependências necessárias. PKGBUILDs exigem revisão."
 
 msgid "PKGBUILDs require review before installation."
-msgstr ""
+msgstr "PKGBUILDs exigem revisão antes da instalação."
 
 msgid " AppImages included."
-msgstr ""
+msgstr " AppImages incluídos."
 
 msgid " AppImages excluded."
-msgstr ""
+msgstr " AppImages excluídos."
 
 msgid ""
 "\n"
 "Refreshing package state…"
 msgstr ""
+"\n"
+"Atualizando estado dos pacotes…"
 
 msgid "Cleanup was cancelled."
-msgstr ""
+msgstr "A limpeza foi cancelada."
 
 msgid "Some dependency changes may already have completed."
-msgstr ""
+msgstr "Algumas alterações de dependências podem já ter sido concluídas."
 
 msgid "repair"
-msgstr ""
+msgstr "reparar"
 
 msgid "add repository"
-msgstr ""
+msgstr "adicionar repositório"
 
 msgid "remove repository"
-msgstr ""
+msgstr "remover repositório"
 
 msgid "Shelly returned no error details."
-msgstr ""
+msgstr "O Shelly não retornou detalhes do erro."
 
 msgid ""
 "\n"
 "Some sources may already have completed. Package state will be refreshed."
 msgstr ""
+"\n"
+"Algumas fontes podem já ter sido concluídas. O estado dos pacotes será "
+"atualizado."
 
 msgid "Waiting for authentication…"
-msgstr ""
+msgstr "Aguardando autenticação…"
 
 msgid "Waiting for progress…"
-msgstr ""
+msgstr "Aguardando progresso…"
 
 msgid "Enlarge the terminal to view the operation."
-msgstr ""
+msgstr "Amplie o terminal para ver a operação."
 
 msgid "Confirm lock removal"
-msgstr ""
+msgstr "Confirmar remoção do bloqueio"
 
 msgid "Confirm cleanup"
-msgstr ""
+msgstr "Confirmar limpeza"
 
 msgid "Running"
-msgstr ""
+msgstr "Em execução"
 
 msgid "Complete"
-msgstr ""
+msgstr "Concluído"
 
 msgid "Failed"
-msgstr ""
+msgstr "Falhou"
 
 msgid "Declined"
-msgstr ""
+msgstr "Recusado"
 
 msgid "[Confirm]"
-msgstr ""
+msgstr "[Confirmar]"
 
 msgid "[Close]"
-msgstr ""
+msgstr "[Fechar]"
 
 msgid "Loading packages…"
-msgstr ""
+msgstr "Carregando pacotes…"
 
 msgid "Could not load the package list."
-msgstr ""
+msgstr "Não foi possível carregar a lista de pacotes."
 
 msgid "No packages match."
-msgstr ""
+msgstr "Nenhum pacote corresponde."
 
 msgid "Details"
-msgstr ""
+msgstr "Detalhes"
 
 msgid "Package details unavailable."
-msgstr ""
+msgstr "Detalhes do pacote indisponíveis."
 
 msgid "Select a package to see details."
-msgstr ""
+msgstr "Selecione um pacote para ver os detalhes."
 
 msgid "{d} installed package"
 msgid_plural "{d} installed packages"
@@ -854,77 +897,76 @@ msgstr[0] "{d} de {d} pacote"
 msgstr[1] "{d} de {d} pacotes"
 
 msgid "Unknown"
-msgstr ""
+msgstr "Desconhecido"
 
 msgid "Installed from"
-msgstr ""
+msgstr "Instalado de"
 
 msgid "Licenses: "
-msgstr ""
+msgstr "Licenças: "
 
 msgid "Groups: "
-msgstr ""
+msgstr "Grupos: "
 
 msgid "Download size"
-msgstr ""
+msgstr "Tamanho do download"
 
 msgid "Installed size"
-msgstr ""
+msgstr "Tamanho instalado"
 
 msgid "Build date"
-msgstr ""
+msgstr "Data de compilação"
 
 msgid "Optional dependencies"
-msgstr ""
+msgstr "Dependências opcionais"
 
 msgid "Provides"
-msgstr ""
+msgstr "Oferece"
 
 msgid "Conflicts"
-msgstr ""
+msgstr "Conflitos"
 
 msgid "Replaces"
-msgstr ""
+msgstr "Substitui"
 
 msgid "Groups"
-msgstr ""
-
-msgid "Download"
-msgstr ""
+msgstr "Grupos"
 
 msgid "Disk usage"
-msgstr ""
+msgstr "Uso de disco"
 
 msgid "Optional"
-msgstr ""
+msgstr "Opcional"
 
 msgid "Requested packages"
-msgstr ""
+msgstr "Pacotes solicitados"
 
 msgid "Runtime dependencies"
-msgstr ""
+msgstr "Dependências de execução"
 
 msgid "Build dependencies"
-msgstr ""
+msgstr "Dependências de compilação"
 
 msgid "Check dependencies"
-msgstr ""
+msgstr "Dependências de verificação"
 
 msgid ""
 "Some content could not be displayed. Review the full source before approving."
 msgstr ""
+"Parte do conteúdo não pôde ser exibida. Revise o código-fonte completo antes "
+"de aprovar."
 
 msgid "The files are identical."
-msgstr ""
+msgstr "Os arquivos são idênticos."
 
 msgid "This file is empty."
-msgstr ""
+msgstr "Este arquivo está vazio."
 
 msgid "[diff omitted: display limit]"
-msgstr ""
+msgstr "[diff omitido: limite de exibição]"
 
 msgid "No diff supplied; showing the proposed PKGBUILD."
-msgstr ""
+msgstr "Nenhum diff fornecido; exibindo o PKGBUILD proposto."
 
 msgid "{d} finding"
 msgid_plural "{d} findings"
@@ -937,55 +979,55 @@ msgstr[0] "{d} constatação crítica"
 msgstr[1] "{d} constatações críticas"
 
 msgid "Security scan"
-msgstr ""
+msgstr "Verificação de segurança"
 
 msgid "Security scan: no findings reported by the CLI."
-msgstr ""
+msgstr "Verificação de segurança: nenhuma constatação relatada pela CLI."
 
 msgid "Security scan: results not supplied by the CLI."
-msgstr ""
+msgstr "Verificação de segurança: resultados não fornecidos pela CLI."
 
 msgid "Finding"
-msgstr ""
+msgstr "Constatação"
 
 msgid "Scanner"
-msgstr ""
+msgstr "Scanner"
 
 msgid "PKGBUILD"
-msgstr ""
+msgstr "PKGBUILD"
 
 msgid "Matched"
-msgstr ""
+msgstr "Correspondência"
 
 msgid "[source omitted: display limit]"
-msgstr ""
+msgstr "[fonte omitida: limite de exibição]"
 
 msgid "[text omitted: display limit]"
-msgstr ""
+msgstr "[texto omitido: limite de exibição]"
 
 msgid "[line omitted: invalid UTF-8]"
-msgstr ""
+msgstr "[linha omitida: UTF-8 inválido]"
 
 msgid "[line omitted: display limit]"
-msgstr ""
+msgstr "[linha omitida: limite de exibição]"
 
 msgid "Enlarge the pane to view this content."
-msgstr ""
+msgstr "Amplie o painel para ver este conteúdo."
 
 msgid "[Approve]"
-msgstr ""
+msgstr "[Aprovar]"
 
 msgid "[Decline]"
-msgstr ""
+msgstr "[Recusar]"
 
 msgid "PKGBUILD review"
-msgstr ""
+msgstr "Revisão do PKGBUILD"
 
 msgid "Transaction review"
-msgstr ""
+msgstr "Revisão da transação"
 
 msgid "Dependency selection"
-msgstr ""
+msgstr "Seleção de dependências"
 
 msgid "Unsaved changes"
 msgstr "Alterações não salvas"
@@ -994,28 +1036,28 @@ msgid "Settings saved"
 msgstr "Configurações salvas"
 
 msgid "Checking…"
-msgstr ""
+msgstr "Verificando…"
 
 msgid "Not checked"
-msgstr ""
+msgstr "Não verificado"
 
 msgid "Available"
-msgstr ""
+msgstr "Disponível"
 
 msgid "Unavailable or check failed"
-msgstr ""
+msgstr "Indisponível ou falha na verificação"
 
 msgid "Package sources"
-msgstr ""
+msgstr "Fontes de pacotes"
 
 msgid "Appearance and accessibility"
-msgstr ""
+msgstr "Aparência e acessibilidade"
 
 msgid "Keyboard"
-msgstr ""
+msgstr "Teclado"
 
 msgid "Settings error"
-msgstr ""
+msgstr "Erro de configurações"
 
 msgid "Icons"
 msgstr "Ícones"
@@ -1024,117 +1066,127 @@ msgid "Language"
 msgstr "Idioma"
 
 msgid "Config: "
-msgstr ""
+msgstr "Configuração: "
 
 msgid "Keybindings"
-msgstr ""
+msgstr "Atalhos de teclado"
 
 msgid " · Press a replacement key"
-msgstr ""
+msgstr " · Pressione uma tecla substituta"
 
 msgid "System default"
 msgstr "Padrão do sistema"
 
 msgid "[Save changes]"
-msgstr ""
+msgstr "[Salvar alterações]"
 
 msgid "[Discard changes]"
-msgstr ""
+msgstr "[Descartar alterações]"
 
 msgid "[Configure keybindings]"
-msgstr ""
+msgstr "[Configurar atalhos]"
 
 msgid "Enable AUR"
-msgstr ""
+msgstr "Ativar AUR"
 
 msgid "Enable Flatpak"
-msgstr ""
+msgstr "Ativar Flatpak"
 
 msgid "Enable AppImage"
-msgstr ""
+msgstr "Ativar AppImage"
 
 msgid "Use Atoll-backed AUR"
-msgstr ""
+msgstr "Usar AUR baseada no Atoll"
 
 msgid "Show Flatpak screenshots"
-msgstr ""
+msgstr "Mostrar capturas de tela do Flatpak"
 
 msgid "Expanded Mouse Support"
-msgstr ""
+msgstr "Suporte expandido a mouse"
 
 msgid "Show footer shortcuts"
-msgstr ""
+msgstr "Mostrar atalhos no rodapé"
 
 msgid "Show page and file names without icons."
-msgstr ""
+msgstr "Mostrar nomes de páginas e arquivos sem ícones."
 
 msgid "Nerd Font icons require a compatible font in your terminal."
-msgstr ""
+msgstr "Ícones Nerd Font exigem uma fonte compatível no seu terminal."
 
 msgid "Use ASCII symbols in page headers and the AppImage browser."
 msgstr ""
+"Usar símbolos ASCII nos cabeçalhos das páginas e no navegador de AppImages."
 
 msgid "Choose the interface language. Restart Shelly TUI after changing it."
 msgstr "Escolha o idioma da interface. Reinicie o Shelly TUI após alterá-lo."
 
 msgid "Show AUR searches, installed packages, and updates."
-msgstr ""
+msgstr "Mostrar buscas na AUR, pacotes instalados e atualizações."
 
 msgid "Show installed AppImages and their metadata."
-msgstr ""
+msgstr "Mostrar AppImages instalados e seus metadados."
 
 msgid "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."
 msgstr ""
+"Usar o mirror AUR compartilhado do Shelly e verificar pré-visualizações de "
+"PKGBUILD do Atoll."
 
 msgid ""
 "Choose text-only, Nerd Font, or ASCII icons for page headers and the "
 "AppImage browser."
 msgstr ""
+"Escolher ícones somente texto, Nerd Font ou ASCII para cabeçalhos de páginas "
+"e o navegador de AppImages."
 
 msgid ""
 "Show mouse buttons for package actions, updates, previews, and operation "
 "dialogs."
 msgstr ""
+"Mostrar botões de mouse para ações de pacotes, atualizações, pré-"
+"visualizações e diálogos de operação."
 
 msgid "Show keyboard shortcuts at the bottom of each page."
-msgstr ""
+msgstr "Mostrar atalhos de teclado na parte inferior de cada página."
 
 msgid "Show images in Flatpak details when the terminal supports them."
 msgstr ""
+"Mostrar imagens nos detalhes do Flatpak quando o terminal oferecer suporte."
 
 msgid ""
 "Configure shortcuts without changing navigation or authentication input."
 msgstr ""
+"Configurar atalhos sem alterar a navegação ou a entrada de autenticação."
 
 msgid "Save and apply all pending preferences and keybinding edits."
-msgstr ""
+msgstr "Salvar e aplicar todas as preferências pendentes e edições de atalhos."
 
 msgid "Discard pending edits and return to the currently active settings."
 msgstr ""
+"Descartar edições pendentes e retornar às configurações atualmente ativas."
 
 msgid "[Refresh]"
-msgstr ""
+msgstr "[Atualizar]"
 
 msgid "[Upgrade all]"
-msgstr ""
+msgstr "[Atualizar tudo]"
 
 msgid "[Upgrade system]"
-msgstr ""
+msgstr "[Atualizar sistema]"
 
 msgid "[Upgrade AUR]"
-msgstr ""
+msgstr "[Atualizar AUR]"
 
 msgid "[Upgrade Flatpak]"
-msgstr ""
+msgstr "[Atualizar Flatpak]"
 
 msgid "[Upgrade AppImage]"
-msgstr ""
+msgstr "[Atualizar AppImage]"
 
 msgid "Checking for updates…"
-msgstr ""
+msgstr "Verificando atualizações..."
 
 msgid "Update check failed"
-msgstr ""
+msgstr "Falha na busca de atualizações"
 
 msgid "{d} update"
 msgid_plural "{d} updates"
@@ -1145,81 +1197,93 @@ msgid "System"
 msgstr "Sistema"
 
 msgid "Updates have not been checked."
-msgstr ""
+msgstr "As atualizações ainda não foram verificadas."
 
 msgid "Could not check for updates."
-msgstr ""
+msgstr "Não foi possível buscar atualizações."
 
 msgid "No update data received."
-msgstr ""
+msgstr "Nenhum dado de atualização recebido."
 
 msgid "No updates reported for checked sources."
-msgstr ""
+msgstr "Nenhuma atualização relatada para as fontes verificadas."
 
 msgid "Source"
-msgstr ""
+msgstr "Fonte"
 
 msgid " · Flatpak unavailable"
-msgstr ""
+msgstr " · Flatpak indisponível"
 
 msgid "Update available"
-msgstr ""
+msgstr "Atualização disponível"
 
 msgid "Configuration files"
-msgstr ""
+msgstr "Arquivos de configuração"
 
 msgid "Cleanup"
-msgstr ""
+msgstr "Limpeza"
 
 msgid ""
 "Review orphaned packages and corrupted cache entries before removing them. "
 "Administrator authorization is required to build the cleanup plan."
 msgstr ""
+"Revise pacotes órfãos e entradas de cache corrompidas antes de removê-los. A "
+"autorização de administrador é necessária para montar o plano de limpeza."
 
 msgid ""
 "Review unused Flatpak dependencies in system and user installations before "
 "removing them."
 msgstr ""
+"Revise dependências Flatpak não utilizadas nas instalações de sistema e de "
+"usuário antes de removê-las."
 
 msgid ""
 "Restore your ownership of Shelly’s configuration, cache, and data "
 "directories."
 msgstr ""
+"Restaura sua propriedade dos diretórios de configuração, cache e dados do "
+"Shelly."
 
 msgid ""
 "Remove leftover db.lck files from the configured system database and "
 "Shelly’s update-check cache."
 msgstr ""
+"Remove arquivos db.lck restantes do banco de dados do sistema configurado e "
+"do cache de verificação de atualizações do Shelly."
 
 msgid "Preview .pacnew, .pacsave, and .pacorig files left by package changes."
 msgstr ""
+"Pré-visualizar arquivos .pacnew, .pacsave e .pacorig deixados por alterações "
+"de pacotes."
 
 msgid "[Retry]"
-msgstr ""
+msgstr "[Tentar novamente]"
 
 msgid "[Preview]"
-msgstr ""
+msgstr "[Pré-visualizar]"
 
 msgid "[Diff]"
-msgstr ""
+msgstr "[Diff]"
 
 msgid "[Review]"
-msgstr ""
+msgstr "[Revisar]"
 
 msgid "Manage repositories. Some require separate keyring setup; see Help."
 msgstr ""
+"Gerenciar repositórios. Alguns exigem configuração separada de chaveiro; "
+"consulte a Ajuda."
 
 msgid "[Add]"
-msgstr ""
+msgstr "[Adicionar]"
 
 msgid "[Remove]"
-msgstr ""
+msgstr "[Remover]"
 
 msgid "Repository name"
-msgstr ""
+msgstr "Nome do repositório"
 
 msgid "Repository mirror URL"
-msgstr ""
+msgstr "URL do mirror do repositório"
 
 msgid "Key fingerprint (optional)"
-msgstr ""
+msgstr "Impressão digital da chave (opcional)"

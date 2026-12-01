@@ -1,8 +1,12 @@
+# Shelly TUI translation template.
+# Copyright (C) 2026 Seafoam Labs.
+# This file is distributed under the same license as the Shelly-ALPM / Shelly: TUI package.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 09:00-0300\n"
+"POT-Creation-Date: 2026-12-01 10:07-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -886,9 +890,6 @@ msgid "Replaces"
 msgstr ""
 
 msgid "Groups"
-msgstr ""
-
-msgid "Download"
 msgstr ""
 
 msgid "Disk usage"

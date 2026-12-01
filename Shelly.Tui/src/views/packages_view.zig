@@ -359,7 +359,7 @@ fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(De
     if (pkg.Groups.len > 0) try fields.append(arena, .{ .label = translations._("Groups"), .value = try std.mem.join(arena, ", ", pkg.Groups) });
     if (pkg.Url) |url| try fields.append(arena, .{ .label = translations._("URL"), .value = url, .preserve_url = true });
     try fields.appendSlice(arena, &.{
-        .{ .label = translations._("Download"), .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
+        .{ .label = translations._("Download size"), .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
         .{ .label = translations._("Disk usage"), .value = try formatSize(arena, pkg.InstalledSize) },
     });
     if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = "Build date", .value = pkg.BuildDate });
