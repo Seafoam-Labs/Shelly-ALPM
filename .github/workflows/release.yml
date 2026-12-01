@@ -120,6 +120,17 @@ jobs:
             fi
           done
 
+      - name: Compile and bundle TUI translations
+        run: |
+          mkdir -p publish/shelly-ui/locale
+          for po_file in Shelly.Tui/po/*.po; do
+            if [ -f "$po_file" ]; then
+              lang=$(basename "$po_file" .po)
+              mkdir -p "publish/shelly-ui/locale/$lang/LC_MESSAGES"
+              msgfmt "$po_file" -o "publish/shelly-ui/locale/$lang/LC_MESSAGES/shelly-tui.mo"
+            fi
+          done
+
       - name: Publish Shelly.Notifications.Zig
         run: |
           (cd Shelly.Notifications.Zig && zig build --verbose \
