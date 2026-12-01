@@ -8,6 +8,7 @@ const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
 const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const help_view = @import("help_view.zig");
 const pkgbuild_view = @import("pkgbuild_view.zig");
 const Allocator = std.mem.Allocator;
@@ -26,6 +27,7 @@ pub const View = struct {
     aur_list: *vxfw.ListView,
     searching: bool,
     aur_failed: bool,
+    failure: ?anyerror = null,
     aur_query: []const u8,
     result_count: usize,
     longest_name: u16 = 0,
@@ -107,11 +109,16 @@ pub const View = struct {
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .aur, .details);
         }
     }
+    fn failureText(self: View, arena: Allocator, problem: []const u8) Allocator.Error![]const u8 {
+        if (self.failure) |err| return error_copy.render(arena, error_copy.describe("AUR", problem, err), false);
+        return error_copy.render(arena, .{ .component = "AUR", .problem = problem }, false);
+    }
+
     fn aurMessage(self: View, arena: Allocator) Allocator.Error!?struct { text: []const u8, red: bool } {
         if (self.searching and self.installed_only) return .{ .text = translations._("Loading installed AUR packages…"), .red = false };
-        if (self.aur_failed and self.installed_only) return .{ .text = translations._("Could not load installed AUR packages."), .red = true };
+        if (self.aur_failed and self.installed_only) return .{ .text = try self.failureText(arena, translations._("The installed AUR package list could not be loaded.")), .red = true };
         if (self.catalog_page > 0 and self.searching) return .{ .text = translations._("Loading AUR packages…"), .red = false };
-        if (self.catalog_page > 0 and self.aur_failed) return .{ .text = translations._("Could not load AUR packages. Refresh to retry."), .red = true };
+        if (self.catalog_page > 0 and self.aur_failed) return .{ .text = try self.failureText(arena, translations._("The AUR catalog page could not be loaded.")), .red = true };
         if (self.searching) {
             return .{
                 .text = try copy.format(arena, translations._("Searching AUR for '{s}'…"), &.{.{ .str = self.aur_query }}),
@@ -119,7 +126,7 @@ pub const View = struct {
             };
         }
         if (self.aur_failed) {
-            return .{ .text = translations._("Could not search the configured AUR service."), .red = true };
+            return .{ .text = try self.failureText(arena, translations._("The AUR search could not be completed.")), .red = true };
         }
         if (self.installed_only) return if (self.result_count == 0) .{ .text = translations._("No installed AUR packages match the filter."), .red = false } else null;
         if (self.catalog_page > 0) return if (self.result_count == 0) .{ .text = translations._("No AUR packages to display."), .red = false } else null;
@@ -139,7 +146,7 @@ pub const View = struct {
         if (self.searching) {
             return try copy.format(arena, translations._("Searching AUR for '{s}'…"), &.{.{ .str = self.aur_query }});
         }
-        if (self.aur_failed) return translations._("Could not search the configured AUR service.");
+        if (self.aur_failed) return self.failureText(arena, translations._("The AUR search could not be completed."));
         if (self.installed_only) return copy.countPlural(arena, "{d} installed AUR package", "{d} installed AUR packages", self.result_count, &.{});
         if (self.aur_query.len == 0) return "AUR";
         return copy.countPlural(arena, "{d} AUR result for '{s}'", "{d} AUR results for '{s}'", self.result_count, &.{

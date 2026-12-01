@@ -6,6 +6,7 @@ const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
 const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const vxfw = @import("vaxis").vxfw;
 const data = @import("../models/flatpak.zig");
 const Allocator = std.mem.Allocator;
@@ -140,9 +141,17 @@ pub const View = struct {
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.checking_backend) return translations._("Checking Flatpak backend…");
-        if (self.backend_failure) |err| return copy.format(arena, translations._("Flatpak backend check failed: {s}"), &.{.{ .str = @errorName(err) }});
+        if (self.backend_failure) |err| return error_copy.render(arena, error_copy.describe(
+            "Flatpak",
+            translations._("The Flatpak backend could not be checked."),
+            err,
+        ), false);
         if (self.loading) return translations._("Loading Flatpaks…");
-        if (self.failure) |err| return copy.format(arena, translations._("Flatpak query failed: {s}"), &.{.{ .str = @errorName(err) }});
+        if (self.failure) |err| return error_copy.render(arena, error_copy.describe(
+            "Flatpak",
+            translations._("The Flatpak catalog could not be refreshed."),
+            err,
+        ), false);
         return if (self.installed_only)
             copy.countPlural(arena, "{d} installed Flatpak", "{d} installed Flatpaks", self.count, &.{})
         else
@@ -187,7 +196,7 @@ pub const View = struct {
                 const selector_ctx = ctx.withConstraints(.{ .width = selector_width, .height = search_height }, .{ .width = selector_width, .height = search_height });
                 try children.append(arena, .{ .origin = .{ .row = 1, .col = if (side_by_side) @intCast(search_width + 1) else 0 }, .surface = if (selector_border) try border.draw(selector_ctx) else try categoryButtonWidget(button).draw(selector_ctx) });
             }
-            const message = self.contentMessage();
+            const message = try self.contentMessage(arena);
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };
             const labels = [_]Border.BorderLabel{.{ .text = if (self.installed_only) translations._("Installed Flatpaks") else translations._("Flatpak applications"), .alignment = .top_left }};
             const content = if (message != null) label.widget() else self.result_list orelse self.list.widget();
@@ -233,8 +242,18 @@ pub const View = struct {
             }
         }
     }
-    fn contentMessage(self: View) ?[]const u8 {
-        return if (self.checking_backend) translations._("Checking Flatpak backend…") else if (self.backend_failure != null) translations._("Flatpak is enabled, but its backend could not be used. Install the Shelly Flatpak backend to use this source.") else if (self.loading) translations._("Loading Flatpaks…") else if (self.failure != null) translations._("Could not load Flatpaks.") else if (!self.checked) translations._("Flatpak list not loaded yet.") else if (self.count == 0) translations._("No Flatpaks match. Catalogs reflect configured remotes and cached metadata.") else null;
+    fn contentMessage(self: View, arena: Allocator) Allocator.Error!?[]const u8 {
+        if (self.checking_backend) return translations._("Checking Flatpak backend…");
+        if (self.backend_failure != null) return translations._("Flatpak is enabled, but its backend could not be used. Install the Shelly Flatpak backend to use this source.");
+        if (self.loading) return translations._("Loading Flatpaks…");
+        if (self.failure) |err| return try error_copy.render(arena, error_copy.describe(
+            "Flatpak",
+            translations._("The Flatpak catalog could not be refreshed."),
+            err,
+        ), false);
+        if (!self.checked) return translations._("Flatpak list not loaded yet.");
+        if (self.count == 0) return translations._("No Flatpaks match. Catalogs reflect configured remotes and cached metadata.");
+        return null;
     }
 };
 

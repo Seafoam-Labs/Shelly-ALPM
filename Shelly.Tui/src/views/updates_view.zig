@@ -6,6 +6,7 @@ const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
 const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const sync = @import("../models/sync.zig");
@@ -59,6 +60,7 @@ pub const View = struct {
     data: ?*const sync.CheckUpdates,
     loading: bool,
     failed: bool,
+    failure: ?anyerror = null,
     checked: bool,
     flatpak_available: bool = false,
     flatpak_enabled: bool = true,
@@ -104,7 +106,7 @@ pub const View = struct {
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.loading) return translations._("Checking for updates…");
-        if (self.failed) return translations._("Update check failed");
+        if (self.failed) return updatesFailureText(arena, self.failure);
         if (self.data) |data| return std.fmt.allocPrint(arena, "{s} — {s}: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{
             try copy.countPlural(arena, "{d} update", "{d} updates", data.count(), &.{}),
             translations._("System"),
@@ -141,7 +143,7 @@ pub const View = struct {
         const message: ?[]const u8 = if (self.loading)
             translations._("Checking for updates…")
         else if (self.failed)
-            translations._("Could not check for updates.")
+            try updatesFailureText(ctx.arena, self.failure)
         else if (self.data != null)
             null
         else if (!self.checked)
@@ -278,6 +280,12 @@ fn groupStart(comptime drawItem: anytype) type {
             return surface;
         }
     };
+}
+
+fn updatesFailureText(arena: Allocator, failure: ?anyerror) Allocator.Error![]const u8 {
+    const problem = translations._("The update check could not be completed.");
+    if (failure) |err| return error_copy.render(arena, error_copy.describe(translations._("Updates"), problem, err), false);
+    return error_copy.render(arena, .{ .component = translations._("Updates"), .problem = problem }, false);
 }
 
 const source_min_width: u16 = 14;
@@ -526,6 +534,6 @@ test "updates panel centers its table below counts and retains empty source stat
     try std.testing.expect(std.mem.indexOf(u8, empty_text, translations._("No updates reported for checked sources.")) != null);
     view.failed = true;
     const failure_text = try surfaceText(arena.allocator(), try View.drawBody(&view, ctx));
-    try std.testing.expect(std.mem.indexOf(u8, failure_text, translations._("Could not check for updates.")) != null);
+    try std.testing.expect(std.mem.indexOf(u8, failure_text, translations._("The update check could not be completed.")) != null);
     try std.testing.expect(std.mem.indexOf(u8, failure_text, "No updates reported") == null);
 }

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 12:09-0300\n"
+"POT-Creation-Date: 2026-12-01 13:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -641,6 +641,42 @@ msgid_plural "{d} packages"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Shelly's command line returned an error."
+msgstr ""
+
+msgid "A required file or program was not found."
+msgstr ""
+
+msgid "Shelly does not have permission to access it."
+msgstr ""
+
+msgid "The settings file contains invalid or unsupported values."
+msgstr ""
+
+msgid "The settings file could not be initialized."
+msgstr ""
+
+msgid "A keybinding is reserved and cannot be changed."
+msgstr ""
+
+msgid "The TUI ran out of memory."
+msgstr ""
+
+msgid "The system link opener is not available."
+msgstr ""
+
+msgid "A required program could not be started."
+msgstr ""
+
+msgid "Error: [{s}] {s}"
+msgstr ""
+
+msgid "Cause: {s}"
+msgstr ""
+
+msgid "Shelly reported: {s}"
+msgstr ""
+
 msgid "[Configure update source]"
 msgstr ""
 
@@ -754,7 +790,10 @@ msgstr ""
 msgid "Could not send authentication input safely. No credentials were logged."
 msgstr ""
 
-msgid "Could not display operation review: {s}"
+msgid "Operation"
+msgstr ""
+
+msgid "The operation review could not be displayed."
 msgstr ""
 
 msgid "package databases"
@@ -1073,7 +1112,10 @@ msgstr ""
 msgid "Size on disk"
 msgstr ""
 
-msgid "Could not load AppImages."
+msgid "AppImage"
+msgstr ""
+
+msgid "The installed AppImage list could not be loaded."
 msgstr ""
 
 msgid "Loading AppImages…"
@@ -1190,19 +1232,19 @@ msgstr ""
 msgid "Loading installed AUR packages…"
 msgstr ""
 
-msgid "Could not load installed AUR packages."
+msgid "The installed AUR package list could not be loaded."
 msgstr ""
 
 msgid "Loading AUR packages…"
 msgstr ""
 
-msgid "Could not load AUR packages. Refresh to retry."
+msgid "The AUR catalog page could not be loaded."
 msgstr ""
 
 msgid "Searching AUR for '{s}'…"
 msgstr ""
 
-msgid "Could not search the configured AUR service."
+msgid "The AUR search could not be completed."
 msgstr ""
 
 msgid "No installed AUR packages match the filter."
@@ -1218,6 +1260,9 @@ msgid "No AUR packages matched."
 msgstr ""
 
 msgid "Installed AUR query failed"
+msgstr ""
+
+msgid "Could not load AUR packages. Refresh to retry."
 msgstr ""
 
 msgid "{d} installed AUR package"
@@ -1337,13 +1382,13 @@ msgstr ""
 msgid "Checking Flatpak backend…"
 msgstr ""
 
-msgid "Flatpak backend check failed: {s}"
+msgid "The Flatpak backend could not be checked."
 msgstr ""
 
 msgid "Loading Flatpaks…"
 msgstr ""
 
-msgid "Flatpak query failed: {s}"
+msgid "The Flatpak catalog could not be refreshed."
 msgstr ""
 
 msgid "{d} installed Flatpak"
@@ -1371,9 +1416,6 @@ msgstr ""
 msgid ""
 "Flatpak is enabled, but its backend could not be used. Install the Shelly "
 "Flatpak backend to use this source."
-msgstr ""
-
-msgid "Could not load Flatpaks."
 msgstr ""
 
 msgid "Flatpak list not loaded yet."
@@ -1561,7 +1603,7 @@ msgstr ""
 msgid "Screenshot"
 msgstr ""
 
-msgid "Could not load screenshot"
+msgid "The screenshot could not be loaded."
 msgstr ""
 
 msgid "Loading screenshot…"
@@ -1579,18 +1621,22 @@ msgstr ""
 msgid "Settings are locked while an operation is running."
 msgstr ""
 
-msgid ""
-"Reserved for navigation, confirmation, or text editing. Try another key."
+msgid "Reserved for navigation, confirmation, or text editing."
 msgstr ""
 
-msgid "Already assigned to another action in this context. Try another key."
+msgid "Already assigned to another action in this context."
 msgstr ""
 
-msgid "Use Ctrl, Alt, or a function key for actions active in text fields."
+msgid "This key is active in text fields."
 msgstr ""
 
-msgid ""
-"Unsupported key. Use ASCII or function keys. Shift+letters is unsupported."
+msgid "Unsupported key. Use ASCII or function keys."
+msgstr ""
+
+msgid "Keybindings"
+msgstr ""
+
+msgid "The keybinding could not be saved."
 msgstr ""
 
 msgid "Quit"
@@ -1771,10 +1817,7 @@ msgstr ""
 msgid "Some dependency changes may already have completed."
 msgstr ""
 
-msgid ""
-"Could not {s} {s}.\n"
-"\n"
-"{s}{s}"
+msgid "Could not {s} {s}."
 msgstr ""
 
 msgid "repair"
@@ -1790,7 +1833,6 @@ msgid "Shelly returned no error details."
 msgstr ""
 
 msgid ""
-"\n"
 "Some sources may already have completed. Package state will be refreshed."
 msgstr ""
 
@@ -1830,16 +1872,13 @@ msgstr ""
 msgid "Loading packages…"
 msgstr ""
 
-msgid "Could not load the package list."
-msgstr ""
-
 msgid "No packages match."
 msgstr ""
 
-msgid "Package details unavailable."
+msgid "Select a package to see details."
 msgstr ""
 
-msgid "Select a package to see details."
+msgid "The package list could not be loaded."
 msgstr ""
 
 msgid "{d} installed package"
@@ -1981,6 +2020,9 @@ msgstr ""
 msgid "[line omitted: display limit]"
 msgstr ""
 
+msgid "The PKGBUILD preview could not be loaded."
+msgstr ""
+
 msgid "Enlarge the pane to view this content."
 msgstr ""
 
@@ -1988,9 +2030,6 @@ msgid "[Approve]"
 msgstr ""
 
 msgid "[Decline]"
-msgstr ""
-
-msgid "Could not load PKGBUILD preview ({s})."
 msgstr ""
 
 msgid "Fetching PKGBUILD for {s}…"
@@ -2032,9 +2071,6 @@ msgstr ""
 msgid "Keyboard"
 msgstr ""
 
-msgid "Settings error"
-msgstr ""
-
 msgid "Icons"
 msgstr ""
 
@@ -2042,9 +2078,6 @@ msgid "Language"
 msgstr ""
 
 msgid "Config: "
-msgstr ""
-
-msgid "Keybindings"
 msgstr ""
 
 msgid " · Press a replacement key"
@@ -2133,6 +2166,9 @@ msgstr ""
 msgid "Discard pending edits and return to the currently active settings."
 msgstr ""
 
+msgid "The TUI settings could not be loaded or saved."
+msgstr ""
+
 msgid "[Refresh]"
 msgstr ""
 
@@ -2154,18 +2190,12 @@ msgstr ""
 msgid "Checking for updates…"
 msgstr ""
 
-msgid "Update check failed"
-msgstr ""
-
 msgid "{d} update"
 msgid_plural "{d} updates"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Updates have not been checked."
-msgstr ""
-
-msgid "Could not check for updates."
 msgstr ""
 
 msgid "No update data received."
@@ -2178,6 +2208,9 @@ msgid "Source"
 msgstr ""
 
 msgid " · Flatpak unavailable"
+msgstr ""
+
+msgid "The update check could not be completed."
 msgstr ""
 
 msgid "Update available"

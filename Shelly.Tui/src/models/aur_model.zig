@@ -41,6 +41,7 @@ pub const State = struct {
     /// Last executed AUR query; owned by `gpa` unless empty.
     aur_query: []const u8 = "",
     aur_failed: bool = false,
+    aur_failure: ?anyerror = null,
     catalog_checked: bool = false,
     catalog_page: u32 = 1,
     catalog_failed_page: ?u32 = null,
@@ -69,6 +70,7 @@ pub const AurSearchJob = struct {
     catalog_total_pages: u32 = 0,
     result: ?std.json.Parsed([]AurPackage) = null,
     failed: bool = false,
+    failure: ?anyerror = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -252,6 +254,7 @@ fn startAurRequest(self: *Model, ctx: *vxfw.EventContext, query: []const u8, pag
     if (self.aur_state.aur_query.len > 0) self.gpa.free(self.aur_state.aur_query);
     self.aur_state.aur_query = duped;
     self.aur_state.aur_failed = false;
+    self.aur_state.aur_failure = null;
     self.aur_state.aur_job = job;
 
     self.aur_state.aur_thread = thread;
@@ -266,21 +269,24 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
     defer threaded.deinit();
 
     var cli: ShellyCli = .{ .allocator = alloc, .io = threaded.io() };
-    const source = if (job.source_url == null) cli.get_aur_source() catch {
+    const source = if (job.source_url == null) cli.get_aur_source() catch |err| {
         job.failed = true;
+        job.failure = err;
         return;
     } else null;
     defer if (source) |parsed| parsed.deinit();
     const url = job.source_url orelse source.?.value.AurUrl;
     cli.aur_url = url;
-    const parsed = (if (job.catalog_page > 0) fetchCatalog(job, alloc, threaded.io(), url) else if (job.installed_only) cli.list_aur_installed() else if (query.len == 0) std.json.parseFromSlice([]AurPackage, alloc, "[]", .{}) else cli.search_aur(query)) catch {
+    const parsed = (if (job.catalog_page > 0) fetchCatalog(job, alloc, threaded.io(), url) else if (job.installed_only) cli.list_aur_installed() else if (query.len == 0) std.json.parseFromSlice([]AurPackage, alloc, "[]", .{}) else cli.search_aur(query)) catch |err| {
         job.failed = true;
+        job.failure = err;
         return;
     };
 
-    const base = parsed.arena.allocator().dupe(u8, url) catch {
+    const base = parsed.arena.allocator().dupe(u8, url) catch |err| {
         parsed.deinit();
         job.failed = true;
+        job.failure = err;
         return;
     };
     for (parsed.value) |*pkg| pkg.AurBaseUrl = base;
@@ -290,9 +296,10 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
         job.result = parsed;
         return;
     }
-    const installed = cli.get_installed_packages() catch {
+    const installed = cli.get_installed_packages() catch |err| {
         parsed.deinit();
         job.failed = true;
+        job.failure = err;
         return;
     };
     defer installed.deinit();
@@ -323,6 +330,7 @@ pub fn pollAurSearch(self: *Model) !bool {
     self.aur_state.aur_thread = null;
     const parsed = job.result;
     const failed = job.failed;
+    const failure = job.failure;
     const page = job.catalog_page;
     const total_pages = job.catalog_total_pages;
     const installed_only = job.installed_only;
@@ -348,6 +356,7 @@ pub fn pollAurSearch(self: *Model) !bool {
     self.aur_state.aur_parsed = null;
     self.aur_state.aur_packages = &.{};
     self.aur_state.aur_failed = failed;
+    self.aur_state.aur_failure = failure;
     self.aur_state.catalog_failed_page = if (failed and page > 0) page else null;
     if (parsed) |p| {
         if (page > 0) {
@@ -488,6 +497,7 @@ pub fn aurView(self: *Model) aur_view.View {
         .aur_list = &self.aur_state.aur_list,
         .searching = self.aur_state.aur_job != null,
         .aur_failed = self.aur_state.aur_failed,
+        .failure = self.aur_state.aur_failure,
         .aur_query = self.aur_state.aur_query,
         .result_count = self.aur_state.aur_filtered.items.len,
         .longest_name = self.aur_state.longest_name,

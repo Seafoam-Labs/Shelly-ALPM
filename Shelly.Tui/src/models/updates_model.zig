@@ -32,6 +32,7 @@ pub const State = struct {
     refresh_updates_after_operation: bool = false,
     updates_checked: bool = false,
     updates_failed: bool = false,
+    updates_failure: ?anyerror = null,
     updates_list: vxfw.ScrollView,
     buttons: [std.enums.values(commands.Updates).len]updates_view.UpdateButton,
 };
@@ -44,6 +45,7 @@ pub const UpdatesJob = struct {
     invalidated: bool = false,
     result: ?ParsedCheckUpdates = null,
     failed: bool = false,
+    failure: ?anyerror = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -91,14 +93,16 @@ pub fn startUpdates(self: *Model, ctx: *vxfw.EventContext) !void {
     self.updates_state.updates_job = job;
     self.updates_state.updates_checked = true;
     self.updates_state.updates_failed = false;
+    self.updates_state.updates_failure = null;
 }
 
 pub fn checkUpdatesThread(job: *UpdatesJob) void {
     var threaded: std.Io.Threaded = .init(std.heap.page_allocator, .{});
     defer threaded.deinit();
     const cli: ShellyCli = .{ .allocator = std.heap.page_allocator, .io = threaded.io() };
-    job.result = cli.check_updates_for_sources(job.aur_enabled, job.flatpak_enabled, job.appimage_enabled) catch {
+    job.result = cli.check_updates_for_sources(job.aur_enabled, job.flatpak_enabled, job.appimage_enabled) catch |err| {
         job.failed = true;
+        job.failure = err;
         job.done.store(true, .release);
         return;
     };
@@ -111,6 +115,7 @@ pub fn pollUpdates(self: *Model) void {
     self.updates_state.updates_thread.?.join();
     self.updates_state.updates_thread = null;
     self.updates_state.updates_job = null;
+    const failure = job.failure;
     defer self.gpa.destroy(job);
     if (job.invalidated or job.appimage_enabled != self.settings_state.settings.appimage_enabled or job.atoll != self.settings_state.settings.atoll_aur_enabled or job.aur_enabled != self.settings_state.settings.aur_enabled or job.flatpak_enabled != (self.settings_state.settings.flatpak_enabled and self.flatpak_state.flatpak_available)) {
         if (job.result) |*parsed| parsed.deinit();
@@ -118,6 +123,7 @@ pub fn pollUpdates(self: *Model) void {
         return;
     }
     self.updates_state.updates_failed = job.failed;
+    self.updates_state.updates_failure = failure;
     if (job.result) |parsed| {
         if (self.updates_state.updates_parsed) |*old| old.deinit();
         self.updates_state.updates_parsed = parsed;
@@ -134,6 +140,7 @@ pub fn updatesView(self: *Model) updates_view.View {
         .data = if (self.updates_state.updates_parsed) |*parsed| &parsed.value else null,
         .loading = self.updates_state.updates_job != null,
         .failed = self.updates_state.updates_failed,
+        .failure = self.updates_state.updates_failure,
         .checked = self.updates_state.updates_checked,
         .appimage_enabled = self.settings_state.settings.appimage_enabled,
         .aur_enabled = self.settings_state.settings.aur_enabled,
@@ -252,7 +259,7 @@ test "updates view renders source rows and distinguishes query states" {
     }
     var view = updatesView(model);
     view.failed = true;
-    try std.testing.expectEqualStrings("Update check failed", try view.statusText(arena.allocator()));
+    try std.testing.expect(std.mem.startsWith(u8, try view.statusText(arena.allocator()), "Error: [Updates] The update check could not be completed."));
     view.loading = true;
     try std.testing.expectEqualStrings("Checking for updates…", try view.statusText(arena.allocator()));
 }

@@ -6,6 +6,7 @@ const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
 const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -95,17 +96,26 @@ pub const View = struct {
                 .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
                 .{ .str = if (self.action == .purify) translations._("Cleanup was cancelled.") else translations._("Some dependency changes may already have completed.") },
             }),
-            .failed => try copy.format(arena, translations._("Could not {s} {s}.\n\n{s}{s}"), &.{
-                .{ .str = switch (self.action) {
-                    .repair_permissions, .repair_database => translations._("repair"),
-                    .repository_add => translations._("add repository"),
-                    .repository_remove => translations._("remove repository"),
-                    else => @tagName(self.action),
-                } },
-                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
-                .{ .str = try diagnostics.sanitizeAlloc(arena, if (self.detail.len > 0) self.detail else translations._("Shelly returned no error details.")) },
-                .{ .str = if (self.combined) translations._("\nSome sources may already have completed. Package state will be refreshed.") else "" },
-            }),
+            .failed => blk: {
+                const problem = try copy.format(arena, translations._("Could not {s} {s}."), &.{
+                    .{ .str = switch (self.action) {
+                        .repair_permissions, .repair_database => translations._("repair"),
+                        .repository_add => translations._("add repository"),
+                        .repository_remove => translations._("remove repository"),
+                        else => @tagName(self.action),
+                    } },
+                    .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                });
+                const rendered = try error_copy.render(arena, .{
+                    .component = translations._("Operation"),
+                    .problem = problem,
+                    .technical = try diagnostics.sanitizeAlloc(arena, if (self.detail.len > 0) self.detail else translations._("Shelly returned no error details.")),
+                }, true);
+                break :blk if (self.combined)
+                    try std.fmt.allocPrint(arena, "{s}\n{s}", .{ rendered, translations._("Some sources may already have completed. Package state will be refreshed.") })
+                else
+                    rendered;
+            },
         };
         const progress = if (if (self.state == .running) self.progress.percent else null) |reported| blk: {
             const percent = @min(@max(reported, 0), 100);

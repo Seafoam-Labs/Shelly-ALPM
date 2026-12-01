@@ -5,6 +5,7 @@ const std = @import("std");
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const vxfw = @import("vaxis").vxfw;
 const Allocator = std.mem.Allocator;
 const AppImage = @import("../models/appimage.zig").AppImage;
@@ -194,8 +195,16 @@ pub const View = struct {
     list_percent: u8 = 40,
     help: ?*@import("help_view.zig").Panel = null,
 
-    pub fn contentMessage(self: View) ?[]const u8 {
-        return if (self.state.items().len > 0) null else if (self.state.failure != null) translations._("Could not load AppImages.") else if (self.state.load != null and self.state.items().len == 0) translations._("Loading AppImages…") else if (self.state.items().len == 0) translations._("No installed AppImages.") else null;
+    pub fn contentMessage(self: View, arena: Allocator) Allocator.Error!?[]const u8 {
+        if (self.state.items().len > 0) return null;
+        if (self.state.failure) |err| return try error_copy.render(arena, error_copy.describe(
+            translations._("AppImage"),
+            translations._("The installed AppImage list could not be loaded."),
+            err,
+        ), false);
+        if (self.state.load != null and self.state.items().len == 0) return translations._("Loading AppImages…");
+        if (self.state.items().len == 0) return translations._("No installed AppImages.");
+        return null;
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -209,7 +218,7 @@ pub const View = struct {
         const pane_height = size.height -| 2;
         const show_pane = split or self.state.details_active or self.help != null;
         if (split or !show_pane) {
-            const message = self.contentMessage();
+            const message = try self.contentMessage(arena);
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };
             const labels = [_]Border.BorderLabel{.{ .text = translations._("Installed AppImages"), .alignment = .top_left }};
             const content = if (message != null) label.widget() else self.result_list orelse self.state.list_view.widget();

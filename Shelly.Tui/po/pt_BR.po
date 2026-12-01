@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 12:09-0300\n"
+"POT-Creation-Date: 2026-12-01 13:13-0300\n"
 "PO-Revision-Date: 2026-12-01 11:49-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -653,6 +653,42 @@ msgid_plural "{d} packages"
 msgstr[0] "{d} pacote"
 msgstr[1] "{d} pacotes"
 
+msgid "Shelly's command line returned an error."
+msgstr "A linha de comando do Shelly retornou um erro."
+
+msgid "A required file or program was not found."
+msgstr "Um arquivo ou programa necessário não foi encontrado."
+
+msgid "Shelly does not have permission to access it."
+msgstr "O Shelly não tem permissão para acessá-lo."
+
+msgid "The settings file contains invalid or unsupported values."
+msgstr "O arquivo de configurações contém valores inválidos ou não suportados."
+
+msgid "The settings file could not be initialized."
+msgstr "O arquivo de configurações não pôde ser inicializado."
+
+msgid "A keybinding is reserved and cannot be changed."
+msgstr "Um atalho é reservado e não pode ser alterado."
+
+msgid "The TUI ran out of memory."
+msgstr "A TUI ficou sem memória."
+
+msgid "The system link opener is not available."
+msgstr "O abridor de links do sistema não está disponível."
+
+msgid "A required program could not be started."
+msgstr "Um programa necessário não pôde ser iniciado."
+
+msgid "Error: [{s}] {s}"
+msgstr "Erro: [{s}] {s}"
+
+msgid "Cause: {s}"
+msgstr "Causa: {s}"
+
+msgid "Shelly reported: {s}"
+msgstr "O Shelly informou: {s}"
+
 msgid "[Configure update source]"
 msgstr "[Configurar fonte de atualização]"
 
@@ -788,8 +824,11 @@ msgstr ""
 "Não foi possível enviar a entrada de autenticação com segurança. Nenhuma "
 "credencial foi registrada."
 
-msgid "Could not display operation review: {s}"
-msgstr "Não foi possível exibir a revisão da operação: {s}"
+msgid "Operation"
+msgstr "Operação"
+
+msgid "The operation review could not be displayed."
+msgstr "A revisão da operação não pôde ser exibida."
 
 msgid "package databases"
 msgstr "bancos de dados de pacotes"
@@ -1146,8 +1185,11 @@ msgstr "Caminho de instalação"
 msgid "Size on disk"
 msgstr "Tamanho em disco"
 
-msgid "Could not load AppImages."
-msgstr "Não foi possível carregar os AppImages."
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "The installed AppImage list could not be loaded."
+msgstr "A lista de AppImages instalados não pôde ser carregada."
 
 msgid "Loading AppImages…"
 msgstr "Carregando AppImages…"
@@ -1266,21 +1308,20 @@ msgstr "Selecione um resultado para ver os detalhes."
 msgid "Loading installed AUR packages…"
 msgstr "Carregando pacotes AUR instalados…"
 
-msgid "Could not load installed AUR packages."
-msgstr "Não foi possível carregar os pacotes AUR instalados."
+msgid "The installed AUR package list could not be loaded."
+msgstr "A lista de pacotes AUR instalados não pôde ser carregada."
 
 msgid "Loading AUR packages…"
 msgstr "Carregando pacotes AUR…"
 
-msgid "Could not load AUR packages. Refresh to retry."
-msgstr ""
-"Não foi possível carregar os pacotes AUR. Atualize para tentar novamente."
+msgid "The AUR catalog page could not be loaded."
+msgstr "A página do catálogo AUR não pôde ser carregada."
 
 msgid "Searching AUR for '{s}'…"
 msgstr "Pesquisando no AUR por '{s}'…"
 
-msgid "Could not search the configured AUR service."
-msgstr "Não foi possível pesquisar pelo serviço AUR pré-configurado."
+msgid "The AUR search could not be completed."
+msgstr "A busca no AUR não pôde ser concluída."
 
 msgid "No installed AUR packages match the filter."
 msgstr "Nenhum pacote AUR instalado corresponde ao filtro."
@@ -1296,6 +1337,10 @@ msgstr "Nenhum pacote AUR encontrado."
 
 msgid "Installed AUR query failed"
 msgstr "Falha na consulta de AUR instalados"
+
+msgid "Could not load AUR packages. Refresh to retry."
+msgstr ""
+"Não foi possível carregar os pacotes AUR. Atualize para tentar novamente."
 
 msgid "{d} installed AUR package"
 msgid_plural "{d} installed AUR packages"
@@ -1414,14 +1459,14 @@ msgstr "Metadados do catálogo — permissões não são consultadas."
 msgid "Checking Flatpak backend…"
 msgstr "Verificando backend do Flatpak…"
 
-msgid "Flatpak backend check failed: {s}"
-msgstr "A verificação do backend do Flatpak falhou: {s}"
+msgid "The Flatpak backend could not be checked."
+msgstr "O backend do Flatpak não pôde ser verificado."
 
 msgid "Loading Flatpaks…"
 msgstr "Carregando Flatpaks…"
 
-msgid "Flatpak query failed: {s}"
-msgstr "A consulta ao Flatpak falhou: {s}"
+msgid "The Flatpak catalog could not be refreshed."
+msgstr "O catálogo do Flatpak não pôde ser atualizado."
 
 msgid "{d} installed Flatpak"
 msgid_plural "{d} installed Flatpaks"
@@ -1451,9 +1496,6 @@ msgid ""
 msgstr ""
 "O Flatpak está ativado, mas seu backend não pôde ser usado. Instale o "
 "backend Flatpak do Shelly para usar esta fonte."
-
-msgid "Could not load Flatpaks."
-msgstr "Não foi possível carregar os Flatpaks."
 
 msgid "Flatpak list not loaded yet."
 msgstr "A lista de Flatpaks ainda não foi carregada."
@@ -1657,8 +1699,8 @@ msgstr "Alt+1…Alt+{d}: Selecionar uma página ativada (durante a navegação)"
 msgid "Screenshot"
 msgstr "Captura de tela"
 
-msgid "Could not load screenshot"
-msgstr "Não foi possível carregar a captura de tela"
+msgid "The screenshot could not be loaded."
+msgstr "A captura de tela não pôde ser carregada."
 
 msgid "Loading screenshot…"
 msgstr "Carregando captura de tela…"
@@ -1676,23 +1718,23 @@ msgid "Settings are locked while an operation is running."
 msgstr ""
 "As configurações estão bloqueadas enquanto uma operação estiver em execução."
 
-msgid ""
-"Reserved for navigation, confirmation, or text editing. Try another key."
-msgstr ""
-"Reservada para navegação, confirmação ou edição de texto. Tente outra tecla."
+msgid "Reserved for navigation, confirmation, or text editing."
+msgstr "Reservado para navegação, confirmação ou edição de texto."
 
-msgid "Already assigned to another action in this context. Try another key."
-msgstr "Já atribuída a outra ação neste contexto. Tente outra tecla."
+msgid "Already assigned to another action in this context."
+msgstr "Já atribuído a outra ação neste contexto."
 
-msgid "Use Ctrl, Alt, or a function key for actions active in text fields."
-msgstr ""
-"Use Ctrl, Alt ou uma tecla de função para ações ativas em campos de texto."
+msgid "This key is active in text fields."
+msgstr "Esta tecla está ativa em campos de texto."
 
-msgid ""
-"Unsupported key. Use ASCII or function keys. Shift+letters is unsupported."
-msgstr ""
-"Tecla não suportada. Use teclas ASCII ou de função. Shift+letras não é "
-"suportado."
+msgid "Unsupported key. Use ASCII or function keys."
+msgstr "Tecla não suportada. Use ASCII ou teclas de função."
+
+msgid "Keybindings"
+msgstr "Atalhos de teclado"
+
+msgid "The keybinding could not be saved."
+msgstr "O atalho não pôde ser salvo."
 
 msgid "Quit"
 msgstr "Sair"
@@ -1903,14 +1945,8 @@ msgstr "A limpeza foi cancelada."
 msgid "Some dependency changes may already have completed."
 msgstr "Algumas alterações de dependências podem já ter sido concluídas."
 
-msgid ""
-"Could not {s} {s}.\n"
-"\n"
-"{s}{s}"
-msgstr ""
-"Não foi possível {s} {s}.\n"
-"\n"
-"{s}{s}"
+msgid "Could not {s} {s}."
+msgstr "Não foi possível {s} {s}."
 
 msgid "repair"
 msgstr "reparar"
@@ -1925,10 +1961,8 @@ msgid "Shelly returned no error details."
 msgstr "O Shelly não retornou detalhes do erro."
 
 msgid ""
-"\n"
 "Some sources may already have completed. Package state will be refreshed."
 msgstr ""
-"\n"
 "Algumas fontes podem já ter sido concluídas. O estado dos pacotes será "
 "atualizado."
 
@@ -1968,17 +2002,14 @@ msgstr "[Fechar]"
 msgid "Loading packages…"
 msgstr "Carregando pacotes…"
 
-msgid "Could not load the package list."
-msgstr "Não foi possível carregar a lista de pacotes."
-
 msgid "No packages match."
 msgstr "Nenhum pacote corresponde."
 
-msgid "Package details unavailable."
-msgstr "Detalhes do pacote indisponíveis."
-
 msgid "Select a package to see details."
 msgstr "Selecione um pacote para ver os detalhes."
+
+msgid "The package list could not be loaded."
+msgstr "A lista de pacotes não pôde ser carregada."
 
 msgid "{d} installed package"
 msgid_plural "{d} installed packages"
@@ -2121,6 +2152,9 @@ msgstr "[linha omitida: UTF-8 inválido]"
 msgid "[line omitted: display limit]"
 msgstr "[linha omitida: limite de exibição]"
 
+msgid "The PKGBUILD preview could not be loaded."
+msgstr "A pré-visualização do PKGBUILD não pôde ser carregada."
+
 msgid "Enlarge the pane to view this content."
 msgstr "Amplie o painel para ver este conteúdo."
 
@@ -2129,9 +2163,6 @@ msgstr "[Aprovar]"
 
 msgid "[Decline]"
 msgstr "[Recusar]"
-
-msgid "Could not load PKGBUILD preview ({s})."
-msgstr "Não foi possível carregar a pré-visualização do PKGBUILD ({s})."
 
 msgid "Fetching PKGBUILD for {s}…"
 msgstr "Obtendo PKGBUILD para {s}…"
@@ -2172,9 +2203,6 @@ msgstr "Aparência e acessibilidade"
 msgid "Keyboard"
 msgstr "Teclado"
 
-msgid "Settings error"
-msgstr "Erro de configurações"
-
 msgid "Icons"
 msgstr "Ícones"
 
@@ -2183,9 +2211,6 @@ msgstr "Idioma"
 
 msgid "Config: "
 msgstr "Configuração: "
-
-msgid "Keybindings"
-msgstr "Atalhos de teclado"
 
 msgid " · Press a replacement key"
 msgstr " · Pressione uma tecla substituta"
@@ -2283,6 +2308,9 @@ msgid "Discard pending edits and return to the currently active settings."
 msgstr ""
 "Descartar edições pendentes e retornar às configurações atualmente ativas."
 
+msgid "The TUI settings could not be loaded or saved."
+msgstr "As configurações da TUI não puderam ser carregadas ou salvas."
+
 msgid "[Refresh]"
 msgstr "[Atualizar]"
 
@@ -2304,9 +2332,6 @@ msgstr "[Atualizar AppImage]"
 msgid "Checking for updates…"
 msgstr "Verificando atualizações..."
 
-msgid "Update check failed"
-msgstr "Falha na busca de atualizações"
-
 msgid "{d} update"
 msgid_plural "{d} updates"
 msgstr[0] "{d} atualização"
@@ -2314,9 +2339,6 @@ msgstr[1] "{d} atualizações"
 
 msgid "Updates have not been checked."
 msgstr "As atualizações ainda não foram verificadas."
-
-msgid "Could not check for updates."
-msgstr "Não foi possível buscar atualizações."
 
 msgid "No update data received."
 msgstr "Nenhum dado de atualização recebido."
@@ -2329,6 +2351,9 @@ msgstr "Fonte"
 
 msgid " · Flatpak unavailable"
 msgstr " · Flatpak indisponível"
+
+msgid "The update check could not be completed."
+msgstr "A verificação de atualizações não pôde ser concluída."
 
 msgid "Update available"
 msgstr "Atualização disponível"

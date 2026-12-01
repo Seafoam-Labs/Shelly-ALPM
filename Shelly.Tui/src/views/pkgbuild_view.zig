@@ -1,4 +1,5 @@
 const action_row = @import("components/action_row.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const styles = @import("components/styles.zig");
 const std = @import("std");
 const Allocator = std.mem.Allocator;
@@ -343,6 +344,25 @@ pub const Document = struct {
 
 pub const Action = enum { close, retry, approve, decline, toggle_wrap };
 
+fn pkgbuildFailureText(arena: Allocator, err: anyerror, detail: ?[]const u8, name: []const u8) Allocator.Error![]const u8 {
+    if (detail) |text| {
+        const cause = if (std.mem.indexOf(u8, text, "Package:") != null or name.len == 0)
+            text
+        else
+            try std.fmt.allocPrint(arena, "{s}\n{s}: {s}", .{ text, translations._("Package"), name });
+        return error_copy.render(arena, .{
+            .component = translations._("PKGBUILD"),
+            .problem = translations._("The PKGBUILD preview could not be loaded."),
+            .cause = cause,
+        }, true);
+    }
+    return error_copy.render(arena, error_copy.describe(
+        translations._("PKGBUILD"),
+        translations._("The PKGBUILD preview could not be loaded."),
+        err,
+    ), true);
+}
+
 pub const View = struct {
     back: ?*vxfw.Button = null,
     name: []const u8,
@@ -433,7 +453,7 @@ pub const View = struct {
         });
         if (self.loading or self.failure != null) {
             var text: vxfw.Text = .{ .text = if (self.failure) |err|
-                self.failure_text orelse try copy.format(ctx.arena, translations._("Could not load PKGBUILD preview ({s})."), &.{.{ .str = @errorName(err) }})
+                try pkgbuildFailureText(ctx.arena, err, self.failure_text, self.name)
             else if (self.scan_status.len > 0)
                 self.scan_status
             else
@@ -607,6 +627,21 @@ fn drawLine(ptr: *anyopaque, ctx: vxfw.DrawContext) std.mem.Allocator.Error!vxfw
     const rich = try ctx.arena.create(vxfw.RichText);
     rich.* = .{ .text = item.spans, .softwrap = false, .overflow = .clip };
     return rich.draw(ctx);
+}
+
+test "detailed PKGBUILD failures keep backend cause and package detail" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const text = try pkgbuildFailureText(arena.allocator(), error.CommandFailed,
+        \\Could not complete the package search. Could not prepare the AUR checkout. Review the Git output and selected revision.
+        \\
+        \\Technical details: AurGitCheckoutFailed
+    , "cosmoscli-git");
+    try std.testing.expect(std.mem.startsWith(u8, text, "Error: [PKGBUILD] The PKGBUILD preview could not be loaded."));
+    try std.testing.expect(std.mem.indexOf(u8, text, "Cause: Could not complete the package search.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "AurGitCheckoutFailed") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "Package: cosmoscli-git") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "Next step") == null);
 }
 
 test "PKGBUILD document owns source and preserves URLs and related files" {

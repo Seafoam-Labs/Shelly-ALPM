@@ -13,6 +13,7 @@ const vxfw = vaxis.vxfw;
 const shelly_cli = @import("../services/shelly_cli.zig");
 const ShellyCli = shelly_cli.ShellyCli;
 const copy_text = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const runtime = @import("../runtime.zig");
 const translations = @import("../services/translations.zig");
 const Package = @import("packages.zig").Package;
@@ -36,6 +37,7 @@ pub const State = struct {
     pkgbuild_thread: ?std.Thread = null,
     pkgbuild_document: ?pkgbuild_view.Document = null,
     pkgbuild_failure: ?anyerror = null,
+    pkgbuild_failure_detail: []const u8 = "",
     pkgbuild_scan_status: []const u8 = "",
     pkgbuild_wrap: bool = true,
     preview_back: vxfw.Button,
@@ -59,6 +61,7 @@ pub const PkgbuildJob = struct {
     expected_content: ?[]const u8 = null,
     result: ?std.json.Parsed([]PkgBuild) = null,
     failure: ?anyerror = null,
+    detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -146,10 +149,12 @@ pub fn deinit(self: *Model) void {
     if (self.operation_state.pkgbuild_thread) |thread| thread.join();
     if (self.operation_state.pkgbuild_job) |job| {
         if (job.result) |*result| result.deinit();
+        if (job.detail) |detail| std.heap.page_allocator.free(detail);
         if (job.expected_content) |content| gpa.free(content);
         gpa.free(job.name);
         gpa.destroy(job);
     }
+    if (self.operation_state.pkgbuild_failure_detail.len > 0) gpa.free(self.operation_state.pkgbuild_failure_detail);
     if (self.operation_state.pkgbuild_document) |*document| document.deinit();
     if (self.operation_state.pkgbuild_name.len > 0) gpa.free(self.operation_state.pkgbuild_name);
     if (self.operation_state.install_job) |operation| operation.deinit();
@@ -171,6 +176,8 @@ pub fn openPkgbuild(self: *Model, ctx: *vxfw.EventContext, name: []const u8) !vo
     if (self.operation_state.pkgbuild_document) |*document| document.deinit();
     self.operation_state.pkgbuild_document = null;
     self.operation_state.pkgbuild_failure = null;
+    if (self.operation_state.pkgbuild_failure_detail.len > 0) self.gpa.free(self.operation_state.pkgbuild_failure_detail);
+    self.operation_state.pkgbuild_failure_detail = "";
     self.operation_state.pkgbuild_scan_status = "";
     self.operation_state.pkgbuild_scroll.scroll = .{};
     self.operation_state.pkgbuild_scroll.cursor = 0;
@@ -204,7 +211,7 @@ pub fn fetchPkgbuildThread(job: *PkgbuildJob) void {
     var threaded: std.Io.Threaded = .init(std.heap.page_allocator, .{});
     defer threaded.deinit();
     const cli: ShellyCli = .{ .allocator = std.heap.page_allocator, .io = threaded.io() };
-    job.result = cli.fetchPkgbuild(job.name, job.mode) catch |err| {
+    job.result = cli.fetchPkgbuildDetailed(job.name, job.mode, &job.detail) catch |err| {
         job.failure = err;
         job.done.store(true, .release);
         return;
@@ -220,6 +227,7 @@ pub fn pollPkgbuild(self: *Model, ctx: *vxfw.EventContext) !void {
     self.operation_state.pkgbuild_job = null;
     defer {
         if (job.result) |*result| result.deinit();
+        if (job.detail) |detail| std.heap.page_allocator.free(detail);
         if (job.expected_content) |content| self.gpa.free(content);
         self.gpa.free(job.name);
         self.gpa.destroy(job);
@@ -248,6 +256,10 @@ pub fn pollPkgbuild(self: *Model, ctx: *vxfw.EventContext) !void {
         return;
     }
     self.operation_state.pkgbuild_failure = job.failure;
+    if (job.detail) |detail| {
+        if (self.operation_state.pkgbuild_failure_detail.len > 0) self.gpa.free(self.operation_state.pkgbuild_failure_detail);
+        self.operation_state.pkgbuild_failure_detail = self.gpa.dupe(u8, detail) catch "";
+    }
     if (job.result) |result| {
         const build = matchingPkgbuild(result.value, job.name) orelse {
             self.operation_state.pkgbuild_failure = error.PackageNotFound;
@@ -325,6 +337,7 @@ pub fn pkgbuildView(self: *Model) pkgbuild_view.View {
         .scroll = &self.operation_state.pkgbuild_scroll,
         .loading = self.operation_state.pkgbuild_job != null and self.operation_state.operation_question == null,
         .failure = self.operation_state.pkgbuild_failure,
+        .failure_text = if (self.operation_state.pkgbuild_failure_detail.len > 0) self.operation_state.pkgbuild_failure_detail else null,
         .review = self.operation_state.operation_question != null,
         .cleanup_review = if (self.operation_state.review_prompt) |prompt| prompt.action == .purify else false,
         .pkgbuild_review = if (self.operation_state.operation_question) |message| message.value.question == .pkgbuild else false,
@@ -523,6 +536,8 @@ pub fn showOperationQuestion(self: *Model, message: shelly_operation.OwnedMessag
     self.operation_state.pkgbuild_name = name;
     self.operation_state.pkgbuild_document = document;
     self.operation_state.pkgbuild_failure = null;
+    if (self.operation_state.pkgbuild_failure_detail.len > 0) self.gpa.free(self.operation_state.pkgbuild_failure_detail);
+    self.operation_state.pkgbuild_failure_detail = "";
     self.operation_state.pkgbuild_scan_status = "";
     self.operation_state.pkgbuild_scroll.scroll = .{};
     self.operation_state.pkgbuild_scroll.cursor = 0;
@@ -827,9 +842,11 @@ pub fn pollInstall(self: *Model) !bool {
                 var owned = message;
                 owned.deinit();
                 job.closeInput(runtime.io);
-                const detail = try copy_text.format(self.gpa, translations._("Could not display operation review: {s}"), &.{
-                    .{ .str = @errorName(err) },
-                });
+                const detail = try error_copy.render(self.gpa, error_copy.describe(
+                    translations._("Operation"),
+                    translations._("The operation review could not be displayed."),
+                    err,
+                ), false);
                 defer self.gpa.free(detail);
                 try self.setNotice(detail);
             };

@@ -65,6 +65,7 @@ pub const State = struct {
     load_thread: ?std.Thread = null,
     loading: bool = true,
     load_failed: bool = false,
+    load_failure: ?anyerror = null,
 
     /// Packages matching `query`, in display order.
     filtered: std.ArrayList(*const Package),
@@ -90,6 +91,7 @@ pub const State = struct {
 pub const LoadState = struct {
     result: ?std.json.Parsed([]Package) = null,
     failed: bool = false,
+    failure: ?anyerror = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -151,6 +153,7 @@ pub fn reloadPackages(self: *Model, ctx: *vxfw.EventContext) !void {
     try startLoad(self, ctx);
     self.packages_state.loading = true;
     self.packages_state.load_failed = false;
+    self.packages_state.load_failure = null;
 }
 
 pub fn startLoad(self: *Model, ctx: *vxfw.EventContext) !void {
@@ -167,26 +170,30 @@ pub fn loadPackages(load: *LoadState) void {
     defer threaded.deinit();
 
     const cli: ShellyCli = .{ .allocator = alloc, .io = threaded.io() };
-    const parsed = cli.get_packages(false) catch {
+    const parsed = cli.get_packages(false) catch |err| {
         load.failed = true;
+        load.failure = err;
         return;
     };
-    const installed = cli.get_installed_packages() catch {
+    const installed = cli.get_installed_packages() catch |err| {
         parsed.deinit();
         load.failed = true;
+        load.failure = err;
         return;
     };
     defer installed.deinit();
     const packages = @import("packages.zig");
-    packages.markInstalled(alloc, parsed.value, installed.value) catch {
+    packages.markInstalled(alloc, parsed.value, installed.value) catch |err| {
         parsed.deinit();
         load.failed = true;
+        load.failure = err;
         return;
     };
     // `installed` is freed on return.
-    packages.ownInstalledOrigins(parsed.arena.allocator(), parsed.value) catch {
+    packages.ownInstalledOrigins(parsed.arena.allocator(), parsed.value) catch |err| {
         parsed.deinit();
         load.failed = true;
+        load.failure = err;
         return;
     };
     load.result = parsed;
@@ -201,6 +208,7 @@ pub fn pollLoad(self: *Model) !bool {
     self.packages_state.load.result = null;
     self.packages_state.loading = false;
     self.packages_state.load_failed = failed;
+    self.packages_state.load_failure = self.packages_state.load.failure;
     if (parsed) |p| {
         var old = self.packages_state.parsed;
         defer if (old) |*owner| owner.deinit();
@@ -340,6 +348,7 @@ pub fn packagesView(self: *Model) packages_view.View {
         .selected_installed = selected_installed,
         .loading = self.packages_state.loading,
         .load_failed = self.packages_state.load_failed,
+        .load_failure = self.packages_state.load_failure,
         .query = self.packages_state.query,
         .filtered_count = self.packages_state.filtered.items.len,
         .package_count = self.packages_state.packages.len,

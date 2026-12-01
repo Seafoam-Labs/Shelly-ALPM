@@ -6,6 +6,7 @@ const commands = @import("../commands.zig");
 const keybindings = @import("../services/keybindings.zig");
 const translations = @import("../services/translations.zig");
 const action_row = @import("components/action_row.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const styles = @import("components/styles.zig");
 const Allocator = std.mem.Allocator;
 
@@ -154,7 +155,7 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
                 try bindClick(ctx, &cell.surface, owner, .{ .binding = index });
         }
     }
-    if (status > 0) try line(line_ctx, &children, size.height - 1, col, if (view.failure) |err| errorText(err) else translations._("Settings are locked while an operation is running."), styles.emphasis);
+    if (status > 0) try line(line_ctx, &children, size.height - 1, col, if (view.failure) |err| try errorText(ctx.arena, err) else translations._("Settings are locked while an operation is running."), styles.emphasis);
     if (footer > 0) if (view.owner) |owner| {
         const button_row = size.height - footer;
         if (status > 0) children.items[children.items.len - 1].origin.row = @intCast(available);
@@ -197,14 +198,20 @@ fn line(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u
     try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(row), .col = @intCast(col) }, .surface = try label.draw(ctx) });
 }
 
-fn errorText(err: anyerror) []const u8 {
-    return switch (err) {
-        error.ReservedBinding => translations._("Reserved for navigation, confirmation, or text editing. Try another key."),
-        error.ConflictingBinding => translations._("Already assigned to another action in this context. Try another key."),
-        error.TextInputConflict => translations._("Use Ctrl, Alt, or a function key for actions active in text fields."),
-        error.InvalidKey => translations._("Unsupported key. Use ASCII or function keys. Shift+letters is unsupported."),
-        else => @errorName(err),
+fn errorText(arena: Allocator, err: anyerror) Allocator.Error![]const u8 {
+    const cause: ?[]const u8 = switch (err) {
+        error.ReservedBinding => translations._("Reserved for navigation, confirmation, or text editing."),
+        error.ConflictingBinding => translations._("Already assigned to another action in this context."),
+        error.TextInputConflict => translations._("This key is active in text fields."),
+        error.InvalidKey => translations._("Unsupported key. Use ASCII or function keys."),
+        else => error_copy.causeFor(err),
     };
+    return error_copy.render(arena, .{
+        .component = translations._("Keybindings"),
+        .problem = translations._("The keybinding could not be saved."),
+        .cause = cause,
+        .technical = @errorName(err),
+    }, false);
 }
 
 fn title(id: commands.Id) []const u8 {

@@ -3,6 +3,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 
 pub const View = struct {
     previous: ?*vxfw.Button = null,
@@ -53,7 +54,12 @@ pub const View = struct {
             const col = (size.width - cols) / 2;
             surface.buffer[@as(usize, row) * size.width + col].image = .{ .img_id = img.imageId(), .options = .{ .size = .{ .rows = rows, .cols = cols } } };
         } else {
-            var message: vxfw.Text = .{ .text = if (self.failure) |err| try std.fmt.allocPrint(ctx.arena, "{s}: {s}", .{ translations._("Could not load screenshot"), @errorName(err) }) else translations._("Loading screenshot…") };
+            const message_text = if (self.failure) |err| try error_copy.render(ctx.arena, error_copy.describe(
+                translations._("Screenshot"),
+                translations._("The screenshot could not be loaded."),
+                err,
+            ), false) else translations._("Loading screenshot…");
+            var message: vxfw.Text = .{ .text = message_text };
             const extra = try ctx.arena.alloc(vxfw.SubSurface, 1 + caption_height);
             if (caption_height > 0) extra[0] = children[0];
             extra[caption_height] = .{ .origin = .{ .row = @intCast(caption_height), .col = 0 }, .surface = try message.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = size.height - caption_height })) };
