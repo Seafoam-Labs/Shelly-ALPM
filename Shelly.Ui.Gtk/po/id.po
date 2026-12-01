@@ -1,0 +1,2614 @@
+# Indonesian translations for Shelly-ALPM / Shelly: GTK.
+# This file is distributed under the same license as the project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"PO-Revision-Date: 2026-11-29 07:59+0800\n"
+"Last-Translator: \n"
+"Language-Team: Indonesian\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "No installable addons available"
+msgstr "Tidak ada add-on yang dapat dipasang"
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Enable AUR?"
+msgstr "Aktifkan AUR?"
+
+msgid ""
+"The Arch User Repository contains build scripts that are known as PKGBUILDs. "
+"Those scripts are uploaded by users, and are not verified or vetted in any "
+"way. Only enable this feature if you are comfortable in verifying the build "
+"scripts."
+msgstr ""
+"Arch User Repository berisi skrip pembuatan paket yang disebut PKGBUILD. "
+"Skrip tersebut diunggah oleh pengguna dan tidak diverifikasi atau diperiksa "
+"keamanannya. Aktifkan fitur ini hanya jika Anda siap memeriksa sendiri skrip "
+"tersebut."
+
+msgid ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR "
+"Safety Guide</a>"
+msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/"
+"\">Panduan Keamanan AUR</a>"
+
+msgid "Enable"
+msgstr "Aktifkan"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Keep configuration"
+msgstr "Pertahankan konfigurasi"
+
+msgid "App data and settings will be kept."
+msgstr "Data dan pengaturan aplikasi akan dipertahankan."
+
+msgid "Remove configuration"
+msgstr "Hapus konfigurasi"
+
+msgid "App data will be permanently removed."
+msgstr "Data aplikasi akan dihapus secara permanen."
+
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+msgid "Permissions unavailable"
+msgstr "Izin tidak tersedia"
+
+msgid "Shelly could not read the permissions for this app."
+msgstr "Shelly tidak dapat membaca izin aplikasi ini."
+
+msgid "No special permissions requested"
+msgstr "Tidak ada izin khusus yang diminta"
+
+msgid "Review PKGBUILD changes"
+msgstr "Tinjau perubahan PKGBUILD"
+
+msgid "Changes"
+msgstr "Perubahan"
+
+msgid "Warnings"
+msgstr "Peringatan"
+
+msgid ""
+"These commands fetch and execute code outside of Shelly and libalpm's "
+"control. Review them before continuing."
+msgstr ""
+"Perintah ini mengambil dan menjalankan kode di luar kendali Shelly dan "
+"libalpm. Tinjau perintah tersebut sebelum melanjutkan."
+
+msgid "Source Files"
+msgstr "Berkas Sumber"
+
+msgid "polkit is required"
+msgstr "polkit diperlukan"
+
+msgid ""
+"Shelly's GUI needs <b>polkit</b> installed and running to authorize "
+"privileged actions, but it wasn't found on the system bus.\n"
+"\n"
+"Install and enable it, then retry.\n"
+"\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
+"labs.org/shelly-alpm/docs/polkit</a>"
+msgstr ""
+"Antarmuka grafis Shelly memerlukan <b>polkit</b> yang terpasang dan berjalan "
+"untuk mengotorisasi tindakan dengan hak istimewa, tetapi polkit tidak "
+"ditemukan pada bus sistem.\n"
+"\n"
+"Pasang dan aktifkan polkit, lalu coba lagi.\n"
+"\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
+"labs.org/shelly-alpm/docs/polkit</a>"
+
+msgid "Review PKGBUILD"
+msgstr "Tinjau PKGBUILD"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Retry"
+msgstr "Coba Lagi"
+
+msgid "Skip"
+msgstr "Lewati"
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "Search..."
+msgstr "Cari..."
+
+msgid "Sync metadata for all AppImages. Useful if AppImage self updated."
+msgstr ""
+"Sinkronkan metadata semua AppImage. Berguna jika AppImage telah memperbarui "
+"dirinya sendiri."
+
+msgid "Sync All"
+msgstr "Sinkronkan Semua"
+
+msgid "Upgrade all AppImages to their latest versions"
+msgstr "Mutakhirkan semua AppImage ke versi terbaru"
+
+msgid "Upgrade All"
+msgstr "Mutakhirkan Semua"
+
+msgid "Install a new AppImage from a file"
+msgstr "Pasang AppImage baru dari berkas"
+
+msgid "Install AppImage"
+msgstr "Pasang AppImage"
+
+msgid "Drop AppImage here to install"
+msgstr "Letakkan AppImage di sini untuk memasangnya"
+
+msgid "App Name"
+msgstr "Nama Aplikasi"
+
+msgid "Version"
+msgstr "Versi"
+
+msgid "Description goes here..."
+msgstr "Deskripsi di sini..."
+
+msgid "Size on Disk"
+msgstr "Ukuran di Disk"
+
+msgid "Update Strategy"
+msgstr "Strategi Pembaruan"
+
+msgid "Update URL / Repository Info"
+msgstr "URL Pembaruan / Info Repositori"
+
+msgid "Get more information about Update URL / Repository Info"
+msgstr ""
+"Dapatkan informasi lebih lanjut tentang URL Pembaruan / Info Repositori"
+
+msgid "e.g. owner/repo or https://..."
+msgstr "mis. owner/repo atau https://..."
+
+msgid ""
+"Enter the repository as owner/repo, for example seafoam-labs/shelly-alpm."
+msgstr ""
+"Masukkan repositori dalam format owner/repo, misalnya seafoam-labs/shelly-"
+"alpm."
+
+msgid "Allow Prerelease"
+msgstr "Izinkan Prarilis"
+
+msgid "Installation Path"
+msgstr "Lokasi Pemasangan"
+
+msgid "Launch Flags"
+msgstr "Opsi Peluncuran"
+
+msgid "Environment Variables"
+msgstr "Variabel Lingkungan"
+
+msgid ""
+"One KEY=value per line. Remove a line to restore the normal environment."
+msgstr ""
+"Satu KEY=value per baris. Hapus baris untuk mengembalikan lingkungan normal."
+
+msgid "Save Environment"
+msgstr "Simpan Lingkungan"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgid "Sync"
+msgstr "Sinkronkan"
+
+msgid "Remove"
+msgstr "Hapus"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Search the AUR by name or keyword"
+msgstr "Cari di AUR berdasarkan nama atau kata kunci"
+
+msgid "Additional Options"
+msgstr "Opsi Tambahan"
+
+msgid "Search By"
+msgstr "Cari Berdasarkan"
+
+msgid "Installed Only"
+msgstr "Hanya yang Terpasang"
+
+msgid "Show only installed packages"
+msgstr "Tampilkan hanya paket yang terpasang"
+
+msgid "Page 1 of 1"
+msgstr "Halaman 1 dari 1"
+
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+msgid "Install Selected"
+msgstr "Pasang yang Dipilih"
+
+msgid "Select"
+msgstr "Pilih"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Votes"
+msgstr "Suara"
+
+msgid "Popularity"
+msgstr "Popularitas"
+
+msgid "Loading the AUR index"
+msgstr "Memuat indeks AUR"
+
+msgid "Powered by Atoll."
+msgstr "Didukung oleh Atoll."
+
+msgid "Run checks"
+msgstr "Jalankan pemeriksaan"
+
+msgid "Run the --check function during package build"
+msgstr "Jalankan fungsi --check saat membuat paket"
+
+msgid "Hide Detail Pane"
+msgstr "Sembunyikan Panel Detail"
+
+msgid "Hide the detail pane on the right"
+msgstr "Sembunyikan panel detail di sebelah kanan"
+
+msgid "Information"
+msgstr "Informasi"
+
+msgid "Preview PKGBUILD"
+msgstr "Pratinjau PKGBUILD"
+
+msgid "Search the AUR"
+msgstr "Cari di AUR"
+
+msgid "The AUR has no browsable index. Type a package name to begin."
+msgstr ""
+"AUR tidak memiliki indeks yang dapat dijelajahi. Ketik nama paket untuk "
+"memulai."
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Device firmware updates"
+msgstr "Pembaruan firmware perangkat"
+
+msgid "Refresh metadata and check devices again"
+msgstr "Segarkan metadata dan periksa kembali perangkat"
+
+msgid "Check Again"
+msgstr "Periksa Lagi"
+
+msgid "Looking for devices…"
+msgstr "Mencari perangkat…"
+
+msgid "Installing firmware…"
+msgstr "Memasang firmware…"
+
+msgid "Select a device to see its firmware releases"
+msgstr "Pilih perangkat untuk melihat rilis firmware-nya"
+
+msgid "Loading releases…"
+msgstr "Memuat rilis…"
+
+msgid "Current version"
+msgstr "Versi saat ini"
+
+msgid "Minimum version"
+msgstr "Versi minimum"
+
+msgid "Latest update"
+msgstr "Pembaruan terbaru"
+
+msgid "Branch"
+msgstr "Cabang"
+
+msgid "No releases available"
+msgstr "Tidak ada rilis yang tersedia"
+
+msgid "No devices found"
+msgstr "Tidak ada perangkat yang ditemukan"
+
+msgid "Devices that support firmware updates will appear here."
+msgstr "Perangkat yang mendukung pembaruan firmware akan ditampilkan di sini."
+
+msgid "Could not load firmware devices."
+msgstr "Tidak dapat memuat perangkat firmware."
+
+msgid "Try Again"
+msgstr "Coba Lagi"
+
+msgid "Install a local Flatpak"
+msgstr "Pasang Flatpak lokal"
+
+msgid ""
+"Choose a .flatpak bundle from your system and install it for the current "
+"user or system-wide."
+msgstr ""
+"Pilih bundel .flatpak dari sistem Anda dan pasang untuk pengguna saat ini "
+"atau seluruh sistem."
+
+msgid "Bundle"
+msgstr "Bundel"
+
+msgid "Choose file…"
+msgstr "Pilih berkas…"
+
+msgid "Install for"
+msgstr "Pasang untuk"
+
+msgid "System-wide"
+msgstr "Seluruh sistem"
+
+msgid "Current user"
+msgstr "Pengguna saat ini"
+
+msgid "Install"
+msgstr "Pasang"
+
+msgid "No matching applications found"
+msgstr "Tidak ada aplikasi yang cocok"
+
+msgid "Loading Flatpak Data..."
+msgstr "Memuat Data Flatpak..."
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Addons"
+msgstr "Add-on"
+
+msgid "Install source"
+msgstr "Sumber pemasangan"
+
+msgid "Author"
+msgstr "Pembuat"
+
+msgid "Version: -"
+msgstr "Versi: -"
+
+msgid "Size: -"
+msgstr "Ukuran: -"
+
+msgid "License: -"
+msgstr "Lisensi: -"
+
+msgid "Summary"
+msgstr "Ringkasan"
+
+msgid "Show more"
+msgstr "Tampilkan lebih banyak"
+
+msgid "App Permissions"
+msgstr "Izin Aplikasi"
+
+msgid "Version History"
+msgstr "Riwayat Versi"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Search packages..."
+msgstr "Cari paket..."
+
+msgid "Manage"
+msgstr "Kelola"
+
+msgid "Manage Remote Refs"
+msgstr "Kelola Referensi Remote"
+
+msgid "Install Local"
+msgstr "Pasang Lokal"
+
+msgid "Delete Selected Remote"
+msgstr "Hapus Remote yang Dipilih"
+
+msgid "Add Remote"
+msgstr "Tambahkan Remote"
+
+msgid "Add New Flatpak Remote"
+msgstr "Tambahkan Remote Flatpak Baru"
+
+msgid "Add"
+msgstr "Tambahkan"
+
+msgid "Remote Name"
+msgstr "Nama Remote"
+
+msgid "e.g., flathub"
+msgstr "mis., flathub"
+
+msgid "Remote URL"
+msgstr "URL Remote"
+
+msgid "e.g., https://flathub.org/repo/flathub.flatpakrepo"
+msgstr "mis., https://flathub.org/repo/flathub.flatpakrepo"
+
+msgid "Scope"
+msgstr "Cakupan"
+
+msgid "user"
+msgstr "pengguna"
+
+msgid "system"
+msgstr "sistem"
+
+msgid "Show Runtimes"
+msgstr "Tampilkan Runtime"
+
+msgid "Flatpak Repair"
+msgstr "Perbaikan Flatpak"
+
+msgid "Repairs Flatpak Installation (Experimental)"
+msgstr "Perbaiki pemasangan Flatpak (Eksperimental)"
+
+msgid "About"
+msgstr "Tentang"
+
+msgid "Shelly"
+msgstr "Shelly"
+
+msgid "Install Optional Deps"
+msgstr "Pasang Dependensi Opsional"
+
+msgid "Reinstall"
+msgstr "Pasang Ulang"
+
+msgid "Add Ignore"
+msgstr "Tambahkan ke Daftar Abaikan"
+
+msgid "Add Hold"
+msgstr "Tambahkan ke Daftar Tahan"
+
+msgid "Make Explicit"
+msgstr "Tandai sebagai Dipasang Eksplisit"
+
+msgid "Mark Dependency"
+msgstr "Tandai sebagai Dependensi"
+
+msgid "Package actions"
+msgstr "Tindakan paket"
+
+msgid "Package"
+msgstr "Paket"
+
+msgid "Package Group Filter"
+msgstr "Filter Grup Paket"
+
+msgid "Grid View"
+msgstr "Tampilan Kisi"
+
+msgid "List View"
+msgstr "Tampilan Daftar"
+
+msgid "Selected Packages"
+msgstr "Paket Terpilih"
+
+msgid "0 Selected"
+msgstr "0 Dipilih"
+
+msgid "Size"
+msgstr "Ukuran"
+
+msgid "Repository"
+msgstr "Repositori"
+
+msgid "Install Date"
+msgstr "Tanggal Pemasangan"
+
+msgid "No matching packages found"
+msgstr "Tidak ada paket yang cocok"
+
+msgid "Had an issue loading your packages. Check if you have a db lock."
+msgstr "Terjadi masalah saat memuat paket. Periksa apakah basis data terkunci."
+
+msgid "Perform Upgrade"
+msgstr "Jalankan Pemutakhiran"
+
+msgid "Perform a full system upgrade with install (-u)"
+msgstr "Lakukan pemutakhiran sistem secara penuh beserta pemasangan (-u)"
+
+msgid "Show Hidden"
+msgstr "Tampilkan yang Tersembunyi"
+
+msgid "Show packages in the IgnorePkg list from pacman.conf"
+msgstr "Tampilkan paket dalam daftar IgnorePkg di pacman.conf"
+
+msgid "Show Explicit Only"
+msgstr "Hanya yang Eksplisit"
+
+msgid "Show only explicitly installed packages"
+msgstr "Tampilkan hanya paket yang dipasang secara eksplisit"
+
+msgid "Show Dependency Only"
+msgstr "Hanya Dependensi"
+
+msgid "Show dependency packages only"
+msgstr "Tampilkan hanya paket dependensi"
+
+msgid "Recommended"
+msgstr "Rekomendasi"
+
+msgid "Clear selection"
+msgstr "Kosongkan pilihan"
+
+msgid "Deselect all recommended packages"
+msgstr "Batalkan pilihan semua paket rekomendasi"
+
+msgid "Refresh the recommended packages list from the network"
+msgstr "Segarkan daftar paket rekomendasi dari jaringan"
+
+msgid "Install all selected packages in one transaction"
+msgstr "Pasang semua paket yang dipilih dalam satu transaksi"
+
+msgid "Loading recommendations…"
+msgstr "Memuat rekomendasi…"
+
+msgid "No recommendations found"
+msgstr "Tidak ada rekomendasi yang ditemukan"
+
+msgid "Check your internet connection and try again."
+msgstr "Periksa koneksi internet dan coba lagi."
+
+msgid "Shelly Search"
+msgstr "Pencarian Shelly"
+
+msgid "Search standard repositories, AUR and Flatpak"
+msgstr "Cari di repositori standar, AUR, dan Flatpak"
+
+msgid "Search Sources"
+msgstr "Sumber Pencarian"
+
+msgid "Source"
+msgstr "Sumber"
+
+msgid "Search everywhere"
+msgstr "Cari di semua sumber"
+
+msgid ""
+"Search the standard repositories, the AUR, and Flatpak all at once. Type a "
+"name to begin."
+msgstr ""
+"Cari di repositori standar, AUR, dan Flatpak sekaligus. Ketik nama untuk "
+"memulai."
+
+msgid "Standard"
+msgstr "Standar"
+
+msgid "Show results from the configured ALPM sync databases"
+msgstr "Tampilkan hasil dari basis data sinkronisasi ALPM yang dikonfigurasi"
+
+msgid "Show results from the Arch User Repository"
+msgstr "Tampilkan hasil dari Arch User Repository"
+
+msgid "Show results from the configured Flatpak remotes"
+msgstr "Tampilkan hasil dari remote Flatpak yang dikonfigurasi"
+
+msgid "Settings"
+msgstr "Pengaturan"
+
+msgid "General"
+msgstr "Umum"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Language for Shelly's menus and messages."
+msgstr "Bahasa untuk menu dan pesan Shelly."
+
+msgid "Software sources"
+msgstr "Sumber perangkat lunak"
+
+msgid ""
+"Choose which kinds of software Shelly shows. You can change this at any time."
+msgstr ""
+"Pilih jenis perangkat lunak yang ditampilkan Shelly. Pengaturan ini dapat "
+"diubah kapan saja."
+
+msgid "Enable AUR"
+msgstr "Aktifkan AUR"
+
+msgid "Arch User Repository community packages"
+msgstr "Paket komunitas Arch User Repository"
+
+msgid "Enable Flatpak"
+msgstr "Aktifkan Flatpak"
+
+msgid "Sandboxed universal Linux applications"
+msgstr "Aplikasi Linux universal dalam sandbox"
+
+msgid "Enable AppImage"
+msgstr "Aktifkan AppImage"
+
+msgid "Portable self-contained application bundles"
+msgstr "Bundel aplikasi portabel yang mandiri"
+
+msgid "Enable Firmware"
+msgstr "Aktifkan Firmware"
+
+msgid "Update device firmware such as UEFI/BIOS and peripherals"
+msgstr "Perbarui firmware perangkat seperti UEFI/BIOS dan periferal"
+
+msgid "Enable Recommended"
+msgstr "Aktifkan Rekomendasi"
+
+msgid "Curated picks from Shelly"
+msgstr "Pilihan yang dikurasi oleh Shelly"
+
+msgid "Updates & Tray"
+msgstr "Pembaruan & Baki Sistem"
+
+msgid "Update notifications"
+msgstr "Notifikasi pembaruan"
+
+msgid ""
+"Shelly can check for updates in the background and let you know from the "
+"system tray."
+msgstr ""
+"Shelly dapat memeriksa pembaruan di latar belakang dan memberi tahu melalui "
+"baki sistem."
+
+msgid "Enable Tray Icon"
+msgstr "Aktifkan Ikon Baki"
+
+msgid "Show a tray icon that checks for updates in the background."
+msgstr "Tampilkan ikon baki yang memeriksa pembaruan di latar belakang."
+
+msgid "Add Tray To Auto Start"
+msgstr "Mulai Baki Secara Otomatis"
+
+msgid "Start the tray icon when you log in."
+msgstr "Jalankan ikon baki saat masuk ke sistem."
+
+msgid "Tray Check Interval (Hours)"
+msgstr "Interval Pemeriksaan Baki (Jam)"
+
+msgid "How often the tray looks for updates."
+msgstr "Seberapa sering baki memeriksa pembaruan."
+
+msgid "Use weekly schedule"
+msgstr "Gunakan jadwal mingguan"
+
+msgid "Check on chosen days at a set time instead of every few hours."
+msgstr "Periksa pada hari dan waktu yang dipilih, bukan setiap beberapa jam."
+
+msgid "Weekly Schedule"
+msgstr "Jadwal Mingguan"
+
+msgid "Days and time when Shelly checks for updates."
+msgstr "Hari dan waktu ketika Shelly memeriksa pembaruan."
+
+msgid "Sun"
+msgstr "Min"
+
+msgid "Mon"
+msgstr "Sen"
+
+msgid "Tue"
+msgstr "Sel"
+
+msgid "Wed"
+msgstr "Rab"
+
+msgid "Thu"
+msgstr "Kam"
+
+msgid "Fri"
+msgstr "Jum"
+
+msgid "Sat"
+msgstr "Sab"
+
+msgid "Update Time (24h):"
+msgstr "Waktu Pembaruan (24 jam):"
+
+msgid ":"
+msgstr ":"
+
+msgid "Run Tray as cron"
+msgstr "Jalankan Baki Sesuai Jadwal"
+
+msgid "Check only at the scheduled time, not when the tray starts."
+msgstr "Periksa hanya pada waktu terjadwal, bukan saat baki dijalankan."
+
+msgid "Tray update with UI"
+msgstr "Pembaruan dari baki melalui antarmuka grafis"
+
+msgid ""
+"Run updates started from the tray in the Shelly window instead of a terminal."
+msgstr "Jalankan pembaruan dari baki di jendela Shelly, bukan di terminal."
+
+msgid "Update terminal"
+msgstr "Terminal pembaruan"
+
+msgid "Terminal that runs updates started from the tray."
+msgstr "Terminal yang menjalankan pembaruan dari baki."
+
+msgid "Terminal command"
+msgstr "Perintah terminal"
+
+msgid "Custom update terminal command"
+msgstr "Perintah terminal khusus untuk pembaruan"
+
+msgid "Tray icon"
+msgstr "Ikon baki"
+
+msgid "Use Symbolic Tray Icon"
+msgstr "Gunakan Ikon Baki Simbolis"
+
+msgid ""
+"If enabled, Shelly will use a symbolic SVG icon instead of the default image "
+"one."
+msgstr ""
+"Jika diaktifkan, Shelly menggunakan ikon SVG simbolis alih-alih gambar "
+"bawaan."
+
+msgid "Tray Icon"
+msgstr "Ikon Baki"
+
+msgid "Use your own image for the tray icon."
+msgstr "Gunakan gambar sendiri untuk ikon baki."
+
+msgid "Select File"
+msgstr "Pilih Berkas"
+
+msgid "Clear"
+msgstr "Bersihkan"
+
+msgid "Tray Updates Icon"
+msgstr "Ikon Pembaruan Baki"
+
+msgid "Image the tray shows when updates are available."
+msgstr "Gambar yang ditampilkan baki saat pembaruan tersedia."
+
+msgid "Look & Feel"
+msgstr "Tampilan & Perilaku"
+
+msgid "Appearance"
+msgstr "Tampilan"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Use Shelly's colors or your desktop's colors."
+msgstr "Gunakan warna Shelly atau warna desktop."
+
+msgid "Color variant"
+msgstr "Varian warna"
+
+msgid "Light, dark, or follow your system."
+msgstr "Terang, gelap, atau ikuti sistem."
+
+msgid "Icons Enabled"
+msgstr "Aktifkan Ikon"
+
+msgid ""
+"If enabled, Shelly will use appstream icons in the package list and details "
+"pages."
+msgstr ""
+"Jika diaktifkan, Shelly menggunakan ikon AppStream pada daftar paket dan "
+"halaman detail."
+
+msgid "Layout"
+msgstr "Tata Letak"
+
+msgid "Default page"
+msgstr "Halaman bawaan"
+
+msgid "The page Shelly opens on."
+msgstr "Halaman yang dibuka saat Shelly dijalankan."
+
+msgid "Navigation style"
+msgstr "Gaya navigasi"
+
+msgid "Sidebar on the left, or tabs across the top."
+msgstr "Bilah samping di kiri atau tab di bagian atas."
+
+msgid "Use System Title Bar"
+msgstr "Gunakan Bilah Judul Sistem"
+
+msgid ""
+"If enabled, the desktop draws the window title bar and its buttons instead "
+"of Shelly."
+msgstr ""
+"Jika diaktifkan, desktop menggambar bilah judul jendela beserta tombolnya, "
+"bukan Shelly."
+
+msgid "Applies after restarting Shelly."
+msgstr "Berlaku setelah Shelly dimulai ulang."
+
+msgid "Rounded Window Corners"
+msgstr "Sudut Jendela Membulat"
+
+msgid ""
+"If enabled, Shelly rounds the corners of the windows it draws. A desktop "
+"that draws the title bar sets its own corners."
+msgstr ""
+"Jika diaktifkan, Shelly membulatkan sudut jendela yang digambarnya. Desktop "
+"yang menggambar bilah judul menentukan sudutnya sendiri."
+
+msgid "Advanced"
+msgstr "Lanjutan"
+
+msgid "Installing and removing"
+msgstr "Pemasangan dan penghapusan"
+
+msgid "No Confirm"
+msgstr "Tanpa Konfirmasi"
+
+msgid "Skip confirmation prompts when installing, updating, or removing."
+msgstr ""
+"Lewati permintaan konfirmasi saat memasang, memperbarui, atau menghapus "
+"paket."
+
+msgid "Remove Configuration on Uninstall"
+msgstr "Hapus Konfigurasi Saat Mencopot"
+
+msgid "Also delete an app's configuration files when you remove it."
+msgstr "Hapus juga berkas konfigurasi aplikasi saat mencopotnya."
+
+msgid "Search and AUR"
+msgstr "Pencarian dan AUR"
+
+msgid "Enable Shelly Search"
+msgstr "Aktifkan Pencarian Shelly"
+
+msgid "Add a page that searches every source at once."
+msgstr "Tambahkan halaman untuk mencari di semua sumber sekaligus."
+
+msgid "Enable Atoll Powered AUR"
+msgstr "Aktifkan AUR Berbasis Atoll"
+
+msgid "Browse the AUR through Seafoam Labs' Atoll service."
+msgstr "Jelajahi AUR melalui layanan Atoll dari Seafoam Labs."
+
+msgid "Always Recheck AppImage Updates on Upgrade All"
+msgstr "Selalu Periksa Ulang Pembaruan AppImage Saat Memutakhirkan Semua"
+
+msgid "When off, Upgrade All runs only when the AppImage page shows updates."
+msgstr ""
+"Jika dinonaktifkan, Mutakhirkan Semua hanya berjalan saat halaman AppImage "
+"menampilkan pembaruan."
+
+msgid "AppImage Install Path"
+msgstr "Lokasi Pemasangan AppImage"
+
+msgid "Folder where new AppImages are saved."
+msgstr "Folder tempat AppImage baru disimpan."
+
+msgid "Select Directory"
+msgstr "Pilih Direktori"
+
+msgid "View Changelog"
+msgstr "Lihat Catatan Perubahan"
+
+msgid "Toggle output"
+msgstr "Alihkan Tampilan Keluaran"
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "1 · Download"
+msgstr "1 · Unduh"
+
+msgid "2 · Install"
+msgstr "2 · Pasang"
+
+msgid "Update"
+msgstr "Perbarui"
+
+msgid "7 of 7 updates included"
+msgstr "7 dari 7 pembaruan disertakan"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Check all enabled sources again"
+msgstr "Periksa kembali semua sumber yang diaktifkan"
+
+msgid "Available updates"
+msgstr "Pembaruan tersedia"
+
+msgid "Checking for updates…"
+msgstr "Memeriksa pembaruan…"
+
+msgid "Your system is up to date"
+msgstr "Sistem sudah mutakhir"
+
+msgid "Could not check for updates."
+msgstr "Tidak dapat memeriksa pembaruan."
+
+msgid "Upgrading may require administrator authorization."
+msgstr "Pemutakhiran mungkin memerlukan otorisasi administrator."
+
+msgid "Upgrade"
+msgstr "Mutakhirkan"
+
+msgid "Utilities"
+msgstr "Utilitas"
+
+msgid "Maintenance and repair tools for your Shelly installation."
+msgstr "Alat pemeliharaan dan perbaikan instalasi Shelly."
+
+msgid "Force Database Update"
+msgstr "Paksa Pembaruan Basis Data"
+
+msgid "Force a synchronization of the package database."
+msgstr "Paksa sinkronisasi basis data paket."
+
+msgid "Run"
+msgstr "Jalankan"
+
+msgid "Remove db.lck"
+msgstr "Hapus db.lck"
+
+msgid ""
+"Removes the db.lck file if it was left behind by an interrupted ALPM process."
+msgstr ""
+"Menghapus berkas db.lck jika tertinggal akibat proses ALPM yang terputus."
+
+msgid "Fix Permissions"
+msgstr "Perbaiki Izin"
+
+msgid ""
+"Restores correct user ownership of Shelly configuration and cache folders if "
+"they were accidentally created by root."
+msgstr ""
+"Memulihkan kepemilikan pengguna yang benar pada folder konfigurasi dan "
+"tembolok Shelly jika tidak sengaja dibuat oleh root."
+
+msgid "Purify Packages"
+msgstr "Bersihkan Paket Bermasalah"
+
+msgid "Remove corrupted/orphaned packages."
+msgstr "Hapus paket yang rusak atau dependensi yang tidak lagi diperlukan."
+
+msgid "Clean Package Cache"
+msgstr "Bersihkan Tembolok Paket"
+
+msgid ""
+"Keeps the selected number of repository package versions and clears the "
+"entire Shelly cache, including AUR sources and build directories."
+msgstr ""
+"Pertahankan sejumlah versi paket repositori yang dipilih dan bersihkan "
+"seluruh tembolok Shelly, termasuk sumber AUR dan direktori build."
+
+msgid "Keep"
+msgstr "Pertahankan"
+
+msgid ""
+"Number of repository package versions to keep; the Shelly cache is cleared "
+"completely"
+msgstr ""
+"Jumlah versi paket repositori yang dipertahankan; tembolok Shelly "
+"dibersihkan seluruhnya"
+
+msgid "Welcome to Shelly v3"
+msgstr "Selamat Datang di Shelly v3"
+
+msgid ""
+"Shelly is a modern package manager for Arch Linux. Configure your sources "
+"and preferences to get started."
+msgstr ""
+"Shelly adalah pengelola paket modern untuk Arch Linux. Atur sumber dan "
+"preferensi untuk memulai."
+
+msgid "Select Your Sources"
+msgstr "Pilih Sumber"
+
+msgid ""
+"Choose which package sources you want to browse. You can always change this "
+"later in settings."
+msgstr ""
+"Pilih sumber paket yang ingin dijelajahi. Pilihan ini dapat diubah nanti di "
+"pengaturan."
+
+msgid "Look and Feel"
+msgstr "Tampilan dan Perilaku"
+
+msgid ""
+"Customize how Shelly looks and behaves. All of these can be changed later in "
+"preferences."
+msgstr ""
+"Sesuaikan tampilan dan perilaku Shelly. Semua ini dapat diubah nanti di "
+"pengaturan."
+
+msgid "Navigation Style"
+msgstr "Gaya Navigasi"
+
+msgid "Sidebar"
+msgstr "Bilah Samping"
+
+msgid "Vertical icon rail on the left"
+msgstr "Deretan ikon vertikal di sebelah kiri"
+
+msgid "Top Bar"
+msgstr "Bilah Atas"
+
+msgid "Horizontal tab switcher at the top"
+msgstr "Pemilih tab horizontal di bagian atas"
+
+msgid "System Tray"
+msgstr "Baki Sistem"
+
+msgid "Run in system tray when minimized"
+msgstr "Jalankan di baki sistem saat diminimalkan"
+
+msgid "Next"
+msgstr "Berikutnya"
+
+msgid "Start Shelly"
+msgstr "Mulai Shelly"
+
+msgid "Enable Atoll?"
+msgstr "Aktifkan Atoll?"
+
+msgid ""
+"Atoll contains build scripts that are known as PKGBUILDs. Those scripts are "
+"uploaded by users, and are not verified or vetted in any way. Only enable "
+"this feature if you are comfortable in verifying the build scripts."
+msgstr ""
+"Atoll berisi skrip pembuatan paket yang disebut PKGBUILD. Skrip tersebut "
+"diunggah oleh pengguna dan tidak diverifikasi atau diperiksa keamanannya. "
+"Aktifkan fitur ini hanya jika Anda siap memeriksa sendiri skrip tersebut."
+
+msgid ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll "
+"Safety Guide</a>"
+msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/"
+"\">Panduan Keamanan Atoll</a>"
+
+msgid "System files"
+msgstr "Berkas sistem"
+
+msgid "Other folders"
+msgstr "Folder lain"
+
+msgid "Running services"
+msgstr "Layanan yang sedang berjalan"
+
+msgid "Other apps' data"
+msgstr "Data aplikasi lain"
+
+msgid "Home folder"
+msgstr "Folder beranda"
+
+msgid "User folders"
+msgstr "Folder pengguna"
+
+msgid "Persistent files"
+msgstr "Berkas persisten"
+
+msgid "Devices"
+msgstr "Perangkat"
+
+msgid "Session bus"
+msgstr "Bus sesi"
+
+msgid "System bus"
+msgstr "Bus sistem"
+
+msgid "Network access"
+msgstr "Akses jaringan"
+
+msgid "Display server"
+msgstr "Server tampilan"
+
+msgid "Sandbox features"
+msgstr "Fitur sandbox"
+
+msgid "Environment"
+msgstr "Lingkungan"
+
+msgid "Sound"
+msgstr "Suara"
+
+msgid "Printing"
+msgstr "Pencetakan"
+
+msgid "Inter-process communication"
+msgstr "Komunikasi antarproses"
+
+msgid "Other"
+msgstr "Lainnya"
+
+msgid "No network access"
+msgstr "Tidak ada akses jaringan"
+
+msgid "No device access"
+msgstr "Tidak ada akses perangkat"
+
+msgid "No access to system files"
+msgstr "Tidak ada akses ke berkas sistem"
+
+msgid "Review PKGBUILD changes for"
+msgstr "Tinjau perubahan PKGBUILD untuk"
+
+msgid "Review Changes"
+msgstr "Tinjau Perubahan"
+
+msgid "Security scan completed -"
+msgstr "Pemindaian keamanan selesai -"
+
+msgid "warning(s) found."
+msgstr "peringatan ditemukan."
+
+msgid "Security scan completed - warnings found."
+msgstr "Pemindaian keamanan selesai - ditemukan peringatan."
+
+msgid "Security scan completed - no issues found."
+msgstr "Pemindaian keamanan selesai - tidak ditemukan masalah."
+
+msgid "used in"
+msgstr "digunakan dalam"
+
+msgid "Install Anyway"
+msgstr "Tetap Pasang"
+
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
+msgid "package(s)"
+msgstr "paket"
+
+msgid "to"
+msgstr "untuk"
+
+msgid "removed size"
+msgstr "ukuran yang dihapus"
+
+msgid "download"
+msgstr "unduhan"
+
+msgid "net"
+msgstr "perubahan bersih"
+
+msgid "Scanning PKGBUILD…"
+msgstr "Memindai PKGBUILD…"
+
+msgid "Security scan unavailable."
+msgstr "Pemindaian keamanan tidak tersedia."
+
+msgid "Could not load the PKGBUILD preview."
+msgstr "Tidak dapat memuat pratinjau PKGBUILD."
+
+msgid ""
+"PKGBUILD changed. Close and reopen the preview to scan the current version."
+msgstr ""
+"PKGBUILD berubah. Tutup dan buka kembali pratinjau untuk memindai versi "
+"terkini."
+
+msgid "No related files."
+msgstr "Tidak ada berkas terkait."
+
+msgid "Previous"
+msgstr "Sebelumnya"
+
+msgid "Dismiss"
+msgstr "Tutup"
+
+msgid "Reset Columns"
+msgstr "Atur Ulang Kolom"
+
+msgid "Internal error"
+msgstr "Kesalahan internal"
+
+msgid "Installed newer firmware version"
+msgstr "Versi firmware yang lebih baru telah terpasang"
+
+msgid "Installed same firmware version"
+msgstr "Versi firmware yang sama telah terpasang"
+
+msgid "Already set to be installed offline"
+msgstr "Sudah dijadwalkan untuk pemasangan luring"
+
+msgid "Failed to get authentication"
+msgstr "Gagal memperoleh autentikasi"
+
+msgid "Failed to read from device"
+msgstr "Gagal membaca dari perangkat"
+
+msgid "Failed to write to the device"
+msgstr "Gagal menulis ke perangkat"
+
+msgid "Invalid file format"
+msgstr "Format berkas tidak valid"
+
+msgid "No matching device exists"
+msgstr "Tidak ada perangkat yang cocok"
+
+msgid "Nothing to do"
+msgstr "Tidak ada yang perlu dilakukan"
+
+msgid "Action was not possible"
+msgstr "Tindakan tidak dapat dilakukan"
+
+msgid "Signature was invalid"
+msgstr "Tanda tangan tidak valid"
+
+msgid "AC power was required"
+msgstr "Daya AC diperlukan"
+
+msgid "Permission was denied"
+msgstr "Izin ditolak"
+
+msgid "User has configured their system in a broken way"
+msgstr "Konfigurasi sistem pengguna bermasalah"
+
+msgid "The system battery level is too low"
+msgstr "Daya baterai sistem terlalu rendah"
+
+msgid "User needs to do an action to complete the update"
+msgstr "Pengguna perlu melakukan tindakan untuk menyelesaikan pembaruan"
+
+msgid "Failed to get authentication: credentials expired"
+msgstr "Gagal memperoleh autentikasi: kredensial kedaluwarsa"
+
+msgid "The firmware data is invalid"
+msgstr "Data firmware tidak valid"
+
+msgid "The operation timed out"
+msgstr "Waktu operasi habis"
+
+msgid "The device is busy; try again in a moment"
+msgstr "Perangkat sedang sibuk; coba lagi sebentar lagi"
+
+msgid "The device could not be reached"
+msgstr "Perangkat tidak dapat dijangkau"
+
+msgid "Unknown error"
+msgstr "Kesalahan tidak diketahui"
+
+msgid "Unknown state"
+msgstr "Status tidak diketahui"
+
+msgid "Idle"
+msgstr "Siaga"
+
+msgid "Loading a resource"
+msgstr "Memuat sumber daya"
+
+msgid "Decompressing firmware"
+msgstr "Mendekompresi firmware"
+
+msgid "Restarting the device"
+msgstr "Memulai ulang perangkat"
+
+msgid "Writing to a device"
+msgstr "Menulis ke perangkat"
+
+msgid "Verifying (reading) a device"
+msgstr "Memverifikasi (membaca) perangkat"
+
+msgid "Scheduling an offline update"
+msgstr "Menjadwalkan pembaruan luring"
+
+msgid "A file is downloading"
+msgstr "Berkas sedang diunduh"
+
+msgid "Reading from a device"
+msgstr "Membaca dari perangkat"
+
+msgid "Erasing a device"
+msgstr "Menghapus data perangkat"
+
+msgid "Waiting for authentication"
+msgstr "Menunggu autentikasi"
+
+msgid "The device is busy"
+msgstr "Perangkat sedang sibuk"
+
+msgid "The daemon is shutting down"
+msgstr "Daemon sedang dihentikan"
+
+msgid "Waiting for user action"
+msgstr "Menunggu tindakan pengguna"
+
+msgid "requires"
+msgstr "memerlukan"
+
+msgid "The device has a problem that prevents updates"
+msgstr "Perangkat memiliki masalah yang mencegah pembaruan"
+
+msgid "System power is too low to perform the update"
+msgstr "Daya sistem terlalu rendah untuk melakukan pembaruan"
+
+msgid "Device is unreachable, or out of wireless range"
+msgstr "Perangkat tidak dapat dijangkau atau berada di luar jangkauan nirkabel"
+
+msgid "Device battery power is too low"
+msgstr "Daya baterai perangkat terlalu rendah"
+
+msgid "Device is waiting for the update to be applied"
+msgstr "Perangkat menunggu penerapan pembaruan"
+
+msgid "Device requires AC power to be connected"
+msgstr "Perangkat memerlukan sambungan daya AC"
+
+msgid "Device cannot be used while the lid is closed"
+msgstr "Perangkat tidak dapat digunakan saat penutup laptop tertutup"
+
+msgid "Device is emulated"
+msgstr "Perangkat diemulasikan"
+
+msgid "The firmware license is missing"
+msgstr "Lisensi firmware tidak ditemukan"
+
+msgid "Another process is blocking firmware updates"
+msgstr "Proses lain menghalangi pembaruan firmware"
+
+msgid "Device is already being updated"
+msgstr "Perangkat sedang diperbarui"
+
+msgid "Device is in use"
+msgstr "Perangkat sedang digunakan"
+
+msgid "Device cannot be used while there are no displays plugged in"
+msgstr "Perangkat tidak dapat digunakan jika tidak ada layar yang tersambung"
+
+msgid "A higher-priority connection to this device is in use"
+msgstr ""
+"Sambungan dengan prioritas lebih tinggi ke perangkat ini sedang digunakan"
+
+msgid "The device is signed with an insecure key"
+msgstr "Perangkat ditandatangani dengan kunci yang tidak aman"
+
+msgid "Device firmware is locked"
+msgstr "Firmware perangkat terkunci"
+
+msgid ""
+"The update will continue when the device USB cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"Pembaruan akan dilanjutkan setelah kabel USB perangkat dicabut dan "
+"disambungkan kembali."
+
+msgid "Press unlock on the device to continue the update process."
+msgstr ""
+"Tekan tombol buka kunci pada perangkat untuk melanjutkan proses pembaruan."
+
+msgid "The update will continue when the device USB cable has been unplugged."
+msgstr "Pembaruan akan dilanjutkan setelah kabel USB perangkat dicabut."
+
+msgid ""
+"The update will continue when the device USB cable has been re-inserted."
+msgstr ""
+"Pembaruan akan dilanjutkan setelah kabel USB perangkat disambungkan kembali."
+
+msgid ""
+"Do not turn off your computer or remove the AC adaptor until you are sure "
+"the update has completed."
+msgstr ""
+"Jangan matikan komputer atau cabut adaptor AC hingga dipastikan pembaruan "
+"telah selesai."
+
+msgid "Unplug and replug the device, to continue the update process."
+msgstr ""
+"Cabut dan sambungkan kembali perangkat untuk melanjutkan proses pembaruan."
+
+msgid ""
+"The update will continue when the device power cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"Pembaruan akan dilanjutkan setelah kabel daya perangkat dicabut dan "
+"disambungkan kembali."
+
+msgid "Please restart the fwupd service."
+msgstr "Mulai ulang layanan fwupd."
+
+msgid "The device needs your attention to continue the update."
+msgstr "Perangkat memerlukan perhatian untuk melanjutkan pembaruan."
+
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "Static URL"
+msgstr "URL Statis"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitLab"
+msgstr "GitLab"
+
+msgid "Codeberg"
+msgstr "Codeberg"
+
+msgid "Forgejo"
+msgstr "Forgejo"
+
+msgid "Zsync"
+msgstr "Zsync"
+
+msgid "Update Available"
+msgstr "Pembaruan Tersedia"
+
+msgid "Version ?"
+msgstr "Versi ?"
+
+msgid "Enter a download URL beginning with http:// or https://."
+msgstr "Masukkan URL unduhan yang diawali dengan http:// atau https://."
+
+msgid ""
+"Enter a Forgejo repository URL as http(s)://host/owner/repo or http(s)://"
+"host/owner/repo/releases."
+msgstr ""
+"Masukkan URL repositori Forgejo dalam format http(s)://host/owner/repo atau "
+"http(s)://host/owner/repo/releases."
+
+msgid ""
+"Enter the http(s) URL of the .zsync control file, optionally as a zsync|"
+"<url> update information string."
+msgstr ""
+"Masukkan URL http(s) berkas kontrol .zsync, atau gunakan string informasi "
+"pembaruan zsync|<url>."
+
+msgid "Choose an AppImage file"
+msgstr "Pilih berkas AppImage"
+
+msgid "AppImage files"
+msgstr "Berkas AppImage"
+
+msgid "Only.AppImage files can be installed"
+msgstr "Hanya berkas .AppImage yang dapat dipasang"
+
+msgid "Installing AppImage"
+msgstr "Memasang AppImage"
+
+msgid "Could not read the AppImage update setting."
+msgstr "Tidak dapat membaca pengaturan pembaruan AppImage."
+
+msgid "No AppImages need to be upgraded"
+msgstr "Tidak ada AppImage yang perlu dimutakhirkan"
+
+msgid "Upgrading AppImages"
+msgstr "Memutakhirkan AppImage"
+
+msgid "Syncing AppImages"
+msgstr "Menyinkronkan AppImage"
+
+msgid "Syncing AppImage"
+msgstr "Menyinkronkan AppImage"
+
+msgid ""
+"Use unique KEY=value lines. Keys must start with a letter or underscore and "
+"contain only letters, digits, or underscores."
+msgstr ""
+"Gunakan baris KEY=value yang unik. Kunci harus diawali huruf atau garis "
+"bawah dan hanya boleh berisi huruf, angka, atau garis bawah."
+
+msgid "Saving AppImage environment"
+msgstr "Menyimpan lingkungan AppImage"
+
+msgid "Saving update configuration"
+msgstr "Menyimpan konfigurasi pembaruan"
+
+msgid "Remove this AppImage?"
+msgstr "Hapus AppImage ini?"
+
+msgid "Remove AppImage"
+msgstr "Hapus AppImage"
+
+msgid "Removing AppImage"
+msgstr "Menghapus AppImage"
+
+msgid "Operation completed successfully"
+msgstr "Operasi berhasil diselesaikan"
+
+msgid "Could not complete the requested operation."
+msgstr "Tidak dapat menyelesaikan operasi yang diminta."
+
+msgid "Discard environment changes?"
+msgstr "Buang perubahan lingkungan?"
+
+msgid "Your environment changes have not been saved."
+msgstr "Perubahan lingkungan belum disimpan."
+
+msgid "Discard"
+msgstr "Buang"
+
+msgid "No packages found"
+msgstr "Tidak ada paket yang ditemukan"
+
+msgid "Try a shorter or more general keyword."
+msgstr "Coba kata kunci yang lebih pendek atau lebih umum."
+
+msgid "Could not reach Atoll"
+msgstr "Tidak dapat terhubung ke Atoll"
+
+msgid "Check your connection and try again."
+msgstr "Periksa koneksi dan coba lagi."
+
+msgid "Flagged out of date"
+msgstr "Ditandai kedaluwarsa"
+
+msgid "Installed"
+msgstr "Terpasang"
+
+msgid "Package(s)"
+msgstr "Paket"
+
+msgid "Remove Selected"
+msgstr "Hapus yang Dipilih"
+
+msgid "Page"
+msgstr "Halaman"
+
+msgid "of"
+msgstr "dari"
+
+msgid "Remove Packages"
+msgstr "Hapus Paket"
+
+msgid "Remove the selected AUR packages?"
+msgstr "Hapus paket AUR yang dipilih?"
+
+msgid "Build from AUR"
+msgstr "Bangun dari AUR"
+
+msgid "Build and install the selected packages? This may take a while."
+msgstr ""
+"Bangun dan pasang paket yang dipilih? Proses ini mungkin memerlukan waktu."
+
+msgid "Build"
+msgstr "Bangun"
+
+msgid "Installing AUR packages"
+msgstr "Memasang paket AUR"
+
+msgid "Removing AUR packages"
+msgstr "Menghapus paket AUR"
+
+msgid "Maintainer"
+msgstr "Pemelihara"
+
+msgid "Last Modified"
+msgstr "Terakhir Diubah"
+
+msgid "First Submitted"
+msgstr "Pertama Diajukan"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Licenses"
+msgstr "Lisensi"
+
+msgid "Depends"
+msgstr "Dependensi"
+
+msgid "Optional Depends"
+msgstr "Dependensi Opsional"
+
+msgid "Make Depends"
+msgstr "Dependensi Build"
+
+msgid "Section"
+msgstr "Bagian"
+
+msgid "The AUR has no browsable index — type a package name to begin."
+msgstr ""
+"AUR tidak memiliki indeks yang dapat dijelajahi — ketik nama paket untuk "
+"memulai."
+
+msgid "Could not search the configured AUR service."
+msgstr "Tidak dapat mencari pada layanan AUR yang dikonfigurasi."
+
+msgid "Downloading…"
+msgstr "Mengunduh…"
+
+msgid "devices"
+msgstr "perangkat"
+
+msgid "updates available"
+msgstr "pembaruan tersedia"
+
+msgid "Firmware devices"
+msgstr "Perangkat firmware"
+
+msgid "Battery too low: connect AC power before updating firmware"
+msgstr ""
+"Daya baterai terlalu rendah: sambungkan daya AC sebelum memperbarui firmware"
+
+msgid "Firmware metadata is out of date. Use {s} to refresh."
+msgstr "Metadata firmware sudah kedaluwarsa. Gunakan {s} untuk menyegarkannya."
+
+msgid "The firmware service stopped. Use Check Again to reconnect."
+msgstr ""
+"Layanan firmware berhenti. Gunakan Periksa Lagi untuk menyambungkan kembali."
+
+msgid "Metadata refresh failed"
+msgstr "Gagal menyegarkan metadata"
+
+msgid ""
+"Could not refresh the firmware catalog. Check your network connection and "
+"try again."
+msgstr ""
+"Tidak dapat menyegarkan katalog firmware. Periksa koneksi jaringan dan coba "
+"lagi."
+
+msgid "View on LVFS"
+msgstr "Lihat di LVFS"
+
+msgid "Update {s} to version {s}?"
+msgstr "Perbarui {s} ke versi {s}?"
+
+msgid "Downgrade {s} to version {s}?"
+msgstr "Turunkan versi {s} ke versi {s}?"
+
+msgid "Reinstall {s} version {s}?"
+msgstr "Pasang ulang {s} versi {s}?"
+
+msgid "The device will remain usable for the duration of the update."
+msgstr "Perangkat tetap dapat digunakan selama pembaruan."
+
+msgid "The device will be unavailable during this action."
+msgstr "Perangkat tidak dapat digunakan selama tindakan ini."
+
+msgid "Download size: {s}"
+msgstr "Ukuran unduhan: {s}"
+
+msgid "Estimated install time: {s} seconds"
+msgstr "Perkiraan waktu pemasangan: {s} detik"
+
+msgid "Update device"
+msgstr "Perbarui perangkat"
+
+msgid "Downgrade device"
+msgstr "Turunkan versi perangkat"
+
+msgid "Reinstall device"
+msgstr "Pasang ulang firmware perangkat"
+
+msgid "Install firmware"
+msgstr "Pasang firmware"
+
+msgid "Switch firmware branch?"
+msgstr "Beralih cabang firmware?"
+
+msgid ""
+"This firmware is not supplied by {s}. Installing it may damage your hardware "
+"or void your warranty."
+msgstr ""
+"Firmware ini tidak disediakan oleh {s}. Memasangnya dapat merusak perangkat "
+"keras atau membatalkan garansi."
+
+msgid ""
+"This firmware comes from a different branch. Installing it may damage your "
+"hardware or void your warranty."
+msgstr ""
+"Firmware ini berasal dari cabang yang berbeda. Memasangnya dapat merusak "
+"perangkat keras atau membatalkan garansi."
+
+msgid "Switch Branch"
+msgstr "Beralih Cabang"
+
+msgid "You may lose all your data without recovery keys"
+msgstr "Anda mungkin kehilangan semua data tanpa kunci pemulihan"
+
+msgid ""
+"Updating this firmware may invalidate the secrets that unlock your encrypted "
+"drives. Make sure you have the recovery keys for all your encrypted drives "
+"before continuing."
+msgstr ""
+"Memperbarui firmware ini dapat membuat rahasia yang membuka kunci drive "
+"terenkripsi tidak lagi berlaku. Pastikan Anda memiliki kunci pemulihan untuk "
+"semua drive terenkripsi sebelum melanjutkan."
+
+msgid "I have recovery keys for all my encrypted drives"
+msgstr "Saya memiliki kunci pemulihan untuk semua drive terenkripsi saya"
+
+msgid "Continue"
+msgstr "Lanjutkan"
+
+msgid "Failed to install firmware"
+msgstr "Gagal memasang firmware"
+
+msgid "Could not start the installation"
+msgstr "Tidak dapat memulai pemasangan"
+
+msgid "Could not reach the firmware service"
+msgstr "Tidak dapat terhubung ke layanan firmware"
+
+msgid "The firmware source for this release is unavailable"
+msgstr "Sumber firmware untuk rilis ini tidak tersedia"
+
+msgid "This release has no download location"
+msgstr "Rilis ini tidak memiliki lokasi unduhan"
+
+msgid "This release provides no checksums, so it cannot be verified"
+msgstr "Rilis ini tidak menyediakan checksum sehingga tidak dapat diverifikasi"
+
+msgid "The release checksum is invalid"
+msgstr "Checksum rilis tidak valid"
+
+msgid "The downloaded firmware failed verification"
+msgstr "Firmware yang diunduh gagal diverifikasi"
+
+msgid "The firmware download failed"
+msgstr "Gagal mengunduh firmware"
+
+msgid "Could not access the firmware cache"
+msgstr "Tidak dapat mengakses tembolok firmware"
+
+msgid "Update complete"
+msgstr "Pembaruan selesai"
+
+msgid "Device request"
+msgstr "Permintaan perangkat"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Restart to complete this update"
+msgstr "Mulai ulang untuk menyelesaikan pembaruan ini"
+
+msgid "Shutdown to complete this update"
+msgstr "Matikan perangkat untuk menyelesaikan pembaruan ini"
+
+msgid ""
+"You must restart your device to complete the update. Make sure your device "
+"is plugged in or fully charged. Save your files before you restart to avoid "
+"losing data."
+msgstr ""
+"Perangkat harus dimulai ulang untuk menyelesaikan pembaruan. Pastikan "
+"perangkat tersambung ke daya atau terisi penuh. Simpan berkas sebelum "
+"memulai ulang agar data tidak hilang."
+
+msgid ""
+"You must shut down your device to complete the update. Save your files "
+"before you shut down to avoid losing data."
+msgstr ""
+"Perangkat harus dimatikan untuk menyelesaikan pembaruan. Simpan berkas "
+"sebelum mematikan perangkat agar data tidak hilang."
+
+msgid "Automatic restart is not available on this system."
+msgstr "Mulai ulang otomatis tidak tersedia pada sistem ini."
+
+msgid "Automatic shutdown is not available on this system."
+msgstr "Pematian otomatis tidak tersedia pada sistem ini."
+
+msgid "Restart now"
+msgstr "Mulai ulang sekarang"
+
+msgid "Shut down now"
+msgstr "Matikan sekarang"
+
+msgid "Restart later"
+msgstr "Mulai ulang nanti"
+
+msgid "Shut down later"
+msgstr "Matikan nanti"
+
+msgid "Restart cancelled"
+msgstr "Mulai ulang dibatalkan"
+
+msgid "Shutdown cancelled"
+msgstr "Pematian dibatalkan"
+
+msgid ""
+"The restart was cancelled. Restart later to complete the firmware update."
+msgstr ""
+"Mulai ulang dibatalkan. Mulai ulang nanti untuk menyelesaikan pembaruan "
+"firmware."
+
+msgid ""
+"The shutdown was cancelled. Shut down later to complete the firmware update."
+msgstr ""
+"Pematian dibatalkan. Matikan perangkat nanti untuk menyelesaikan pembaruan "
+"firmware."
+
+msgid "Restart failed"
+msgstr "Gagal memulai ulang"
+
+msgid "Shutdown failed"
+msgstr "Gagal mematikan perangkat"
+
+msgid "The system did not accept the request. You can try again later."
+msgstr ""
+"Sistem tidak menerima permintaan tersebut. Anda dapat mencoba lagi nanti."
+
+msgid "End of life"
+msgstr "Akhir Masa Dukungan"
+
+msgid "Unsigned payload"
+msgstr "Payload tidak ditandatangani"
+
+msgid "Resolve the device problems before updating"
+msgstr "Atasi masalah perangkat sebelum memperbarui"
+
+msgid "An update is in progress"
+msgstr "Pembaruan sedang berlangsung"
+
+msgid "Locked"
+msgstr "Terkunci"
+
+msgid "Needs bootloader"
+msgstr "Memerlukan bootloader"
+
+msgid "Needs restart"
+msgstr "Perlu dimulai ulang"
+
+msgid "Needs shutdown"
+msgstr "Perlu dimatikan"
+
+msgid "Needs activation"
+msgstr "Perlu diaktifkan"
+
+msgid "Usable during the update"
+msgstr "Dapat digunakan selama pembaruan"
+
+msgid "Affects full-disk encryption"
+msgstr "Memengaruhi enkripsi seluruh disk"
+
+msgid "Low priority"
+msgstr "Prioritas rendah"
+
+msgid "Medium priority"
+msgstr "Prioritas sedang"
+
+msgid "High priority"
+msgstr "Prioritas tinggi"
+
+msgid "Critical priority"
+msgstr "Prioritas kritis"
+
+msgid "Downgrade"
+msgstr "Turunkan Versi"
+
+msgid "Blocked"
+msgstr "Diblokir"
+
+msgid "This release requires approval before it can be installed"
+msgstr "Rilis ini memerlukan persetujuan sebelum dapat dipasang"
+
+msgid "This version is blocked on this device"
+msgstr "Versi ini diblokir pada perangkat ini"
+
+msgid "Community supported"
+msgstr "Didukung komunitas"
+
+msgid "Alternate branch"
+msgstr "Cabang alternatif"
+
+msgid "Choose a Flatpak file"
+msgstr "Pilih berkas Flatpak"
+
+msgid "Flatpak files"
+msgstr "Berkas Flatpak"
+
+msgid "Unsupported file type. Choose a.flatpak or.flatpakref file."
+msgstr "Jenis berkas tidak didukung. Pilih berkas .flatpak atau .flatpakref."
+
+msgid "Installing local Flatpak"
+msgstr "Memasang Flatpak lokal"
+
+msgid "Could not install the selected packages."
+msgstr "Tidak dapat memasang paket yang dipilih."
+
+msgid "Installation complete."
+msgstr "Pemasangan selesai."
+
+msgid "Choose file..."
+msgstr "Pilih berkas..."
+
+msgid "Verified"
+msgstr "Terverifikasi"
+
+msgid "Show less"
+msgstr "Tampilkan lebih sedikit"
+
+msgid "Installing Flatpak"
+msgstr "Memasang Flatpak"
+
+msgid "Remove this Flatpak?"
+msgstr "Hapus Flatpak ini?"
+
+msgid "Remove Flatpak"
+msgstr "Hapus Flatpak"
+
+msgid "Removing Flatpak"
+msgstr "Menghapus Flatpak"
+
+msgid "Permissions"
+msgstr "Izin"
+
+msgid "Available Addons"
+msgstr "Add-on yang Tersedia"
+
+msgid "Installing Flatpak addon"
+msgstr "Memasang add-on Flatpak"
+
+msgid "Unknown developer"
+msgstr "Pengembang tidak diketahui"
+
+msgid "Version: Unknown"
+msgstr "Versi: Tidak diketahui"
+
+msgid "Size: Loading..."
+msgstr "Ukuran: Memuat..."
+
+msgid "Size: Unknown"
+msgstr "Ukuran: Tidak diketahui"
+
+msgid "License"
+msgstr "Lisensi"
+
+msgid "License: Unknown"
+msgstr "Lisensi: Tidak diketahui"
+
+msgid "No summary available"
+msgstr "Tidak ada ringkasan"
+
+msgid "Size: Unavailable"
+msgstr "Ukuran: Tidak tersedia"
+
+msgid "Download"
+msgstr "Unduh"
+
+msgid "No description available."
+msgstr "Tidak ada deskripsi."
+
+msgid "Could not load this application screenshot."
+msgstr "Tidak dapat memuat tangkapan layar aplikasi ini."
+
+msgid "Could not download this application screenshot."
+msgstr "Tidak dapat mengunduh tangkapan layar aplikasi ini."
+
+msgid "Could not display the downloaded application screenshot."
+msgstr "Tidak dapat menampilkan tangkapan layar aplikasi yang diunduh."
+
+msgid "Open link in browser"
+msgstr "Buka tautan di peramban"
+
+msgid "Homepage"
+msgstr "Situs Web"
+
+msgid "Bug tracker"
+msgstr "Pelacak Bug"
+
+msgid "Donation"
+msgstr "Donasi"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "Help"
+msgstr "Bantuan"
+
+msgid "Vcs-browser"
+msgstr "Penjelajah VCS"
+
+msgid "Contact"
+msgstr "Kontak"
+
+msgid "Translate"
+msgstr "Terjemahkan"
+
+msgid ""
+"Could not load Flatpak applications because Shelly ran out of memory. Close "
+"other applications and try again."
+msgstr ""
+"Tidak dapat memuat aplikasi Flatpak karena Shelly kehabisan memori. Tutup "
+"aplikasi lain dan coba lagi."
+
+msgid "Could not start loading Flatpak applications."
+msgstr "Tidak dapat mulai memuat aplikasi Flatpak."
+
+msgid "Could not load Flatpak applications from the selected remote."
+msgstr "Tidak dapat memuat aplikasi Flatpak dari remote yang dipilih."
+
+msgid "No Flatpak applications are available."
+msgstr "Tidak ada aplikasi Flatpak yang tersedia."
+
+msgid "Discover"
+msgstr "Jelajahi"
+
+msgid "Categories"
+msgstr "Kategori"
+
+msgid "All Applications"
+msgstr "Semua Aplikasi"
+
+msgid "Most Wanted"
+msgstr "Paling Diminati"
+
+msgid "Recently Added"
+msgstr "Baru Ditambahkan"
+
+msgid "Recently Updated"
+msgstr "Baru Diperbarui"
+
+msgid "Audio & Video"
+msgstr "Audio & Video"
+
+msgid "Development"
+msgstr "Pengembangan"
+
+msgid "Education"
+msgstr "Pendidikan"
+
+msgid "Game"
+msgstr "Gim"
+
+msgid "Graphics"
+msgstr "Grafis"
+
+msgid "Network"
+msgstr "Jaringan"
+
+msgid "Office"
+msgstr "Perkantoran"
+
+msgid "Science"
+msgstr "Sains"
+
+msgid "Utility"
+msgstr "Utilitas"
+
+msgid "Removing Remote"
+msgstr "Menghapus Remote"
+
+msgid "Adding Remote"
+msgstr "Menambahkan Remote"
+
+msgid "App ID"
+msgstr "ID Aplikasi"
+
+msgid "Remote"
+msgstr "Remote"
+
+msgid "Developer"
+msgstr "Pengembang"
+
+msgid "Type"
+msgstr "Jenis"
+
+msgid "Download Size"
+msgstr "Ukuran Unduhan"
+
+msgid "Installed Size"
+msgstr "Ukuran Terpasang"
+
+msgid "Yes"
+msgstr "Ya"
+
+msgid "No"
+msgstr "Tidak"
+
+msgid "Keywords"
+msgstr "Kata Kunci"
+
+msgid "Flathub"
+msgstr "Flathub"
+
+msgid "Loading..."
+msgstr "Memuat..."
+
+msgid "inferred"
+msgstr "disimpulkan"
+
+msgid "Installed From"
+msgstr "Dipasang Dari"
+
+msgid "Build Date"
+msgstr "Tanggal Build"
+
+msgid "Install Reason"
+msgstr "Alasan Pemasangan"
+
+msgid "Available From"
+msgstr "Tersedia Dari"
+
+msgid "Provides"
+msgstr "Menyediakan"
+
+msgid "Conflicts"
+msgstr "Konflik"
+
+msgid "Required By"
+msgstr "Diperlukan Oleh"
+
+msgid "Reinstalling package"
+msgstr "Memasang ulang paket"
+
+msgid "Adding to package ignore"
+msgstr "Menambahkan paket ke daftar abaikan"
+
+msgid "Adding to package to hold"
+msgstr "Menambahkan paket ke daftar tahan"
+
+msgid "Making Package Explicit"
+msgstr "Menandai Paket sebagai Dipasang Eksplisit"
+
+msgid "Making Package Dependency"
+msgstr "Menandai Paket sebagai Dependensi"
+
+msgid "Select Optional Dependencies to Install"
+msgstr "Pilih Dependensi Opsional untuk Dipasang"
+
+msgid "Installing optional dependencies"
+msgstr "Memasang dependensi opsional"
+
+msgid "Package is already installed"
+msgstr "Paket sudah terpasang"
+
+msgid "Remove from selection"
+msgstr "Hapus dari pilihan"
+
+msgid "remove"
+msgstr "hapus"
+
+msgid "install"
+msgstr "pasang"
+
+msgid "No packages selected"
+msgstr "Tidak ada paket yang dipilih"
+
+msgid "Selected"
+msgstr "Dipilih"
+
+msgid "Mixed selection"
+msgstr "Pilihan campuran"
+
+msgid ""
+"Select only installed packages to remove, or only available ones to install."
+msgstr ""
+"Pilih hanya paket terpasang untuk dihapus, atau hanya paket yang tersedia "
+"untuk dipasang."
+
+msgid "Remove the selected packages?"
+msgstr "Hapus paket yang dipilih?"
+
+msgid "Removing packages"
+msgstr "Menghapus paket"
+
+msgid "Installing packages"
+msgstr "Memasang paket"
+
+msgid "Select package for batch installation"
+msgstr "Pilih paket untuk pemasangan sekaligus"
+
+msgid "Could not search the selected sources"
+msgstr "Tidak dapat mencari pada sumber yang dipilih"
+
+msgid ""
+"Search the standard repositories, Atoll, and Flatpak all at once. Type a "
+"name to begin."
+msgstr ""
+"Cari di repositori standar, Atoll, dan Flatpak sekaligus. Ketik nama untuk "
+"memulai."
+
+msgid "Search standard repositories, Atoll and Flatpak"
+msgstr "Cari di repositori standar, Atoll, dan Flatpak"
+
+msgid "Show results from Atoll"
+msgstr "Tampilkan hasil dari Atoll"
+
+msgid "Installation in progress"
+msgstr "Pemasangan sedang berlangsung"
+
+msgid "Search Sources (some sources hidden)"
+msgstr "Sumber Pencarian (beberapa sumber tersembunyi)"
+
+msgid "No sources selected"
+msgstr "Tidak ada sumber yang dipilih"
+
+msgid "Enable at least one source filter above."
+msgstr "Aktifkan setidaknya satu filter sumber di atas."
+
+msgid "Install Packages"
+msgstr "Pasang Paket"
+
+msgid "Install the selected packages?"
+msgstr "Pasang paket yang dipilih?"
+
+msgid "Enable Atoll"
+msgstr "Aktifkan Atoll"
+
+msgid ""
+"Could not save settings to the configured file. Your latest changes were not "
+"saved."
+msgstr ""
+"Tidak dapat menyimpan pengaturan ke berkas yang dikonfigurasi. Perubahan "
+"terbaru belum disimpan."
+
+msgid "Settings saved"
+msgstr "Pengaturan disimpan"
+
+msgid "Installing Flatpak support"
+msgstr "Memasang dukungan Flatpak"
+
+msgid "Installing AppImage support"
+msgstr "Memasang dukungan AppImage"
+
+msgid "Installing Firmware support"
+msgstr "Memasang dukungan Firmware"
+
+msgid "Could not start installing Flatpak support."
+msgstr "Tidak dapat memulai pemasangan dukungan Flatpak."
+
+msgid "Could not start installing AppImage support."
+msgstr "Tidak dapat memulai pemasangan dukungan AppImage."
+
+msgid "Could not start installing Firmware support."
+msgstr "Tidak dapat memulai pemasangan dukungan Firmware."
+
+msgid "Could not install Flatpak support."
+msgstr "Tidak dapat memasang dukungan Flatpak."
+
+msgid "Could not install AppImage support."
+msgstr "Tidak dapat memasang dukungan AppImage."
+
+msgid "Could not install Firmware support."
+msgstr "Tidak dapat memasang dukungan Firmware."
+
+msgid "Flatpak support enabled"
+msgstr "Dukungan Flatpak diaktifkan"
+
+msgid "AppImage support enabled"
+msgstr "Dukungan AppImage diaktifkan"
+
+msgid "Firmware support enabled"
+msgstr "Dukungan Firmware diaktifkan"
+
+msgid "No changelog entries found"
+msgstr "Tidak ada catatan perubahan"
+
+msgid "No details for this release"
+msgstr "Tidak ada detail untuk rilis ini"
+
+msgid "Could not load the release notes."
+msgstr "Tidak dapat memuat catatan rilis."
+
+msgid "Changelog"
+msgstr "Catatan Perubahan"
+
+msgid "Select Tray Icon"
+msgstr "Pilih Ikon Baki"
+
+msgid "Select Icon"
+msgstr "Pilih Ikon"
+
+msgid "Select Tray Updates Icon"
+msgstr "Pilih Ikon Pembaruan Baki"
+
+msgid "Select AppImage Install Directory"
+msgstr "Pilih Direktori Pemasangan AppImage"
+
+msgid "Tray enabled"
+msgstr "Baki diaktifkan"
+
+msgid ""
+"The tray is disabled, but its autostart service could not be removed. It may "
+"start again at the next login."
+msgstr ""
+"Baki dinonaktifkan, tetapi layanan mulai otomatisnya tidak dapat dihapus. "
+"Baki mungkin berjalan lagi saat masuk berikutnya."
+
+msgid "Tray disabled"
+msgstr "Baki dinonaktifkan"
+
+msgid "Could not enable the tray autostart service."
+msgstr "Tidak dapat mengaktifkan layanan mulai otomatis baki."
+
+msgid "Systemd startup service added."
+msgstr "Layanan mulai otomatis systemd ditambahkan."
+
+msgid "Could not disable the tray autostart service."
+msgstr "Tidak dapat menonaktifkan layanan mulai otomatis baki."
+
+msgid "Systemd startup service removed."
+msgstr "Layanan mulai otomatis systemd dihapus."
+
+msgid "AUR enabled"
+msgstr "AUR diaktifkan"
+
+msgid "System colors"
+msgstr "Warna sistem"
+
+msgid "Follow system"
+msgstr "Ikuti sistem"
+
+msgid "Dark"
+msgstr "Gelap"
+
+msgid "Light"
+msgstr "Terang"
+
+msgid "System Default"
+msgstr "Bawaan Sistem"
+
+msgid "English"
+msgstr "English"
+
+msgid "Bulgarian"
+msgstr "Български"
+
+msgid "Català"
+msgstr "Català"
+
+msgid "Deutsch"
+msgstr "Deutsch"
+
+msgid "Español"
+msgstr "Español"
+
+msgid "Français"
+msgstr "Français"
+
+msgid "Magyar"
+msgstr "Magyar"
+
+msgid "日本語"
+msgstr "日本語"
+
+msgid "Polski"
+msgstr "Polski"
+
+msgid "Português (Brasil)"
+msgstr "Português (Brasil)"
+
+msgid "Português (Portugal)"
+msgstr "Português (Portugal)"
+
+msgid "Русский"
+msgstr "Русский"
+
+msgid "Türkçe"
+msgstr "Türkçe"
+
+msgid "中文（简体）"
+msgstr "中文（简体）"
+
+msgid "Default (auto-detect)"
+msgstr "Bawaan (deteksi otomatis)"
+
+msgid "Custom…"
+msgstr "Khusus…"
+
+msgid "Packages"
+msgstr "Paket"
+
+msgid "Pending"
+msgstr "Tertunda"
+
+msgid "Working"
+msgstr "Sedang diproses"
+
+msgid "Upgraded"
+msgstr "Dimutakhirkan"
+
+msgid "Downgraded"
+msgstr "Versi diturunkan"
+
+msgid "Reinstalled"
+msgstr "Dipasang ulang"
+
+msgid "Removed"
+msgstr "Dihapus"
+
+msgid "Failed"
+msgstr "Gagal"
+
+msgid "Not processed"
+msgstr "Tidak diproses"
+
+msgid "Interrupted"
+msgstr "Terputus"
+
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+msgid "Overall progress"
+msgstr "Kemajuan keseluruhan"
+
+msgid "Could not start the requested operation."
+msgstr "Tidak dapat memulai operasi yang diminta."
+
+msgid "Synchronizing databases"
+msgstr "Menyinkronkan basis data"
+
+msgid "Building"
+msgstr "Membangun"
+
+msgid "Downloading"
+msgstr "Mengunduh"
+
+msgid "Packaging"
+msgstr "Mengemas"
+
+msgid "Installing"
+msgstr "Memasang"
+
+msgid "Upgrading"
+msgstr "Memutakhirkan"
+
+msgid "Downgrading"
+msgstr "Menurunkan versi"
+
+msgid "Reinstalling"
+msgstr "Memasang ulang"
+
+msgid "Removing"
+msgstr "Menghapus"
+
+msgid "Checking keyring"
+msgstr "Memeriksa keyring"
+
+msgid "Checking integrity"
+msgstr "Memeriksa integritas"
+
+msgid "Loading packages"
+msgstr "Memuat paket"
+
+msgid "Checking conflicts"
+msgstr "Memeriksa konflik"
+
+msgid "Checking disk space"
+msgstr "Memeriksa ruang disk"
+
+msgid "Preparing transaction"
+msgstr "Menyiapkan transaksi"
+
+msgid "Downloading packages"
+msgstr "Mengunduh paket"
+
+msgid "about"
+msgstr "sekitar"
+
+msgid "s left"
+msgstr "detik tersisa"
+
+msgid "packages downloaded"
+msgstr "paket diunduh"
+
+msgid "packages processed"
+msgstr "paket diproses"
+
+msgid "Completed"
+msgstr "Selesai"
+
+msgid "Transaction Completed"
+msgstr "Transaksi Selesai"
+
+msgid "Operation failed"
+msgstr "Operasi gagal"
+
+msgid "Operation cancelled"
+msgstr "Operasi dibatalkan"
+
+msgid "Finished"
+msgstr "Selesai"
+
+msgid "exit"
+msgstr "keluar"
+
+msgid "Operation cancelled."
+msgstr "Operasi dibatalkan."
+
+msgid "All operations finished successfully."
+msgstr "Semua operasi berhasil diselesaikan."
+
+msgid ""
+"Permission to manage packages was not granted. Try again and approve the "
+"authorization request to continue."
+msgstr ""
+"Izin untuk mengelola paket tidak diberikan. Coba lagi dan setujui permintaan "
+"otorisasi untuk melanjutkan."
+
+msgid ""
+"{package_one}-{version_one} conflicts with {package_two}-{version_two}. "
+"Remove {package_to_remove}?"
+msgstr ""
+"{package_one}-{version_one} berkonflik dengan {package_two}-{version_two}. "
+"Hapus {package_to_remove}?"
+
+msgid "Would you like to remove extra cache entries?"
+msgstr "Hapus entri tembolok tambahan?"
+
+msgid "System package update"
+msgstr "Pembaruan paket sistem"
+
+msgid "Atoll package update"
+msgstr "Pembaruan paket Atoll"
+
+msgid "AUR package update"
+msgstr "Pembaruan paket AUR"
+
+msgid "Include this update"
+msgstr "Sertakan pembaruan ini"
+
+msgid "Update this package"
+msgstr "Perbarui paket ini"
+
+msgid "updates included"
+msgstr "pembaruan disertakan"
+
+msgid "Updates included"
+msgstr "Pembaruan disertakan"
+
+msgid "No download required"
+msgstr "Tidak perlu mengunduh"
+
+msgid "Total download:"
+msgstr "Total unduhan:"
+
+msgid "Upgrade Selected"
+msgstr "Mutakhirkan yang Dipilih"
+
+msgid "Upgrading packages"
+msgstr "Memutakhirkan paket"
+
+msgid "Refreshing package databases"
+msgstr "Menyegarkan basis data paket"
+
+msgid "Removing stale database lock"
+msgstr "Menghapus kunci basis data yang tertinggal"
+
+msgid "Fixing permissions"
+msgstr "Memperbaiki izin"
+
+msgid "Purifying packages"
+msgstr "Membersihkan paket bermasalah"
+
+msgid "Cleaning package cache"
+msgstr "Membersihkan tembolok paket"
+
+msgid "Welcome"
+msgstr "Selamat Datang"
+
+msgid "Enable Recommended?"
+msgstr "Aktifkan Rekomendasi?"
+
+msgid ""
+"Recommended shows curated package suggestions based on your installed "
+"software. Package data is fetched from external sources."
+msgstr ""
+"Rekomendasi menampilkan saran paket pilihan berdasarkan perangkat lunak yang "
+"terpasang. Data paket diambil dari sumber eksternal."
+
+msgid "Installing Flatpak, AppImage and Firmware support"
+msgstr "Memasang dukungan Flatpak, AppImage, dan Firmware"
+
+msgid "Installing Flatpak and AppImage support"
+msgstr "Memasang dukungan Flatpak dan AppImage"
+
+msgid "Installing Flatpak and Firmware support"
+msgstr "Memasang dukungan Flatpak dan Firmware"
+
+msgid "Installing AppImage and Firmware support"
+msgstr "Memasang dukungan AppImage dan Firmware"
+
+msgid "BROWSE"
+msgstr "JELAJAHI"
+
+msgid "SYSTEM"
+msgstr "SISTEM"
+
+msgid "Expand sidebar"
+msgstr "Perluas bilah samping"
+
+msgid "Collapse sidebar"
+msgstr "Ciutkan bilah samping"

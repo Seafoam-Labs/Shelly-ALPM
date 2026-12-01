@@ -1433,6 +1433,7 @@ const language_entries = [_]struct {
     .{ .label = "Русский", .value = "ru_RU" },
     .{ .label = "Türkçe", .value = "tr_TR" },
     .{ .label = "中文（简体）", .value = "zh_CN" },
+    .{ .label = "Bahasa Indonesia", .value = "id" },
 };
 
 fn populateDropdowns(p: *ShellySettingsPage.Private) void {
@@ -1466,8 +1467,9 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     gtk.DropDown.setModel(p.theme_variant_drop, theme_variant_strings.as(gio.ListModel));
 
     const lang_strings = gtk.StringList.new(null);
-    inline for (language_entries, 0..) |_, index| {
-        const label = switch (index) {
+    inline for (language_entries, 0..) |entry, index| {
+        // Indonesian is an autonym and does not require translation.
+        const label = if (std.mem.eql(u8, entry.value, "id")) entry.label else switch (index) {
             0 => translations._("System Default"),
             1 => translations._("English"),
             2 => translations._("Bulgarian"),
@@ -1791,6 +1793,16 @@ fn collectIntoConfig(p: *ShellySettingsPage.Private, allocator: std.mem.Allocato
     cfg.AtollAurEnabled = getSwitch(p.atoll_aur_switch);
     cfg.AppImageUpgradeAllRecheck = getSwitch(p.appimage_upgrade_all_recheck_switch);
     cfg.PackageManagementRemoveConfigs = getSwitch(p.remove_cache_switch);
+}
+
+test "Indonesian is a selectable language and round trips through culture lookup" {
+    const index = languageIndex("id");
+    try std.testing.expect(index != 0);
+    try std.testing.expectEqualStrings("id", language_entries[index].value);
+    try std.testing.expectEqualStrings("Bahasa Indonesia", language_entries[index].label);
+    try std.testing.expectEqual(index, languageIndex("ID"));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex(null));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex("unknown"));
 }
 
 test "Flatpak support uses libflatpak and the configured companion backend" {
