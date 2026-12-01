@@ -1,0 +1,39 @@
+# Shelly TUI Brazilian Portuguese translation.
+# Copyright (C) 2026 Seafoam Labs.
+# This file is distributed under the same license as the Shelly-ALPM / Shelly: TUI package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-11-30 21:28-0300\n"
+"PO-Revision-Date: 2026-11-30 21:28-0300\n"
+"Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
+"Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Language-Name: Português (Brasil)\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgstr "Escolha o idioma da interface. Reinicie o Shelly TUI após alterá-lo."
+
+msgid "Icons"
+msgstr "Ícones"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Restart Shelly TUI to apply the language change."
+msgstr "Reinicie o Shelly TUI para aplicar a alteração de idioma."
+
+msgid "Settings saved"
+msgstr "Configurações salvas"
+
+msgid "System default"
+msgstr "Padrão do sistema"
+
+msgid "Unsaved changes"
+msgstr "Alterações não salvas"
