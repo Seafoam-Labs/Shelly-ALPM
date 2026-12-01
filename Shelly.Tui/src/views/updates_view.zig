@@ -246,7 +246,7 @@ pub const View = struct {
         const aur = if (self.aur_enabled) try std.fmt.allocPrint(arena, " · AUR {d}", .{data.Aur.len}) else "";
         const flatpak = if (!self.flatpak_enabled) "" else if (self.flatpak_available) try std.fmt.allocPrint(arena, " · Flatpak {d}", .{data.Flatpak.len}) else translations._(" · Flatpak unavailable");
         const appimage = if (self.appimage_enabled) try std.fmt.allocPrint(arena, " · AppImage {d}", .{data.AppImage.len}) else "";
-        return std.fmt.allocPrint(arena, "System {d}{s}{s}{s}", .{ data.Packages.len, aur, flatpak, appimage });
+        return std.fmt.allocPrint(arena, "{s} {d}{s}{s}{s}", .{ translations._("System"), data.Packages.len, aur, flatpak, appimage });
     }
 };
 

@@ -4,6 +4,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
 const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 const Border = @import("components/border.zig");
 const Allocator = std.mem.Allocator;
 
@@ -64,27 +65,23 @@ pub const Panel = struct {
                 try lines.appendSlice(arena, &.{
                     translations._("Adding a repository"),
                     "",
-                    "Use a mirror for your distro and architecture. Follow the repository's guide",
-                    "for the full fingerprint and any required keyring package. Leave the",
-                    "fingerprint blank to keep existing trust.",
+                    translations._("Use a mirror for your distro and architecture. Follow the repository's guide\nfor the full fingerprint and any required keyring package. Leave the\nfingerprint blank to keep existing trust."),
                     "",
                     translations._("After adding"),
                     "",
-                    "Installs and updates still use your signature policy. If refresh fails,",
-                    "the entry may be saved. Fix the error and refresh again.",
+                    translations._("Installs and updates still use your signature policy. If refresh fails,\nthe entry may be saved. Fix the error and refresh again."),
                     "",
-                    "Shelly edits its active config: /etc/shelly.conf by default on Devario",
-                    "or /etc/pacman.conf with the pacman profile.",
+                    translations._("Shelly edits its active config: /etc/shelly.conf by default on Devario\nor /etc/pacman.conf with the pacman profile."),
                     "",
                 });
             },
             .search, .packages, .aur, .flatpak, .details => {
                 try lines.appendSlice(arena, &.{
                     translations._("Vim navigation"),
-                    "Esc: Leave search and focus the package list",
-                    "j / k: Next / previous package, or scroll details down / up",
-                    "l: Open details from the package list",
-                    "h: Return from details to the package list",
+                    translations._("Esc: Leave search and focus the package list"),
+                    translations._("j / k: Next / previous package, or scroll details down / up"),
+                    translations._("l: Open details from the package list"),
+                    translations._("h: Return from details to the package list"),
                 });
                 try lines.append(arena, try std.fmt.allocPrint(
                     arena,
@@ -104,11 +101,10 @@ pub const Panel = struct {
         }
         if (self.context.mode == .search) try lines.append(arena, translations._("While editing search, letters and Left/Right edit the text."));
         if (self.context.mode == .authentication) try lines.append(arena, translations._("Enter starts sudo authentication in a private terminal. No password is collected before starting."));
-        if (self.context.authenticating) try lines.append(arena, try std.fmt.allocPrint(
-            arena,
-            "Follow sudo's password or fingerprint prompt. Password input is not echoed. {s} or {s} interrupts authentication; Backspace and Ctrl+u edit input.",
-            .{ try commands.label(arena, .quit), try commands.label(arena, .cancel) },
-        ));
+        if (self.context.authenticating) try lines.append(arena, try copy.format(arena, translations._("Follow sudo's password or fingerprint prompt. Password input is not echoed. {s} or {s} interrupts authentication; Backspace and Ctrl+u edit input."), &.{
+            .{ .str = try commands.label(arena, .quit) },
+            .{ .str = try commands.label(arena, .cancel) },
+        }));
         try lines.appendSlice(arena, &.{ "", translations._("Application"), "" });
         const globals = [_]struct { id: commands.Id, description: []const u8 }{
             .{ .id = .help, .description = translations._("Open/close help; return to the previous focus") },
@@ -121,7 +117,9 @@ pub const Panel = struct {
             try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ try commands.label(arena, entry.id), entry.description }));
         }
         if (self.context.quit_blocked) try lines.append(arena, translations._("Quitting is disabled until the package operation finishes."));
-        if (self.context.tab_count > 0) try lines.append(arena, try std.fmt.allocPrint(arena, "Alt+1…Alt+{d}: Select an enabled page (while browsing)", .{self.context.tab_count}));
+        if (self.context.tab_count > 0) try lines.append(arena, try copy.format(arena, translations._("Alt+1…Alt+{d}: Select an enabled page (while browsing)"), &.{
+            .{ .int = self.context.tab_count },
+        }));
         return std.mem.join(arena, "\n", lines.items);
     }
 
