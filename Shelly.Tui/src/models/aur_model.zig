@@ -42,6 +42,7 @@ pub const State = struct {
     aur_query: []const u8 = "",
     aur_failed: bool = false,
     aur_failure: ?anyerror = null,
+    aur_failure_detail: []const u8 = "",
     catalog_checked: bool = false,
     catalog_page: u32 = 1,
     catalog_failed_page: ?u32 = null,
@@ -71,6 +72,7 @@ pub const AurSearchJob = struct {
     result: ?std.json.Parsed([]AurPackage) = null,
     failed: bool = false,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -107,9 +109,11 @@ pub fn deinit(self: *Model) void {
     if (self.aur_state.aur_thread) |thread| thread.join();
     if (self.aur_state.aur_job) |job| {
         if (job.result) |*result| result.deinit();
+        if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
         if (job.source_url) |url| gpa.free(url);
         gpa.destroy(job);
     }
+    if (self.aur_state.aur_failure_detail.len > 0) gpa.free(self.aur_state.aur_failure_detail);
     if (self.aur_state.installed_cache) |cached| cached.deinit();
     self.aur_state.aur_filtered.deinit(gpa);
     if (self.aur_state.aur_query.len > 0) gpa.free(self.aur_state.aur_query);
@@ -255,6 +259,8 @@ fn startAurRequest(self: *Model, ctx: *vxfw.EventContext, query: []const u8, pag
     self.aur_state.aur_query = duped;
     self.aur_state.aur_failed = false;
     self.aur_state.aur_failure = null;
+    if (self.aur_state.aur_failure_detail.len > 0) self.gpa.free(self.aur_state.aur_failure_detail);
+    self.aur_state.aur_failure_detail = "";
     self.aur_state.aur_job = job;
 
     self.aur_state.aur_thread = thread;
@@ -272,6 +278,7 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
     const source = if (job.source_url == null) cli.get_aur_source() catch |err| {
         job.failed = true;
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     } else null;
     defer if (source) |parsed| parsed.deinit();
@@ -280,6 +287,7 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
     const parsed = (if (job.catalog_page > 0) fetchCatalog(job, alloc, threaded.io(), url) else if (job.installed_only) cli.list_aur_installed() else if (query.len == 0) std.json.parseFromSlice([]AurPackage, alloc, "[]", .{}) else cli.search_aur(query)) catch |err| {
         job.failed = true;
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
 
@@ -287,6 +295,7 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
         parsed.deinit();
         job.failed = true;
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     for (parsed.value) |*pkg| pkg.AurBaseUrl = base;
@@ -300,6 +309,7 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
         parsed.deinit();
         job.failed = true;
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     defer installed.deinit();
@@ -331,12 +341,18 @@ pub fn pollAurSearch(self: *Model) !bool {
     const parsed = job.result;
     const failed = job.failed;
     const failure = job.failure;
+    const failure_detail = job.failure_detail;
     const page = job.catalog_page;
     const total_pages = job.catalog_total_pages;
     const installed_only = job.installed_only;
     self.aur_state.aur_job = null;
     const stale = job.cache_epoch != self.aur_state.cache_epoch or job.atoll != self.settings_state.settings.atoll_aur_enabled;
     if (job.source_url) |url| self.gpa.free(url);
+    if (failure_detail) |detail| {
+        if (self.aur_state.aur_failure_detail.len > 0) self.gpa.free(self.aur_state.aur_failure_detail);
+        self.aur_state.aur_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     self.gpa.destroy(job);
     if (stale or !self.settings_state.settings.aur_enabled) {
         if (parsed) |owner| owner.deinit();
@@ -498,6 +514,7 @@ pub fn aurView(self: *Model) aur_view.View {
         .searching = self.aur_state.aur_job != null,
         .aur_failed = self.aur_state.aur_failed,
         .failure = self.aur_state.aur_failure,
+        .failure_detail = self.aur_state.aur_failure_detail,
         .aur_query = self.aur_state.aur_query,
         .result_count = self.aur_state.aur_filtered.items.len,
         .longest_name = self.aur_state.longest_name,

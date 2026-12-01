@@ -197,11 +197,11 @@ pub const View = struct {
 
     pub fn contentMessage(self: View, arena: Allocator) Allocator.Error!?[]const u8 {
         if (self.state.items().len > 0) return null;
-        if (self.state.failure) |err| return try error_copy.render(arena, error_copy.describe(
-            translations._("AppImage"),
-            translations._("The installed AppImage list could not be loaded."),
-            err,
-        ), false);
+        if (self.state.failure) |err| {
+            const problem = translations._("The installed AppImage list could not be loaded.");
+            if (self.state.failure_detail.len > 0) return try error_copy.render(arena, .{ .component = translations._("AppImage"), .problem = problem, .cause = self.state.failure_detail }, false);
+            return try error_copy.render(arena, error_copy.describe(translations._("AppImage"), problem, err), false);
+        }
         if (self.state.load != null and self.state.items().len == 0) return translations._("Loading AppImages…");
         if (self.state.items().len == 0) return translations._("No installed AppImages.");
         return null;

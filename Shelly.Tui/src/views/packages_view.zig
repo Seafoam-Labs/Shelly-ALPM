@@ -35,6 +35,7 @@ pub const View = struct {
     loading: bool,
     load_failed: bool,
     load_failure: ?anyerror = null,
+    load_failure_detail: []const u8 = "",
     query: []const u8,
     filtered_count: usize,
     package_count: usize,
@@ -79,7 +80,7 @@ pub const View = struct {
             const message: ?[]const u8 = if (self.loading)
                 translations._("Loading packages…")
             else if (self.load_failed)
-                try packagesFailureText(arena, self.load_failure)
+                try packagesFailureText(arena, self.load_failure, self.load_failure_detail)
             else if (self.filtered_count == 0)
                 translations._("No packages match.")
             else
@@ -121,7 +122,7 @@ pub const View = struct {
                     translations._("Details"),
                 .alignment = .top_left,
             }};
-            const empty_text = if (self.loading) (if (split) "" else translations._("Loading packages…")) else if (self.load_failed) try packagesFailureText(arena, self.load_failure) else translations._("Select a package to see details.");
+            const empty_text = if (self.loading) (if (split) "" else translations._("Loading packages…")) else if (self.load_failed) try packagesFailureText(arena, self.load_failure, self.load_failure_detail) else translations._("Select a package to see details.");
             var empty: vxfw.Text = .{ .text = empty_text };
             var border: Border = .{
                 .child = if (self.selected != null and !self.loading and !self.load_failed) self.details_scroll.widget() else empty.widget(),
@@ -138,15 +139,16 @@ pub const View = struct {
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .packages, .details);
         }
     }
-    fn packagesFailureText(arena: Allocator, err: ?anyerror) Allocator.Error![]const u8 {
+    fn packagesFailureText(arena: Allocator, err: ?anyerror, detail: []const u8) Allocator.Error![]const u8 {
         const problem = translations._("The package list could not be loaded.");
+        if (detail.len > 0) return error_copy.render(arena, .{ .component = translations._("Packages"), .problem = problem, .cause = detail }, false);
         if (err) |failure| return error_copy.render(arena, error_copy.describe(translations._("Packages"), problem, failure), false);
         return error_copy.render(arena, .{ .component = translations._("Packages"), .problem = problem }, false);
     }
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.loading) return translations._("Loading packages…");
-        if (self.load_failed) return packagesFailureText(arena, self.load_failure);
+        if (self.load_failed) return packagesFailureText(arena, self.load_failure, self.load_failure_detail);
         if (self.selected_count > 0) {
             const selected = try copy.countPlural(arena, "{d} selected package", "{d} selected packages", self.selected_count, &.{});
             const installed = try copy.countPlural(arena, "{d} installed package", "{d} installed packages", self.selected_installed, &.{});

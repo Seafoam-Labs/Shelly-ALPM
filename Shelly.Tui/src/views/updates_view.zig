@@ -61,6 +61,7 @@ pub const View = struct {
     loading: bool,
     failed: bool,
     failure: ?anyerror = null,
+    failure_detail: []const u8 = "",
     checked: bool,
     flatpak_available: bool = false,
     flatpak_enabled: bool = true,
@@ -106,7 +107,7 @@ pub const View = struct {
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.loading) return translations._("Checking for updates…");
-        if (self.failed) return updatesFailureText(arena, self.failure);
+        if (self.failed) return updatesFailureText(arena, self.failure, self.failure_detail);
         if (self.data) |data| return std.fmt.allocPrint(arena, "{s} — {s}: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{
             try copy.countPlural(arena, "{d} update", "{d} updates", data.count(), &.{}),
             translations._("System"),
@@ -143,7 +144,7 @@ pub const View = struct {
         const message: ?[]const u8 = if (self.loading)
             translations._("Checking for updates…")
         else if (self.failed)
-            try updatesFailureText(ctx.arena, self.failure)
+            try updatesFailureText(ctx.arena, self.failure, self.failure_detail)
         else if (self.data != null)
             null
         else if (!self.checked)
@@ -282,8 +283,9 @@ fn groupStart(comptime drawItem: anytype) type {
     };
 }
 
-fn updatesFailureText(arena: Allocator, failure: ?anyerror) Allocator.Error![]const u8 {
+fn updatesFailureText(arena: Allocator, failure: ?anyerror, detail: []const u8) Allocator.Error![]const u8 {
     const problem = translations._("The update check could not be completed.");
+    if (detail.len > 0) return error_copy.render(arena, .{ .component = translations._("Updates"), .problem = problem, .cause = detail }, false);
     if (failure) |err| return error_copy.render(arena, error_copy.describe(translations._("Updates"), problem, err), false);
     return error_copy.render(arena, .{ .component = translations._("Updates"), .problem = problem }, false);
 }

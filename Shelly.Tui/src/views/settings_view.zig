@@ -40,6 +40,7 @@ pub const View = struct {
     path: []const u8,
     home: ?[]const u8 = null,
     failure: ?anyerror,
+    failure_detail: []const u8 = "",
     flatpak_checked: bool,
     flatpak_available: bool,
     checking: bool,
@@ -146,7 +147,7 @@ pub const View = struct {
             var detail_text: vxfw.Text = .{ .text = try self.description(ctx.arena), .softwrap = true, .overflow = .ellipsis, .width_basis = .parent, .style = styles.secondary };
             try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(description_row), .col = @intCast(col) }, .surface = try detail_text.draw(ctx.withConstraints(.{}, .{ .width = width, .height = description_height })) });
         }
-        if (error_height > 0) try self.appendRow(line_ctx, &children, size.height - 1, col, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try settingsFailureText(ctx.arena, self.failure.?), .emphasis = true });
+        if (error_height > 0) try self.appendRow(line_ctx, &children, size.height - 1, col, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try settingsFailureText(ctx.arena, self.failure.?, self.failure_detail), .emphasis = true });
         if (path_height > 0) try self.appendPath(ctx, &children, 0);
         return .{ .size = size, .widget = widget, .buffer = &.{}, .children = children.items };
     }
@@ -229,7 +230,7 @@ pub const View = struct {
             if (row >= available) break;
             try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, row, 0, .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {s}", .{ if (preferences.Language.eql(language_option.language, self.settings.language)) "x" else " ", languageLabel(&language_option) }), .action = .{ .language = index }, .selected = self.language_open and index == self.language_selected });
         };
-        if (error_height > 0) try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, size.height - 1, 0, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try settingsFailureText(ctx.arena, self.failure.?), .emphasis = true });
+        if (error_height > 0) try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, size.height - 1, 0, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try settingsFailureText(ctx.arena, self.failure.?, self.failure_detail), .emphasis = true });
         return .{ .size = size, .widget = .{ .userdata = ptr, .drawFn = drawBody }, .buffer = &.{}, .children = children.items };
     }
 
@@ -307,12 +308,10 @@ pub const View = struct {
         };
     }
 
-    fn settingsFailureText(arena: Allocator, err: anyerror) Allocator.Error![]const u8 {
-        return error_copy.render(arena, error_copy.describe(
-            translations._("Settings"),
-            translations._("The TUI settings could not be loaded or saved."),
-            err,
-        ), false);
+    fn settingsFailureText(arena: Allocator, err: anyerror, detail: []const u8) Allocator.Error![]const u8 {
+        const problem = translations._("The TUI settings could not be loaded or saved.");
+        if (detail.len > 0) return error_copy.render(arena, .{ .component = translations._("Settings"), .problem = problem, .cause = detail }, false);
+        return error_copy.render(arena, error_copy.describe(translations._("Settings"), problem, err), false);
     }
 
     fn appendRow(self: *const View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16, col: u16, item: Row) Allocator.Error!void {

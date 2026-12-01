@@ -36,19 +36,26 @@ pub fn describe(component: []const u8, problem: []const u8, err: anyerror) Error
 
 pub fn render(arena: std.mem.Allocator, item: ErrorCopy, multiline: bool) std.mem.Allocator.Error![]const u8 {
     var out: std.ArrayList(u8) = .empty;
-    try out.appendSlice(arena, try copy.format(arena, translations._("Error: [{s0}] {s1}"), &.{
+    const header = try copy.format(arena, translations._("Error: [{s0}] {s1}"), &.{
         .{ .str = item.component },
         .{ .str = item.problem },
-    }));
+    });
+    defer arena.free(header);
+    try out.appendSlice(arena, header);
     if (item.cause) |cause| {
         try out.appendSlice(arena, if (multiline) "\n" else " ");
-        try out.appendSlice(arena, try copy.format(arena, translations._("Cause: {s}"), &.{.{ .str = cause }}));
+        const line = try copy.format(arena, translations._("Cause: {s}"), &.{.{ .str = cause }});
+        defer arena.free(line);
+        try out.appendSlice(arena, line);
     }
     if (item.technical) |technical| {
         if (multiline or item.cause == null) {
             try out.appendSlice(arena, if (multiline) "\n" else " ");
             const safe = try diagnostics.sanitizeAlloc(arena, technical);
-            try out.appendSlice(arena, try copy.format(arena, translations._("Shelly reported: {s}"), &.{.{ .str = safe }}));
+            defer arena.free(safe);
+            const line = try copy.format(arena, translations._("Shelly reported: {s}"), &.{.{ .str = safe }});
+            defer arena.free(line);
+            try out.appendSlice(arena, line);
         }
     }
     return out.toOwnedSlice(arena);

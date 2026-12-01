@@ -7,7 +7,8 @@ const operation_model = @import("operation_model.zig");
 const commands = @import("../commands.zig");
 const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
-const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
+const shelly_cli = @import("../services/shelly_cli.zig");
+const ShellyCli = shelly_cli.ShellyCli;
 const utilities_view = @import("../views/utilities_view.zig");
 
 const StringList = std.json.Parsed([][]const u8);
@@ -15,6 +16,8 @@ const Job = struct {
     kind: enum { pacfiles, repositories },
     thread: std.Thread = undefined,
     result: ?StringList = null,
+    failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 
     fn run(self: *Job) void {
@@ -26,7 +29,11 @@ const Job = struct {
             .pacfiles => cli.get_pacfiles(),
             .repositories => cli.getRepositories(),
         };
-        self.result = result catch null;
+        self.result = result catch |err| blk: {
+            self.failure = err;
+            self.failure_detail = shelly_cli.takeErrorDetail();
+            break :blk null;
+        };
         self.done.store(true, .release);
     }
 };
@@ -145,6 +152,7 @@ pub const State = struct {
     job: ?*Job = null,
     result: ?StringList = null,
     failed: bool = false,
+    failure_detail: []const u8 = "",
     list: vxfw.ScrollView,
     preview_job: ?*PreviewJob = null,
     preview_open: bool = false,
@@ -168,9 +176,11 @@ pub const State = struct {
         if (self.job) |job| {
             job.thread.join();
             if (job.result) |*result| result.deinit();
+            if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
             allocator.destroy(job);
         }
         if (self.result) |*result| result.deinit();
+        if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
     }
 
     pub fn poll(self: *State, allocator: std.mem.Allocator) void {
@@ -182,6 +192,11 @@ pub const State = struct {
         if (self.result) |*result| result.deinit();
         self.result = job.result;
         self.failed = job.result == null;
+        if (job.failure_detail) |detail| {
+            if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
+            self.failure_detail = allocator.dupe(u8, detail) catch "";
+            std.heap.page_allocator.free(detail);
+        }
         self.list.item_count = if (self.result) |result| @intCast(result.value.len) else 0;
         self.list.scroll = .{};
         self.list.cursor = 0;
@@ -189,7 +204,7 @@ pub const State = struct {
 
     pub fn message(self: *const State) ?[]const u8 {
         if (self.job != null) return translations._("Looking for pending configuration files…");
-        if (self.failed) return translations._("Could not list pending configuration files. Try again.");
+        if (self.failed) return if (self.failure_detail.len > 0) self.failure_detail else translations._("Could not list pending configuration files. Try again.");
         if (self.result) |result| return if (result.value.len == 0) translations._("No pending configuration files.") else null;
         return translations._("Waiting to scan for pacfiles…");
     }

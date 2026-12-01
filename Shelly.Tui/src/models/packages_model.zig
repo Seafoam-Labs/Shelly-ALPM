@@ -66,6 +66,7 @@ pub const State = struct {
     loading: bool = true,
     load_failed: bool = false,
     load_failure: ?anyerror = null,
+    load_failure_detail: []const u8 = "",
 
     /// Packages matching `query`, in display order.
     filtered: std.ArrayList(*const Package),
@@ -92,6 +93,7 @@ pub const LoadState = struct {
     result: ?std.json.Parsed([]Package) = null,
     failed: bool = false,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -137,6 +139,8 @@ pub fn deinit(self: *Model) void {
         self.packages_state.load_thread = null;
     }
     if (self.packages_state.load.result) |*result| result.deinit();
+    if (self.packages_state.load.failure_detail) |detail| std.heap.page_allocator.free(detail);
+    if (self.packages_state.load_failure_detail.len > 0) gpa.free(self.packages_state.load_failure_detail);
     gpa.destroy(self.packages_state.load);
     self.packages_state.text_field.deinit();
     self.packages_state.link_regions.deinit();
@@ -149,11 +153,14 @@ pub fn deinit(self: *Model) void {
 pub fn reloadPackages(self: *Model, ctx: *vxfw.EventContext) !void {
     if (self.packages_state.load_thread) |thread| thread.join();
     self.packages_state.load_thread = null;
+    if (self.packages_state.load.failure_detail) |detail| std.heap.page_allocator.free(detail);
     self.packages_state.load.* = .{};
     try startLoad(self, ctx);
     self.packages_state.loading = true;
     self.packages_state.load_failed = false;
     self.packages_state.load_failure = null;
+    if (self.packages_state.load_failure_detail.len > 0) self.gpa.free(self.packages_state.load_failure_detail);
+    self.packages_state.load_failure_detail = "";
 }
 
 pub fn startLoad(self: *Model, ctx: *vxfw.EventContext) !void {
@@ -173,12 +180,14 @@ pub fn loadPackages(load: *LoadState) void {
     const parsed = cli.get_packages(false) catch |err| {
         load.failed = true;
         load.failure = err;
+        load.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     const installed = cli.get_installed_packages() catch |err| {
         parsed.deinit();
         load.failed = true;
         load.failure = err;
+        load.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     defer installed.deinit();
@@ -187,6 +196,7 @@ pub fn loadPackages(load: *LoadState) void {
         parsed.deinit();
         load.failed = true;
         load.failure = err;
+        load.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     // `installed` is freed on return.
@@ -194,6 +204,7 @@ pub fn loadPackages(load: *LoadState) void {
         parsed.deinit();
         load.failed = true;
         load.failure = err;
+        load.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     load.result = parsed;
@@ -209,6 +220,10 @@ pub fn pollLoad(self: *Model) !bool {
     self.packages_state.loading = false;
     self.packages_state.load_failed = failed;
     self.packages_state.load_failure = self.packages_state.load.failure;
+    if (self.packages_state.load.failure_detail) |detail| {
+        if (self.packages_state.load_failure_detail.len > 0) self.gpa.free(self.packages_state.load_failure_detail);
+        self.packages_state.load_failure_detail = self.gpa.dupe(u8, detail) catch "";
+    }
     if (parsed) |p| {
         var old = self.packages_state.parsed;
         defer if (old) |*owner| owner.deinit();
@@ -349,6 +364,7 @@ pub fn packagesView(self: *Model) packages_view.View {
         .loading = self.packages_state.loading,
         .load_failed = self.packages_state.load_failed,
         .load_failure = self.packages_state.load_failure,
+        .load_failure_detail = self.packages_state.load_failure_detail,
         .query = self.packages_state.query,
         .filtered_count = self.packages_state.filtered.items.len,
         .package_count = self.packages_state.packages.len,

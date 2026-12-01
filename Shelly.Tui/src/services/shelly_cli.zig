@@ -17,6 +17,24 @@ const runtime = @import("../runtime.zig");
 
 // Query responses may include informational frames before or after their data.
 // The caller owns the returned parse, independently of the process output.
+threadlocal var last_error_detail: ?[]u8 = null;
+
+pub fn takeErrorDetail() ?[]u8 {
+    const detail = last_error_detail;
+    last_error_detail = null;
+    return detail;
+}
+
+fn recordErrorDetail(text: []const u8) void {
+    if (last_error_detail) |old| std.heap.page_allocator.free(old);
+    last_error_detail = std.heap.page_allocator.dupe(u8, text) catch null;
+}
+
+fn clearErrorDetail() void {
+    if (last_error_detail) |old| std.heap.page_allocator.free(old);
+    last_error_detail = null;
+}
+
 fn extractErrorDetail(allocator: std.mem.Allocator, output: []const u8) ?[]u8 {
     var frames = JsonPackFrame.frames(output);
     while (frames.next()) |payload| {
@@ -53,11 +71,11 @@ fn decodeQueryDetailed(comptime T: type, allocator: std.mem.Allocator, output: [
             if (frame.value.object.get("$kind")) |kind| {
                 if (kind != .string) return error.UnexpectedFrame;
                 if (std.mem.eql(u8, kind.string, "alpm.error")) {
-                    if (detail_out) |out| {
-                        if (frame.value.object.get("ErrorMessage")) |message| {
-                            if (message == .string) {
-                                out.* = allocator.dupe(u8, std.mem.trim(u8, message.string, " \t\r\n")) catch null;
-                            }
+                    if (frame.value.object.get("ErrorMessage")) |message| {
+                        if (message == .string) {
+                            const text = std.mem.trim(u8, message.string, " \t\r\n");
+                            if (detail_out) |out| out.* = allocator.dupe(u8, text) catch null;
+                            recordErrorDetail(text);
                         }
                     }
                     return error.CommandFailed;
@@ -106,6 +124,7 @@ pub const ShellyCli = struct {
     }
 
     fn runDetailed(self: ShellyCli, args: []const []const u8, detail_out: ?*?[]u8) !RunResult {
+        clearErrorDetail();
         const shelly_bin = self.binary orelse runtime.shellyBin();
 
         var argv = try self.allocator.alloc([]const u8, args.len + 2 + @as(usize, if (self.aur_url != null) 2 else 0));
@@ -125,12 +144,18 @@ pub const ShellyCli = struct {
         errdefer self.allocator.free(result.stdout);
         errdefer self.allocator.free(result.stderr);
         if (result.term != .exited or result.term.exited != 0) {
+            const stderr_detail = std.mem.trim(u8, result.stderr, " \t\r\n");
             if (detail_out) |out| {
-                const stderr_detail = std.mem.trim(u8, result.stderr, " \t\r\n");
                 out.* = if (stderr_detail.len > 0)
                     self.allocator.dupe(u8, stderr_detail) catch null
                 else
                     extractErrorDetail(self.allocator, result.stdout);
+            }
+            if (stderr_detail.len > 0) {
+                recordErrorDetail(stderr_detail);
+            } else if (extractErrorDetail(std.heap.page_allocator, result.stdout)) |detail| {
+                if (last_error_detail) |old| std.heap.page_allocator.free(old);
+                last_error_detail = detail;
             }
             return error.CommandFailed;
         }
@@ -139,6 +164,7 @@ pub const ShellyCli = struct {
     }
 
     fn runPlain(self: ShellyCli, args: []const []const u8) !RunResult {
+        clearErrorDetail();
         const shelly_bin = self.binary orelse runtime.shellyBin();
 
         var argv = try self.allocator.alloc([]const u8, args.len + 1);
@@ -153,6 +179,8 @@ pub const ShellyCli = struct {
         errdefer self.allocator.free(result.stdout);
         errdefer self.allocator.free(result.stderr);
         if (result.term != .exited or result.term.exited != 0) {
+            const stderr_detail = std.mem.trim(u8, result.stderr, " \t\r\n");
+            if (stderr_detail.len > 0) recordErrorDetail(stderr_detail);
             return error.CommandFailed;
         }
 
@@ -323,8 +351,14 @@ pub const ShellyCli = struct {
         if (aur_enabled) aur = try self.sourceUpdates(sync.CheckUpdatesAur, "aur");
         flatpak.join();
         appimage.join();
-        if (flatpak.failure) |err| return err;
-        if (appimage.failure) |err| return err;
+        if (flatpak.failure) |err| {
+            if (flatpak.failure_detail) |detail| recordErrorDetail(detail);
+            return err;
+        }
+        if (appimage.failure) |err| {
+            if (appimage.failure_detail) |detail| recordErrorDetail(detail);
+            return err;
+        }
         const result = ParsedCheckUpdates.fromSources(native, aur, flatpak.result, appimage.result);
         flatpak.result = null;
         appimage.result = null;
@@ -660,6 +694,7 @@ fn UpdateQuery(comptime T: type, comptime source: []const u8) type {
         cli: ShellyCli,
         result: ?std.json.Parsed([]T) = null,
         failure: ?anyerror = null,
+        failure_detail: ?[]u8 = null,
         thread: ?std.Thread = null,
 
         fn start(self: *@This()) !void {
@@ -674,6 +709,7 @@ fn UpdateQuery(comptime T: type, comptime source: []const u8) type {
             cli.io = threaded.io();
             self.result = cli.sourceUpdates(T, source) catch |err| {
                 self.failure = err;
+                self.failure_detail = takeErrorDetail();
                 return;
             };
         }

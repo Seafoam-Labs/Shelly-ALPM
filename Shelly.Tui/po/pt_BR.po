@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 15:24-0300\n"
+"POT-Creation-Date: 2026-12-01 16:07-0300\n"
 "PO-Revision-Date: 2026-12-01 11:49-0300\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -704,6 +704,15 @@ msgstr "Insira uma URL de origem HTTP ou HTTPS."
 msgid "Enter a Forgejo repository URL: https://host/owner/repo."
 msgstr "Insira uma URL de repositório Forgejo: https://host/owner/repo."
 
+msgid "Shelly did not confirm the update source save."
+msgstr "O Shelly não confirmou o salvamento da fonte de atualização."
+
+msgid "The update source could not be saved."
+msgstr "A fonte de atualização não pôde ser salva."
+
+msgid "AppImage"
+msgstr "AppImage"
+
 msgid "[PKGBUILD]"
 msgstr "[PKGBUILD]"
 
@@ -1184,9 +1193,6 @@ msgstr "Caminho de instalação"
 
 msgid "Size on disk"
 msgstr "Tamanho em disco"
-
-msgid "AppImage"
-msgstr "AppImage"
 
 msgid "The installed AppImage list could not be loaded."
 msgstr "A lista de AppImages instalados não pôde ser carregada."

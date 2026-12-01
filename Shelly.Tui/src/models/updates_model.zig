@@ -33,6 +33,7 @@ pub const State = struct {
     updates_checked: bool = false,
     updates_failed: bool = false,
     updates_failure: ?anyerror = null,
+    updates_failure_detail: []const u8 = "",
     updates_list: vxfw.ScrollView,
     buttons: [std.enums.values(commands.Updates).len]updates_view.UpdateButton,
 };
@@ -46,6 +47,7 @@ pub const UpdatesJob = struct {
     result: ?ParsedCheckUpdates = null,
     failed: bool = false,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -70,6 +72,7 @@ pub fn deinit(self: *Model) void {
         gpa.destroy(job);
     }
     if (self.updates_state.updates_parsed) |*parsed| parsed.deinit();
+    if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
 }
 
 pub fn invalidate(self: *Model) void {
@@ -94,6 +97,8 @@ pub fn startUpdates(self: *Model, ctx: *vxfw.EventContext) !void {
     self.updates_state.updates_checked = true;
     self.updates_state.updates_failed = false;
     self.updates_state.updates_failure = null;
+    if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
+    self.updates_state.updates_failure_detail = "";
 }
 
 pub fn checkUpdatesThread(job: *UpdatesJob) void {
@@ -103,6 +108,7 @@ pub fn checkUpdatesThread(job: *UpdatesJob) void {
     job.result = cli.check_updates_for_sources(job.aur_enabled, job.flatpak_enabled, job.appimage_enabled) catch |err| {
         job.failed = true;
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         job.done.store(true, .release);
         return;
     };
@@ -116,6 +122,7 @@ pub fn pollUpdates(self: *Model) void {
     self.updates_state.updates_thread = null;
     self.updates_state.updates_job = null;
     const failure = job.failure;
+    const failure_detail = job.failure_detail;
     defer self.gpa.destroy(job);
     if (job.invalidated or job.appimage_enabled != self.settings_state.settings.appimage_enabled or job.atoll != self.settings_state.settings.atoll_aur_enabled or job.aur_enabled != self.settings_state.settings.aur_enabled or job.flatpak_enabled != (self.settings_state.settings.flatpak_enabled and self.flatpak_state.flatpak_available)) {
         if (job.result) |*parsed| parsed.deinit();
@@ -124,6 +131,11 @@ pub fn pollUpdates(self: *Model) void {
     }
     self.updates_state.updates_failed = job.failed;
     self.updates_state.updates_failure = failure;
+    if (failure_detail) |detail| {
+        if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
+        self.updates_state.updates_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     if (job.result) |parsed| {
         if (self.updates_state.updates_parsed) |*old| old.deinit();
         self.updates_state.updates_parsed = parsed;
@@ -141,6 +153,7 @@ pub fn updatesView(self: *Model) updates_view.View {
         .loading = self.updates_state.updates_job != null,
         .failed = self.updates_state.updates_failed,
         .failure = self.updates_state.updates_failure,
+        .failure_detail = self.updates_state.updates_failure_detail,
         .checked = self.updates_state.updates_checked,
         .appimage_enabled = self.settings_state.settings.appimage_enabled,
         .aur_enabled = self.settings_state.settings.aur_enabled,

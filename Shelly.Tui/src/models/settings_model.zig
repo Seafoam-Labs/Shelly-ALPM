@@ -6,7 +6,8 @@ const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const Settings = @import("settings.zig").Settings;
-const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
+const shelly_cli = @import("../services/shelly_cli.zig");
+const ShellyCli = shelly_cli.ShellyCli;
 const preferences = @import("settings.zig");
 const settings_service = @import("../services/settings.zig");
 const languages = @import("../services/languages.zig");
@@ -40,6 +41,7 @@ pub const State = struct {
     settings_draft: Settings = .{},
     settings_store: ?settings_service.Store = null,
     settings_failure: ?anyerror = null,
+    settings_failure_detail: []const u8 = "",
     save_notice_until: ?std.Io.Timestamp = null,
     settings_selected: usize = 0,
     header_open: bool = false,
@@ -67,6 +69,7 @@ pub const State = struct {
 
 pub fn deinit(self: *Model) void {
     if (self.settings_state.aur_source_url) |url| self.gpa.free(url);
+    if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
     self.settings_state.language_options.deinit(self.gpa);
     if (self.settings_state.settings_store) |store| store.deinit();
 }
@@ -128,6 +131,11 @@ pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Ma
     saved.atoll_aur_enabled = loadSharedSource(self, io) catch |err| {
         applySettings(self, saved);
         self.settings_state.settings_failure = err;
+        if (shelly_cli.takeErrorDetail()) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+            self.settings_state.settings_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        }
         self.setNotice(translations._("Could not read the shared AUR source. Reload Settings to retry.")) catch {};
         syncSettingsFile(self, io);
         return;
@@ -186,6 +194,8 @@ pub fn applySettings(self: *Model, saved: Settings) void {
     self.settings_state.settings = saved;
     self.settings_state.settings_draft = saved;
     self.settings_state.settings_failure = null;
+    if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+    self.settings_state.settings_failure_detail = "";
     self.settings_state.language_restart_required = !preferences.Language.eql(saved.language, self.settings_state.startup_language);
     commands.apply(saved.keybindings.resolve());
     if (sources_changed) {
@@ -307,6 +317,11 @@ pub fn reloadSettings(self: *Model, ctx: *vxfw.EventContext) !void {
         self.settings_state.settings.keybindings = saved.keybindings;
         self.settings_state.settings_draft.keybindings = saved.keybindings;
         self.settings_state.settings_failure = err;
+        if (shelly_cli.takeErrorDetail()) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+            self.settings_state.settings_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        }
         syncSettingsFile(self, runtime.io);
         return;
     };
@@ -440,6 +455,7 @@ pub fn settingsView(self: *Model) settings_view.View {
         .home = if (self.settings_state.cli_environment) |env| env.get("HOME") else null,
         .path = if (self.settings_state.settings_store) |store| store.path else translations._("Settings could not be initialized"),
         .failure = self.settings_state.settings_failure,
+        .failure_detail = self.settings_state.settings_failure_detail,
         .flatpak_checked = self.flatpak_state.flatpak_checked,
         .flatpak_available = self.flatpak_state.flatpak_available,
         .checking = self.flatpak_state.flatpak_probe_job != null,

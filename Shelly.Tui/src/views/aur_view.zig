@@ -28,6 +28,7 @@ pub const View = struct {
     searching: bool,
     aur_failed: bool,
     failure: ?anyerror = null,
+    failure_detail: []const u8 = "",
     aur_query: []const u8,
     result_count: usize,
     longest_name: u16 = 0,
@@ -110,6 +111,7 @@ pub const View = struct {
         }
     }
     fn failureText(self: View, arena: Allocator, problem: []const u8) Allocator.Error![]const u8 {
+        if (self.failure_detail.len > 0) return error_copy.render(arena, .{ .component = "AUR", .problem = problem, .cause = self.failure_detail }, false);
         if (self.failure) |err| return error_copy.render(arena, error_copy.describe("AUR", problem, err), false);
         return error_copy.render(arena, .{ .component = "AUR", .problem = problem }, false);
     }

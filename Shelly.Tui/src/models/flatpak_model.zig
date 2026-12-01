@@ -35,11 +35,13 @@ pub const State = struct {
     flatpak_probe_thread: ?std.Thread = null,
     flatpak_available: bool = false,
     flatpak_probe_error: ?anyerror = null,
+    flatpak_probe_error_detail: []const u8 = "",
     flatpak_job: ?*FlatpakJob = null,
     flatpak_thread: ?std.Thread = null,
     flatpak_catalog: ?std.json.Parsed([]flatpak.AppstreamApp) = null,
     flatpak_installed: ?std.json.Parsed([]flatpak.Flatpak) = null,
     flatpak_failure: ?anyerror = null,
+    flatpak_failure_detail: []const u8 = "",
     flatpak_installed_only: bool = false,
     flatpak_rows: std.ArrayList(flatpak_view.Row) = .empty,
     flatpak_field: vxfw.TextField,
@@ -75,6 +77,7 @@ pub const State = struct {
 
 pub const FlatpakProbeJob = struct {
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -83,6 +86,7 @@ pub const FlatpakJob = struct {
     catalog: ?std.json.Parsed([]flatpak.AppstreamApp) = null,
     installed: ?std.json.Parsed([]flatpak.Flatpak) = null,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -106,13 +110,19 @@ pub fn deinit(self: *Model) void {
     if (self.flatpak_state.screenshot_thread) |thread| thread.join();
     if (self.flatpak_state.screenshot_job) |job| job.deinit(self.gpa);
     if (self.flatpak_state.flatpak_probe_thread) |thread| thread.join();
-    if (self.flatpak_state.flatpak_probe_job) |job| gpa.destroy(job);
+    if (self.flatpak_state.flatpak_probe_job) |job| {
+        if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
+        gpa.destroy(job);
+    }
     if (self.flatpak_state.flatpak_thread) |thread| thread.join();
     if (self.flatpak_state.flatpak_job) |job| {
         if (job.catalog) |*parsed| parsed.deinit();
         if (job.installed) |*parsed| parsed.deinit();
+        if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
         gpa.destroy(job);
     }
+    if (self.flatpak_state.flatpak_probe_error_detail.len > 0) gpa.free(self.flatpak_state.flatpak_probe_error_detail);
+    if (self.flatpak_state.flatpak_failure_detail.len > 0) gpa.free(self.flatpak_state.flatpak_failure_detail);
     if (self.flatpak_state.flatpak_catalog) |*parsed| parsed.deinit();
     if (self.flatpak_state.flatpak_installed) |*parsed| parsed.deinit();
     self.flatpak_state.flatpak_rows.deinit(gpa);
@@ -142,6 +152,7 @@ pub fn flatpakProbeThread(job: *FlatpakProbeJob) void {
     const cli: ShellyCli = .{ .allocator = std.heap.page_allocator, .io = threaded.io() };
     cli.probe_flatpak() catch |err| {
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
     };
 }
 
@@ -153,6 +164,11 @@ pub fn pollFlatpakProbe(self: *Model, ctx: *vxfw.EventContext) !void {
     self.flatpak_state.flatpak_probe_job = null;
     self.flatpak_state.flatpak_checked = true;
     self.flatpak_state.flatpak_probe_error = job.failure;
+    if (job.failure_detail) |detail| {
+        if (self.flatpak_state.flatpak_probe_error_detail.len > 0) self.gpa.free(self.flatpak_state.flatpak_probe_error_detail);
+        self.flatpak_state.flatpak_probe_error_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     self.flatpak_state.flatpak_available = job.failure == null;
     self.gpa.destroy(job);
     if (self.settings_state.settings.flatpak_enabled) {
@@ -189,15 +205,18 @@ pub fn flatpakThread(job: *FlatpakJob) void {
     if (job.installed_only) {
         job.installed = cli.get_installed_flatpaks() catch |err| {
             job.failure = err;
+            job.failure_detail = shelly_cli.takeErrorDetail();
             return;
         };
     } else {
         job.catalog = cli.get_remote_appstream_apps() catch |err| {
             job.failure = err;
+            job.failure_detail = shelly_cli.takeErrorDetail();
             return;
         };
         var installed = cli.get_installed_flatpaks() catch |err| {
             job.failure = err;
+            job.failure_detail = shelly_cli.takeErrorDetail();
             return;
         };
         defer installed.deinit();
@@ -244,6 +263,11 @@ pub fn pollFlatpak(self: *Model) !void {
     closeScreenshots(self);
     self.flatpak_state.flatpak_category_open = false;
     self.flatpak_state.flatpak_failure = job.failure;
+    if (job.failure_detail) |detail| {
+        if (self.flatpak_state.flatpak_failure_detail.len > 0) self.gpa.free(self.flatpak_state.flatpak_failure_detail);
+        self.flatpak_state.flatpak_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     if (job.installed_only) self.flatpak_state.flatpak_installed = job.installed else self.flatpak_state.flatpak_catalog = job.catalog;
     try rebuildFlatpakFilter(self);
 }
@@ -613,7 +637,7 @@ pub fn flatpakView(self: *Model) flatpak_view.View {
         self.flatpak_state.flatpak_details_scroll.scroll = .{};
         self.flatpak_state.flatpak_details_cursor = self.flatpak_state.flatpak_list.cursor;
     }
-    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .flatpak), .list_percent = self.list_percent.flatpak, .images = screenshotView(self), .category = self.flatpak_state.flatpak_category, .category_button = if (!self.flatpak_state.flatpak_installed_only) &self.flatpak_state.flatpak_category_button else null, .category_list = &self.flatpak_state.flatpak_category_list, .category_open = self.flatpak_state.flatpak_category_open, .details_scroll = &self.flatpak_state.flatpak_details_scroll, .selected = if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] else null, .list_active = self.flatpak_state.flatpak_list_active, .details_active = self.overlay != null and self.overlay.? == .flatpak, .help = if (self.help_open) &self.help_panel else null, .field = &self.flatpak_state.flatpak_field, .list = &self.flatpak_state.flatpak_list, .installed_only = self.flatpak_state.flatpak_installed_only, .loading = self.flatpak_state.flatpak_job != null, .checking_backend = self.flatpak_state.flatpak_probe_job != null, .backend_failure = self.flatpak_state.flatpak_probe_error, .failure = self.flatpak_state.flatpak_failure, .checked = if (self.flatpak_state.flatpak_installed_only) self.flatpak_state.flatpak_installed != null else self.flatpak_state.flatpak_catalog != null, .count = self.flatpak_state.flatpak_rows.items.len };
+    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .flatpak), .list_percent = self.list_percent.flatpak, .images = screenshotView(self), .category = self.flatpak_state.flatpak_category, .category_button = if (!self.flatpak_state.flatpak_installed_only) &self.flatpak_state.flatpak_category_button else null, .category_list = &self.flatpak_state.flatpak_category_list, .category_open = self.flatpak_state.flatpak_category_open, .details_scroll = &self.flatpak_state.flatpak_details_scroll, .selected = if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] else null, .list_active = self.flatpak_state.flatpak_list_active, .details_active = self.overlay != null and self.overlay.? == .flatpak, .help = if (self.help_open) &self.help_panel else null, .field = &self.flatpak_state.flatpak_field, .list = &self.flatpak_state.flatpak_list, .installed_only = self.flatpak_state.flatpak_installed_only, .loading = self.flatpak_state.flatpak_job != null, .checking_backend = self.flatpak_state.flatpak_probe_job != null, .backend_failure = self.flatpak_state.flatpak_probe_error, .backend_failure_detail = self.flatpak_state.flatpak_probe_error_detail, .failure = self.flatpak_state.flatpak_failure, .failure_detail = self.flatpak_state.flatpak_failure_detail, .checked = if (self.flatpak_state.flatpak_installed_only) self.flatpak_state.flatpak_installed != null else self.flatpak_state.flatpak_catalog != null, .count = self.flatpak_state.flatpak_rows.items.len };
 }
 
 pub fn openFlatpakInstallChoice(self: *Model, app: *const flatpak.AppstreamApp) !void {

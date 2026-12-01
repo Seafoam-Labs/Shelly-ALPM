@@ -130,7 +130,9 @@ pub const View = struct {
     loading: bool,
     checking_backend: bool = false,
     backend_failure: ?anyerror = null,
+    backend_failure_detail: []const u8 = "",
     failure: ?anyerror,
+    failure_detail: []const u8 = "",
     checked: bool,
     count: usize,
     selected: ?Row = null,
@@ -141,17 +143,9 @@ pub const View = struct {
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.checking_backend) return translations._("Checking Flatpak backend…");
-        if (self.backend_failure) |err| return error_copy.render(arena, error_copy.describe(
-            "Flatpak",
-            translations._("The Flatpak backend could not be checked."),
-            err,
-        ), false);
+        if (self.backend_failure) |err| return flatpakFailureText(arena, translations._("The Flatpak backend could not be checked."), err, self.backend_failure_detail);
         if (self.loading) return translations._("Loading Flatpaks…");
-        if (self.failure) |err| return error_copy.render(arena, error_copy.describe(
-            "Flatpak",
-            translations._("The Flatpak catalog could not be refreshed."),
-            err,
-        ), false);
+        if (self.failure) |err| return flatpakFailureText(arena, translations._("The Flatpak catalog could not be refreshed."), err, self.failure_detail);
         return if (self.installed_only)
             copy.countPlural(arena, "{d} installed Flatpak", "{d} installed Flatpaks", self.count, &.{})
         else
@@ -246,16 +240,17 @@ pub const View = struct {
         if (self.checking_backend) return translations._("Checking Flatpak backend…");
         if (self.backend_failure != null) return translations._("Flatpak is enabled, but its backend could not be used. Install the Shelly Flatpak backend to use this source.");
         if (self.loading) return translations._("Loading Flatpaks…");
-        if (self.failure) |err| return try error_copy.render(arena, error_copy.describe(
-            "Flatpak",
-            translations._("The Flatpak catalog could not be refreshed."),
-            err,
-        ), false);
+        if (self.failure) |err| return try flatpakFailureText(arena, translations._("The Flatpak catalog could not be refreshed."), err, self.failure_detail);
         if (!self.checked) return translations._("Flatpak list not loaded yet.");
         if (self.count == 0) return translations._("No Flatpaks match. Catalogs reflect configured remotes and cached metadata.");
         return null;
     }
 };
+
+fn flatpakFailureText(arena: Allocator, problem: []const u8, err: anyerror, detail: []const u8) Allocator.Error![]const u8 {
+    if (detail.len > 0) return error_copy.render(arena, .{ .component = "Flatpak", .problem = problem, .cause = detail }, false);
+    return error_copy.render(arena, error_copy.describe("Flatpak", problem, err), false);
+}
 
 fn drawCatalog(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const data.AppstreamApp = @ptrCast(@alignCast(ptr));
