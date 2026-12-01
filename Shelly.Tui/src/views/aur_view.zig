@@ -6,6 +6,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
 const help_view = @import("help_view.zig");
 const pkgbuild_view = @import("pkgbuild_view.zig");
 const Allocator = std.mem.Allocator;
@@ -90,9 +91,9 @@ pub const View = struct {
             else if (self.preview) |preview|
                 try preview.drawInPane(pane_ctx)
             else blk: {
-                const title = if (self.selected) |pkg| try std.fmt.allocPrint(arena, "{f}", .{diagnostics.safe(pkg.Name)}) else "AUR details";
+                const title = if (self.selected) |pkg| try std.fmt.allocPrint(arena, "{f}", .{diagnostics.safe(pkg.Name)}) else translations._("AUR details");
                 const labels = [_]Border.BorderLabel{.{ .text = title, .alignment = .top_left }};
-                var empty: vxfw.Text = .{ .text = if (self.searching) (if (split) "" else "Waiting for search results…") else "Select a result to see details." };
+                var empty: vxfw.Text = .{ .text = if (self.searching) (if (split) "" else translations._("Waiting for search results…")) else translations._("Select a result to see details.") };
                 var border: Border = .{
                     .child = if (self.selected != null and !self.searching) self.details_scroll.widget() else empty.widget(),
                     .labels = &labels,
@@ -105,10 +106,10 @@ pub const View = struct {
         }
     }
     fn aurMessage(self: View, arena: Allocator) Allocator.Error!?struct { text: []const u8, red: bool } {
-        if (self.searching and self.installed_only) return .{ .text = "Loading installed AUR packages…", .red = false };
-        if (self.aur_failed and self.installed_only) return .{ .text = "Could not load installed AUR packages.", .red = true };
-        if (self.catalog_page > 0 and self.searching) return .{ .text = "Loading AUR packages…", .red = false };
-        if (self.catalog_page > 0 and self.aur_failed) return .{ .text = "Could not load AUR packages. Refresh to retry.", .red = true };
+        if (self.searching and self.installed_only) return .{ .text = translations._("Loading installed AUR packages…"), .red = false };
+        if (self.aur_failed and self.installed_only) return .{ .text = translations._("Could not load installed AUR packages."), .red = true };
+        if (self.catalog_page > 0 and self.searching) return .{ .text = translations._("Loading AUR packages…"), .red = false };
+        if (self.catalog_page > 0 and self.aur_failed) return .{ .text = translations._("Could not load AUR packages. Refresh to retry."), .red = true };
         if (self.searching) {
             return .{
                 .text = try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query}),
@@ -116,27 +117,27 @@ pub const View = struct {
             };
         }
         if (self.aur_failed) {
-            return .{ .text = "Could not search the configured AUR service.", .red = true };
+            return .{ .text = translations._("Could not search the configured AUR service."), .red = true };
         }
-        if (self.installed_only) return if (self.result_count == 0) .{ .text = "No installed AUR packages match the filter.", .red = false } else null;
-        if (self.catalog_page > 0) return if (self.result_count == 0) .{ .text = "No AUR packages to display.", .red = false } else null;
+        if (self.installed_only) return if (self.result_count == 0) .{ .text = translations._("No installed AUR packages match the filter."), .red = false } else null;
+        if (self.catalog_page > 0) return if (self.result_count == 0) .{ .text = translations._("No AUR packages to display."), .red = false } else null;
         if (self.aur_query.len == 0) {
-            return .{ .text = "Search the AUR to browse packages.", .red = false };
+            return .{ .text = translations._("Search the AUR to browse packages."), .red = false };
         }
         if (self.result_count == 0) {
-            return .{ .text = "No AUR packages matched.", .red = false };
+            return .{ .text = translations._("No AUR packages matched."), .red = false };
         }
         return null;
     }
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
-        if (self.searching and self.installed_only) return "Loading installed AUR packages…";
-        if (self.aur_failed and self.installed_only) return "Installed AUR query failed";
-        if (self.catalog_page > 0 and self.searching) return "Loading AUR packages…";
-        if (self.catalog_page > 0 and self.aur_failed) return "Could not load AUR packages. Refresh to retry.";
+        if (self.searching and self.installed_only) return translations._("Loading installed AUR packages…");
+        if (self.aur_failed and self.installed_only) return translations._("Installed AUR query failed");
+        if (self.catalog_page > 0 and self.searching) return translations._("Loading AUR packages…");
+        if (self.catalog_page > 0 and self.aur_failed) return translations._("Could not load AUR packages. Refresh to retry.");
         if (self.searching) {
             return try std.fmt.allocPrint(arena, "Searching AUR for '{s}'…", .{self.aur_query});
         }
-        if (self.aur_failed) return "Could not search the configured AUR service.";
+        if (self.aur_failed) return translations._("Could not search the configured AUR service.");
         if (self.installed_only) return std.fmt.allocPrint(arena, "{d} installed AUR packages", .{self.result_count});
         if (self.aur_query.len == 0) return "AUR";
         return try std.fmt.allocPrint(arena, "{d} AUR results for '{s}'", .{
@@ -172,8 +173,8 @@ fn drawAurTable(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Sur
     const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = drawAurTable };
     const header = try vxfw.Surface.init(ctx.arena, widget, .{ .width = size.width, .height = 1 });
     @memset(header.buffer, .{});
-    try drawColumn(ctx, header.buffer, gutter + marker_width, selected_col - gutter - marker_width, "Package", styles.emphasis);
-    try drawColumn(ctx, header.buffer, selected_col, selected_width, "Selected", styles.emphasis);
+    try drawColumn(ctx, header.buffer, gutter + marker_width, selected_col - gutter - marker_width, translations._("Package"), styles.emphasis);
+    try drawColumn(ctx, header.buffer, selected_col, selected_width, translations._("Selected"), styles.emphasis);
     const children = try ctx.arena.alloc(vxfw.SubSurface, 2);
     children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = header };
     children[1] = .{ .origin = .{ .row = 1, .col = 0 }, .surface = try table.content.draw(ctx.withConstraints(.{}, .{ .width = table_width, .height = size.height - 1 })) };
@@ -205,22 +206,22 @@ fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext, selected: bool) Allocator.Err
 pub fn detailsText(arena: Allocator, pkg: *const AurPackage) Allocator.Error![]const u8 {
     var lines: std.ArrayList([]const u8) = .empty;
 
-    try lines.append(arena, pkg.Description orelse "No description.");
+    try lines.append(arena, pkg.Description orelse translations._("No description."));
     try lines.append(arena, "");
 
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Installed:       {s}", .{if (pkg.Installed) "yes" else "no"}));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "Installed:       {s}", .{if (pkg.Installed) translations._("yes") else translations._("no")}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Version:         {s}", .{pkg.Version}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Package base:    {s}", .{pkg.PackageBase}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Votes:           {d}", .{pkg.NumVotes}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Popularity:      {d:.2}", .{pkg.Popularity}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Maintainer:      {s}", .{pkg.Maintainer orelse "—"}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Out of date:     {s}", .{if (pkg.OutOfDate != null) "yes" else "no"}));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "Out of date:     {s}", .{if (pkg.OutOfDate != null) translations._("yes") else translations._("no")}));
     if (pkg.Url) |url| {
         try lines.append(arena, try std.fmt.allocPrint(arena, "URL:             {s}", .{url}));
     }
-    if (pkg.License) |licenses| try appendDetailList(arena, &lines, "Licenses:     ", licenses);
-    if (pkg.Depends) |depends| try appendDetailList(arena, &lines, "Depends:       ", depends);
-    if (pkg.MakeDepends) |make_depends| try appendDetailList(arena, &lines, "Make deps:     ", make_depends);
+    if (pkg.License) |licenses| try appendDetailList(arena, &lines, translations._("Licenses:     "), licenses);
+    if (pkg.Depends) |depends| try appendDetailList(arena, &lines, translations._("Depends:       "), depends);
+    if (pkg.MakeDepends) |make_depends| try appendDetailList(arena, &lines, translations._("Make deps:     "), make_depends);
     try lines.append(arena, try std.fmt.allocPrint(arena, "First submitted: {s}", .{try formatEpoch(arena, pkg.FirstSubmitted)}));
     try lines.append(arena, try std.fmt.allocPrint(arena, "Last modified:   {s}", .{try formatEpoch(arena, pkg.LastModified)}));
 
@@ -265,27 +266,27 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
 
 fn appendFields(arena: Allocator, pkg: *const AurPackage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
-        .{ .label = "Description", .value = pkg.Description orelse "No description." },
-        .{ .label = "Version", .value = pkg.Version, .gap = true },
-        .{ .label = "Installed", .value = if (pkg.Installed) "Yes" else "No" },
-        .{ .label = "Package base", .value = pkg.PackageBase },
-        .{ .label = "Maintainer", .value = pkg.Maintainer orelse "—" },
-        .{ .label = "Votes", .value = try std.fmt.allocPrint(arena, "{d}", .{pkg.NumVotes}) },
-        .{ .label = "Popularity", .value = try std.fmt.allocPrint(arena, "{d:.2}", .{pkg.Popularity}) },
-        .{ .label = "Out of date", .value = if (pkg.OutOfDate != null) "Yes" else "No" },
+        .{ .label = translations._("Description"), .value = pkg.Description orelse translations._("No description.") },
+        .{ .label = translations._("Version"), .value = pkg.Version, .gap = true },
+        .{ .label = translations._("Installed"), .value = if (pkg.Installed) translations._("Yes") else translations._("No") },
+        .{ .label = translations._("Package base"), .value = pkg.PackageBase },
+        .{ .label = translations._("Maintainer"), .value = pkg.Maintainer orelse "—" },
+        .{ .label = translations._("Votes"), .value = try std.fmt.allocPrint(arena, "{d}", .{pkg.NumVotes}) },
+        .{ .label = translations._("Popularity"), .value = try std.fmt.allocPrint(arena, "{d:.2}", .{pkg.Popularity}) },
+        .{ .label = translations._("Out of date"), .value = if (pkg.OutOfDate != null) translations._("Yes") else translations._("No") },
     });
-    if (pkg.Url) |url| try fields.append(arena, .{ .label = "URL", .value = url, .preserve_url = true });
+    if (pkg.Url) |url| try fields.append(arena, .{ .label = translations._("URL"), .value = url, .preserve_url = true });
     const page = try packageLink(arena, pkg);
-    try fields.append(arena, .{ .label = if (std.mem.indexOf(u8, page, "/package/") != null) "Atoll page" else "AUR page", .value = page, .preserve_url = true });
+    try fields.append(arena, .{ .label = if (std.mem.indexOf(u8, page, "/package/") != null) translations._("Atoll page") else translations._("AUR page"), .value = page, .preserve_url = true });
     if (pkg.License) |items| if (items.len > 0) {
-        try fields.append(arena, .{ .label = "Licenses", .value = try std.mem.join(arena, ", ", items) });
+        try fields.append(arena, .{ .label = translations._("Licenses"), .value = try std.mem.join(arena, ", ", items) });
     };
     try fields.appendSlice(arena, &.{
-        .{ .label = "Submitted", .value = try formatEpoch(arena, pkg.FirstSubmitted), .gap = true },
-        .{ .label = "Modified", .value = try formatEpoch(arena, pkg.LastModified) },
+        .{ .label = translations._("Submitted"), .value = try formatEpoch(arena, pkg.FirstSubmitted), .gap = true },
+        .{ .label = translations._("Modified"), .value = try formatEpoch(arena, pkg.LastModified) },
     });
-    if (pkg.Depends) |items| try detail_fields.listField(arena, fields, "Dependencies", items);
-    if (pkg.MakeDepends) |items| try detail_fields.listField(arena, fields, "Make deps", items);
+    if (pkg.Depends) |items| try detail_fields.listField(arena, fields, translations._("Dependencies"), items);
+    if (pkg.MakeDepends) |items| try detail_fields.listField(arena, fields, translations._("Make deps"), items);
 }
 
 // ScrollView supplies unbounded constraints; buttons need a finite viewport.

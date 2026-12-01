@@ -3,6 +3,7 @@ const std = @import("std");
 const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const sync = @import("../models/sync.zig");
@@ -16,12 +17,12 @@ pub const UpdateButton = struct {
 
     pub fn init(owner: *@import("../model.zig").Model, action: commands.Updates) UpdateButton {
         const label = switch (action) {
-            .refresh => "[Refresh]",
-            .upgrade_all => "[Upgrade all]",
-            .upgrade_system => "[Upgrade system]",
-            .upgrade_aur => "[Upgrade AUR]",
-            .upgrade_flatpak => "[Upgrade Flatpak]",
-            .upgrade_appimage => "[Upgrade AppImage]",
+            .refresh => translations._("[Refresh]"),
+            .upgrade_all => translations._("[Upgrade all]"),
+            .upgrade_system => translations._("[Upgrade system]"),
+            .upgrade_aur => translations._("[Upgrade AUR]"),
+            .upgrade_flatpak => translations._("[Upgrade Flatpak]"),
+            .upgrade_appimage => translations._("[Upgrade AppImage]"),
         };
         return .{ .owner = owner, .action = action, .label = label };
     }
@@ -100,10 +101,10 @@ pub const View = struct {
     }
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
-        if (self.loading) return "Checking for updates…";
-        if (self.failed) return "Update check failed";
+        if (self.loading) return translations._("Checking for updates…");
+        if (self.failed) return translations._("Update check failed");
         if (self.data) |data| return std.fmt.allocPrint(arena, "{d} updates — System: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{ data.count(), data.Packages.len, data.Aur.len, data.Flatpak.len, data.AppImage.len });
-        return "Updates have not been checked.";
+        return translations._("Updates have not been checked.");
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -111,7 +112,7 @@ pub const View = struct {
         const body = try ctx.arena.create(View);
         body.* = self;
         const content: vxfw.Widget = .{ .userdata = body, .drawFn = drawBody };
-        const labels = [_]Border.BorderLabel{.{ .text = "Updates", .alignment = .top_left }};
+        const labels = [_]Border.BorderLabel{.{ .text = translations._("Updates"), .alignment = .top_left }};
         var border: Border = .{ .child = content, .labels = &labels, .style = styles.emphasis };
         const height = size.height -| 2;
         try children.append(ctx.arena, .{
@@ -129,15 +130,15 @@ pub const View = struct {
         const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = drawBody };
         if (size.width == 0 or size.height == 0) return .{ .size = size, .widget = widget, .buffer = &.{}, .children = &.{} };
         const message: ?[]const u8 = if (self.loading)
-            "Checking for updates…"
+            translations._("Checking for updates…")
         else if (self.failed)
-            "Could not check for updates."
+            translations._("Could not check for updates.")
         else if (self.data != null)
             null
         else if (!self.checked)
-            "Updates have not been checked."
+            translations._("Updates have not been checked.")
         else
-            "No update data received.";
+            translations._("No update data received.");
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         const content_height = size.height - try self.appendActions(ctx, &children);
         const action_count = children.items.len;
@@ -157,14 +158,14 @@ pub const View = struct {
         const table_col = (size.width - row_width) / 2;
         const empty = self.data.?.count() == 0;
         if (empty and top < content_height) {
-            var label: vxfw.Text = .{ .text = "No updates reported for checked sources.", .softwrap = true, .text_align = .center, .width_basis = .parent };
+            var label: vxfw.Text = .{ .text = translations._("No updates reported for checked sources."), .softwrap = true, .text_align = .center, .width_basis = .parent };
             try children.append(ctx.arena, .{
                 .origin = .{ .row = @intCast(top), .col = 0 },
                 .surface = try label.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = content_height - top })),
             });
         }
         if (!empty and row_width >= table_min_width and top < content_height) {
-            const heading = try drawColumns(ctx.withConstraints(.{}, .{ .width = row_width, .height = 1 }), .{ .source = "Source", .name = "Package", .current = "Upgrade", .available = "" }, true);
+            const heading = try drawColumns(ctx.withConstraints(.{}, .{ .width = row_width, .height = 1 }), .{ .source = translations._("Source"), .name = translations._("Package"), .current = translations._("Upgrade"), .available = "" }, true);
             try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(top), .col = @intCast(table_col) }, .surface = heading });
             top += if (content_height >= 10) @as(u16, 2) else 1;
         }
@@ -235,7 +236,7 @@ pub const View = struct {
     pub fn sourceSummary(self: View, arena: Allocator) Allocator.Error![]const u8 {
         const data = self.data orelse return "";
         const aur = if (self.aur_enabled) try std.fmt.allocPrint(arena, " · AUR {d}", .{data.Aur.len}) else "";
-        const flatpak = if (!self.flatpak_enabled) "" else if (self.flatpak_available) try std.fmt.allocPrint(arena, " · Flatpak {d}", .{data.Flatpak.len}) else " · Flatpak unavailable";
+        const flatpak = if (!self.flatpak_enabled) "" else if (self.flatpak_available) try std.fmt.allocPrint(arena, " · Flatpak {d}", .{data.Flatpak.len}) else translations._(" · Flatpak unavailable");
         const appimage = if (self.appimage_enabled) try std.fmt.allocPrint(arena, " · AppImage {d}", .{data.AppImage.len}) else "";
         return std.fmt.allocPrint(arena, "System {d}{s}{s}{s}", .{ data.Packages.len, aur, flatpak, appimage });
     }
@@ -288,7 +289,7 @@ fn measureUpgrade(ctx: vxfw.DrawContext, widest: *usize, current: []const u8, av
 }
 
 fn flatpakVersion(pkg: *const sync.CheckUpdatesFlatpak) []const u8 {
-    return if (pkg.NewVersion.len > 0) pkg.NewVersion else if (pkg.LatestCommit.len > 0) pkg.LatestCommit[0..@min(12, pkg.LatestCommit.len)] else "Update available";
+    return if (pkg.NewVersion.len > 0) pkg.NewVersion else if (pkg.LatestCommit.len > 0) pkg.LatestCommit[0..@min(12, pkg.LatestCommit.len)] else translations._("Update available");
 }
 
 const Entry = struct {
@@ -358,7 +359,7 @@ fn version(value: []const u8) []const u8 {
 
 fn drawNative(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const sync.CheckUpdatesPackage = @ptrCast(@alignCast(ptr));
-    return drawEntry(ctx, .{ .source = "System", .name = pkg.Name, .current = version(pkg.CurrentVersion), .available = version(pkg.NewVersion) });
+    return drawEntry(ctx, .{ .source = translations._("System"), .name = pkg.Name, .current = version(pkg.CurrentVersion), .available = version(pkg.NewVersion) });
 }
 
 fn drawAur(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -403,7 +404,7 @@ test "update rows keep compact source and package columns with inline upgrades" 
     };
     for ([_]u16{ 56, 80, 160 }) |width| {
         const ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = width, .height = null }, .cell_size = .{ .width = 10, .height = 20 } };
-        const heading = try drawColumns(ctx, .{ .source = "Source", .name = "Package", .current = "Upgrade", .available = "" }, true);
+        const heading = try drawColumns(ctx, .{ .source = translations._("Source"), .name = translations._("Package"), .current = translations._("Upgrade"), .available = "" }, true);
         try std.testing.expectEqualStrings("P", heading.buffer[15].char.grapheme);
         const upgrade_col = 44;
         try std.testing.expectEqualStrings("U", heading.buffer[upgrade_col].char.grapheme);
@@ -498,9 +499,9 @@ test "updates panel centers its table below counts and retains empty source stat
     data.Packages = &.{};
     const empty_text = try surfaceText(arena.allocator(), try View.drawBody(&view, ctx));
     try std.testing.expect(std.mem.indexOf(u8, empty_text, "Flatpak unavailable") != null);
-    try std.testing.expect(std.mem.indexOf(u8, empty_text, "No updates reported for checked sources.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, empty_text, translations._("No updates reported for checked sources.")) != null);
     view.failed = true;
     const failure_text = try surfaceText(arena.allocator(), try View.drawBody(&view, ctx));
-    try std.testing.expect(std.mem.indexOf(u8, failure_text, "Could not check for updates.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, failure_text, translations._("Could not check for updates.")) != null);
     try std.testing.expect(std.mem.indexOf(u8, failure_text, "No updates reported") == null);
 }

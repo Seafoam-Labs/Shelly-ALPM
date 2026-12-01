@@ -13,6 +13,7 @@ const Package = @import("../models/packages.zig").Package;
 const Selection = @import("../models/packages.zig").Selection;
 const appendDetailList = @import("components/detail_format.zig").appendDetailList;
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
 const formatSize = @import("components/detail_format.zig").formatSize;
 
 /// Borrows display state and widgets owned by the application.
@@ -73,11 +74,11 @@ pub const View = struct {
 
         if ((split or !self.details_active) and height > 0) {
             const message: ?[]const u8 = if (self.loading)
-                "Loading packages…"
+                translations._("Loading packages…")
             else if (self.load_failed)
-                "Could not load the package list."
+                translations._("Could not load the package list.")
             else if (self.filtered_count == 0)
-                "No packages match."
+                translations._("No packages match.")
             else
                 null;
             var label: vxfw.Text = .{ .text = message orelse "" };
@@ -114,10 +115,10 @@ pub const View = struct {
                 .text = if (self.selected) |pkg|
                     try std.fmt.allocPrint(arena, "{f}", .{diagnostics.safe(pkg.Name)})
                 else
-                    "Details",
+                    translations._("Details"),
                 .alignment = .top_left,
             }};
-            var empty: vxfw.Text = .{ .text = if (self.loading) (if (split) "" else "Loading packages…") else if (self.load_failed) "Package details unavailable." else "Select a package to see details." };
+            var empty: vxfw.Text = .{ .text = if (self.loading) (if (split) "" else translations._("Loading packages…")) else if (self.load_failed) translations._("Package details unavailable.") else translations._("Select a package to see details.") };
             var border: Border = .{
                 .child = if (self.selected != null and !self.loading and !self.load_failed) self.details_scroll.widget() else empty.widget(),
                 .labels = &labels,
@@ -134,8 +135,8 @@ pub const View = struct {
         }
     }
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
-        if (self.loading) return "Loading packages…";
-        if (self.load_failed) return "Could not load the package list.";
+        if (self.loading) return translations._("Loading packages…");
+        if (self.load_failed) return translations._("Could not load the package list.");
         if (self.selected_count > 0) return std.fmt.allocPrint(arena, "{d} selected · {d} installed · {d} available", .{ self.selected_count, self.selected_installed, self.selected_count - self.selected_installed });
         if (self.installed_only) return std.fmt.allocPrint(arena, "{d} installed matches", .{self.filtered_count});
         return std.fmt.allocPrint(arena, "{d} of {d} packages", .{ self.filtered_count, self.package_count });
@@ -166,12 +167,12 @@ const SortHeader = struct {
         const header = try vxfw.Surface.init(ctx.arena, .{ .userdata = self, .drawFn = draw, .eventHandler = handleEvent }, ctx.max.size());
         @memset(header.buffer, .{});
         const sort = self.model.packages_state.sort;
-        const name_label = if (sort != null and sort.?.column == .name) (if (sort.?.descending) "Packages↓" else "Packages↑") else "Packages";
-        const repo_label = if (sort != null and sort.?.column == .repository) (if (sort.?.descending) "Repository↓" else "Repository↑") else "Repository";
+        const name_label = if (sort != null and sort.?.column == .name) (if (sort.?.descending) "Packages↓" else "Packages↑") else translations._("Packages");
+        const repo_label = if (sort != null and sort.?.column == .repository) (if (sort.?.descending) "Repository↓" else "Repository↑") else translations._("Repository");
         const name_start = self.gutter + marker_width;
         try drawColumn(ctx, header.buffer, name_start, self.repository - name_start, name_label, styles.emphasis);
         try drawColumn(ctx, header.buffer, self.repository, self.selected - self.repository, repo_label, styles.emphasis);
-        try drawColumn(ctx, header.buffer, self.selected, selected_width, "Selected", styles.emphasis);
+        try drawColumn(ctx, header.buffer, self.selected, selected_width, translations._("Selected"), styles.emphasis);
         return header;
     }
 
@@ -266,7 +267,7 @@ pub fn drawSelectedRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!v
 }
 
 fn installedFromText(arena: Allocator, pkg: *const Package) Allocator.Error![]const u8 {
-    const origin = pkg.InstalledFrom orelse return "Unknown";
+    const origin = pkg.InstalledFrom orelse return translations._("Unknown");
     if (!pkg.InstalledFromInferred) return origin;
     return std.fmt.allocPrint(arena, "{s} (inferred)", .{origin});
 }
@@ -274,31 +275,31 @@ fn installedFromText(arena: Allocator, pkg: *const Package) Allocator.Error![]co
 pub fn detailsText(arena: Allocator, pkg: *const Package) Allocator.Error![]const u8 {
     var lines: std.ArrayList([]const u8) = .empty;
 
-    try lines.append(arena, if (pkg.Description.len > 0) pkg.Description else "No description.");
+    try lines.append(arena, if (pkg.Description.len > 0) pkg.Description else translations._("No description."));
     try lines.append(arena, "");
 
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Version: {s}", .{pkg.Version}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Repository: {s}", .{pkg.Repository}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Installed: {s}", .{if (pkg.Installed) "Yes" else "No"}));
-    if (pkg.Installed) try lines.append(arena, try std.fmt.allocPrint(arena, "Installed from: {s}", .{try installedFromText(arena, pkg)}));
-    try appendDetailList(arena, &lines, "Licenses: ", pkg.Licenses);
-    try appendDetailList(arena, &lines, "Groups: ", pkg.Groups);
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Version"), pkg.Version }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Repository"), pkg.Repository }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed"), if (pkg.Installed) translations._("Yes") else translations._("No") }));
+    if (pkg.Installed) try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed from"), try installedFromText(arena, pkg) }));
+    try appendDetailList(arena, &lines, translations._("Licenses: "), pkg.Licenses);
+    try appendDetailList(arena, &lines, translations._("Groups: "), pkg.Groups);
     if (pkg.Url) |url| {
         try lines.append(arena, "");
-        try lines.append(arena, try std.fmt.allocPrint(arena, "URL: {s}", .{url}));
+        try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("URL"), url }));
     }
     try lines.append(arena, "");
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Download size: {s}", .{try formatSize(arena, pkg.DownloadSize)}));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "Installed size: {s}", .{try formatSize(arena, pkg.InstalledSize)}));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Download size"), try formatSize(arena, pkg.DownloadSize) }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed size"), try formatSize(arena, pkg.InstalledSize) }));
     if (pkg.BuildDate.len > 0) {
-        try lines.append(arena, try std.fmt.allocPrint(arena, "Build date: {s}", .{pkg.BuildDate}));
+        try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Build date"), pkg.BuildDate }));
     }
 
-    try appendSection(arena, &lines, "Dependencies", pkg.Depends);
-    try appendSection(arena, &lines, "Optional dependencies", pkg.OptDepends);
-    try appendSection(arena, &lines, "Provides", pkg.Provides);
-    try appendSection(arena, &lines, "Conflicts", pkg.Conflicts);
-    try appendSection(arena, &lines, "Replaces", pkg.Replaces);
+    try appendSection(arena, &lines, translations._("Dependencies"), pkg.Depends);
+    try appendSection(arena, &lines, translations._("Optional dependencies"), pkg.OptDepends);
+    try appendSection(arena, &lines, translations._("Provides"), pkg.Provides);
+    try appendSection(arena, &lines, translations._("Conflicts"), pkg.Conflicts);
+    try appendSection(arena, &lines, translations._("Replaces"), pkg.Replaces);
 
     return try std.mem.join(arena, "\n", lines.items);
 }
@@ -339,25 +340,25 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
 
 fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(DetailField)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
-        .{ .label = "Description", .value = if (pkg.Description.len > 0) pkg.Description else "No description." },
-        .{ .label = "Version", .value = pkg.Version, .gap = true },
-        .{ .label = "Repository", .value = pkg.Repository },
-        .{ .label = "Installed", .value = if (pkg.Installed) "Yes" else "No" },
+        .{ .label = translations._("Description"), .value = if (pkg.Description.len > 0) pkg.Description else translations._("No description.") },
+        .{ .label = translations._("Version"), .value = pkg.Version, .gap = true },
+        .{ .label = translations._("Repository"), .value = pkg.Repository },
+        .{ .label = translations._("Installed"), .value = if (pkg.Installed) translations._("Yes") else translations._("No") },
     });
-    if (pkg.Installed) try fields.append(arena, .{ .label = "Installed from", .value = try installedFromText(arena, pkg) });
-    if (pkg.Licenses.len > 0) try fields.append(arena, .{ .label = "Licenses", .value = try std.mem.join(arena, ", ", pkg.Licenses) });
-    if (pkg.Groups.len > 0) try fields.append(arena, .{ .label = "Groups", .value = try std.mem.join(arena, ", ", pkg.Groups) });
-    if (pkg.Url) |url| try fields.append(arena, .{ .label = "URL", .value = url, .preserve_url = true });
+    if (pkg.Installed) try fields.append(arena, .{ .label = translations._("Installed from"), .value = try installedFromText(arena, pkg) });
+    if (pkg.Licenses.len > 0) try fields.append(arena, .{ .label = translations._("Licenses"), .value = try std.mem.join(arena, ", ", pkg.Licenses) });
+    if (pkg.Groups.len > 0) try fields.append(arena, .{ .label = translations._("Groups"), .value = try std.mem.join(arena, ", ", pkg.Groups) });
+    if (pkg.Url) |url| try fields.append(arena, .{ .label = translations._("URL"), .value = url, .preserve_url = true });
     try fields.appendSlice(arena, &.{
-        .{ .label = "Download", .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
-        .{ .label = "Disk usage", .value = try formatSize(arena, pkg.InstalledSize) },
+        .{ .label = translations._("Download"), .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
+        .{ .label = translations._("Disk usage"), .value = try formatSize(arena, pkg.InstalledSize) },
     });
     if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = "Build date", .value = pkg.BuildDate });
-    try listField(arena, fields, "Dependencies", pkg.Depends);
-    try listField(arena, fields, "Optional", pkg.OptDepends);
-    try listField(arena, fields, "Provides", pkg.Provides);
-    try listField(arena, fields, "Conflicts", pkg.Conflicts);
-    try listField(arena, fields, "Replaces", pkg.Replaces);
+    try listField(arena, fields, translations._("Dependencies"), pkg.Depends);
+    try listField(arena, fields, translations._("Optional"), pkg.OptDepends);
+    try listField(arena, fields, translations._("Provides"), pkg.Provides);
+    try listField(arena, fields, translations._("Conflicts"), pkg.Conflicts);
+    try listField(arena, fields, translations._("Replaces"), pkg.Replaces);
 }
 
 test "details wrap long dependency names to the scroll viewport width" {

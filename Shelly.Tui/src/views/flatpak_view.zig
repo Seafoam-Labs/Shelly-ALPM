@@ -4,6 +4,7 @@ const commands = @import("../commands.zig");
 const std = @import("std");
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
 const vxfw = @import("vaxis").vxfw;
 const data = @import("../models/flatpak.zig");
 const Allocator = std.mem.Allocator;
@@ -93,11 +94,11 @@ pub const View = struct {
     help: ?*@import("help_view.zig").Panel = null,
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
-        if (self.checking_backend) return "Checking Flatpak backend…";
+        if (self.checking_backend) return translations._("Checking Flatpak backend…");
         if (self.backend_failure) |err| return std.fmt.allocPrint(arena, "Flatpak backend check failed: {s}", .{@errorName(err)});
-        if (self.loading) return "Loading Flatpaks…";
+        if (self.loading) return translations._("Loading Flatpaks…");
         if (self.failure) |err| return std.fmt.allocPrint(arena, "Flatpak query failed: {s}", .{@errorName(err)});
-        return std.fmt.allocPrint(arena, "{d} {s}", .{ self.count, if (self.installed_only) "installed Flatpaks" else "catalog apps" });
+        return std.fmt.allocPrint(arena, "{d} {s}", .{ self.count, if (self.installed_only) translations._("installed Flatpaks") else translations._("catalog apps") });
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -130,14 +131,14 @@ pub const View = struct {
             });
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .flatpak, .search);
             if (self.category_button) |button| {
-                button.label = try std.fmt.allocPrint(arena, "{f} ▾", .{diagnostics.safe(if (self.category.len == 0) "All categories" else self.category)});
+                button.label = try std.fmt.allocPrint(arena, "{f} ▾", .{diagnostics.safe(if (self.category.len == 0) translations._("All categories") else self.category)});
                 var border: Border = .{ .child = categoryButtonWidget(button) };
                 const selector_ctx = ctx.withConstraints(.{ .width = selector_width, .height = search_height }, .{ .width = selector_width, .height = search_height });
                 try children.append(arena, .{ .origin = .{ .row = 1, .col = if (side_by_side) @intCast(search_width + 1) else 0 }, .surface = if (search_height == 3) try border.draw(selector_ctx) else try categoryButtonWidget(button).draw(selector_ctx) });
             }
             const message = self.contentMessage();
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };
-            const labels = [_]Border.BorderLabel{.{ .text = if (self.installed_only) "Installed Flatpaks" else "Flatpak applications", .alignment = .top_left }};
+            const labels = [_]Border.BorderLabel{.{ .text = if (self.installed_only) translations._("Installed Flatpaks") else translations._("Flatpak applications"), .alignment = .top_left }};
             const content = if (message != null) label.widget() else self.result_list orelse self.list.widget();
             var border: Border = .{ .child = content, .labels = &labels, .focused = self.list_active and !self.details_active };
             if (list_height > 0) try children.append(arena, .{
@@ -157,9 +158,9 @@ pub const View = struct {
                 const title = if (self.selected) |pkg| try std.fmt.allocPrint(arena, "{f}", .{diagnostics.safe(switch (pkg) {
                     .catalog => |app| if (app.Name.len > 0) app.Name else app.Id,
                     .installed => |app| if (app.Name.len > 0) app.Name else app.Id,
-                })}) else "Flatpak details";
+                })}) else translations._("Flatpak details");
                 const labels = [_]Border.BorderLabel{.{ .text = title, .alignment = .top_left }};
-                var empty: vxfw.Text = .{ .text = if (self.loading) (if (split) "" else "Loading Flatpaks…") else "Select a result to see details." };
+                var empty: vxfw.Text = .{ .text = if (self.loading) (if (split) "" else translations._("Loading Flatpaks…")) else translations._("Select a result to see details.") };
                 const details = try arena.create(DetailsBody);
                 details.* = .{ .scroll = self.details_scroll, .images = self.images };
                 var border: Border = .{
@@ -175,14 +176,14 @@ pub const View = struct {
         if (self.category_open and self.category_list != null and self.help == null) {
             const popup_height = @min(@as(u16, 14), max.height -| (1 + search_height + 1));
             if (popup_height >= 3 and list_width >= 3) {
-                const labels = [_]Border.BorderLabel{.{ .text = "Categories", .alignment = .top_left }};
+                const labels = [_]Border.BorderLabel{.{ .text = translations._("Categories"), .alignment = .top_left }};
                 var menu: Border = .{ .child = self.category_list.?.widget(), .labels = &labels };
                 try children.append(arena, .{ .origin = .{ .row = @intCast(1 + search_height), .col = 0 }, .z_index = 3, .surface = try menu.draw(ctx.withConstraints(.{ .width = list_width, .height = popup_height }, .{ .width = list_width, .height = popup_height })) });
             }
         }
     }
     fn contentMessage(self: View) ?[]const u8 {
-        return if (self.checking_backend) "Checking Flatpak backend…" else if (self.backend_failure != null) "Flatpak is enabled, but its backend could not be used. Install the Shelly Flatpak backend to use this source." else if (self.loading) "Loading Flatpaks…" else if (self.failure != null) "Could not load Flatpaks." else if (!self.checked) "Flatpak list not loaded yet." else if (self.count == 0) "No Flatpaks match. Catalogs reflect configured remotes and cached metadata." else null;
+        return if (self.checking_backend) translations._("Checking Flatpak backend…") else if (self.backend_failure != null) translations._("Flatpak is enabled, but its backend could not be used. Install the Shelly Flatpak backend to use this source.") else if (self.loading) translations._("Loading Flatpaks…") else if (self.failure != null) translations._("Could not load Flatpaks.") else if (!self.checked) translations._("Flatpak list not loaded yet.") else if (self.count == 0) translations._("No Flatpaks match. Catalogs reflect configured remotes and cached metadata.") else null;
     }
 };
 
@@ -249,51 +250,51 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
     switch (row) {
         .installed => |app| {
             try fields.appendSlice(arena, &.{
-                .{ .label = "Description", .value = app.Summary },
-                .{ .label = "Name", .value = app.Name, .gap = true },
-                .{ .label = "ID", .value = app.Id },
-                .{ .label = "Version", .value = app.Version },
-                .{ .label = "Scope", .value = @tagName(app.InstallLevel) },
-                .{ .label = "Kind", .value = @tagName(app.Kind) },
-                .{ .label = "Architecture", .value = app.Arch },
-                .{ .label = "Branch", .value = app.Branch },
-                .{ .label = "Remote", .value = app.Remote },
-                .{ .label = "Ref", .value = app.Ref },
-                .{ .label = "Full ref", .value = app.FullRef },
-                .{ .label = "Size", .value = try formatSize(arena, app.InstalledSize) },
+                .{ .label = translations._("Description"), .value = app.Summary },
+                .{ .label = translations._("Name"), .value = app.Name, .gap = true },
+                .{ .label = translations._("ID"), .value = app.Id },
+                .{ .label = translations._("Version"), .value = app.Version },
+                .{ .label = translations._("Scope"), .value = @tagName(app.InstallLevel) },
+                .{ .label = translations._("Kind"), .value = @tagName(app.Kind) },
+                .{ .label = translations._("Architecture"), .value = app.Arch },
+                .{ .label = translations._("Branch"), .value = app.Branch },
+                .{ .label = translations._("Remote"), .value = app.Remote },
+                .{ .label = translations._("Ref"), .value = app.Ref },
+                .{ .label = translations._("Full ref"), .value = app.FullRef },
+                .{ .label = translations._("Size"), .value = try formatSize(arena, app.InstalledSize) },
             });
             try appendUrls(arena, fields, app.Urls);
         },
         .catalog => |app| {
             try fields.appendSlice(arena, &.{
-                .{ .label = "Summary", .value = app.Summary },
-                .{ .label = "Description", .value = app.Description, .gap = true },
-                .{ .label = "Name", .value = app.Name, .gap = true },
-                .{ .label = "ID", .value = app.Id },
-                .{ .label = "Installed", .value = if (app.Installed) "Yes" else "No" },
-                .{ .label = "Type", .value = app.Type },
-                .{ .label = "Developer", .value = app.DeveloperName },
-                .{ .label = "License", .value = app.ProjectLicense },
-                .{ .label = "Verified", .value = if (app.IsVerified) "Yes" else "No" },
+                .{ .label = translations._("Summary"), .value = app.Summary },
+                .{ .label = translations._("Description"), .value = app.Description, .gap = true },
+                .{ .label = translations._("Name"), .value = app.Name, .gap = true },
+                .{ .label = translations._("ID"), .value = app.Id },
+                .{ .label = translations._("Installed"), .value = if (app.Installed) translations._("Yes") else translations._("No") },
+                .{ .label = translations._("Type"), .value = app.Type },
+                .{ .label = translations._("Developer"), .value = app.DeveloperName },
+                .{ .label = translations._("License"), .value = app.ProjectLicense },
+                .{ .label = translations._("Verified"), .value = if (app.IsVerified) translations._("Yes") else translations._("No") },
             });
             try appendUrls(arena, fields, app.Urls);
-            try detail_fields.listField(arena, fields, "Categories", app.Categories);
-            for (app.Remotes, 0..) |remote, i| try fields.append(arena, .{ .label = if (i == 0) "Remotes" else "", .value = try std.fmt.allocPrint(arena, "{s} ({s})", .{ remote.Name, @tagName(remote.Scope) }) });
+            try detail_fields.listField(arena, fields, translations._("Categories"), app.Categories);
+            for (app.Remotes, 0..) |remote, i| try fields.append(arena, .{ .label = if (i == 0) translations._("Remotes") else "", .value = try std.fmt.allocPrint(arena, "{s} ({s})", .{ remote.Name, @tagName(remote.Scope) }) });
         },
     }
 }
 
 fn appendUrls(arena: Allocator, fields: *std.ArrayList(detail_fields.Field), urls: data.AppstreamUrls) Allocator.Error!void {
-    try appendUrl(arena, fields, "Homepage", urls.homepage);
-    try appendUrl(arena, fields, "Bug tracker", urls.bugtracker);
-    try appendUrl(arena, fields, "Donation", urls.donation);
-    try appendUrl(arena, fields, "Translate", urls.translate);
-    try appendUrl(arena, fields, "Source code", urls.vcs_browser);
-    try appendUrl(arena, fields, "Help", urls.help);
-    try appendUrl(arena, fields, "FAQ", urls.faq);
-    try appendUrl(arena, fields, "Contact", urls.contact);
-    try appendUrl(arena, fields, "Contribute", urls.contribute);
-    try appendUrl(arena, fields, "Media", urls.media);
+    try appendUrl(arena, fields, translations._("Homepage"), urls.homepage);
+    try appendUrl(arena, fields, translations._("Bug tracker"), urls.bugtracker);
+    try appendUrl(arena, fields, translations._("Donation"), urls.donation);
+    try appendUrl(arena, fields, translations._("Translate"), urls.translate);
+    try appendUrl(arena, fields, translations._("Source code"), urls.vcs_browser);
+    try appendUrl(arena, fields, translations._("Help"), urls.help);
+    try appendUrl(arena, fields, translations._("FAQ"), urls.faq);
+    try appendUrl(arena, fields, translations._("Contact"), urls.contact);
+    try appendUrl(arena, fields, translations._("Contribute"), urls.contribute);
+    try appendUrl(arena, fields, translations._("Media"), urls.media);
 }
 
 fn appendUrl(arena: Allocator, fields: *std.ArrayList(detail_fields.Field), label: []const u8, value: []const u8) Allocator.Error!void {
@@ -312,7 +313,7 @@ pub const CategoryOption = struct {
     }
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *const CategoryOption = @ptrCast(@alignCast(ptr));
-        var text: vxfw.Text = .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(if (self.name.len == 0) "All categories" else self.name)}), .softwrap = false, .overflow = .ellipsis };
+        var text: vxfw.Text = .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(if (self.name.len == 0) translations._("All categories") else self.name)}), .softwrap = false, .overflow = .ellipsis };
         var surface = try text.draw(ctx.withConstraints(.{}, .{ .width = ctx.max.width orelse ctx.min.width, .height = 1 }));
         surface.widget = self.widget();
         try styles.hoverLabel(ctx.arena, &surface);

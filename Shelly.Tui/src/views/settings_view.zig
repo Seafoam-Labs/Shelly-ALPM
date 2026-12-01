@@ -49,7 +49,7 @@ pub const View = struct {
         const body = try ctx.arena.create(View);
         body.* = self;
         const content: vxfw.Widget = .{ .userdata = body, .drawFn = drawBody };
-        const labels = [_]Border.BorderLabel{.{ .text = if (self.keybindings_open) try self.bindingHeader(ctx.arena) else "Settings", .alignment = .top_left }};
+        const labels = [_]Border.BorderLabel{.{ .text = if (self.keybindings_open) try self.bindingHeader(ctx.arena) else translations._("Settings"), .alignment = .top_left }};
         var border: Border = .{ .child = content, .labels = &labels, .style = styles.emphasis };
         const show_notice = (self.dirty or self.show_save_notice or self.language_restart_required) and size.width > 0 and size.height >= 5;
         const notice_height: u16 = @intFromBool(show_notice);
@@ -71,7 +71,7 @@ pub const View = struct {
     }
 
     fn backendStatus(self: View) []const u8 {
-        return if (self.checking) "Checking…" else if (!self.flatpak_checked) "Not checked" else if (self.flatpak_available) "Available" else "Unavailable or check failed";
+        return if (self.checking) translations._("Checking…") else if (!self.flatpak_checked) translations._("Not checked") else if (self.flatpak_available) translations._("Available") else translations._("Unavailable or check failed");
     }
 
     fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -95,9 +95,9 @@ pub const View = struct {
 
         var rows: std.ArrayList(Row) = .empty;
         const form = [_]struct { heading: ?[]const u8 = null, control: ?usize = null }{
-            .{ .heading = "Package sources" },                  .{ .control = 0 },                                .{ .control = 1 },                        .{ .control = preferences.appimage_index }, .{ .control = preferences.atoll_index },
-            .{ .heading = "" },                                 .{ .heading = "Appearance and accessibility" },   .{ .control = preferences.header_index }, .{ .control = preferences.language_index }, .{ .control = preferences.screenshots_index },
-            .{ .control = preferences.footer_shortcuts_index }, .{ .control = preferences.expanded_mouse_index }, .{ .heading = "" },                       .{ .heading = "Keyboard" },                 .{ .control = preferences.keybindings_index },
+            .{ .heading = translations._("Package sources") },  .{ .control = 0 },                                              .{ .control = 1 },                        .{ .control = preferences.appimage_index }, .{ .control = preferences.atoll_index },
+            .{ .heading = "" },                                 .{ .heading = translations._("Appearance and accessibility") }, .{ .control = preferences.header_index }, .{ .control = preferences.language_index }, .{ .control = preferences.screenshots_index },
+            .{ .control = preferences.footer_shortcuts_index }, .{ .control = preferences.expanded_mouse_index },               .{ .heading = "" },                       .{ .heading = translations._("Keyboard") }, .{ .control = preferences.keybindings_index },
         };
         var selected_line: usize = 0;
         for (form) |item| {
@@ -144,7 +144,7 @@ pub const View = struct {
             var detail_text: vxfw.Text = .{ .text = try self.description(ctx.arena), .softwrap = true, .overflow = .ellipsis, .width_basis = .parent, .style = styles.secondary };
             try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(description_row), .col = @intCast(col) }, .surface = try detail_text.draw(ctx.withConstraints(.{}, .{ .width = width, .height = description_height })) });
         }
-        if (error_height > 0) try self.appendRow(line_ctx, &children, size.height - 1, col, .{ .text = if (self.busy) "Settings are locked while an operation is running." else try std.fmt.allocPrint(ctx.arena, "Settings error: {s}", .{@errorName(self.failure.?)}), .emphasis = true });
+        if (error_height > 0) try self.appendRow(line_ctx, &children, size.height - 1, col, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try std.fmt.allocPrint(ctx.arena, "{s}: {s}", .{ translations._("Settings error"), @errorName(self.failure.?) }), .emphasis = true });
         if (path_height > 0) try self.appendPath(ctx, &children, 0);
         return .{ .size = size, .widget = widget, .buffer = &.{}, .children = children.items };
     }
@@ -163,7 +163,7 @@ pub const View = struct {
                 try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = @intCast(left_width) }, .surface = try help.draw(ctx.withConstraints(.{}, .{ .width = width, .height = pane_height })) });
                 continue;
             };
-            const labels = [_]Border.BorderLabel{.{ .text = if (!right) "Settings" else if (self.keybindings_open or self.previewSelection() == preferences.keybindings_index) try self.bindingHeader(ctx.arena) else if (self.header_open or self.previewSelection() == preferences.header_index) translations._("Icons") else if (self.language_open or self.previewSelection() == preferences.language_index) translations._("Language") else "Details", .alignment = .top_left }};
+            const labels = [_]Border.BorderLabel{.{ .text = if (!right) translations._("Settings") else if (self.keybindings_open or self.previewSelection() == preferences.keybindings_index) try self.bindingHeader(ctx.arena) else if (self.header_open or self.previewSelection() == preferences.header_index) translations._("Icons") else if (self.language_open or self.previewSelection() == preferences.language_index) translations._("Language") else translations._("Details"), .alignment = .top_left }};
             var border: Border = .{ .child = .{ .userdata = pane, .drawFn = drawBody }, .labels = &labels, .style = styles.emphasis };
             const width = if (right) size.width - left_width else left_width;
             try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = if (right) @intCast(left_width) else 0 }, .surface = try border.draw(ctx.withConstraints(.{ .width = width, .height = pane_height }, .{ .width = width, .height = pane_height })) });
@@ -172,7 +172,7 @@ pub const View = struct {
     }
 
     fn appendPath(self: *const View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16) Allocator.Error!void {
-        const prefix = "Config: ";
+        const prefix = translations._("Config: ");
         const available = ctx.max.size().width -| prefix.len;
         var path: []const u8 = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(self.path)});
         if (ctx.stringWidth(path) > available) {
@@ -227,12 +227,12 @@ pub const View = struct {
             if (row >= available) break;
             try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, row, 0, .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {s}", .{ if (preferences.Language.eql(language_option.language, self.settings.language)) "x" else " ", languageLabel(&language_option) }), .action = .{ .language = index }, .selected = self.language_open and index == self.language_selected });
         };
-        if (error_height > 0) try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, size.height - 1, 0, .{ .text = if (self.busy) "Settings are locked while an operation is running." else try std.fmt.allocPrint(ctx.arena, "Settings error: {s}", .{@errorName(self.failure.?)}), .emphasis = true });
+        if (error_height > 0) try self.appendRow(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }), &children, size.height - 1, 0, .{ .text = if (self.busy) translations._("Settings are locked while an operation is running.") else try std.fmt.allocPrint(ctx.arena, "{s}: {s}", .{ translations._("Settings error"), @errorName(self.failure.?) }), .emphasis = true });
         return .{ .size = size, .widget = .{ .userdata = ptr, .drawFn = drawBody }, .buffer = &.{}, .children = children.items };
     }
 
     fn bindingHeader(self: *const View, arena: Allocator) Allocator.Error![]const u8 {
-        return std.fmt.allocPrint(arena, "Keybindings · {d}/{d}{s}", .{ keybindings_view.displayPosition(self.binding_selected) + 1, keybindings_view.row_count, if (self.capturing) " · Press a replacement key" else "" });
+        return std.fmt.allocPrint(arena, "{s} · {d}/{d}{s}", .{ translations._("Keybindings"), keybindings_view.displayPosition(self.binding_selected) + 1, keybindings_view.row_count, if (self.capturing) translations._(" · Press a replacement key") else "" });
     }
 
     fn previewSelection(self: *const View) usize {
@@ -253,13 +253,13 @@ pub const View = struct {
     }
 
     fn actionRow(self: *const View, index: usize) Row {
-        return .{ .text = if (index == preferences.save_index) "[Save changes]" else "[Discard changes]", .action = .{ .control = index }, .selected = self.selected == index, .emphasis = self.dirty };
+        return .{ .text = if (index == preferences.save_index) translations._("[Save changes]") else translations._("[Discard changes]"), .action = .{ .control = index }, .selected = self.selected == index, .emphasis = self.dirty };
     }
 
     fn controlText(self: *const View, arena: Allocator, index: usize) Allocator.Error![]const u8 {
         if (index == preferences.header_index) return std.fmt.allocPrint(arena, "{s}  {s} {s}", .{ translations._("Icons"), self.settings.header_icons.title(), if (self.header_open) "▴" else "▾" });
         if (index == preferences.language_index) return std.fmt.allocPrint(arena, "{s}  {s} {s}", .{ translations._("Language"), self.selectedLanguageLabel(), if (self.language_open) "▴" else "▾" });
-        if (index == preferences.keybindings_index) return "[Configure keybindings]";
+        if (index == preferences.keybindings_index) return translations._("[Configure keybindings]");
         const enabled = switch (index) {
             0 => self.settings.aur_enabled,
             1 => self.settings.flatpak_enabled,
@@ -271,13 +271,13 @@ pub const View = struct {
             else => unreachable,
         };
         const title = switch (index) {
-            0 => "Enable AUR",
-            1 => "Enable Flatpak",
-            preferences.appimage_index => "Enable AppImage",
-            preferences.atoll_index => "Use Atoll-backed AUR",
-            preferences.screenshots_index => "Show Flatpak screenshots",
-            preferences.expanded_mouse_index => "Expanded Mouse Support",
-            preferences.footer_shortcuts_index => "Show footer shortcuts",
+            0 => translations._("Enable AUR"),
+            1 => translations._("Enable Flatpak"),
+            preferences.appimage_index => translations._("Enable AppImage"),
+            preferences.atoll_index => translations._("Use Atoll-backed AUR"),
+            preferences.screenshots_index => translations._("Show Flatpak screenshots"),
+            preferences.expanded_mouse_index => translations._("Expanded Mouse Support"),
+            preferences.footer_shortcuts_index => translations._("Show footer shortcuts"),
             else => unreachable,
         };
         return std.fmt.allocPrint(arena, "[{s}] {s}", .{ if (enabled) "x" else " ", title });
@@ -285,23 +285,23 @@ pub const View = struct {
 
     fn description(self: *const View, arena: Allocator) Allocator.Error![]const u8 {
         if (self.header_open) return switch (preferences.header_styles[self.header_selected]) {
-            .none => "Show page and file names without icons.",
-            .nerd_font => "Nerd Font icons require a compatible font in your terminal.",
-            .ascii => "Use ASCII symbols in page headers and the AppImage browser.",
+            .none => translations._("Show page and file names without icons."),
+            .nerd_font => translations._("Nerd Font icons require a compatible font in your terminal."),
+            .ascii => translations._("Use ASCII symbols in page headers and the AppImage browser."),
         };
         if (self.language_open or self.previewSelection() == preferences.language_index) return translations._("Choose the interface language. Restart Shelly TUI after changing it.");
         return switch (self.previewSelection()) {
-            0 => "Show AUR searches, installed packages, and updates.",
+            0 => translations._("Show AUR searches, installed packages, and updates."),
             1 => try std.fmt.allocPrint(arena, "Show Flatpak applications and updates. Backend: {s}.", .{self.backendStatus()}),
-            preferences.appimage_index => "Show installed AppImages and their metadata.",
-            preferences.atoll_index => "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews.",
-            preferences.header_index => "Choose text-only, Nerd Font, or ASCII icons for page headers and the AppImage browser.",
-            preferences.expanded_mouse_index => "Show mouse buttons for package actions, updates, previews, and operation dialogs.",
-            preferences.footer_shortcuts_index => "Show keyboard shortcuts at the bottom of each page.",
-            preferences.screenshots_index => "Show images in Flatpak details when the terminal supports them.",
-            preferences.keybindings_index => "Configure shortcuts without changing navigation or authentication input.",
-            preferences.save_index => "Save and apply all pending preferences and keybinding edits.",
-            else => "Discard pending edits and return to the currently active settings.",
+            preferences.appimage_index => translations._("Show installed AppImages and their metadata."),
+            preferences.atoll_index => translations._("Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."),
+            preferences.header_index => translations._("Choose text-only, Nerd Font, or ASCII icons for page headers and the AppImage browser."),
+            preferences.expanded_mouse_index => translations._("Show mouse buttons for package actions, updates, previews, and operation dialogs."),
+            preferences.footer_shortcuts_index => translations._("Show keyboard shortcuts at the bottom of each page."),
+            preferences.screenshots_index => translations._("Show images in Flatpak details when the terminal supports them."),
+            preferences.keybindings_index => translations._("Configure shortcuts without changing navigation or authentication input."),
+            preferences.save_index => translations._("Save and apply all pending preferences and keybinding edits."),
+            else => translations._("Discard pending edits and return to the currently active settings."),
         };
     }
 
@@ -389,7 +389,7 @@ test "wide settings keep controls left and expand editors only on the right" {
         try std.testing.expectEqual(@as(i17, 0), left.origin.col);
         try std.testing.expectEqual(@as(i17, left.surface.size.width), right.origin.col);
         try std.testing.expectEqual(@as(u16, 120), left.surface.size.width + right.surface.size.width);
-        try std.testing.expect(try LayoutTest.contains(left.surface, "Enable AUR", arena.allocator()));
+        try std.testing.expect(try LayoutTest.contains(left.surface, translations._("Enable AUR"), arena.allocator()));
         try std.testing.expect(try LayoutTest.contains(left.surface, "Configure keybindings", arena.allocator()));
         if (mode == .header) {
             try std.testing.expect(try LayoutTest.contains(right.surface, "Nerd Font", arena.allocator()));
@@ -424,8 +424,8 @@ test "Save and Discard use separate rows and display their own details" {
         var save_row: ?i17 = null;
         var discard_row: ?i17 = null;
         for (controls.children) |child| {
-            if (try LayoutTest.contains(child.surface, "[Save changes]", arena.allocator())) save_row = child.origin.row;
-            if (try LayoutTest.contains(child.surface, "[Discard changes]", arena.allocator())) discard_row = child.origin.row;
+            if (try LayoutTest.contains(child.surface, translations._("[Save changes]"), arena.allocator())) save_row = child.origin.row;
+            if (try LayoutTest.contains(child.surface, translations._("[Discard changes]"), arena.allocator())) discard_row = child.origin.row;
         }
         try std.testing.expect(save_row != null and discard_row != null);
         try std.testing.expectEqual(save_row.? + 1, discard_row.?);

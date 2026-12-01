@@ -1,6 +1,7 @@
 const vaxis = @import("vaxis");
 
 const std = @import("std");
+const translations = @import("services/translations.zig");
 
 // Application mouse operations.
 pub const Mouse = struct {
@@ -407,7 +408,7 @@ pub fn scrollsOperation(key: vaxis.Key) bool {
 
 pub const Mode = enum { appimage, search, packages, details, aur, flatpak, updates, utilities, settings, authentication, confirmation, running, result, review, preview_document, answers, choice, help };
 pub const Context = struct {
-    utilities_action: []const u8 = "",
+    utilities_action: [:0]const u8 = "",
     repositories: bool = false,
     repository_editing: bool = false,
     repository_selected: bool = false,
@@ -461,8 +462,8 @@ pub const Context = struct {
 };
 
 pub const Entry = struct { id: Id, short: []const u8, description: []const u8 };
-fn add(arena: std.mem.Allocator, list: *std.ArrayList(Entry), id: Id, short: []const u8, description: []const u8) !void {
-    try list.append(arena, .{ .id = id, .short = short, .description = description });
+fn add(arena: std.mem.Allocator, list: *std.ArrayList(Entry), id: Id, short: [:0]const u8, description: [:0]const u8) !void {
+    try list.append(arena, .{ .id = id, .short = translations._(short), .description = translations._(description) });
 }
 
 /// Context and live bindings are evaluated on every render, including while an
@@ -623,7 +624,7 @@ pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Err
                 if (!context.settings_keybindings and (context.settings_keybindings_button or context.settings_cycle_selected)) {
                     try add(arena, &list, .details, "Edit", "Focus the expanded editor (also l); Left or h returns to settings");
                 }
-                const action = if (context.settings_save_selected) "Save" else if (context.settings_discard_selected) "Discard" else if (context.settings_keybindings or context.settings_keybindings_button or context.settings_cycle_selected) "Select" else "Toggle";
+                const action: [:0]const u8 = if (context.settings_save_selected) "Save" else if (context.settings_discard_selected) "Discard" else if (context.settings_keybindings or context.settings_keybindings_button or context.settings_cycle_selected) "Select" else "Toggle";
                 try add(arena, &list, .confirm, action, if (context.settings_keybindings) "Capture a replacement key" else "Activate the selected preference or action");
                 try add(arena, &list, .mark, action, "Activate the selected setting or action (alternative)");
                 if (context.settings_binding_selected) try add(arena, &list, .reset_binding, "Default", "Restore the selected command's default binding without saving");

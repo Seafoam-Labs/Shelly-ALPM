@@ -5,6 +5,7 @@ const JsonPackFrame = @import("ui_decode.zig").JsonPackFrame;
 const flatpak_models = @import("../models/flatpak.zig");
 const sudo_terminal = @import("sudo_terminal.zig");
 const sudo_session = @import("sudo_session.zig");
+const translations = @import("translations.zig");
 pub const Session = sudo_session.Session;
 const Scope = @import("../models/flatpak.zig").InstallLevel;
 
@@ -29,31 +30,31 @@ pub const Action = enum {
         return self == .repository_add or self == .repository_remove;
     }
 
-    pub fn verb(self: Action) []const u8 {
+    pub fn verb(self: Action) [:0]const u8 {
         return switch (self) {
-            .install => "Install",
-            .remove => "Remove",
-            .upgrade => "Upgrade",
-            .sync => "Sync",
-            .purify => "Clean",
-            .repair_permissions => "Repair",
-            .repair_database => "Clear stale",
-            .repository_add => "Add repository",
-            .repository_remove => "Remove repository",
+            .install => translations._("Install"),
+            .remove => translations._("Remove"),
+            .upgrade => translations._("Upgrade"),
+            .sync => translations._("Sync"),
+            .purify => translations._("Clean"),
+            .repair_permissions => translations._("Repair"),
+            .repair_database => translations._("Clear stale"),
+            .repository_add => translations._("Add repository"),
+            .repository_remove => translations._("Remove repository"),
         };
     }
 
-    pub fn completed(self: Action) []const u8 {
+    pub fn completed(self: Action) [:0]const u8 {
         return switch (self) {
-            .install => "Installed",
-            .remove => "Removed",
-            .upgrade => "Upgraded",
-            .sync => "Synchronized",
-            .purify => "Cleaned",
-            .repair_permissions => "Repaired",
-            .repair_database => "Checked",
-            .repository_add => "Added repository",
-            .repository_remove => "Removed repository",
+            .install => translations._("Installed"),
+            .remove => translations._("Removed"),
+            .upgrade => translations._("Upgraded"),
+            .sync => translations._("Synchronized"),
+            .purify => translations._("Cleaned"),
+            .repair_permissions => translations._("Repaired"),
+            .repair_database => translations._("Checked"),
+            .repository_add => translations._("Added repository"),
+            .repository_remove => translations._("Removed repository"),
         };
     }
 };

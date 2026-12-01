@@ -1,5 +1,6 @@
 const std = @import("std");
 const keybindings = @import("../services/keybindings.zig");
+const translations = @import("../services/translations.zig");
 
 pub const header_styles = [_]HeaderIcons{ .none, .nerd_font, .ascii };
 pub const appimage_index: usize = 2;
@@ -52,7 +53,7 @@ pub const HeaderIcons = enum {
 
     pub fn title(self: HeaderIcons) []const u8 {
         return switch (self) {
-            .none => "Text only",
+            .none => translations._("Text only"),
             .nerd_font => "Nerd Font",
             .ascii => "ASCII",
         };

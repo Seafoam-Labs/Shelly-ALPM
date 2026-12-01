@@ -43,13 +43,13 @@ pub const Tab = enum {
 
     pub fn title(self: Tab) []const u8 {
         return switch (self) {
-            .packages => "Packages",
+            .packages => translations._("Packages"),
             .aur => "AUR",
-            .upgrade => "Updates",
+            .upgrade => translations._("Updates"),
             .flatpak => "Flatpak",
             .appimage => "AppImage",
-            .settings => "Settings",
-            .utilities => "Utilities",
+            .settings => translations._("Settings"),
+            .utilities => translations._("Utilities"),
         };
     }
     pub fn icon(self: Tab, style: HeaderIcons) []const u8 {
@@ -568,7 +568,7 @@ pub const Model = struct {
     /// Source loading and query errors belong to their page, not shortcut hints.
     pub fn footerStatus(self: *Model) ?[]const u8 {
         self.drainLinkFailure();
-        if (self.quit_blocked_notice and self.operation_state.install_job != null) return "Operation in progress. Wait for it to finish before quitting.  ";
+        if (self.quit_blocked_notice and self.operation_state.install_job != null) return translations._("Operation in progress. Wait for it to finish before quitting.  ");
         if (self.settings_state.language_restart_required) return translations._("Restart Shelly TUI to apply the language change.");
         if (self.active == .utilities and self.overlay == null and !self.help_open) {
             if (utilities_model.previewRetryStatus(&self.utilities_state)) |status| return status;
@@ -586,9 +586,9 @@ pub const Model = struct {
         };
         if (regions.takeFailure()) |err| {
             const message = switch (err) {
-                error.NoLauncher => "Could not open the link: install xdg-utils or gio.",
-                error.SpawnFailed => "Could not open the link.",
-                error.UnsupportedScheme, error.InvalidUrl => "Could not open the link: unsupported address.",
+                error.NoLauncher => translations._("Could not open the link: install xdg-utils or gio."),
+                error.SpawnFailed => translations._("Could not open the link."),
+                error.UnsupportedScheme, error.InvalidUrl => translations._("Could not open the link: unsupported address."),
             };
             self.setNotice(message) catch {};
         }
@@ -602,9 +602,9 @@ pub const Model = struct {
             .aur => aur_model.aurView(self).statusText(arena),
             .upgrade => updates_model.updatesView(self).statusText(arena),
             .flatpak => flatpak_model.flatpakView(self).statusText(arena),
-            .appimage => "Installed AppImages",
-            .settings => "Settings — source preferences are saved for future sessions",
-            .utilities => "Utilities",
+            .appimage => translations._("Installed AppImages"),
+            .settings => translations._("Settings — source preferences are saved for future sessions"),
+            .utilities => translations._("Utilities"),
         };
     }
 };

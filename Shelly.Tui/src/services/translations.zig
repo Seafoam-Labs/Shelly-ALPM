@@ -79,24 +79,32 @@ threadlocal var context_buffer: [512]u8 = undefined;
 threadlocal var plural_context_buffer: [512]u8 = undefined;
 
 test "N_ returns the source message without a lookup" {
-    try std.testing.expectEqualStrings("Install", N_("Install"));
+    const marker = N_;
+    try std.testing.expectEqualStrings("Install", marker("Install"));
 }
 
 test "uninitialized lookups fall back to the source text" {
-    try std.testing.expectEqualStrings("Install", @"_"("Install"));
-    try std.testing.expectEqualStrings("{d} packages", ngettext("{d} package", "{d} packages", 2));
-    try std.testing.expectEqualStrings("{d} packages", ngettextCount("{d} package", "{d} packages", 2));
-    try std.testing.expectEqualStrings("Open", pgettext("verb", "Open"));
-    try std.testing.expectEqualStrings("{d} file", npgettext("file", "{d} file", "{d} files", 1));
-    try std.testing.expectEqualStrings("{d} files", npgettext("file", "{d} file", "{d} files", 2));
+    const simple = @This()._;
+    const plural = ngettext;
+    const count = ngettextCount;
+    const context = pgettext;
+    const contextual = npgettext;
+    try std.testing.expectEqualStrings("Install", simple("Install"));
+    try std.testing.expectEqualStrings("{d} packages", plural("{d} package", "{d} packages", 2));
+    try std.testing.expectEqualStrings("{d} packages", count("{d} package", "{d} packages", 2));
+    try std.testing.expectEqualStrings("Open", context("verb", "Open"));
+    try std.testing.expectEqualStrings("{d} file", contextual("file", "{d} file", "{d} files", 1));
+    try std.testing.expectEqualStrings("{d} files", contextual("file", "{d} file", "{d} files", 2));
 }
 
 test "initWith binds the requested locale directory" {
+    const simple = @This()._;
     try std.testing.expect(initWith("C", "/nonexistent/shelly-tui-locale"));
-    try std.testing.expectEqualStrings("Install", @"_"("Install"));
+    try std.testing.expectEqualStrings("Install", simple("Install"));
 }
 
 test "qualified underscore calls are usable from consumers" {
     const translations = @This();
-    try std.testing.expectEqualStrings("Install", translations._("Install"));
+    const msgid: [:0]const u8 = "Install";
+    try std.testing.expectEqualStrings("Install", translations._(msgid));
 }

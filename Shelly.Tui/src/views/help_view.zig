@@ -3,6 +3,7 @@ const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
+const translations = @import("../services/translations.zig");
 const Border = @import("components/border.zig");
 const Allocator = std.mem.Allocator;
 
@@ -22,10 +23,10 @@ pub const Panel = struct {
         }
         const size = ctx.max.size();
         if (size.width < 2 or size.height < 2) {
-            var tiny: vxfw.Text = .{ .text = "Help" };
+            var tiny: vxfw.Text = .{ .text = translations._("Help") };
             return tiny.draw(ctx);
         }
-        const labels = [_]Border.BorderLabel{.{ .text = "Help", .alignment = .top_left }};
+        const labels = [_]Border.BorderLabel{.{ .text = translations._("Help"), .alignment = .top_left }};
         var border: Border = .{ .child = self.scroll.widget(), .labels = &labels, .style = styles.emphasis };
         return border.draw(ctx.withConstraints(size, .{ .width = size.width, .height = size.height }));
     }
@@ -38,36 +39,36 @@ pub const Panel = struct {
     pub fn text(self: *const Panel, arena: Allocator) Allocator.Error![]const u8 {
         var lines: std.ArrayList([]const u8) = .empty;
         const heading: []const u8 = switch (self.context.mode) {
-            .search => "Packages browsing",
-            .packages => "Packages list",
-            .details => "Package details",
-            .aur => "AUR browsing",
-            .flatpak => "Flatpak browsing",
-            .appimage => "AppImage browsing",
-            .updates => "Updates",
-            .utilities => "Utilities",
-            .settings => "Settings",
-            .authentication => "Authentication",
-            .confirmation => "Confirmation",
-            .running => "Operation progress",
-            .result => "Operation result",
-            .review => "Operation review",
-            .preview_document => "PKGBUILD preview",
-            .answers => "Operation choices",
-            .choice => if (self.context.category_choice) "Flatpak categories" else "Remote and scope",
-            .help => "Help",
+            .search => translations._("Packages browsing"),
+            .packages => translations._("Packages list"),
+            .details => translations._("Package details"),
+            .aur => translations._("AUR browsing"),
+            .flatpak => translations._("Flatpak browsing"),
+            .appimage => translations._("AppImage browsing"),
+            .updates => translations._("Updates"),
+            .utilities => translations._("Utilities"),
+            .settings => translations._("Settings"),
+            .authentication => translations._("Authentication"),
+            .confirmation => translations._("Confirmation"),
+            .running => translations._("Operation progress"),
+            .result => translations._("Operation result"),
+            .review => translations._("Operation review"),
+            .preview_document => translations._("PKGBUILD preview"),
+            .answers => translations._("Operation choices"),
+            .choice => if (self.context.category_choice) translations._("Flatpak categories") else translations._("Remote and scope"),
+            .help => translations._("Help"),
         };
         try lines.appendSlice(arena, &.{ heading, "" });
         switch (self.context.mode) {
             .utilities => if (self.context.repositories) {
                 try lines.appendSlice(arena, &.{
-                    "Adding a repository",
+                    translations._("Adding a repository"),
                     "",
                     "Use a mirror for your distro and architecture. Follow the repository's guide",
                     "for the full fingerprint and any required keyring package. Leave the",
                     "fingerprint blank to keep existing trust.",
                     "",
-                    "After adding",
+                    translations._("After adding"),
                     "",
                     "Installs and updates still use your signature policy. If refresh fails,",
                     "the entry may be saved. Fix the error and refresh again.",
@@ -79,7 +80,7 @@ pub const Panel = struct {
             },
             .search, .packages, .aur, .flatpak, .details => {
                 try lines.appendSlice(arena, &.{
-                    "Vim navigation",
+                    translations._("Vim navigation"),
                     "Esc: Leave search and focus the package list",
                     "j / k: Next / previous package, or scroll details down / up",
                     "l: Open details from the package list",
@@ -87,39 +88,39 @@ pub const Panel = struct {
                 });
                 try lines.append(arena, try std.fmt.allocPrint(
                     arena,
-                    "{s}: Return to search",
-                    .{try commands.label(arena, .search)},
+                    "{s}: {s}",
+                    .{ try commands.label(arena, .search), translations._("Return to search") },
                 ));
                 try lines.appendSlice(arena, &.{
-                    "While editing search, h/j/k/l remain ordinary text.",
+                    translations._("While editing search, h/j/k/l remain ordinary text."),
                     "",
                 });
             },
             else => {},
         }
-        if (self.context.mode == .running) try lines.append(arena, "The operation continues while help is open.");
+        if (self.context.mode == .running) try lines.append(arena, translations._("The operation continues while help is open."));
         for (try commands.entries(arena, self.context)) |entry| {
             try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ try commands.label(arena, entry.id), entry.description }));
         }
-        if (self.context.mode == .search) try lines.append(arena, "While editing search, letters and Left/Right edit the text.");
-        if (self.context.mode == .authentication) try lines.append(arena, "Enter starts sudo authentication in a private terminal. No password is collected before starting.");
+        if (self.context.mode == .search) try lines.append(arena, translations._("While editing search, letters and Left/Right edit the text."));
+        if (self.context.mode == .authentication) try lines.append(arena, translations._("Enter starts sudo authentication in a private terminal. No password is collected before starting."));
         if (self.context.authenticating) try lines.append(arena, try std.fmt.allocPrint(
             arena,
             "Follow sudo's password or fingerprint prompt. Password input is not echoed. {s} or {s} interrupts authentication; Backspace and Ctrl+u edit input.",
             .{ try commands.label(arena, .quit), try commands.label(arena, .cancel) },
         ));
-        try lines.appendSlice(arena, &.{ "", "Application", "" });
+        try lines.appendSlice(arena, &.{ "", translations._("Application"), "" });
         const globals = [_]struct { id: commands.Id, description: []const u8 }{
-            .{ .id = .help, .description = "Open/close help; return to the previous focus" },
-            .{ .id = .next_tab, .description = "Next enabled page (while browsing)" },
-            .{ .id = .previous_tab, .description = "Previous enabled page (while browsing)" },
-            .{ .id = .quit, .description = "Quit the application" },
+            .{ .id = .help, .description = translations._("Open/close help; return to the previous focus") },
+            .{ .id = .next_tab, .description = translations._("Next enabled page (while browsing)") },
+            .{ .id = .previous_tab, .description = translations._("Previous enabled page (while browsing)") },
+            .{ .id = .quit, .description = translations._("Quit the application") },
         };
         for (globals) |entry| {
             if (self.context.quit_blocked and (entry.id == .quit or entry.id == .interrupt)) continue;
             try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ try commands.label(arena, entry.id), entry.description }));
         }
-        if (self.context.quit_blocked) try lines.append(arena, "Quitting is disabled until the package operation finishes.");
+        if (self.context.quit_blocked) try lines.append(arena, translations._("Quitting is disabled until the package operation finishes."));
         if (self.context.tab_count > 0) try lines.append(arena, try std.fmt.allocPrint(arena, "Alt+1…Alt+{d}: Select an enabled page (while browsing)", .{self.context.tab_count}));
         return std.mem.join(arena, "\n", lines.items);
     }

@@ -3,6 +3,7 @@ const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 
 const Shortcut = struct {
@@ -32,9 +33,9 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
         else
             try commands.label(ctx.arena, entry.id);
         const short = if (entry.id == .previous) switch (context.mode) {
-            .search, .packages, .aur, .flatpak => "Browse",
-            .settings, .choice, .answers => "Select",
-            else => "Scroll",
+            .search, .packages, .aur, .flatpak => translations._("Browse"),
+            .settings, .choice, .answers => translations._("Select"),
+            else => translations._("Scroll"),
         } else entry.short;
         const description = try std.fmt.allocPrint(ctx.arena, " {s}  ", .{short});
         try shortcuts.append(ctx.arena, .{
@@ -47,7 +48,7 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
         const quit_key = try commands.label(ctx.arena, .quit);
         try shortcuts.append(ctx.arena, .{
             .key = quit_key,
-            .description = " Quit",
+            .description = translations._(" Quit"),
             .width = ctx.stringWidth(quit_key) + ctx.stringWidth(" Quit"),
         });
     }

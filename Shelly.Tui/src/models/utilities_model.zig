@@ -121,7 +121,7 @@ pub const Task = enum {
     repair_database,
     repository,
 
-    pub fn label(self: Task) []const u8 {
+    pub fn label(self: Task) [:0]const u8 {
         return switch (self) {
             .pacfiles => "List pacfiles",
             .cleanup => "Clean standard packages",
