@@ -34,6 +34,8 @@ pub const State = struct {
     load: ?*LoadState = null,
     load_thread: ?std.Thread = null,
     refresh_pending: bool = false,
+    link_regions: link_regions.LinkRegions = .{},
+    details_ctx: link_regions.DetailsContext = undefined,
 
     pub fn items(self: *const State) []const AppImage {
         return if (self.parsed) |parsed| parsed.value else &.{};
@@ -54,6 +56,8 @@ pub const State = struct {
             allocator.destroy(load);
         }
         if (self.parsed) |parsed| parsed.deinit();
+        self.link_regions.allocator = allocator;
+        self.link_regions.deinit();
         self.* = .{};
     }
 
@@ -195,6 +199,7 @@ const vxfw = vaxis.vxfw;
 const Model = @import("../model.zig").Model;
 const commands = @import("../commands.zig");
 const AppImageView = @import("../views/appimage_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 
 pub fn ensureLoaded(self: *Model, ctx: *vxfw.EventContext) !void {
     try pollSourceSave(self);
@@ -292,21 +297,21 @@ fn buildRow(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
 }
 
 fn buildDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    const self: *const Model = @ptrCast(@alignCast(ptr));
-    if (index > 1 or self.appimage_state.selected() == null) return null;
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
+    const app = self.appimage_state.selected() orelse return null;
+    if (index > 1) return null;
     if (index == 1) {
         var widget = @constCast(&self.appimage_state.source_button).widget();
         widget.drawFn = AppImageView.drawConfigureButton;
         return widget;
     }
-    return .{ .userdata = @constCast(self), .drawFn = drawDetails };
-}
-
-fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
-    const self: *Model = @ptrCast(@alignCast(ptr));
-    if (self.appimage_state.selected()) |app| return AppImageView.drawDetails(@constCast(app), ctx);
-    var text: vxfw.Text = .{ .text = "Select an AppImage to see details." };
-    return text.draw(ctx);
+    self.appimage_state.link_regions.allocator = self.gpa;
+    self.appimage_state.details_ctx = .{ .data = @constCast(app), .regions = &self.appimage_state.link_regions };
+    return .{
+        .userdata = &self.appimage_state.details_ctx,
+        .drawFn = AppImageView.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
@@ -354,7 +359,7 @@ pub fn appImageView(self: *Model) AppImageView.View {
         state.details_scroll.scroll = .{};
         state.details_cursor = @as(u32, @intCast(state.cursor));
     }
-    return .{ .model = self, .result_list = @import("../views/result_list.zig").widget(self, .appimage), .state = state, .list_percent = self.list_percent.appimage, .help = if (self.help_open) &self.help_panel else null };
+    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .appimage), .state = state, .list_percent = self.list_percent.appimage, .help = if (self.help_open) &self.help_panel else null };
 }
 
 fn syncSelection(state: *State) void {
@@ -369,10 +374,11 @@ fn syncSelection(state: *State) void {
 
 fn initializeWidgets(self: *Model) void {
     const state = &self.appimage_state;
+    state.link_regions.allocator = self.gpa;
     if (!state.widgets_initialized) {
         state.list_view = .{ .item_count = @intCast(state.items().len), .children = .{ .builder = .{ .userdata = self, .buildFn = buildRow } } };
         state.list_view.jumpToItem(@intCast(state.cursor));
-        const styles = @import("../views/styles.zig");
+        const styles = @import("../views/components/styles.zig");
         state.source_button.userdata = self;
         state.source_button.style = styles.action_button;
         state.details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = self, .buildFn = buildDetails } } };
@@ -1321,7 +1327,7 @@ test "update source form owns its draft, validates input and preserves failed sa
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
         const surface = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } });
-        try @import("../views/pane_focus.zig").testClick(surface, &events, .results);
+        try @import("../views/components/pane_focus.zig").testClick(surface, &events, .results);
         try std.testing.expect(model.appimage_state.source_draft == null);
         try std.testing.expect(model.appimage_state.list_active);
         try std.testing.expect(!model.appimage_state.details_active);
