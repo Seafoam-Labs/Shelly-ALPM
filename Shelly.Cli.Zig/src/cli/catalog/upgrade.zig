@@ -1,7 +1,20 @@
 const types = @import("types.zig");
 
 const flag = types.flag;
-const stringOption = types.stringOption;
+
+const ignore_option = types.stringOption(
+    "--ignore",
+    &.{},
+    "Ignore packages for this upgrade (repeatable, or comma-separated names)",
+    false,
+);
+
+const skip_aur_option = types.stringOption(
+    "--skip-aur",
+    &.{},
+    "Leave the named AUR package out of this upgrade; repeat for each package",
+    false,
+);
 
 pub const variants = [_]types.Variant{
     .{
@@ -21,12 +34,7 @@ pub const variants = [_]types.Variant{
                 &.{},
                 "Restart affected services automatically; session-critical units are only reported",
             ),
-            stringOption(
-                "--ignore",
-                &.{},
-                "Temporarily ignore one or more packages during upgrade; repeatable or comma-separated",
-                false,
-            ),
+            ignore_option,
         },
     },
     .{
@@ -43,13 +51,13 @@ pub const variants = [_]types.Variant{
             flag("--no-flatpak", &.{}, "Skip the Flatpak backend"),
             flag("--no-appimage", &.{}, "Skip the AppImage backend"),
             flag("--no-devel", &.{}, "Skip -git aur"),
-            flag("--restart-services", &.{}, "Restart affected services automatically; session-critical units are only reported"),
-            stringOption(
-                "--ignore",
+            flag(
+                "--restart-services",
                 &.{},
-                "Temporarily ignore one or more packages during upgrade; repeatable or comma-separated",
-                false,
+                "Restart affected services automatically; session-critical units are only reported",
             ),
+            skip_aur_option,
+            ignore_option,
         },
     },
     .{
@@ -67,17 +75,17 @@ pub const variants = [_]types.Variant{
         .implementation = "PackageManager.AurManager.getPackagesNeedingUpdate / updatePackages",
         .options = &.{
             flag("--check", &.{}, "Run each PKGBUILD check() function during AUR upgrade builds"),
-            flag("--no-check", &.{}, "Skip each PKGBUILD check() function during AUR upgrade builds"),
+            flag(
+                "--no-check",
+                &.{},
+                "Skip each PKGBUILD check() function during AUR upgrade builds",
+            ),
             flag("--sign", &.{}, "Sign upgraded AUR packages with GPG"),
             flag("--nosign", &.{}, "Skip signing upgraded AUR packages"),
             flag("--singlepane", &.{}, "Use single-pane terminal output."),
             flag("--no-devel", &.{}, "Skip checking -git packages"),
-            stringOption(
-                "--ignore",
-                &.{},
-                "Temporarily ignore one or more packages during upgrade; repeatable or comma-separated",
-                false,
-            ),
+            skip_aur_option,
+            ignore_option,
         },
     },
     .{

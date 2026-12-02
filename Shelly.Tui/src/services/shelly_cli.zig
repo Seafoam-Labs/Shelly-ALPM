@@ -1,6 +1,7 @@
 const std = @import("std");
 const Io = std.Io;
 const Package = @import("../models/packages.zig").Package;
+const InstalledPackage = @import("../models/packages.zig").InstalledPackage;
 const AurPackage = @import("../models/packages.zig").AurPackage;
 const PkgBuild = @import("../models/pkgbuild.zig").PkgBuild;
 const Remote = @import("../models/flatpak.zig").Remote;
@@ -24,10 +25,10 @@ fn decodeQuery(comptime T: type, allocator: std.mem.Allocator, output: []const u
     while (frames.next()) |payload| {
         const json = try JsonPackFrame.decodeBase64(allocator, payload);
         defer allocator.free(json);
-        const frame = try std.json.parseFromSlice(std.json.Value, allocator, json, .{});
-        defer frame.deinit();
-
-        if (frame.value == .object) {
+        const trimmed = std.mem.trimStart(u8, json, " \t\r\n");
+        if (trimmed.len > 0 and trimmed[0] == '{') {
+            const frame = try std.json.parseFromSlice(std.json.Value, allocator, json, .{});
+            defer frame.deinit();
             if (frame.value.object.get("$kind")) |kind| {
                 if (kind != .string) return error.UnexpectedFrame;
                 if (std.mem.eql(u8, kind.string, "alpm.error")) return error.CommandFailed;
@@ -96,6 +97,41 @@ pub const ShellyCli = struct {
         return result;
     }
 
+    fn runPlain(self: ShellyCli, args: []const []const u8) !RunResult {
+        const shelly_bin = self.binary orelse runtime.shellyBin();
+
+        var argv = try self.allocator.alloc([]const u8, args.len + 1);
+        defer self.allocator.free(argv);
+        argv[0] = shelly_bin;
+        @memcpy(argv[1..], args);
+
+        const result = try std.process.run(self.allocator, self.io, .{
+            .argv = argv,
+            .environ_map = self.environment orelse runtime.environ_map,
+        });
+        errdefer self.allocator.free(result.stdout);
+        errdefer self.allocator.free(result.stderr);
+        if (result.term != .exited or result.term.exited != 0) {
+            return error.CommandFailed;
+        }
+
+        return result;
+    }
+
+    pub fn get_pacfiles(self: ShellyCli) !std.json.Parsed([][]const u8) {
+        const result = try self.runPlain(&.{ "utility", "--pacfiles", "--output", "--json" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return std.json.parseFromSlice([][]const u8, self.allocator, result.stdout, .{ .allocate = .alloc_always });
+    }
+
+    pub fn getRepositories(self: ShellyCli) !std.json.Parsed([][]const u8) {
+        const result = try self.run(&.{ "utility", "repository", "--list" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return decodeQuery([][]const u8, self.allocator, result.stdout, false);
+    }
+
     fn runPreviewQuery(self: ShellyCli, args: []const []const u8) !RunResult {
         preview_query_mutex.lockUncancelable(self.io);
         defer preview_query_mutex.unlock(self.io);
@@ -110,12 +146,12 @@ pub const ShellyCli = struct {
         return decodeQuery([]Package, self.allocator, result.stdout, true);
     }
 
-    pub fn get_installed_packages(self: ShellyCli) !std.json.Parsed([]Package) {
+    pub fn get_installed_packages(self: ShellyCli) !std.json.Parsed([]InstalledPackage) {
         const result = try self.run(&.{"-Ls"});
         defer self.allocator.free(result.stdout);
         defer self.allocator.free(result.stderr);
 
-        return decodeQuery([]Package, self.allocator, result.stdout, true);
+        return decodeQuery([]InstalledPackage, self.allocator, result.stdout, true);
     }
 
     /// Read-only usability probe through the CLI's backend loader. An empty
@@ -305,7 +341,7 @@ test "query decoding owns package strings and handles informational frames" {
     const allocator = std.testing.allocator;
     const info = try queryTestFrame(allocator, "{\"$kind\":\"alpm.info\",\"Message\":\"Searching\"}");
     defer allocator.free(info);
-    const data = try queryTestFrame(allocator, "[{\"Name\":\"editor\",\"Description\":\"Contains \\\"$kind\\\" text\"}]");
+    const data = try queryTestFrame(allocator, " \n\t[{\"Name\":\"editor\",\"Description\":\"Contains \\\"$kind\\\" text\"}]");
     defer allocator.free(data);
     const output = try std.mem.concat(allocator, u8, &.{ info, data, info });
     const parsed = decodeQuery([]Package, allocator, output, true) catch |err| {
@@ -343,6 +379,12 @@ test "query decoding rejects trailing errors and unsupported questions" {
     const question = try queryTestFrame(allocator, "{\"$kind\":\"q.yesno\",\"QuestionId\":\"1\"}");
     defer allocator.free(question);
     try std.testing.expectError(error.UnsupportedFrame, decodeQuery([]Package, allocator, question, true));
+    const duplicate = try std.mem.concat(allocator, u8, &.{ data, data });
+    defer allocator.free(duplicate);
+    try std.testing.expectError(error.MultipleDataFrames, decodeQuery([]Package, allocator, duplicate, false));
+    const malformed = try queryTestFrame(allocator, "[{");
+    defer allocator.free(malformed);
+    try std.testing.expectError(error.UnexpectedEndOfInput, decodeQuery([]Package, allocator, malformed, false));
 }
 
 test "Flatpak probe decoding accepts empty remotes but rejects backend failure" {
@@ -572,4 +614,45 @@ fn UpdateQuery(comptime T: type, comptime source: []const u8) type {
             if (self.result) |parsed| parsed.deinit();
         }
     };
+}
+
+test "installed status decoding retains names and ignores package metadata" {
+    const allocator = std.testing.allocator;
+    const output = try queryTestFrame(allocator, "[{\"Name\":\"editor\",\"Description\":\"Long description\",\"Depends\":[\"libc\"],\"PackageFile\":{\"Name\":\"root\",\"Files\":[]}}]");
+    const parsed = decodeQuery([]InstalledPackage, allocator, output, true) catch |err| {
+        allocator.free(output);
+        return err;
+    };
+    allocator.free(output);
+    defer parsed.deinit();
+    try std.testing.expectEqual(@as(usize, 1), parsed.value.len);
+    try std.testing.expectEqualStrings("editor", parsed.value[0].Name);
+}
+
+test "pacfiles parsing accepts populated and empty responses" {
+    const allocator = std.testing.allocator;
+    const populated = try std.json.parseFromSlice([][]const u8, allocator, "[\"/etc/pacnew\",\"/etc/pacsave\"]", .{ .allocate = .alloc_always });
+    defer populated.deinit();
+    try std.testing.expectEqual(@as(usize, 2), populated.value.len);
+    try std.testing.expectEqualStrings("/etc/pacnew", populated.value[0]);
+    try std.testing.expectEqualStrings("/etc/pacsave", populated.value[1]);
+    const empty = try std.json.parseFromSlice([][]const u8, allocator, "[]", .{ .allocate = .alloc_always });
+    defer empty.deinit();
+    try std.testing.expectEqual(@as(usize, 0), empty.value.len);
+}
+
+test "pacfiles parsing rejects malformed responses" {
+    const allocator = std.testing.allocator;
+    try std.testing.expectError(error.UnexpectedEndOfInput, std.json.parseFromSlice([][]const u8, allocator, "[", .{ .allocate = .alloc_always }));
+    try std.testing.expectError(error.UnexpectedToken, std.json.parseFromSlice([][]const u8, allocator, "not json", .{ .allocate = .alloc_always }));
+}
+
+test "get_pacfiles runs the CLI without ui-mode frames" {
+    var env: std.process.Environ.Map = .init(std.testing.allocator);
+    defer env.deinit();
+    const cli: ShellyCli = .{ .allocator = std.testing.allocator, .io = std.testing.io, .binary = "/bin/sh", .environment = &env };
+    const result = try cli.runPlain(&.{ "-c", "printf '[\"/etc/pacnew\"]'" });
+    defer std.testing.allocator.free(result.stdout);
+    defer std.testing.allocator.free(result.stderr);
+    try std.testing.expectEqualStrings("[\"/etc/pacnew\"]", result.stdout);
 }

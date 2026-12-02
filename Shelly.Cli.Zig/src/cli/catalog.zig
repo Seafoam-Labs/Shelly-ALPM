@@ -193,7 +193,7 @@ pub const shared_modifiers = [_]SharedModifier{
         .type_names = &.{ "standard", "all", "aur" },
         .name = "--ignore",
         .aliases = &.{},
-        .description = "Temporarily ignore one or more packages during upgrade; repeatable or comma-separated",
+        .description = "Ignore packages for this upgrade (repeatable, or comma-separated names)",
     },
 };
 

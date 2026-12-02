@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shelly-ui 2.2.4.1\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-13 22:42-0500\n"
-"PO-Revision-Date: 2026-11-06 10:18+0100\n"
+"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"PO-Revision-Date: 2026-11-27 23:05+0100\n"
 "Last-Translator: Roxfr <roxfr-dev@outlook.com>\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -28,11 +28,11 @@ msgid ""
 "way. Only enable this feature if you are comfortable in verifying the build "
 "scripts."
 msgstr ""
-"Le dépôt d'utilisateurs Arch contient des scripts de construction connus "
-"sous le nom de PKGBUILDs. Ces scripts sont téléversés par des utilisateurs "
-"et ne sont vérifiés ni contrôlés d'aucune manière. N'activez cette "
-"fonctionnalité que si vous êtes à l'aise avec la vérification des scripts de "
-"construction."
+"Le dépôt des utilisateurs d’Arch (AUR) contient des scripts de compilation "
+"appelés PKGBUILDs. Ces scripts sont publiés par les utilisateurs et ne font "
+"l’objet d’aucune vérification ni validation. Activez cette fonctionnalité "
+"uniquement si vous êtes en mesure de vérifier vous-même les scripts de "
+"compilation."
 
 msgid ""
 "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR "
@@ -81,7 +81,7 @@ msgid "Warnings"
 msgstr "Avertissements"
 
 msgid ""
-"These commands fetch and execute code outside of shelly and libalpm's "
+"These commands fetch and execute code outside of Shelly and libalpm's "
 "control. Review them before continuing."
 msgstr ""
 "Ces commandes téléchargent et exécutent du code en dehors du contrôle de "
@@ -126,9 +126,6 @@ msgstr "Ignorer"
 msgid "AppImage"
 msgstr "AppImage"
 
-msgid "Install and integrate AppImage bundles."
-msgstr ""
-
 msgid "Search..."
 msgstr "Rechercher..."
 
@@ -153,7 +150,7 @@ msgid "Install AppImage"
 msgstr "Installer l'AppImage"
 
 msgid "Drop AppImage here to install"
-msgstr "Déposez l'AppImage ici pour l'installer"
+msgstr "Déposer l'AppImage ici pour l'installer"
 
 msgid "App Name"
 msgstr "Nom de l'application"
@@ -220,11 +217,11 @@ msgstr "Supprimer"
 msgid "AUR"
 msgstr "AUR"
 
-msgid "Build and install packages from the Arch User Repository."
-msgstr ""
-
 msgid "Search the AUR by name or keyword"
 msgstr "Rechercher dans l'AUR par nom ou mot-clé"
+
+msgid "Additional Options"
+msgstr "Options supplémentaires"
 
 msgid "Search By"
 msgstr "Rechercher par"
@@ -235,17 +232,14 @@ msgstr "Installés uniquement"
 msgid "Show only installed packages"
 msgstr "Afficher uniquement les paquets installés"
 
-msgid "Previous page"
-msgstr "Page précédente"
-
 msgid "Page 1 of 1"
 msgstr "Page 1 sur 1"
 
+msgid "Previous page"
+msgstr "Page précédente"
+
 msgid "Next page"
 msgstr "Page suivante"
-
-msgid "Additional Options"
-msgstr "Options supplémentaires"
 
 msgid "Install Selected"
 msgstr "Installer la sélection"
@@ -283,7 +277,7 @@ msgstr "Masquer le panneau de détails à droite"
 msgid "Information"
 msgstr "Informations"
 
-msgid "Preview Pkgbuild"
+msgid "Preview PKGBUILD"
 msgstr "Aperçu du PKGBUILD"
 
 msgid "Search the AUR"
@@ -292,6 +286,59 @@ msgstr "Rechercher dans l'AUR"
 msgid "The AUR has no browsable index. Type a package name to begin."
 msgstr ""
 "L'AUR n'a pas d'index consultable. Tapez un nom de paquet pour commencer."
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Device firmware updates"
+msgstr "Mises à jour du firmware des périphériques"
+
+msgid "Refresh metadata and check devices again"
+msgstr "Actualiser les métadonnées et rechercher à nouveau les périphériques"
+
+msgid "Check Again"
+msgstr "Vérifier à nouveau"
+
+msgid "Looking for devices…"
+msgstr "Recherche de périphériques…"
+
+msgid "Installing firmware…"
+msgstr "Installation du firmware…"
+
+msgid "Select a device to see its firmware releases"
+msgstr "Sélectionnez un périphérique pour afficher ses versions de firmware"
+
+msgid "Loading releases…"
+msgstr "Chargement des versions…"
+
+msgid "Current version"
+msgstr "Version actuelle"
+
+msgid "Minimum version"
+msgstr "Version minimale"
+
+msgid "Latest update"
+msgstr "Dernière mise à jour"
+
+msgid "Branch"
+msgstr "Branche"
+
+msgid "No releases available"
+msgstr "Aucune version disponible"
+
+msgid "No devices found"
+msgstr "Aucun périphérique détecté"
+
+msgid "Devices that support firmware updates will appear here."
+msgstr ""
+"Les périphériques compatibles avec les mises à jour du firmware apparaîtront "
+"ici."
+
+msgid "Could not load firmware devices."
+msgstr "Impossible de charger les périphériques compatibles avec le firmware."
+
+msgid "Try Again"
+msgstr "Réessayer"
 
 msgid "Install a local Flatpak"
 msgstr "Installer un Flatpak local"
@@ -312,11 +359,11 @@ msgstr "Choisir un fichier…"
 msgid "Install for"
 msgstr "Installer pour"
 
-msgid "system"
-msgstr "système"
+msgid "System-wide"
+msgstr "À l’échelle du système"
 
-msgid "user"
-msgstr "utilisateur"
+msgid "Current user"
+msgstr "Utilisateur actuel"
 
 msgid "Install"
 msgstr "Installer"
@@ -363,14 +410,8 @@ msgstr "Historique des versions"
 msgid "Flatpak"
 msgstr "Flatpak"
 
-msgid "Manage Flatpak applications and remotes."
-msgstr ""
-
 msgid "Search packages..."
 msgstr "Rechercher des paquets..."
-
-msgid "Browse"
-msgstr "Parcourir"
 
 msgid "Manage"
 msgstr "Gérer"
@@ -407,6 +448,12 @@ msgstr "par ex. https://flathub.org/repo/flathub.flatpakrepo"
 
 msgid "Scope"
 msgstr "Périmètre"
+
+msgid "user"
+msgstr "utilisateur"
+
+msgid "system"
+msgstr "système"
 
 msgid "Show Runtimes"
 msgstr "Afficher les environnements d'exécution"
@@ -447,26 +494,20 @@ msgstr "Actions sur les paquets"
 msgid "Package"
 msgstr "Paquet"
 
-msgid "Packages"
-msgstr "Paquets"
-
-msgid "Install and manage software on your system."
-msgstr ""
-
 msgid "Package Group Filter"
 msgstr "Filtre des groupes de paquets"
-
-msgid "Selected Packages"
-msgstr "Paquets sélectionnés"
-
-msgid "0 Selected"
-msgstr "0 sélectionné"
 
 msgid "Grid View"
 msgstr "Vue en grille"
 
 msgid "List View"
 msgstr "Vue en liste"
+
+msgid "Selected Packages"
+msgstr "Paquets sélectionnés"
+
+msgid "0 Selected"
+msgstr "0 sélectionné"
 
 msgid "Size"
 msgstr "Taille"
@@ -514,59 +555,35 @@ msgstr "Afficher uniquement les paquets de dépendances"
 msgid "Recommended"
 msgstr "Recommandés"
 
-msgid "Recommended Packages"
-msgstr "Paquets recommandés"
-
-msgid "Curated suggestions from Seafoam Labs"
-msgstr "Suggestions sélectionnées par Seafoam Labs"
-
-msgid "Refresh the recommended packages list from the network"
-msgstr "Actualiser la liste des paquets recommandés depuis le réseau"
-
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
 msgid "Deselect all recommended packages"
 msgstr "Désélectionner tous les paquets recommandés"
 
+msgid "Refresh the recommended packages list from the network"
+msgstr "Actualiser la liste des paquets recommandés depuis le réseau"
+
 msgid "Install all selected packages in one transaction"
 msgstr "Installer tous les paquets sélectionnés en une seule opération"
 
-msgid "Loading Recommended Packages..."
-msgstr "Chargement des paquets recommandés…"
+msgid "Loading recommendations…"
+msgstr "Chargement des recommandations…"
 
-msgid ""
-"No recommendations found. Please check your internet connection and try "
-"again."
-msgstr ""
-"Aucune recommandation trouvée. Vérifiez votre connexion Internet et "
-"réessayez."
+msgid "No recommendations found"
+msgstr "Aucune recommandation trouvée."
+
+msgid "Check your internet connection and try again."
+msgstr "Vérifiez votre connexion Internet et réessayez."
 
 msgid "Shelly Search"
 msgstr "Recherche Shelly"
 
-msgid "Search"
-msgstr ""
-
-msgid "Search across every enabled backend."
-msgstr ""
-
 msgid "Search standard repositories, AUR and Flatpak"
 msgstr "Rechercher dans les dépôts standards, l'AUR et Flatpak"
 
-msgid "Standard"
-msgstr "Standard"
-
-msgid "Show results from the configured ALPM sync databases"
-msgstr ""
-"Afficher les résultats des bases de données de synchronisation ALPM "
-"configurées"
-
-msgid "Show results from the Arch User Repository"
-msgstr "Afficher les résultats de l'AUR"
-
-msgid "Show results from the configured Flatpak remotes"
-msgstr "Afficher les résultats des dépôts Flatpak configurés"
+msgid "Search Sources"
+msgstr "Rechercher des sources"
 
 msgid "Source"
 msgstr "Source"
@@ -581,59 +598,121 @@ msgstr ""
 "Rechercher simultanément dans les dépôts standards, l'AUR et Flatpak. Tapez "
 "un nom pour commencer."
 
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Show results from the configured ALPM sync databases"
+msgstr ""
+"Afficher les résultats des bases de données de synchronisation ALPM "
+"configurées"
+
+msgid "Show results from the Arch User Repository"
+msgstr "Afficher les résultats du dépôt des utilisateurs d’Arch (AUR)"
+
+msgid "Show results from the configured Flatpak remotes"
+msgstr "Afficher les résultats des dépôts Flatpak configurés"
+
 msgid "Settings"
 msgstr "Paramètres"
-
-msgid "Make Shelly feel at home on your desktop."
-msgstr ""
 
 msgid "General"
 msgstr "Général"
 
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language for Shelly's menus and messages."
+msgstr "Langue des menus et des messages de Shelly."
+
+msgid "Software sources"
+msgstr "Sources de logiciels"
+
+msgid ""
+"Choose which kinds of software Shelly shows. You can change this at any time."
+msgstr ""
+"Choisissez les types de logiciels que Shelly doit afficher. Vous pouvez "
+"modifier ce choix à tout moment."
+
 msgid "Enable AUR"
 msgstr "Activer l'AUR"
 
-msgid "Language"
-msgstr "Langue"
+msgid "Arch User Repository community packages"
+msgstr "Paquets communautaires du dépôt des utilisateurs d’Arch (AUR)"
 
 msgid "Enable Flatpak"
 msgstr "Activer Flatpak"
 
-msgid "Enable Recommended"
-msgstr "Activer les recommandations"
+msgid "Sandboxed universal Linux applications"
+msgstr "Applications Linux universelles en environnement isolé"
 
 msgid "Enable AppImage"
 msgstr "Activer AppImage"
 
+msgid "Portable self-contained application bundles"
+msgstr "Applications autonomes et portables"
+
+msgid "Enable Firmware"
+msgstr "Activer le firmware"
+
+msgid "Update device firmware such as UEFI/BIOS and peripherals"
+msgstr ""
+"Mettre à jour le firmware des périphériques, notamment l'UEFI/BIOS et les "
+"périphériques externes"
+
+msgid "Enable Recommended"
+msgstr "Activer les recommandations"
+
+msgid "Curated picks from Shelly"
+msgstr "Sélections recommandées par Shelly"
+
+msgid "Updates & Tray"
+msgstr "Mises à jour et zone de notification"
+
+msgid "Update notifications"
+msgstr "Notifications de mises à jour"
+
+msgid ""
+"Shelly can check for updates in the background and let you know from the "
+"system tray."
+msgstr ""
+"Shelly peut rechercher automatiquement les mises à jour en arrière-plan et "
+"vous en informer depuis la zone de notification."
+
 msgid "Enable Tray Icon"
 msgstr "Activer l'icône de la zone de notification"
+
+msgid "Show a tray icon that checks for updates in the background."
+msgstr ""
+"Afficher une icône dans la zone de notification pour rechercher les mises à "
+"jour en arrière-plan."
 
 msgid "Add Tray To Auto Start"
 msgstr "Ajouter la zone de notification au démarrage automatique"
 
-msgid "Use weekly schedule"
-msgstr "Utiliser une planification hebdomadaire"
-
-msgid "Run Tray as cron"
-msgstr "Exécuter la zone de notification via cron"
-
-msgid "Tray update with ui"
-msgstr "Mise à jour de la zone de notification avec l'interface"
-
-msgid "Update terminal"
-msgstr ""
-
-msgid "Terminal command"
-msgstr ""
-
-msgid "Custom update terminal command"
-msgstr ""
+msgid "Start the tray icon when you log in."
+msgstr "Lancer l'icône dans la zone de notification à l'ouverture de session."
 
 msgid "Tray Check Interval (Hours)"
 msgstr "Intervalle de vérification de la zone de notification (heures)"
 
+msgid "How often the tray looks for updates."
+msgstr ""
+"Fréquence de recherche des mises à jour par l'icône de la zone de "
+"notification."
+
+msgid "Use weekly schedule"
+msgstr "Utiliser une planification hebdomadaire"
+
+msgid "Check on chosen days at a set time instead of every few hours."
+msgstr ""
+"Effectuer les recherches les jours choisis à une heure précise plutôt que "
+"toutes les quelques heures."
+
 msgid "Weekly Schedule"
 msgstr "Planification hebdomadaire"
+
+msgid "Days and time when Shelly checks for updates."
+msgstr "Jours et heure de recherche des mises à jour par Shelly."
 
 msgid "Sun"
 msgstr "Dim"
@@ -662,8 +741,88 @@ msgstr "Heure de mise à jour (24 h) :"
 msgid ":"
 msgstr ":"
 
+msgid "Run Tray as cron"
+msgstr "Exécuter la zone de notification via cron"
+
+msgid "Check only at the scheduled time, not when the tray starts."
+msgstr ""
+"Vérifier uniquement à l’heure programmée, et non au démarrage de l’icône "
+"dans la zone de notification."
+
+msgid "Tray update with UI"
+msgstr "Mise à jour de la zone de notification avec l'interface"
+
+msgid ""
+"Run updates started from the tray in the Shelly window instead of a terminal."
+msgstr ""
+"Exécuter les mises à jour lancées depuis la zone de notification dans la "
+"fenêtre Shelly plutôt que dans un terminal."
+
+msgid "Update terminal"
+msgstr "Mettre à jour le terminal"
+
+msgid "Terminal that runs updates started from the tray."
+msgstr ""
+"Terminal utilisé pour les mises à jour lancées depuis la zone de "
+"notification."
+
+msgid "Terminal command"
+msgstr "Commande du terminal"
+
+msgid "Custom update terminal command"
+msgstr "Commande personnalisée de mise à jour du terminal"
+
+msgid "Tray icon"
+msgstr "Icône dans la zone de notification"
+
+msgid "Use Symbolic Tray Icon"
+msgstr "Utiliser une icône symbolique pour la zone de notification"
+
+msgid ""
+"If enabled, Shelly will use a symbolic SVG icon instead of the default image "
+"one."
+msgstr ""
+"Si cette option est activée, Shelly utilisera une icône SVG symbolique au "
+"lieu de l'image par défaut."
+
+msgid "Tray Icon"
+msgstr "Icône de la zone de notification"
+
+msgid "Use your own image for the tray icon."
+msgstr ""
+"Utiliser une image personnalisée pour l’icône de la zone de notification."
+
+msgid "Select File"
+msgstr "Sélectionner un fichier"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Tray Updates Icon"
+msgstr "Icône des mises à jour de la zone de notification"
+
+msgid "Image the tray shows when updates are available."
+msgstr ""
+"Image affichée dans la zone de notification lorsque des mises à jour sont "
+"disponibles."
+
 msgid "Look & Feel"
 msgstr "Apparence et comportement"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Use Shelly's colors or your desktop's colors."
+msgstr "Utilisez les couleurs de Shelly ou celles de votre ordinateur."
+
+msgid "Color variant"
+msgstr "Variante de couleur"
+
+msgid "Light, dark, or follow your system."
+msgstr "Clair, sombre ou selon les paramètres de votre système."
 
 msgid "Icons Enabled"
 msgstr "Icônes activées"
@@ -675,72 +834,100 @@ msgstr ""
 "Si cette option est activée, Shelly utilisera les icônes AppStream dans la "
 "liste des paquets et les pages de détails."
 
-msgid "Use Symbolic Tray Icon"
-msgstr "Utiliser une icône symbolique pour la zone de notification"
-
-msgid ""
-"If enabled, Shelly will use a symbolic svg icon instead of the default image "
-"one."
-msgstr ""
-"Si cette option est activée, Shelly utilisera une icône SVG symbolique au "
-"lieu de l'image par défaut."
-
-msgid "Tray Icon"
-msgstr "Icône de la zone de notification"
-
-msgid "Select File"
-msgstr "Sélectionner un fichier"
-
-msgid "Clear"
-msgstr "Effacer"
-
-msgid "Tray Updates Icon"
-msgstr "Icône des mises à jour de la zone de notification"
+msgid "Layout"
+msgstr "Disposition"
 
 msgid "Default page"
 msgstr "Page par défaut"
 
+msgid "The page Shelly opens on."
+msgstr "Page affichée à l’ouverture de Shelly."
+
 msgid "Navigation style"
 msgstr "Style de navigation"
 
-msgid "Theme"
-msgstr ""
+msgid "Sidebar on the left, or tabs across the top."
+msgstr "Barre latérale à gauche ou onglets en haut."
 
-msgid "Color variant"
+msgid "Use System Title Bar"
+msgstr "Utiliser la barre de titre du système"
+
+msgid ""
+"If enabled, the desktop draws the window title bar and its buttons instead "
+"of Shelly."
 msgstr ""
+"Si cette option est activée, le bureau dessine lui-même la barre de titre de "
+"la fenêtre et ses boutons, à la place de Shelly."
+
+msgid "Applies after restarting Shelly."
+msgstr "Prend effet après le redémarrage de Shelly."
+
+msgid "Rounded Window Corners"
+msgstr "Arrondir les coins de la fenêtre"
+
+msgid ""
+"If enabled, Shelly rounds the corners of the windows it draws. A desktop "
+"that draws the title bar sets its own corners."
+msgstr ""
+"Si cette option est activée, Shelly arrondit les coins des fenêtres qu’il "
+"dessine. Si le bureau dessine lui-même la barre de titre, il définit ses "
+"propres arrondis."
 
 msgid "Advanced"
 msgstr "Avancé"
 
-msgid "Remove Cache on Uninstall"
-msgstr "Supprimer le cache lors de la désinstallation"
+msgid "Installing and removing"
+msgstr "Installation et désinstallation"
 
 msgid "No Confirm"
 msgstr "Ne pas demander de confirmation"
 
+msgid "Skip confirmation prompts when installing, updating, or removing."
+msgstr ""
+"Ignorer les demandes de confirmation lors de l’installation, de la mise à "
+"jour ou de la désinstallation."
+
+msgid "Remove Configuration on Uninstall"
+msgstr "Supprimer la configuration lors de la désinstallation"
+
+msgid "Also delete an app's configuration files when you remove it."
+msgstr ""
+"Supprimer aussi les fichiers de configuration lors de la désinstallation "
+"d’une application."
+
+msgid "Search and AUR"
+msgstr "Recherche et AUR"
+
 msgid "Enable Shelly Search"
 msgstr "Activer la recherche Shelly"
+
+msgid "Add a page that searches every source at once."
+msgstr "Ajouter une page de recherche dans toutes les sources à la fois."
 
 msgid "Enable Atoll Powered AUR"
 msgstr "Activer l'AUR propulsé par Atoll"
 
+msgid "Browse the AUR through Seafoam Labs' Atoll service."
+msgstr "Parcourir l’AUR via le service Atoll de Seafoam Labs."
+
+msgid "Always Recheck AppImage Updates on Upgrade All"
+msgstr ""
+"Toujours rechercher les mises à jour des AppImages lors de l’utilisation de "
+"'Tout mettre à jour'"
+
+msgid "When off, Upgrade All runs only when the AppImage page shows updates."
+msgstr ""
+"Si cette option est désactivée, 'Tout mettre à jour' ne s'exécute que "
+"lorsque la page AppImage affiche des mises à jour."
+
 msgid "AppImage Install Path"
 msgstr "Chemin d'installation des AppImages"
 
+msgid "Folder where new AppImages are saved."
+msgstr "Dossier dans lequel les nouvelles AppImages sont enregistrées."
+
 msgid "Select Directory"
 msgstr "Sélectionner un répertoire"
-
-msgid "v0.0.0"
-msgstr "v0.0.0"
-
-msgid "GitHub"
-msgstr "GitHub"
-
-msgid "Community fluxer"
-msgstr "Flux de la communauté"
-
-msgid "Sponsor"
-msgstr "Sponsoriser"
 
 msgid "View Changelog"
 msgstr "Afficher le journal des modifications"
@@ -752,16 +939,13 @@ msgid "Done"
 msgstr "Terminé"
 
 msgid "1 · Download"
-msgstr ""
+msgstr "1 · Télécharger"
 
 msgid "2 · Install"
-msgstr ""
+msgstr "2 · Installer"
 
 msgid "Update"
 msgstr "Mettre à jour"
-
-msgid "Updates"
-msgstr ""
 
 msgid "7 of 7 updates included"
 msgstr "7 mises à jour sur 7 incluses"
@@ -772,11 +956,8 @@ msgstr "Système"
 msgid "Check all enabled sources again"
 msgstr "Vérifier à nouveau toutes les sources activées"
 
-msgid "Check Again"
-msgstr "Vérifier à nouveau"
-
 msgid "Available updates"
-msgstr ""
+msgstr "Mises à jour disponibles"
 
 msgid "Checking for updates…"
 msgstr "Vérification des mises à jour…"
@@ -788,7 +969,7 @@ msgid "Could not check for updates."
 msgstr "Impossible de vérifier les mises à jour."
 
 msgid "Upgrading may require administrator authorization."
-msgstr ""
+msgstr "La mise à jour peut nécessiter une autorisation de l’administrateur."
 
 msgid "Upgrade"
 msgstr "Mettre à jour"
@@ -812,7 +993,7 @@ msgid "Remove db.lck"
 msgstr "Supprimer db.lck"
 
 msgid ""
-"Removes the db.lck file if it was left behind by an interrupted alpm process."
+"Removes the db.lck file if it was left behind by an interrupted ALPM process."
 msgstr ""
 "Supprime le fichier db.lck s'il a été laissé par un processus alpm "
 "interrompu."
@@ -874,18 +1055,6 @@ msgstr ""
 "Choisissez les sources de paquets que vous souhaitez parcourir. Vous pourrez "
 "toujours modifier ce choix ultérieurement dans les paramètres."
 
-msgid "Arch User Repository community packages"
-msgstr "Paquets communautaires de l'AUR"
-
-msgid "Sandboxed universal Linux applications"
-msgstr "Applications Linux universelles en environnement isolé"
-
-msgid "Portable self-contained application bundles"
-msgstr "Applications autonomes et portables"
-
-msgid "Curated picks from Shelly"
-msgstr "Sélections recommandées par Shelly"
-
 msgid "Look and Feel"
 msgstr "Apparence et comportement"
 
@@ -934,7 +1103,7 @@ msgid ""
 msgstr ""
 "Atoll contient des scripts de compilation appelés PKGBUILDs. Ces scripts "
 "sont publiés par des utilisateurs et ne font l'objet d'aucune vérification "
-"ni validation. Activez cette fonctionnalité uniquement si vous êtes capable "
+"ni validation. Activer cette fonctionnalité uniquement si vous êtes capable "
 "de vérifier vous-même ces scripts de compilation."
 
 msgid ""
@@ -1073,11 +1242,234 @@ msgstr "Précédent"
 msgid "Dismiss"
 msgstr "Ignorer"
 
+msgid "Reset Columns"
+msgstr "Réinitialiser les colonnes"
+
+msgid "Internal error"
+msgstr "Erreur interne"
+
+msgid "Installed newer firmware version"
+msgstr "Une version plus récente du firmware est déjà installée"
+
+msgid "Installed same firmware version"
+msgstr "La même version du firmware est déjà installée"
+
+msgid "Already set to be installed offline"
+msgstr "L’installation hors ligne est déjà programmée"
+
+msgid "Failed to get authentication"
+msgstr "Échec de l’authentification"
+
+msgid "Failed to read from device"
+msgstr "Impossible de lire les données du périphérique"
+
+msgid "Failed to write to the device"
+msgstr "Impossible d’écrire sur le périphérique"
+
+msgid "Invalid file format"
+msgstr "Format de fichier non valide"
+
+msgid "No matching device exists"
+msgstr "Aucun périphérique correspondant"
+
+msgid "Nothing to do"
+msgstr "Aucune action nécessaire"
+
+msgid "Action was not possible"
+msgstr "Impossible d’effectuer l’action"
+
+msgid "Signature was invalid"
+msgstr "Signature non valide"
+
+msgid "AC power was required"
+msgstr "Une alimentation secteur était nécessaire"
+
+msgid "Permission was denied"
+msgstr "Autorisation refusée"
+
+msgid "User has configured their system in a broken way"
+msgstr "La configuration du système par l’utilisateur empêche l’opération"
+
+msgid "The system battery level is too low"
+msgstr "Le niveau de la batterie du système est trop faible"
+
+msgid "User needs to do an action to complete the update"
+msgstr ""
+"Une intervention de l’utilisateur est nécessaire pour terminer la mise à jour"
+
+msgid "Failed to get authentication: credentials expired"
+msgstr "Échec de l’authentification : les identifiants ont expiré"
+
+msgid "The firmware data is invalid"
+msgstr "Les données du firmware sont non valides"
+
+msgid "The operation timed out"
+msgstr "Le délai d’attente de l’opération est dépassé"
+
+msgid "The device is busy; try again in a moment"
+msgstr "Le périphérique est occupé. Réessayez dans un instant"
+
+msgid "The device could not be reached"
+msgstr "Le périphérique est inaccessible"
+
+msgid "Unknown error"
+msgstr "Erreur inconnue"
+
+msgid "Unknown state"
+msgstr "État inconnu"
+
+msgid "Idle"
+msgstr "Inactif"
+
+msgid "Loading a resource"
+msgstr "Chargement d’une ressource"
+
+msgid "Decompressing firmware"
+msgstr "Décompression du firmware"
+
+msgid "Restarting the device"
+msgstr "Redémarrage du périphérique"
+
+msgid "Writing to a device"
+msgstr "Écriture sur un périphérique"
+
+msgid "Verifying (reading) a device"
+msgstr "Vérification du périphérique par lecture"
+
+msgid "Scheduling an offline update"
+msgstr "Planification d’une mise à jour hors ligne"
+
+msgid "A file is downloading"
+msgstr "Téléchargement d’un fichier"
+
+msgid "Reading from a device"
+msgstr "Lecture des données d’un périphérique"
+
+msgid "Erasing a device"
+msgstr "Effacement d’un périphérique"
+
+msgid "Waiting for authentication"
+msgstr "En attente d’authentification"
+
+msgid "The device is busy"
+msgstr "Le périphérique est occupé"
+
+msgid "The daemon is shutting down"
+msgstr "Le service est en cours d’arrêt"
+
+msgid "Waiting for user action"
+msgstr "En attente d’une intervention de l’utilisateur"
+
+msgid "requires"
+msgstr "nécessite"
+
+msgid "The device has a problem that prevents updates"
+msgstr "Un problème empêche la mise à jour du périphérique"
+
+msgid "System power is too low to perform the update"
+msgstr ""
+"Le niveau de charge du système est trop faible pour effectuer la mise à jour"
+
+msgid "Device is unreachable, or out of wireless range"
+msgstr ""
+"Le périphérique est inaccessible ou hors de portée de la connexion sans fil"
+
+msgid "Device battery power is too low"
+msgstr "Le niveau de la batterie du périphérique est trop faible"
+
+msgid "Device is waiting for the update to be applied"
+msgstr "Le périphérique attend l’application de la mise à jour"
+
+msgid "Device requires AC power to be connected"
+msgstr "Le périphérique doit être branché sur le secteur"
+
+msgid "Device cannot be used while the lid is closed"
+msgstr "Le périphérique est inutilisable lorsque le capot est fermé"
+
+msgid "Device is emulated"
+msgstr "Le périphérique est émulé"
+
+msgid "The firmware license is missing"
+msgstr "La licence du firmware est manquante"
+
+msgid "Another process is blocking firmware updates"
+msgstr "Un autre processus bloque les mises à jour du firmware"
+
+msgid "Device is already being updated"
+msgstr "Une mise à jour du périphérique est déjà en cours"
+
+msgid "Device is in use"
+msgstr "Le périphérique est en cours d’utilisation"
+
+msgid "Device cannot be used while there are no displays plugged in"
+msgstr "Le périphérique nécessite qu’au moins un écran soit connecté"
+
+msgid "A higher-priority connection to this device is in use"
+msgstr ""
+"Une connexion à ce périphérique est en cours d’utilisation avec une priorité "
+"plus élevée"
+
+msgid "The device is signed with an insecure key"
+msgstr "Le périphérique est signé avec une clé non sécurisée"
+
+msgid "Device firmware is locked"
+msgstr "Le firmware du périphérique est verrouillé"
+
+msgid ""
+"The update will continue when the device USB cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"La mise à jour reprendra après le débranchement puis le rebranchement du "
+"câble USB du périphérique."
+
+msgid "Press unlock on the device to continue the update process."
+msgstr ""
+"Appuyez sur le bouton de déverrouillage du périphérique pour poursuivre la "
+"mise à jour."
+
+msgid "The update will continue when the device USB cable has been unplugged."
+msgstr ""
+"La mise à jour reprendra après le débranchement du câble USB du périphérique."
+
+msgid ""
+"The update will continue when the device USB cable has been re-inserted."
+msgstr ""
+"La mise à jour reprendra après le rebranchement du câble USB du périphérique."
+
+msgid ""
+"Do not turn off your computer or remove the AC adaptor until you are sure "
+"the update has completed."
+msgstr ""
+"N’éteignez pas votre ordinateur et ne débranchez pas son adaptateur secteur "
+"tant que la mise à jour n’est pas terminée."
+
+msgid "Unplug and replug the device, to continue the update process."
+msgstr ""
+"Débranchez puis rebranchez le périphérique pour poursuivre la mise à jour."
+
+msgid ""
+"The update will continue when the device power cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"La mise à jour reprendra après le débranchement puis le rebranchement du "
+"câble d’alimentation du périphérique."
+
+msgid "Please restart the fwupd service."
+msgstr "Redémarrez le service fwupd."
+
+msgid "The device needs your attention to continue the update."
+msgstr ""
+"Une intervention de votre part est nécessaire pour poursuivre la mise à jour "
+"du périphérique."
+
 msgid "None"
 msgstr "Aucun"
 
 msgid "Static URL"
 msgstr "URL statique"
+
+msgid "GitHub"
+msgstr "GitHub"
 
 msgid "GitLab"
 msgstr "GitLab"
@@ -1127,6 +1519,9 @@ msgstr "Seuls les fichiers .AppImage peuvent être installés"
 msgid "Installing AppImage"
 msgstr "Installation de l'AppImage"
 
+msgid "Could not read the AppImage update setting."
+msgstr "Impossible de lire le paramètre de mise à jour des AppImages."
+
 msgid "No AppImages need to be upgraded"
 msgstr "Aucune AppImage ne doit être mise à jour"
 
@@ -1143,7 +1538,7 @@ msgid ""
 "Use unique KEY=value lines. Keys must start with a letter or underscore and "
 "contain only letters, digits, or underscores."
 msgstr ""
-"Utilisez des lignes CLÉ=valeur uniques. Les clés doivent commencer par une "
+"Utiliser des lignes CLÉ=valeur uniques. Les clés doivent commencer par une "
 "lettre ou un tiret bas et contenir uniquement des lettres, des chiffres ou "
 "des tirets bas."
 
@@ -1152,9 +1547,6 @@ msgstr "Enregistrement de l'environnement de l'AppImage"
 
 msgid "Saving update configuration"
 msgstr "Enregistrement de la configuration de mise à jour"
-
-msgid "Configuration files will be kept."
-msgstr "Les fichiers de configuration seront conservés."
 
 msgid "Remove this AppImage?"
 msgstr "Supprimer cette AppImage ?"
@@ -1184,7 +1576,7 @@ msgid "No packages found"
 msgstr "Aucun paquet trouvé"
 
 msgid "Try a shorter or more general keyword."
-msgstr "Essayez un mot-clé plus court ou plus général."
+msgstr "Essayer un mot-clé plus court ou plus général."
 
 msgid "Could not reach Atoll"
 msgstr "Impossible de joindre Atoll"
@@ -1198,14 +1590,11 @@ msgstr "Marqué comme obsolète"
 msgid "Installed"
 msgstr "Installé"
 
-msgid "Remove Selected"
-msgstr "Supprimer la sélection"
-
-msgid "Select one or more packages"
-msgstr "Sélectionnez un ou plusieurs paquets"
-
 msgid "Package(s)"
 msgstr "Paquet(s)"
+
+msgid "Remove Selected"
+msgstr "Supprimer la sélection"
 
 msgid "Page"
 msgstr "Page"
@@ -1270,6 +1659,289 @@ msgstr ""
 msgid "Could not search the configured AUR service."
 msgstr "Impossible de rechercher sur le service AUR configuré."
 
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+msgid "devices"
+msgstr "périphériques"
+
+msgid "updates available"
+msgstr "mises à jour disponibles"
+
+msgid "Firmware devices"
+msgstr "Périphériques avec firmware"
+
+msgid "Battery too low: connect AC power before updating firmware"
+msgstr ""
+"Batterie trop faible : branchez l’alimentation secteur avant de mettre à "
+"jour le firmware"
+
+msgid "Firmware metadata is out of date. Use {s} to refresh."
+msgstr ""
+"Les métadonnées des firmwares sont obsolètes. Utilisez « {s} » pour les "
+"actualiser."
+
+msgid "The firmware service stopped. Use Check Again to reconnect."
+msgstr ""
+"Le service de mise à jour des firmwares s’est arrêté. Sélectionnez "
+"« Vérifier à nouveau » pour rétablir la connexion."
+
+msgid "Metadata refresh failed"
+msgstr "Échec de l’actualisation des métadonnées"
+
+msgid ""
+"Could not refresh the firmware catalog. Check your network connection and "
+"try again."
+msgstr ""
+"Impossible d’actualiser le catalogue des firmwares. Vérifiez votre connexion "
+"réseau et réessayez."
+
+msgid "View on LVFS"
+msgstr "Voir sur LVFS"
+
+msgid "Update {s} to version {s}?"
+msgstr "Mettre à jour {s} vers la version {s} ?"
+
+msgid "Downgrade {s} to version {s}?"
+msgstr "Rétrograder {s} vers la version {s} ?"
+
+msgid "Reinstall {s} version {s}?"
+msgstr "Réinstaller {s} en version {s} ?"
+
+msgid "The device will remain usable for the duration of the update."
+msgstr "Le périphérique restera utilisable pendant la mise à jour."
+
+msgid "The device will be unavailable during this action."
+msgstr "Le périphérique sera indisponible pendant cette opération."
+
+msgid "Download size: {s}"
+msgstr "Taille du téléchargement : {s}"
+
+msgid "Estimated install time: {s} seconds"
+msgstr "Durée d’installation estimée : {s} secondes"
+
+msgid "Update device"
+msgstr "Mettre à jour le périphérique"
+
+msgid "Downgrade device"
+msgstr "Revenir à une version antérieure du firmware"
+
+msgid "Reinstall device"
+msgstr "Réinstaller le firmware du périphérique"
+
+msgid "Install firmware"
+msgstr "Installer le firmware"
+
+msgid "Switch firmware branch?"
+msgstr "Changer de branche du firmware ?"
+
+msgid ""
+"This firmware is not supplied by {s}. Installing it may damage your hardware "
+"or void your warranty."
+msgstr ""
+"Ce firmware n’est pas fourni par {s}. Son installation peut endommager votre "
+"matériel ou annuler votre garantie."
+
+msgid ""
+"This firmware comes from a different branch. Installing it may damage your "
+"hardware or void your warranty."
+msgstr ""
+"Ce firmware provient d’une autre branche. Son installation peut endommager "
+"votre matériel ou annuler votre garantie."
+
+msgid "Switch Branch"
+msgstr "Changer de branche"
+
+msgid "You may lose all your data without recovery keys"
+msgstr ""
+"Sans les clés de récupération, vous risquez de perdre toutes vos données"
+
+msgid ""
+"Updating this firmware may invalidate the secrets that unlock your encrypted "
+"drives. Make sure you have the recovery keys for all your encrypted drives "
+"before continuing."
+msgstr ""
+"La mise à jour de ce firmware peut invalider les secrets qui permettent de "
+"déverrouiller vos disques chiffrés. Assurez-vous de disposer des clés de "
+"récupération de tous vos disques chiffrés avant de continuer."
+
+msgid "I have recovery keys for all my encrypted drives"
+msgstr "Je dispose des clés de récupération de tous mes disques chiffrés"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Failed to install firmware"
+msgstr "Échec de l’installation du firmware"
+
+msgid "Could not start the installation"
+msgstr "Impossible de lancer l’installation"
+
+msgid "Could not reach the firmware service"
+msgstr "Impossible de joindre le service de mise à jour des firmwares"
+
+msgid "The firmware source for this release is unavailable"
+msgstr "La source du firmware est indisponible pour cette version"
+
+msgid "This release has no download location"
+msgstr "Cette version ne dispose d’aucune adresse de téléchargement"
+
+msgid "This release provides no checksums, so it cannot be verified"
+msgstr ""
+"Cette version ne fournit aucune somme de contrôle et ne peut donc pas être "
+"vérifiée"
+
+msgid "The release checksum is invalid"
+msgstr "La somme de contrôle de cette version est non valide"
+
+msgid "The downloaded firmware failed verification"
+msgstr "La vérification du firmware téléchargé a échoué"
+
+msgid "The firmware download failed"
+msgstr "Le téléchargement du firmware a échoué"
+
+msgid "Could not access the firmware cache"
+msgstr "Impossible d’accéder au cache des firmwares"
+
+msgid "Update complete"
+msgstr "Mise à jour terminée"
+
+msgid "Device request"
+msgstr "Demande du périphérique"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Restart to complete this update"
+msgstr "Redémarrer pour terminer la mise à jour"
+
+msgid "Shutdown to complete this update"
+msgstr "Éteindre pour terminer la mise à jour"
+
+msgid ""
+"You must restart your device to complete the update. Make sure your device "
+"is plugged in or fully charged. Save your files before you restart to avoid "
+"losing data."
+msgstr ""
+"Vous devez redémarrer votre appareil pour terminer la mise à jour. Assurez-"
+"vous qu’il est branché sur le secteur ou complètement chargé. Enregistrez "
+"vos fichiers avant de redémarrer pour éviter toute perte de données."
+
+msgid ""
+"You must shut down your device to complete the update. Save your files "
+"before you shut down to avoid losing data."
+msgstr ""
+"Vous devez éteindre votre appareil pour terminer la mise à jour. Enregistrez "
+"vos fichiers avant de l’éteindre pour éviter toute perte de données."
+
+msgid "Automatic restart is not available on this system."
+msgstr "Le redémarrage automatique est indisponible sur ce système."
+
+msgid "Automatic shutdown is not available on this system."
+msgstr "L’arrêt automatique est indisponible sur ce système."
+
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+msgid "Shut down now"
+msgstr "Éteindre maintenant"
+
+msgid "Restart later"
+msgstr "Redémarrer plus tard"
+
+msgid "Shut down later"
+msgstr "Éteindre plus tard"
+
+msgid "Restart cancelled"
+msgstr "Redémarrage annulé"
+
+msgid "Shutdown cancelled"
+msgstr "Arrêt annulé"
+
+msgid ""
+"The restart was cancelled. Restart later to complete the firmware update."
+msgstr ""
+"Le redémarrage a été annulé. Redémarrez plus tard pour terminer la mise à "
+"jour du firmware."
+
+msgid ""
+"The shutdown was cancelled. Shut down later to complete the firmware update."
+msgstr ""
+"L’arrêt a été annulé. Éteignez l’appareil plus tard pour terminer la mise à "
+"jour du firmware."
+
+msgid "Restart failed"
+msgstr "Échec du redémarrage"
+
+msgid "Shutdown failed"
+msgstr "Échec de l’arrêt"
+
+msgid "The system did not accept the request. You can try again later."
+msgstr "Le système a refusé la demande. Vous pouvez réessayer plus tard."
+
+msgid "End of life"
+msgstr "Fin de vie"
+
+msgid "Unsigned payload"
+msgstr "Contenu non signé"
+
+msgid "Resolve the device problems before updating"
+msgstr "Résoudre les problèmes du périphérique avant la mise à jour"
+
+msgid "An update is in progress"
+msgstr "Une mise à jour est en cours"
+
+msgid "Locked"
+msgstr "Verrouillé"
+
+msgid "Needs bootloader"
+msgstr "Chargeur d’amorçage requis"
+
+msgid "Needs restart"
+msgstr "Redémarrage requis"
+
+msgid "Needs shutdown"
+msgstr "Arrêt requis"
+
+msgid "Needs activation"
+msgstr "Activation requise"
+
+msgid "Usable during the update"
+msgstr "Utilisable pendant la mise à jour"
+
+msgid "Affects full-disk encryption"
+msgstr "Affecte le chiffrement intégral du disque"
+
+msgid "Low priority"
+msgstr "Priorité faible"
+
+msgid "Medium priority"
+msgstr "Priorité moyenne"
+
+msgid "High priority"
+msgstr "Priorité élevée"
+
+msgid "Critical priority"
+msgstr "Priorité critique"
+
+msgid "Downgrade"
+msgstr "Revenir à une version antérieure"
+
+msgid "Blocked"
+msgstr "Bloqué"
+
+msgid "This release requires approval before it can be installed"
+msgstr "Cette version doit être approuvée avant de pouvoir être installée"
+
+msgid "This version is blocked on this device"
+msgstr "Cette version est bloquée sur ce périphérique"
+
+msgid "Community supported"
+msgstr "Maintenu par la communauté"
+
+msgid "Alternate branch"
+msgstr "Autre branche"
+
 msgid "Choose a Flatpak file"
 msgstr "Choisir un fichier Flatpak"
 
@@ -1281,7 +1953,7 @@ msgstr ""
 "Type de fichier non pris en charge. Choisissez un fichier .flatpak "
 "ou .flatpakref."
 
-msgid "Installing local flatpak"
+msgid "Installing local Flatpak"
 msgstr "Installation du Flatpak local"
 
 msgid "Could not install the selected packages."
@@ -1299,7 +1971,7 @@ msgstr "Vérifié"
 msgid "Show less"
 msgstr "Afficher moins"
 
-msgid "Installing flatpak"
+msgid "Installing Flatpak"
 msgstr "Installation de Flatpak"
 
 msgid "Remove this Flatpak?"
@@ -1317,7 +1989,7 @@ msgstr "Permissions"
 msgid "Available Addons"
 msgstr "Modules complémentaires disponibles"
 
-msgid "Installing flatpak addon"
+msgid "Installing Flatpak addon"
 msgstr "Installation du module complémentaire Flatpak"
 
 msgid "Unknown developer"
@@ -1488,11 +2160,20 @@ msgstr "Flathub"
 msgid "Loading..."
 msgstr "Chargement…"
 
+msgid "inferred"
+msgstr "déduit"
+
+msgid "Installed From"
+msgstr "Installé depuis"
+
 msgid "Build Date"
 msgstr "Date de construction"
 
 msgid "Install Reason"
 msgstr "Motif d'installation"
+
+msgid "Available From"
+msgstr "Disponible à partir de"
 
 msgid "Provides"
 msgstr "Fournit"
@@ -1548,7 +2229,7 @@ msgstr "Sélection mixte"
 msgid ""
 "Select only installed packages to remove, or only available ones to install."
 msgstr ""
-"Sélectionnez uniquement les paquets installés à supprimer, ou uniquement les "
+"Sélectionner uniquement les paquets installés à supprimer, ou uniquement les "
 "paquets disponibles à installer."
 
 msgid "Remove the selected packages?"
@@ -1563,11 +2244,8 @@ msgstr "Installation des paquets"
 msgid "Select package for batch installation"
 msgstr "Sélectionner des paquets pour une installation groupée"
 
-msgid "Search standard repositories, Atoll and Flatpak"
-msgstr "Rechercher dans les dépôts standards, Atoll et Flatpak"
-
-msgid "Show results from Atoll"
-msgstr "Afficher les résultats d'Atoll"
+msgid "Could not search the selected sources"
+msgstr "Impossible de rechercher dans les sources sélectionnées"
 
 msgid ""
 "Search the standard repositories, Atoll, and Flatpak all at once. Type a "
@@ -1576,24 +2254,23 @@ msgstr ""
 "Rechercher simultanément dans les dépôts standards, Atoll et Flatpak. "
 "Saisissez un nom pour commencer."
 
-msgid ""
-"Search standard repositories, the AUR and Flatpak at once. Type a name to "
-"begin."
-msgstr ""
-"Rechercher simultanément dans les dépôts standards, l'AUR et Flatpak. Tapez "
-"un nom pour commencer."
+msgid "Search standard repositories, Atoll and Flatpak"
+msgstr "Rechercher dans les dépôts standards, Atoll et Flatpak"
 
-msgid "Could not search the selected sources."
-msgstr "Impossible de rechercher dans les sources sélectionnées."
+msgid "Show results from Atoll"
+msgstr "Afficher les résultats d'Atoll"
 
 msgid "Installation in progress"
 msgstr "Installation en cours"
+
+msgid "Search Sources (some sources hidden)"
+msgstr "Rechercher des sources (certaines sources sont masquées)"
 
 msgid "No sources selected"
 msgstr "Aucune source sélectionnée"
 
 msgid "Enable at least one source filter above."
-msgstr "Activez au moins un filtre de source ci-dessus."
+msgstr "Activer au moins un filtre de source ci-dessus."
 
 msgid "Install Packages"
 msgstr "Installer les paquets"
@@ -1620,11 +2297,18 @@ msgstr "Installation du support Flatpak"
 msgid "Installing AppImage support"
 msgstr "Installation du support AppImage"
 
+msgid "Installing Firmware support"
+msgstr "Installation de la prise en charge du firmware"
+
 msgid "Could not start installing Flatpak support."
 msgstr "Impossible de démarrer l'installation du support Flatpak."
 
 msgid "Could not start installing AppImage support."
 msgstr "Impossible de démarrer l'installation du support AppImage."
+
+msgid "Could not start installing Firmware support."
+msgstr ""
+"Impossible de démarrer l'installation de la prise en charge du firmware."
 
 msgid "Could not install Flatpak support."
 msgstr "Impossible d'installer le support Flatpak."
@@ -1632,11 +2316,17 @@ msgstr "Impossible d'installer le support Flatpak."
 msgid "Could not install AppImage support."
 msgstr "Impossible d'installer le support AppImage."
 
+msgid "Could not install Firmware support."
+msgstr "Impossible d'installer la prise en charge du firmware."
+
 msgid "Flatpak support enabled"
 msgstr "Support Flatpak activé"
 
 msgid "AppImage support enabled"
 msgstr "Support AppImage activé"
+
+msgid "Firmware support enabled"
+msgstr "Prise en charge du firmware activée"
 
 msgid "No changelog entries found"
 msgstr "Aucune entrée de journal des modifications trouvée"
@@ -1695,17 +2385,17 @@ msgstr "Service de démarrage systemd supprimé."
 msgid "AUR enabled"
 msgstr "AUR activé"
 
-msgid "System GTK"
-msgstr ""
+msgid "System colors"
+msgstr "Couleurs du système"
 
 msgid "Follow system"
-msgstr ""
+msgstr "Suivre le thème du système"
 
 msgid "Dark"
-msgstr ""
+msgstr "Sombre"
 
 msgid "Light"
-msgstr ""
+msgstr "Clair"
 
 msgid "System Default"
 msgstr "Valeur par défaut du système"
@@ -1753,10 +2443,13 @@ msgid "中文（简体）"
 msgstr "Chinois (simplifié)"
 
 msgid "Default (auto-detect)"
-msgstr ""
+msgstr "Par défaut (détection automatique)"
 
 msgid "Custom…"
-msgstr ""
+msgstr "Personnalisé…"
+
+msgid "Packages"
+msgstr "Paquets"
 
 msgid "Pending"
 msgstr "En attente"
@@ -1789,7 +2482,7 @@ msgid "Cancelled"
 msgstr "Annulé"
 
 msgid "Overall progress"
-msgstr ""
+msgstr "Progression globale"
 
 msgid "Could not start the requested operation."
 msgstr "Impossible de démarrer l'opération demandée."
@@ -1837,25 +2530,25 @@ msgid "Checking disk space"
 msgstr "Vérification de l'espace disque"
 
 msgid "Preparing transaction"
-msgstr ""
+msgstr "Préparation de la transaction"
 
 msgid "Downloading packages"
-msgstr ""
+msgstr "Téléchargement des paquets"
 
 msgid "about"
-msgstr ""
+msgstr "à propos"
 
 msgid "s left"
-msgstr ""
+msgstr "s restantes"
 
 msgid "packages downloaded"
-msgstr ""
+msgstr "paquets téléchargés"
 
 msgid "packages processed"
-msgstr ""
+msgstr "paquets traités"
 
 msgid "Completed"
-msgstr ""
+msgstr "Terminé"
 
 msgid "Transaction Completed"
 msgstr "Transaction terminée"
@@ -1898,11 +2591,14 @@ msgstr "Souhaitez-vous supprimer les entrées de cache supplémentaires ?"
 msgid "System package update"
 msgstr "Mise à jour des paquets système"
 
+msgid "Atoll package update"
+msgstr "Mise à jour des paquets Atoll"
+
 msgid "AUR package update"
 msgstr "Mise à jour des paquets AUR"
 
 msgid "Include this update"
-msgstr ""
+msgstr "Inclure cette mise à jour"
 
 msgid "Update this package"
 msgstr "Mettre à jour ce paquet"
@@ -1914,13 +2610,13 @@ msgid "Updates included"
 msgstr "Mises à jour incluses"
 
 msgid "No download required"
-msgstr ""
+msgstr "Aucun téléchargement nécessaire"
 
 msgid "Total download:"
-msgstr ""
+msgstr "Téléchargement total :"
 
 msgid "Upgrade Selected"
-msgstr ""
+msgstr "Mettre à jour la sélection"
 
 msgid "Upgrading packages"
 msgstr "Mise à jour des paquets"
@@ -1954,14 +2650,23 @@ msgstr ""
 "fonction des logiciels que vous avez installés. Les données des paquets sont "
 "récupérées auprès de sources externes."
 
+msgid "Installing Flatpak, AppImage and Firmware support"
+msgstr "Installation de la prise en charge de Flatpak, AppImage et du firmware"
+
 msgid "Installing Flatpak and AppImage support"
 msgstr "Installation du support Flatpak et AppImage"
 
+msgid "Installing Flatpak and Firmware support"
+msgstr "Installation de la prise en charge de Flatpak et du firmware"
+
+msgid "Installing AppImage and Firmware support"
+msgstr "Installation de la prise en charge d'AppImage et du firmware"
+
 msgid "BROWSE"
-msgstr ""
+msgstr "PARCOURIR"
 
 msgid "SYSTEM"
-msgstr ""
+msgstr "SYSTÈME"
 
 msgid "Expand sidebar"
 msgstr "Élargir la barre latérale"

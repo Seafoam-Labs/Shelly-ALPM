@@ -1,5 +1,5 @@
 //! Flatpak backend availability, catalog browsing, categories, and screenshots.
-const styles = @import("../views/styles.zig");
+const styles = @import("../views/components/styles.zig");
 const updates_model = @import("updates_model.zig");
 const operation_model = @import("operation_model.zig");
 const std = @import("std");
@@ -7,6 +7,7 @@ const commands = @import("../commands.zig");
 const flatpak_images = @import("../services/flatpak_images.zig");
 const image_view = @import("../views/image_view.zig");
 const flatpak_view = @import("../views/flatpak_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 const shelly_operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -67,6 +68,8 @@ pub const State = struct {
     flatpak_category_button: vxfw.Button,
     flatpak_category_list: vxfw.ListView,
     refresh_flatpak_after_operation: bool = false,
+    link_regions: link_regions.LinkRegions,
+    details_ctx: link_regions.DetailsContext = undefined,
 };
 
 pub const FlatpakProbeJob = struct {
@@ -84,15 +87,11 @@ pub const FlatpakJob = struct {
 
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
+        .link_regions = link_regions.LinkRegions.init(gpa),
         .flatpak_details_scroll = .{ .item_count = 1, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakDetails } } },
-        .screenshot_previous = .{ .label = " < ", .userdata = model, .onClick = onPreviousScreenshot, .style = screenshotButtonStyle },
-        .screenshot_next = .{ .label = " > ", .userdata = model, .onClick = onNextScreenshot, .style = screenshotButtonStyle },
-        .flatpak_category_button = .{ .label = "All categories ▾", .userdata = model, .onClick = onFlatpakCategoryClick, .style = .{
-            .default = styles.secondary,
-            .hover = styles.emphasis,
-            .focus = styles.emphasis,
-            .mouse_down = .{ .reverse = true },
-        } },
+        .screenshot_previous = .{ .label = "[<]", .userdata = model, .onClick = commands.Mouse.previousScreenshot, .style = screenshotButtonStyle },
+        .screenshot_next = .{ .label = "[>]", .userdata = model, .onClick = commands.Mouse.nextScreenshot, .style = screenshotButtonStyle },
+        .flatpak_category_button = .{ .label = "All categories ▾", .userdata = model, .onClick = commands.Mouse.toggleCategories, .style = styles.action_button },
         .flatpak_category_list = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakCategory } } },
         .flatpak_field = .{ .buf = .init(gpa), .userdata = model, .onChange = onFlatpakQueryChange },
         .flatpak_list = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildFlatpakRow } } },
@@ -119,6 +118,7 @@ pub fn deinit(self: *Model) void {
     self.flatpak_state.flatpak_categories.deinit(gpa);
     if (self.flatpak_state.flatpak_category.len > 0) gpa.free(self.flatpak_state.flatpak_category);
     self.flatpak_state.flatpak_field.deinit();
+    self.flatpak_state.link_regions.deinit();
 }
 
 pub fn startFlatpakProbe(self: *Model, ctx: *vxfw.EventContext) !void {
@@ -214,6 +214,12 @@ pub fn markInstalledFlatpaks(apps: []flatpak.AppstreamApp, installed: []const fl
             }
         }
     }
+}
+
+fn catalogUrls(apps: ?[]const flatpak.AppstreamApp, id: []const u8) flatpak.AppstreamUrls {
+    const list = apps orelse return .{};
+    for (list) |app| if (std.mem.eql(u8, app.Id, id)) return app.Urls;
+    return .{};
 }
 
 pub fn pollFlatpak(self: *Model) !void {
@@ -474,7 +480,7 @@ pub fn chooseFlatpakCategory(self: *Model, name: []const u8) !void {
 
 pub fn rebuildFlatpakCategories(self: *Model) !void {
     self.flatpak_state.flatpak_categories.clearRetainingCapacity();
-    try self.flatpak_state.flatpak_categories.append(self.gpa, .{ .name = "", .userdata = self, .onSelect = onFlatpakCategorySelected });
+    try self.flatpak_state.flatpak_categories.append(self.gpa, .{ .name = "", .userdata = self, .onSelect = commands.Mouse.selectCategory });
     var names: std.StringHashMapUnmanaged(void) = .empty;
     defer names.deinit(self.gpa);
     if (self.flatpak_state.flatpak_catalog) |catalog| for (catalog.value) |app| {
@@ -482,7 +488,7 @@ pub fn rebuildFlatpakCategories(self: *Model) !void {
             if (name.len == 0) continue;
             const entry = try names.getOrPut(self.gpa, name);
             if (entry.found_existing) continue;
-            try self.flatpak_state.flatpak_categories.append(self.gpa, .{ .name = name, .userdata = self, .onSelect = onFlatpakCategorySelected });
+            try self.flatpak_state.flatpak_categories.append(self.gpa, .{ .name = name, .userdata = self, .onSelect = commands.Mouse.selectCategory });
         }
     };
     std.mem.sort(flatpak_view.CategoryOption, self.flatpak_state.flatpak_categories.items[1..], {}, struct {
@@ -528,9 +534,11 @@ pub fn rebuildFlatpakFilter(self: *Model) Allocator.Error!void {
     self.flatpak_state.flatpak_rows.clearRetainingCapacity();
     const query = try self.flatpak_state.flatpak_field.buf.dupe();
     defer self.gpa.free(query);
+    const catalog_apps: ?[]const flatpak.AppstreamApp = if (self.flatpak_state.flatpak_catalog) |parsed| parsed.value else null;
     if (self.flatpak_state.flatpak_failure == null) {
         if (self.flatpak_state.flatpak_installed_only) {
             if (self.flatpak_state.flatpak_installed) |parsed| for (parsed.value) |*app| {
+                app.Urls = catalogUrls(catalog_apps, app.Id);
                 const row: flatpak_view.Row = .{ .installed = app };
                 if (row.matches(query)) try self.flatpak_state.flatpak_rows.append(self.gpa, row);
             };
@@ -558,9 +566,45 @@ pub fn buildFlatpakRow(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widg
 }
 
 pub fn buildFlatpakDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    const self: *const Model = @ptrCast(@alignCast(ptr));
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     if (index != 0 or self.flatpak_state.flatpak_job != null or self.flatpak_state.flatpak_list.cursor >= self.flatpak_state.flatpak_rows.items.len) return null;
-    return .{ .userdata = @constCast(&self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor]), .drawFn = flatpak_view.drawDetails };
+    const row = &self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor];
+    self.flatpak_state.details_ctx = .{ .data = @constCast(row), .regions = &self.flatpak_state.link_regions };
+    return .{
+        .userdata = &self.flatpak_state.details_ctx,
+        .drawFn = flatpak_view.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
+}
+
+pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
+    const state = &self.flatpak_state;
+    if (state.flatpak_category_open) return;
+    if (target == .details) {
+        if (state.flatpak_job != null or state.flatpak_list.cursor >= state.flatpak_rows.items.len) return;
+        self.overlay = .{ .flatpak = state.flatpak_rows.items[state.flatpak_list.cursor] };
+        try ctx.requestFocus(self.widget());
+    } else {
+        operation_model.closeOverlay(self);
+        state.flatpak_list_active = target == .results;
+        try ctx.requestFocus(state.flatpak_field.widget());
+    }
+    ctx.redraw = true;
+}
+
+pub fn selectRow(self: *Model, ctx: *vxfw.EventContext, identity: flatpak_view.Row) !void {
+    const state = &self.flatpak_state;
+    if (self.active != .flatpak or self.help_open or self.overlay != null or state.flatpak_category_open or state.flatpak_job != null) return;
+    for (state.flatpak_rows.items, 0..) |item, index| {
+        if (std.meta.eql(item, identity)) {
+            state.flatpak_list.cursor = @intCast(index);
+            state.flatpak_list_active = true;
+            try syncScreenshots(self, ctx);
+            try ctx.requestFocus(state.flatpak_field.widget());
+            ctx.consumeAndRedraw();
+            return;
+        }
+    }
 }
 
 pub fn flatpakView(self: *Model) flatpak_view.View {
@@ -568,7 +612,7 @@ pub fn flatpakView(self: *Model) flatpak_view.View {
         self.flatpak_state.flatpak_details_scroll.scroll = .{};
         self.flatpak_state.flatpak_details_cursor = self.flatpak_state.flatpak_list.cursor;
     }
-    return .{ .list_percent = self.list_percent, .images = screenshotView(self), .category = self.flatpak_state.flatpak_category, .category_button = if (!self.flatpak_state.flatpak_installed_only) &self.flatpak_state.flatpak_category_button else null, .category_list = &self.flatpak_state.flatpak_category_list, .category_open = self.flatpak_state.flatpak_category_open, .details_scroll = &self.flatpak_state.flatpak_details_scroll, .selected = if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] else null, .list_active = self.flatpak_state.flatpak_list_active, .details_active = self.overlay != null and self.overlay.? == .flatpak, .help = if (self.help_open) &self.help_panel else null, .field = &self.flatpak_state.flatpak_field, .list = &self.flatpak_state.flatpak_list, .installed_only = self.flatpak_state.flatpak_installed_only, .loading = self.flatpak_state.flatpak_job != null, .checking_backend = self.flatpak_state.flatpak_probe_job != null, .backend_failure = self.flatpak_state.flatpak_probe_error, .failure = self.flatpak_state.flatpak_failure, .checked = if (self.flatpak_state.flatpak_installed_only) self.flatpak_state.flatpak_installed != null else self.flatpak_state.flatpak_catalog != null, .count = self.flatpak_state.flatpak_rows.items.len };
+    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .flatpak), .list_percent = self.list_percent.flatpak, .images = screenshotView(self), .category = self.flatpak_state.flatpak_category, .category_button = if (!self.flatpak_state.flatpak_installed_only) &self.flatpak_state.flatpak_category_button else null, .category_list = &self.flatpak_state.flatpak_category_list, .category_open = self.flatpak_state.flatpak_category_open, .details_scroll = &self.flatpak_state.flatpak_details_scroll, .selected = if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] else null, .list_active = self.flatpak_state.flatpak_list_active, .details_active = self.overlay != null and self.overlay.? == .flatpak, .help = if (self.help_open) &self.help_panel else null, .field = &self.flatpak_state.flatpak_field, .list = &self.flatpak_state.flatpak_list, .installed_only = self.flatpak_state.flatpak_installed_only, .loading = self.flatpak_state.flatpak_job != null, .checking_backend = self.flatpak_state.flatpak_probe_job != null, .backend_failure = self.flatpak_state.flatpak_probe_error, .failure = self.flatpak_state.flatpak_failure, .checked = if (self.flatpak_state.flatpak_installed_only) self.flatpak_state.flatpak_installed != null else self.flatpak_state.flatpak_catalog != null, .count = self.flatpak_state.flatpak_rows.items.len };
 }
 
 pub fn openFlatpakInstallChoice(self: *Model, app: *const flatpak.AppstreamApp) !void {
@@ -605,74 +649,65 @@ pub fn openFlatpakPrompt(self: *Model, action: shelly_operation.Action, name: []
     self.overlay = .{ .sudo = prompt };
 }
 
-pub const screenshotButtonStyle: @TypeOf(@as(vxfw.Button, undefined).style) = .{
-    .default = styles.secondary,
-    .hover = styles.emphasis,
-    .focus = styles.emphasis,
-    .mouse_down = .{ .reverse = true },
-};
+pub const screenshotButtonStyle = styles.action_button;
 
 /// Returns whether page input was consumed. Globals remain with the coordinator.
 pub fn handleKey(self: *Model, ctx: *vxfw.EventContext, input: vaxis.Key, global_command: bool) anyerror!bool {
-    if (input.matches(vaxis.Key.escape, .{})) {
-        self.flatpak_state.flatpak_list_active = true;
-        ctx.consumeAndRedraw();
-        return true;
-    }
-    const key = if (self.flatpak_state.flatpak_list_active) commands.vimNavigationKey(input) orelse input else input;
-    if (self.flatpak_state.flatpak_list_active) {
-        if (commands.matches(key, .search)) {
-            self.flatpak_state.flatpak_list_active = false;
-            ctx.consumeAndRedraw();
-            return true;
+    handled: {
+        if (input.matches(vaxis.Key.escape, .{})) {
+            self.flatpak_state.flatpak_list_active = true;
+            break :handled;
         }
-        if (commands.matches(key, .details) or commands.packageAction(key) != null) {
-            if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) {
-                self.overlay = .{ .flatpak = self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] };
-                if (commands.packageAction(key) != null) try handleDetailsKey(self, ctx, key, self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor]);
+        const key = if (self.flatpak_state.flatpak_list_active) commands.vimNavigationKey(input) orelse input else input;
+        if (self.flatpak_state.flatpak_list_active) {
+            if (commands.matches(key, .search)) {
+                self.flatpak_state.flatpak_list_active = false;
+                break :handled;
             }
-            ctx.consumeAndRedraw();
+            if (commands.matches(key, .details) or commands.packageAction(key) != null) {
+                if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len) {
+                    self.overlay = .{ .flatpak = self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] };
+                    if (commands.packageAction(key) != null) try handleDetailsKey(self, ctx, key, self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor]);
+                }
+                break :handled;
+            }
+        }
+        if (commands.matches(key, .previous) or commands.matches(key, .next)) {
+            if (self.flatpak_state.flatpak_list_active and self.flatpak_state.flatpak_list.cursor == 0 and commands.matches(key, .previous)) {
+                self.flatpak_state.flatpak_list_active = false;
+                break :handled;
+            }
+            self.flatpak_state.flatpak_list_active = true;
+            try self.flatpak_state.flatpak_list.handleEvent(ctx, .{ .key_press = .{ .codepoint = if (commands.matches(key, .previous)) vaxis.Key.up else vaxis.Key.down } });
+            break :handled;
+        }
+        if (commands.matches(key, .confirm)) {
+            if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_failure == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len)
+                self.overlay = .{ .flatpak = self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] };
+            break :handled;
+        }
+        if (commands.togglesInstalled(key)) {
+            if (self.flatpak_state.flatpak_job == null) {
+                self.flatpak_state.flatpak_installed_only = !self.flatpak_state.flatpak_installed_only;
+                self.flatpak_state.flatpak_rows.clearRetainingCapacity();
+                self.flatpak_state.flatpak_list.item_count = 0;
+                self.flatpak_state.flatpak_list.jumpToItem(0);
+                try startFlatpak(self, ctx);
+            }
+            break :handled;
+        }
+        if (commands.refreshesList(key)) {
+            if (!self.flatpak_state.flatpak_available or self.flatpak_state.flatpak_failure != null) try startFlatpakProbe(self, ctx) else try startFlatpak(self, ctx);
+            break :handled;
+        }
+        if (self.flatpak_state.flatpak_list_active and !global_command) {
+            ctx.consumeEvent();
             return true;
         }
+        return false;
     }
-    if (commands.matches(key, .previous) or commands.matches(key, .next)) {
-        if (self.flatpak_state.flatpak_list_active and self.flatpak_state.flatpak_list.cursor == 0 and commands.matches(key, .previous)) {
-            self.flatpak_state.flatpak_list_active = false;
-            ctx.consumeAndRedraw();
-            return true;
-        }
-        self.flatpak_state.flatpak_list_active = true;
-        try self.flatpak_state.flatpak_list.handleEvent(ctx, .{ .key_press = .{ .codepoint = if (commands.matches(key, .previous)) vaxis.Key.up else vaxis.Key.down } });
-        ctx.consumeAndRedraw();
-        return true;
-    }
-    if (commands.matches(key, .confirm)) {
-        if (self.flatpak_state.flatpak_job == null and self.flatpak_state.flatpak_failure == null and self.flatpak_state.flatpak_list.cursor < self.flatpak_state.flatpak_rows.items.len)
-            self.overlay = .{ .flatpak = self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor] };
-        ctx.consumeAndRedraw();
-        return true;
-    }
-    if (commands.togglesInstalled(key)) {
-        if (self.flatpak_state.flatpak_job == null) {
-            self.flatpak_state.flatpak_installed_only = !self.flatpak_state.flatpak_installed_only;
-            self.flatpak_state.flatpak_rows.clearRetainingCapacity();
-            self.flatpak_state.flatpak_list.item_count = 0;
-            self.flatpak_state.flatpak_list.jumpToItem(0);
-            try startFlatpak(self, ctx);
-        }
-        ctx.consumeAndRedraw();
-        return true;
-    }
-    if (commands.refreshesList(key)) {
-        if (!self.flatpak_state.flatpak_available or self.flatpak_state.flatpak_failure != null) try startFlatpakProbe(self, ctx) else try startFlatpak(self, ctx);
-        ctx.consumeAndRedraw();
-        return true;
-    }
-    if (self.flatpak_state.flatpak_list_active and !global_command) {
-        ctx.consumeEvent();
-        return true;
-    }
-    return false;
+    ctx.consumeAndRedraw();
+    return true;
 }
 
 pub fn handleDetailsKey(self: *Model, ctx: *vxfw.EventContext, input: vaxis.Key, row: flatpak_view.Row) anyerror!void {
@@ -1539,4 +1574,22 @@ test "flatpak input preserves search editing and delegates global navigation" {
     // A reused event context must not make the handler report a global key handled.
     try std.testing.expect(!try handleKey(model, &ctx, commands.bindings.next_tab, true));
     try std.testing.expect(model.flatpak_state.flatpak_list_active);
+}
+
+test "installed Flatpak rows inherit catalog URLs by id" {
+    const allocator = std.testing.allocator;
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.flatpak_state.flatpak_catalog = try std.json.parseFromSlice([]flatpak.AppstreamApp, allocator,
+        \\[{"Id":"org.example.Editor","Urls":{"homepage":"https://example.test","bugtracker":"https://example.test/issues"}}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed = try std.json.parseFromSlice([]flatpak.Flatpak, allocator,
+        \\[{"Id":"org.example.Editor","Arch":"x86_64","Branch":"stable","Remote":"flathub","InstallLevel":0}]
+    , .{ .allocate = .alloc_always });
+    model.flatpak_state.flatpak_installed_only = true;
+    try rebuildFlatpakFilter(model);
+    try std.testing.expectEqual(@as(usize, 1), model.flatpak_state.flatpak_rows.items.len);
+    const installed = model.flatpak_state.flatpak_rows.items[0].installed;
+    try std.testing.expectEqualStrings("https://example.test", installed.Urls.homepage);
+    try std.testing.expectEqualStrings("https://example.test/issues", installed.Urls.bugtracker);
 }

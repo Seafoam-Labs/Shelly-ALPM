@@ -1,12 +1,12 @@
-const styles = @import("styles.zig");
+const styles = @import("components/styles.zig");
 const std = @import("std");
 const Allocator = std.mem.Allocator;
-const Border = @import("border.zig");
+const Border = @import("components/border.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
 const operation = @import("../services/shelly_operation.zig");
-const highlight = @import("source_highlight.zig");
+const highlight = @import("components/source_highlight.zig");
 const PkgBuild = @import("../models/pkgbuild.zig").PkgBuild;
 
 // Only unwrap the CLI's known diff presentation tags; source files remain literal.
@@ -76,6 +76,25 @@ pub const Document = struct {
             item.* = .{ .prefix = metadata.prefix, .spans = spans };
         }
         return .{ .arena = arena.*, .lines = lines, .rows = rows };
+    }
+
+    pub fn fromDiff(allocator: std.mem.Allocator, text: []const u8) !Document {
+        return fromText(allocator, text, .diff, "The files are identical.");
+    }
+
+    pub fn fromFile(allocator: std.mem.Allocator, text: []const u8) !Document {
+        return fromText(allocator, text, .plain, "This file is empty.");
+    }
+
+    fn fromText(allocator: std.mem.Allocator, text: []const u8, kind: highlight.Kind, empty_message: []const u8) !Document {
+        var arena = std.heap.ArenaAllocator.init(allocator);
+        errdefer arena.deinit();
+        var lines: Builder = .{};
+        var remaining: usize = 8 * 1024 * 1024;
+        if (text.len == 0) {
+            try prose(arena.allocator(), &lines, empty_message, &remaining);
+        } else try sourceStyled(arena.allocator(), &lines, text, &remaining, kind);
+        return finish(&arena, &lines);
     }
 
     pub fn init(allocator: std.mem.Allocator, builds: []const PkgBuild) !Document {
@@ -151,8 +170,13 @@ pub const Document = struct {
                 }
             },
             .yes_no => |request| {
-                try source(alloc, &lines, request.question_text, &remaining);
-                for (request.arguments) |argument| try source(alloc, &lines, argument, &remaining);
+                if (action == .purify) {
+                    try prose(alloc, &lines, request.question_text, &remaining);
+                    for (request.arguments) |target| try prose(alloc, &lines, target, &remaining);
+                } else {
+                    try source(alloc, &lines, request.question_text, &remaining);
+                    for (request.arguments) |argument| try source(alloc, &lines, argument, &remaining);
+                }
             },
             .transaction => |request| {
                 try prose(alloc, &lines, request.question_text, &remaining);
@@ -312,21 +336,26 @@ pub const Document = struct {
 pub const Action = enum { close, retry, approve, decline, toggle_wrap };
 
 pub const View = struct {
+    back: ?*vxfw.Button = null,
     name: []const u8,
+    title: ?[]const u8 = null,
     scroll: *vxfw.ScrollView,
     loading: bool,
     failure: ?anyerror,
     review: bool = false,
+    cleanup_review: bool = false,
     pkgbuild_review: bool = false,
     transaction_review: bool = false,
     wrap: bool = true,
     choices: bool = false,
+    choice_owner: ?*@import("../model.zig").Model = null,
     choice_list: ?*vxfw.ListView = null,
     choice_prompt: []const u8 = "",
     optional_dependencies: bool = false,
     answer_input: []const u8 = "",
     answer_error: []const u8 = "",
     scan_status: []const u8 = "",
+    failure_text: ?[]const u8 = null,
 
     pub fn handleKey(self: View, key: vaxis.Key) ?Action {
         if (!self.choices and commands.matches(key, .toggle_wrap)) return .toggle_wrap;
@@ -335,6 +364,7 @@ pub const View = struct {
                 if (commands.matches(key, .confirm)) return .approve;
                 return null;
             }
+            if (self.cleanup_review and (commands.matches(key, .cancel) or commands.matches(key, .cancel_capture))) return .decline;
             return switch (commands.review(key) orelse return null) {
                 .approve => .approve,
                 .decline => .decline,
@@ -357,12 +387,22 @@ pub const View = struct {
         };
     }
 
+    fn drawChoices(self: View, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+        const list = self.choice_list.?;
+        const surface = try list.draw(ctx);
+        const owner = self.choice_owner orelse return surface;
+        const rows = try ctx.arena.create(ChoiceRows);
+        rows.* = .{ .owner = owner, .top = list.scroll.top, .child = .{.{ .origin = .{ .row = 0, .col = 0 }, .surface = surface }} };
+        return ChoiceRows.draw(rows, ctx);
+    }
+
     /// Shared preview/review renderer; the caller owns placement and size.
     pub fn drawInPane(self: View, ctx: vxfw.DrawContext) std.mem.Allocator.Error!vxfw.Surface {
         const size = ctx.max.size();
         const width = size.width;
         const height = size.height;
         if (width < 12 or height < 5) {
+            if (self.back) |back| return drawBack(back, ctx);
             var small: vxfw.Text = .{ .text = "Enlarge the pane to view this content." };
             return small.draw(ctx);
         }
@@ -370,38 +410,58 @@ pub const View = struct {
         const inner_height = height - 2;
         const note_text = if (self.loading) "" else if (self.answer_error.len > 0) self.answer_error else self.scan_status;
         const note_height: u16 = if (note_text.len > 0) 1 else 0;
-        const body_height = inner_height -| note_height;
+        const body_start: u16 = @intFromBool(self.back != null);
+        const actions = if (self.choice_owner) |owner| owner.settings_state.settings.expanded_mouse_support and self.review and inner_width >= 10 and inner_height >= 3 else false;
+        const stack_cleanup_actions = actions and self.cleanup_review and !self.choices and inner_width < 18;
+        const action_height: u16 = if (stack_cleanup_actions) 2 else @intFromBool(actions);
+        const body_height = inner_height -| (body_start + note_height + action_height);
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
+        if (self.back) |back| try children.append(ctx.arena, .{
+            .origin = .{ .row = 0, .col = 0 },
+            .surface = try drawBack(back, ctx.withConstraints(.{}, .{ .width = inner_width, .height = 1 })),
+        });
         if (self.loading or self.failure != null) {
             var text: vxfw.Text = .{ .text = if (self.failure) |err|
-                try std.fmt.allocPrint(ctx.arena, "Could not load PKGBUILD preview ({s}).", .{@errorName(err)})
+                self.failure_text orelse try std.fmt.allocPrint(ctx.arena, "Could not load PKGBUILD preview ({s}).", .{@errorName(err)})
             else if (self.scan_status.len > 0)
                 self.scan_status
             else
                 try std.fmt.allocPrint(ctx.arena, "Fetching PKGBUILD for {f}…", .{@import("diagnostics").safe(self.name)}) };
             try children.append(ctx.arena, .{
-                .origin = .{ .row = 0, .col = 0 },
+                .origin = .{ .row = body_start, .col = 0 },
                 .surface = try text.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height })),
             });
         } else if (self.choices and self.choice_list != null) {
             var prompt: vxfw.Text = .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{@import("diagnostics").safe(self.choice_prompt)}), .softwrap = true };
             const prompt_surface = try prompt.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height -| 1 }));
-            try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = 0 }, .surface = prompt_surface });
+            try children.append(ctx.arena, .{ .origin = .{ .row = body_start, .col = 0 }, .surface = prompt_surface });
             try children.append(ctx.arena, .{
-                .origin = .{ .row = @intCast(prompt_surface.size.height), .col = 0 },
-                .surface = try self.choice_list.?.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height -| prompt_surface.size.height })),
+                .origin = .{ .row = @intCast(body_start + prompt_surface.size.height), .col = 0 },
+                .surface = try self.drawChoices(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height -| prompt_surface.size.height })),
             });
-        } else {
+        } else if (body_height > 0) {
             try children.append(ctx.arena, .{
-                .origin = .{ .row = 0, .col = 0 },
+                .origin = .{ .row = body_start, .col = 0 },
                 .surface = try self.scroll.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height })),
             });
         }
         if (note_height > 0) {
             var note: vxfw.Text = .{ .text = note_text, .softwrap = false };
             try children.append(ctx.arena, .{
-                .origin = .{ .row = @intCast(body_height), .col = 0 },
+                .origin = .{ .row = @min(body_start + body_height, inner_height - action_height -| 1), .col = 0 },
                 .surface = try note.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = note_height })),
+            });
+        }
+        if (actions) {
+            const buttons = @import("operation_view.zig");
+            const owner = self.choice_owner.?;
+            try children.append(ctx.arena, .{
+                .origin = .{ .row = inner_height - action_height, .col = 0 },
+                .surface = try buttons.drawActionButton(ctx, owner, if (self.choices) "[Confirm]" else "[Approve]", .approve),
+            });
+            if (!self.choices and (self.cleanup_review or inner_width >= 19)) try children.append(ctx.arena, .{
+                .origin = .{ .row = inner_height - 1, .col = if (stack_cleanup_actions) 0 else 10 },
+                .surface = try buttons.drawActionButton(ctx, owner, if (self.cleanup_review) "[Cancel]" else "[Decline]", .decline),
             });
         }
         const content: vxfw.Surface = .{
@@ -413,7 +473,7 @@ pub const View = struct {
         const holder = try ctx.arena.create(FixedContent);
         holder.* = .{ .surface = content };
         const labels = [_]Border.BorderLabel{.{
-            .text = if (self.review) (if (self.pkgbuild_review) "PKGBUILD review" else if (self.transaction_review) "Transaction review" else if (self.optional_dependencies) "Optional dependencies" else if (self.choices) "Dependency selection" else "Operation review") else try std.fmt.allocPrint(ctx.arena, "PKGBUILD — {f}", .{@import("diagnostics").safe(self.name)}),
+            .text = if (self.review) (if (self.pkgbuild_review) "PKGBUILD review" else if (self.transaction_review) "Transaction review" else if (self.optional_dependencies) "Optional dependencies" else if (self.choices) "Dependency selection" else "Operation review") else self.title orelse try std.fmt.allocPrint(ctx.arena, "PKGBUILD — {f}", .{@import("diagnostics").safe(self.name)}),
             .alignment = .top_left,
         }};
         const border = try ctx.arena.create(Border);
@@ -425,6 +485,22 @@ pub const View = struct {
         return surface;
     }
 };
+
+fn drawBack(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const button: *vxfw.Button = @ptrCast(@alignCast(ptr));
+    const bounds: vxfw.Size = .{ .width = @min(ctx.max.size().width, @as(u16, @intCast(ctx.stringWidth(button.label)))), .height = @min(ctx.max.size().height, 1) };
+    var surface = try button.draw(ctx.withConstraints(bounds, .{ .width = bounds.width, .height = bounds.height }));
+    surface.widget = .{ .userdata = button, .drawFn = drawBack, .eventHandler = backEvent };
+    return surface;
+}
+
+fn backEvent(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
+    const button: *vxfw.Button = @ptrCast(@alignCast(ptr));
+    const consumed = ctx.consume_event;
+    try button.handleEvent(ctx, event);
+    // vxfw delivers hover and press in the same dispatch.
+    if (event == .mouse_enter) ctx.consume_event = consumed;
+}
 
 const FixedContent = struct {
     surface: vxfw.Surface,
@@ -818,6 +894,28 @@ test "dependency choices preserve answer indices without source line numbers" {
     }
 }
 
+const ChoiceRows = struct {
+    owner: *@import("../model.zig").Model,
+    top: usize,
+    child: [1]vxfw.SubSurface,
+
+    fn draw(ptr: *anyopaque, _: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+        const self: *ChoiceRows = @ptrCast(@alignCast(ptr));
+        return .{ .size = self.child[0].surface.size, .buffer = &.{}, .children = &self.child, .widget = .{ .userdata = ptr, .drawFn = draw, .eventHandler = click } };
+    }
+
+    fn click(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
+        if (event != .mouse or !commands.Mouse.primaryPress(event.mouse)) return;
+        const self: *ChoiceRows = @ptrCast(@alignCast(ptr));
+        // Descriptions can wrap, so use each rendered option's actual height.
+        for (self.child[0].surface.children, self.top..) |item, index| {
+            const offset = @as(i32, event.mouse.row) - item.origin.row;
+            if (offset >= 0 and offset < item.surface.size.height)
+                return commands.Mouse.selectDependency(self.owner, ctx, index);
+        }
+    }
+};
+
 pub fn drawChoice(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const option: *const operation.Option = @ptrCast(@alignCast(ptr));
     const width = ctx.max.width orelse ctx.min.width;
@@ -826,7 +924,9 @@ pub fn drawChoice(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.S
     spans[1] = .{ .text = if (option.description.len > 0) try std.fmt.allocPrint(ctx.arena, "\n    {f}", .{@import("diagnostics").safe(option.description)}) else "", .style = styles.secondary };
     const rich = try ctx.arena.create(vxfw.RichText);
     rich.* = .{ .text = spans, .softwrap = true };
-    return rich.draw(ctx.withConstraints(.{ .width = width }, .{ .width = width, .height = null }));
+    var surface = try rich.draw(ctx.withConstraints(.{ .width = width }, .{ .width = width, .height = null }));
+    try styles.hoverLabel(ctx.arena, &surface);
+    return surface;
 }
 
 test "install review presents owned colored scan findings before source and keeps attachments" {
@@ -882,4 +982,28 @@ test "review distinguishes no findings from unavailable scans without adding sca
     defer preview.deinit();
     try std.testing.expectEqual(@as(usize, 1), preview.lines.len);
     try std.testing.expect(std.mem.startsWith(u8, preview.lines[0], "    1"));
+}
+
+test "narrow cleanup review exposes both mouse buttons" {
+    vxfw.DrawContext.init(.unicode);
+    const model = try @import("../model.zig").Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.settings_state.settings.expanded_mouse_support = true;
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var scroll: vxfw.ScrollView = .{ .children = .{ .slice = &.{} } };
+    const view: View = .{ .name = "cleanup", .scroll = &scroll, .loading = false, .failure = null, .review = true, .cleanup_review = true, .choice_owner = model };
+    const surface = try view.drawInPane(.{ .arena = allocator, .min = .{}, .max = .{ .width = 12, .height = 5 }, .cell_size = .{ .width = 10, .height = 20 } });
+    const content = surface.children[0].surface;
+    const buttons = content.children[content.children.len - 2 ..];
+    for (buttons, [_]u16{ 2, 3 }, [_][]const u8{ "[Approve]", "[Cancel]" }) |button, hit_row, label| {
+        var hits: std.ArrayList(vxfw.HitResult) = .empty;
+        try surface.hitTest(allocator, &hits, .{ .row = hit_row, .col = 1 });
+        const hit = hits.getLast().widget;
+        try std.testing.expect(hit.eventHandler != null);
+        try std.testing.expectEqual(button.surface.widget.userdata, hit.userdata);
+        for (label, button.surface.buffer[0..label.len]) |character, cell|
+            try std.testing.expectEqualSlices(u8, &.{character}, cell.char.grapheme);
+    }
 }

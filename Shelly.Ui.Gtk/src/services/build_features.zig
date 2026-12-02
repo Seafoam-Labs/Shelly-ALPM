@@ -17,8 +17,14 @@ pub const builtWithBuiltinAur = options.aur_backend == .aur or options.aur_backe
 pub const builtWithRecommend = !options.exclude_recommend;
 pub const builtWithAppImage = !options.exclude_appimage;
 pub const builtWithShellySearch = !options.exclude_shelly_search;
+pub const builtWithFwupd = !options.exclude_fwupd;
 
 pub const aur_source_name: [:0]const u8 = if (builtWithAtollOnly) "Atoll" else "AUR";
+
+/// Source name for the AUR slot at runtime, which can be either backend.
+pub fn aurSourceName(use_atoll: bool) [:0]const u8 {
+    return if (use_atoll) "Atoll" else "AUR";
+}
 
 pub fn builtWith(tab: ShellyTabs) bool {
     return switch (tab) {
@@ -28,5 +34,18 @@ pub fn builtWith(tab: ShellyTabs) bool {
         .flatpak => builtWithFlatpak,
         .app_image => builtWithAppImage,
         .shelly_search => builtWithShellySearch,
+        .firmware => builtWithFwupd,
     };
+}
+
+test "aurSourceName follows the active backend" {
+    const std = @import("std");
+    try std.testing.expectEqualStrings("Atoll", aurSourceName(true));
+    try std.testing.expectEqualStrings("AUR", aurSourceName(false));
+}
+
+test "firmware tab gating follows the exclude-fwupd build option" {
+    const std = @import("std");
+    try std.testing.expectEqual(builtWithFwupd, builtWith(.firmware));
+    try std.testing.expectEqual(!options.exclude_fwupd, builtWith(.firmware));
 }

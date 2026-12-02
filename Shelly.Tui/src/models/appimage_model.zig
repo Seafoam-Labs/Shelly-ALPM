@@ -17,7 +17,7 @@ const LoadState = struct {
 pub const State = struct {
     source_draft: ?*SourceDraft = null,
     source_open: bool = false,
-    source_button: vxfw.Button = .{ .label = " Configure update source ", .onClick = onConfigureClick },
+    source_button: vxfw.Button = .{ .label = "[Configure update source]", .onClick = commands.Mouse.configureSource },
     install_form: ?*Form = null,
     install_closing: ?*Form = null,
     refresh_after_operation: bool = false,
@@ -34,6 +34,8 @@ pub const State = struct {
     load: ?*LoadState = null,
     load_thread: ?std.Thread = null,
     refresh_pending: bool = false,
+    link_regions: link_regions.LinkRegions = .{},
+    details_ctx: link_regions.DetailsContext = undefined,
 
     pub fn items(self: *const State) []const AppImage {
         return if (self.parsed) |parsed| parsed.value else &.{};
@@ -54,6 +56,8 @@ pub const State = struct {
             allocator.destroy(load);
         }
         if (self.parsed) |parsed| parsed.deinit();
+        self.link_regions.allocator = allocator;
+        self.link_regions.deinit();
         self.* = .{};
     }
 
@@ -109,16 +113,15 @@ pub const State = struct {
 };
 
 fn loadInstalled(load: *LoadState) void {
+    defer load.done.store(true, .release);
     const allocator = std.heap.page_allocator;
     var threaded: std.Io.Threaded = .init(allocator, .{});
     defer threaded.deinit();
     const cli: ShellyCli = .{ .allocator = allocator, .io = threaded.io() };
     load.result = cli.get_installed_appimages() catch |err| {
         load.failure = err;
-        load.done.store(true, .release);
         return;
     };
-    load.done.store(true, .release);
 }
 
 test "refresh results preserve identity and failures retain owned data" {
@@ -196,6 +199,7 @@ const vxfw = vaxis.vxfw;
 const Model = @import("../model.zig").Model;
 const commands = @import("../commands.zig");
 const AppImageView = @import("../views/appimage_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 
 pub fn ensureLoaded(self: *Model, ctx: *vxfw.EventContext) !void {
     try pollSourceSave(self);
@@ -293,21 +297,59 @@ fn buildRow(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
 }
 
 fn buildDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    const self: *const Model = @ptrCast(@alignCast(ptr));
-    if (index > 1 or self.appimage_state.selected() == null) return null;
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
+    const app = self.appimage_state.selected() orelse return null;
+    if (index > 1) return null;
     if (index == 1) {
         var widget = @constCast(&self.appimage_state.source_button).widget();
         widget.drawFn = AppImageView.drawConfigureButton;
         return widget;
     }
-    return .{ .userdata = @constCast(self), .drawFn = drawDetails };
+    self.appimage_state.link_regions.allocator = self.gpa;
+    self.appimage_state.details_ctx = .{ .data = @constCast(app), .regions = &self.appimage_state.link_regions };
+    return .{
+        .userdata = &self.appimage_state.details_ctx,
+        .drawFn = AppImageView.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
-fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
-    const self: *Model = @ptrCast(@alignCast(ptr));
-    if (self.appimage_state.selected()) |app| return AppImageView.drawDetails(@constCast(app), ctx);
-    var text: vxfw.Text = .{ .text = "Select an AppImage to see details." };
-    return text.draw(ctx);
+pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
+    const state = &self.appimage_state;
+    if (state.install_form != null) return;
+    if (state.source_open) {
+        if (target != .results or state.source_draft.?.save_job != null) return;
+        discardSourceDraft(self);
+    }
+    if (target == .details) {
+        if (state.selected() == null) return;
+        state.details_active = true;
+        state.list_active = false;
+        try ctx.requestFocus(self.widget());
+    } else {
+        operation_model.closeOverlay(self);
+        state.details_active = false;
+        state.source_button.focused = false;
+        state.list_active = target == .results;
+        try ctx.requestFocus(self.widget());
+    }
+    ctx.redraw = true;
+}
+
+pub fn selectRow(self: *Model, ctx: *vxfw.EventContext, identity: *const AppImage) !void {
+    const state = &self.appimage_state;
+    if (self.active != .appimage or self.help_open or self.overlay != null or state.source_open or state.install_form != null) return;
+    for (state.items(), 0..) |*item, index| {
+        if (item == identity) {
+            state.list_view.cursor = @intCast(index);
+            state.list_active = true;
+            state.details_active = false;
+            syncSelection(state);
+            try ctx.requestFocus(self.widget());
+            ctx.consumeAndRedraw();
+            return;
+        }
+    }
 }
 
 pub fn appImageView(self: *Model) AppImageView.View {
@@ -317,7 +359,7 @@ pub fn appImageView(self: *Model) AppImageView.View {
         state.details_scroll.scroll = .{};
         state.details_cursor = @as(u32, @intCast(state.cursor));
     }
-    return .{ .state = state, .list_percent = self.list_percent, .help = if (self.help_open) &self.help_panel else null };
+    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .appimage), .state = state, .list_percent = self.list_percent.appimage, .help = if (self.help_open) &self.help_panel else null };
 }
 
 fn syncSelection(state: *State) void {
@@ -332,12 +374,13 @@ fn syncSelection(state: *State) void {
 
 fn initializeWidgets(self: *Model) void {
     const state = &self.appimage_state;
+    state.link_regions.allocator = self.gpa;
     if (!state.widgets_initialized) {
         state.list_view = .{ .item_count = @intCast(state.items().len), .children = .{ .builder = .{ .userdata = self, .buildFn = buildRow } } };
         state.list_view.jumpToItem(@intCast(state.cursor));
-        const styles = @import("../views/styles.zig");
+        const styles = @import("../views/components/styles.zig");
         state.source_button.userdata = self;
-        state.source_button.style = .{ .default = styles.button, .focus = styles.selected, .hover = styles.selected, .mouse_down = .{ .reverse = true } };
+        state.source_button.style = styles.action_button;
         state.details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = self, .buildFn = buildDetails } } };
         state.widgets_initialized = true;
     }
@@ -609,6 +652,11 @@ fn choosePath(form: *Form) !void {
     if (validating) form.generation += 1;
 }
 
+pub fn activateInstallPath(form: *Form, index: usize) !void {
+    form.editing_path = false;
+    try selectInstallPath(form, index);
+}
+
 pub fn selectInstallPath(form: *Form, index: usize) !void {
     const completion = form.completion orelse return;
     if (index >= completion.candidates.len) return;
@@ -617,7 +665,7 @@ pub fn selectInstallPath(form: *Form, index: usize) !void {
     try choosePath(form);
 }
 
-fn moveInstallSelection(form: *Form, down: bool) !void {
+pub fn moveInstallSelection(form: *Form, down: bool) !void {
     const completion = form.completion orelse return;
     const count = completion.candidates.len;
     if (count == 0) return;
@@ -628,10 +676,17 @@ fn moveInstallSelection(form: *Form, down: bool) !void {
 
 pub fn captureInstall(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) !bool {
     const form = self.appimage_state.install_form orelse return false;
+    var edited = false;
     switch (event) {
         .key_press => |input| {
-            const key = if (!form.editing_path) commands.vimNavigationKey(input) orelse input else input;
-            if (!form.editing_path and commands.matches(input, .toggle_hidden)) {
+            const browsing = !form.editing_path;
+            const key = if (browsing) commands.vimNavigationKey(input) orelse input else input;
+            const directory_selected = if (form.completion) |completion|
+                completion.candidates.len > 0 and form.completion_index > 0 and
+                    completion.candidates[(form.completion_index - 1) % completion.candidates.len].is_directory
+            else
+                false;
+            if (browsing and commands.matches(input, .toggle_hidden)) {
                 if (form.job == null) {
                     try rememberBrowserPosition(form);
                     form.field.clearRetainingCapacity();
@@ -641,76 +696,48 @@ pub fn captureInstall(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) 
                     form.show_hidden = !form.show_hidden;
                     try startPathJob(self, ctx, false);
                 }
-                ctx.consumeAndRedraw();
-                return true;
-            }
-            if (!form.editing_path and (key.matches('/', .{}) or key.matches(vaxis.Key.tab, .{}))) {
+            } else if (browsing and (key.matches('/', .{}) or key.matches(vaxis.Key.tab, .{}))) {
                 form.editing_path = true;
                 try ctx.requestFocus(form.field.widget());
-                ctx.consumeAndRedraw();
-                return true;
-            }
-            if (form.editing_path and key.matches(vaxis.Key.escape, .{})) {
-                form.field.clearRetainingCapacity();
-                try form.field.insertSliceAtCursor(form.directory orelse form.cwd);
-                try startPathJob(self, ctx, false);
-                form.editing_path = false;
+            } else if (key.matches(vaxis.Key.escape, .{})) {
                 try ctx.requestFocus(self.widget());
-                ctx.consumeAndRedraw();
-                return true;
-            }
-            if (!form.editing_path and key.matches(vaxis.Key.left, .{})) {
+                if (form.editing_path) {
+                    form.field.clearRetainingCapacity();
+                    try form.field.insertSliceAtCursor(form.directory orelse form.cwd);
+                    try startPathJob(self, ctx, false);
+                    form.editing_path = false;
+                } else {
+                    form.generation += 1;
+                    self.appimage_state.install_form = null;
+                    if (form.job == null) {
+                        form.deinit(self.gpa);
+                    } else {
+                        self.appimage_state.install_closing = form;
+                        try ctx.tick(100, self.widget());
+                    }
+                }
+            } else if (browsing and key.matches(vaxis.Key.left, .{})) {
                 if (form.has_parent) {
                     try selectInstallPath(form, 0);
                     try startPathJob(self, ctx, false);
                 }
-                ctx.consumeAndRedraw();
-                return true;
-            }
-            if (!form.editing_path and key.matches(vaxis.Key.right, .{})) {
-                if (form.completion) |completion| {
-                    if (form.completion_index > 0 and completion.candidates[form.completion_index - 1].is_directory)
-                        return captureInstall(self, ctx, .{ .key_press = .{ .codepoint = vaxis.Key.enter } });
-                }
-                ctx.consumeAndRedraw();
-                return true;
-            }
-            if (key.matches(vaxis.Key.escape, .{})) {
-                form.generation += 1;
-                self.appimage_state.install_form = null;
-                try ctx.requestFocus(self.widget());
-                if (form.job == null) {
-                    form.deinit(self.gpa);
-                } else {
-                    self.appimage_state.install_closing = form;
-                    try ctx.tick(100, self.widget());
-                }
+            } else if (browsing and key.matches(vaxis.Key.right, .{})) {
+                if (directory_selected) try startPathJob(self, ctx, false);
             } else if (key.matches(vaxis.Key.up, .{}) or key.matches(vaxis.Key.down, .{})) {
                 form.editing_path = false;
                 try ctx.requestFocus(self.widget());
                 try moveInstallSelection(form, key.matches(vaxis.Key.down, .{}));
             } else if (key.matches(vaxis.Key.tab, .{})) {
-                if (form.completion) |completion| {
-                    if (completion.candidates.len == 1 and completion.candidates[0].is_directory) {
-                        try rememberBrowserPosition(form);
-                        try startPathJob(self, ctx, false);
-                    } else try choosePath(form);
-                } else try startPathJob(self, ctx, false);
+                const fetch = if (form.completion) |completion|
+                    completion.candidates.len == 1 and completion.candidates[0].is_directory
+                else
+                    true;
+                if (fetch) try startPathJob(self, ctx, false) else try choosePath(form);
             } else if (key.matches(vaxis.Key.enter, .{})) {
-                try rememberBrowserPosition(form);
-                var validate = true;
-                if (form.completion) |completion| {
-                    if (completion.candidates.len > 0 and form.completion_index > 0 and completion.candidates[(form.completion_index - 1) % completion.candidates.len].is_directory) {
-                        validate = false;
-                    }
-                }
-                try startPathJob(self, ctx, validate);
+                try startPathJob(self, ctx, !directory_selected);
             } else if (form.editing_path) {
                 try form.field.handleEvent(ctx, event);
-                form.generation += 1;
-                form.failure = null;
-                if (form.completion) |completion| (Paths{ .allocator = self.gpa }).freeCompletion(completion);
-                form.completion = null;
+                edited = true;
             }
         },
         .paste => |text| {
@@ -718,16 +745,19 @@ pub fn captureInstall(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) 
             form.editing_path = true;
             try ctx.requestFocus(form.field.widget());
             try form.field.insertSliceAtCursor(text);
-            form.generation += 1;
-            if (form.completion) |completion| (Paths{ .allocator = self.gpa }).freeCompletion(completion);
-            form.completion = null;
+            edited = true;
         },
         .mouse => |mouse| {
-            if (mouse.button == .wheel_up or mouse.button == .wheel_down) {
-                try moveInstallSelection(form, mouse.button == .wheel_down);
-            } else return false;
+            const down = commands.Mouse.wheelDown(mouse) orelse return false;
+            try commands.Mouse.movePath(form, down);
         },
         else => return false,
+    }
+    if (edited) {
+        form.generation += 1;
+        form.failure = null;
+        if (form.completion) |completion| (Paths{ .allocator = self.gpa }).freeCompletion(completion);
+        form.completion = null;
     }
     ctx.consumeAndRedraw();
     return true;
@@ -1180,6 +1210,33 @@ fn openSource(self: *Model, ctx: *vxfw.EventContext) !void {
     ctx.consumeAndRedraw();
 }
 
+fn discardSourceDraft(self: *Model) void {
+    const draft = self.appimage_state.source_draft.?;
+    self.appimage_state.source_open = false;
+    self.appimage_state.source_draft = null;
+    draft.deinit(self.gpa);
+}
+
+pub fn cancelSourceFromMouse(self: *Model, ctx: *vxfw.EventContext) !void {
+    const draft = self.appimage_state.source_draft orelse return;
+    if (!self.appimage_state.source_open or self.help_open or draft.save_job != null) return;
+    try ctx.requestFocus(self.widget());
+    discardSourceDraft(self);
+    ctx.consumeAndRedraw();
+}
+
+pub fn activateSourceControl(draft: *SourceDraft, ctx: *vxfw.EventContext, control: usize) !void {
+    if (control == 4) return commands.Mouse.cancelAppImageSource(draft.owner, ctx);
+    if (control == 1 and draft.update_type == .None) return;
+    draft.selected = control;
+    if (control != 1) {
+        _ = try captureSource(draft.owner, ctx, .{ .key_press = commands.bindings.confirm });
+    } else {
+        try ctx.requestFocus(draft.owner.widget());
+        ctx.consumeAndRedraw();
+    }
+}
+
 pub fn captureSource(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) !bool {
     if (!self.appimage_state.source_open or self.help_open) return false;
     const draft = self.appimage_state.source_draft.?;
@@ -1190,37 +1247,27 @@ pub fn captureSource(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) !
                 ctx.consumeAndRedraw();
                 return true;
             }
-            if (commands.matches(key, .cancel_capture)) {
-                self.appimage_state.source_open = false;
-                self.appimage_state.source_draft = null;
-                draft.deinit(self.gpa);
+            const activate = commands.matches(key, .confirm) or commands.matches(key, .mark);
+            if (commands.matches(key, .cancel_capture) or (activate and draft.selected == 4)) {
+                discardSourceDraft(self);
             } else if (key.matches(vaxis.Key.up, .{}) or key.matches(vaxis.Key.down, .{}) or key.matches(vaxis.Key.tab, .{})) {
                 const forward = !key.matches(vaxis.Key.up, .{});
                 draft.selected = if (forward) (draft.selected + 1) % 5 else (draft.selected + 4) % 5;
                 if ((draft.selected == 1 and draft.update_type == .None) or (draft.selected == 2 and !draft.hosted()))
                     draft.selected = if (forward) draft.selected + 1 else draft.selected - 1;
                 if (draft.selected == 2 and !draft.hosted()) draft.selected = if (forward) 3 else 0;
-            } else if (draft.selected == 0 and (key.matches(vaxis.Key.left, .{}) or key.matches(vaxis.Key.right, .{}) or commands.matches(key, .confirm) or commands.matches(key, .mark))) {
+            } else if (draft.selected == 0 and (key.matches(vaxis.Key.left, .{}) or key.matches(vaxis.Key.right, .{}) or activate)) {
                 const value: usize = @backingInt(draft.update_type);
                 draft.update_type = @fromBackingInt(@intCast(if (key.matches(vaxis.Key.left, .{})) (value + 6) % 7 else (value + 1) % 7));
                 draft.error_text = null;
             } else if (draft.selected == 1) {
                 if (commands.matches(key, .confirm)) draft.selected = if (draft.hosted()) 2 else 3 else try draft.field.handleEvent(ctx, event);
                 draft.error_text = null;
-            } else if (commands.matches(key, .confirm) or commands.matches(key, .mark)) {
-                switch (draft.selected) {
-                    2 => draft.prerelease = !draft.prerelease,
-                    3 => {
-                        try startSourceSave(self, ctx);
-                    },
-                    4 => {
-                        self.appimage_state.source_open = false;
-                        self.appimage_state.source_draft = null;
-                        draft.deinit(self.gpa);
-                    },
-                    else => {},
-                }
-            }
+            } else if (activate) switch (draft.selected) {
+                2 => draft.prerelease = !draft.prerelease,
+                3 => try startSourceSave(self, ctx),
+                else => {},
+            };
         },
         .paste => |text| if (draft.selected == 1 and draft.save_job == null) {
             try draft.field.insertSliceAtCursor(text);
@@ -1271,6 +1318,23 @@ test "update source form owns its draft, validates input and preserves failed sa
     try std.testing.expect(model.appimage_state.source_draft == null);
     try std.testing.expectEqualStrings("repo", model.appimage_state.selected().?.RepoName.?);
     try openSource(model, &events);
+    try commands.Mouse.activateSourceControl(model.appimage_state.source_draft.?, &events, 4);
+    try std.testing.expect(!model.appimage_state.source_open);
+    try std.testing.expect(model.appimage_state.details_active);
+
+    try openSource(model, &events);
+    {
+        var arena = std.heap.ArenaAllocator.init(allocator);
+        defer arena.deinit();
+        const surface = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } });
+        try @import("../views/components/pane_focus.zig").testClick(surface, &events, .results);
+        try std.testing.expect(model.appimage_state.source_draft == null);
+        try std.testing.expect(model.appimage_state.list_active);
+        try std.testing.expect(!model.appimage_state.details_active);
+        try std.testing.expect(!events.consume_event);
+    }
+
+    try openSource(model, &events);
     const saving = model.appimage_state.source_draft.?;
     saving.field.clearRetainingCapacity();
     try saving.field.insertSliceAtCursor("not-a-repository");
@@ -1300,7 +1364,7 @@ test "update source form owns its draft, validates input and preserves failed sa
     try std.testing.expect(!model.updates_state.updates_checked);
 }
 
-fn onConfigureClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) !void {
+pub fn onConfigureClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) !void {
     const self: *Model = @ptrCast(@alignCast(ptr orelse return));
     try openSource(self, ctx);
 }

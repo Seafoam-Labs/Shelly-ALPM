@@ -12,6 +12,7 @@ with tempfile.TemporaryDirectory(prefix='shelly-desktop-test-') as d:
  def run():return subprocess.run(['bash',str(script)],env=env,text=True,capture_output=True)
  first=run();assert first.returncode==0,first.stderr
  dest=home/'.local/share/applications/example.desktop';assert dest.read_text().count('[Desktop Action ShellyManage]')==1
+ assert 'Name[id]=Kelola di Shelly\n' in dest.read_text()
  second=run();assert second.returncode==0 and '0 entries updated' in second.stdout
  refresh.write_text('#!/bin/bash\nprintf "fixture refresh failure" >&2\nexit 1\n')
  warning=run();assert warning.returncode==0 and 'cache could not be refreshed' in warning.stderr

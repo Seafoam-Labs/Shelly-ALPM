@@ -1,0 +1,2644 @@
+# Czech translation of the Shelly GTK interface.
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-12-02 04:39+0100\n"
+"PO-Revision-Date: 2026-12-02 14:58+0100\n"
+"Last-Translator: Hermes Agent\n"
+"Language-Team: Czech\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Hermes Agent\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "No installable addons available"
+msgstr "Nejsou k dispozici žádné doplňky k instalaci"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Enable AUR?"
+msgstr "Povolit AUR?"
+
+msgid ""
+"The Arch User Repository contains build scripts that are known as PKGBUILDs. "
+"Those scripts are uploaded by users, and are not verified or vetted in any "
+"way. Only enable this feature if you are comfortable in verifying the build "
+"scripts."
+msgstr ""
+"Uživatelský repozitář Arch Linuxu (AUR) obsahuje skripty pro sestavení "
+"balíčků zvané PKGBUILD. Nahrávají je uživatelé a neprocházejí žádnou "
+"kontrolou ani schvalováním. Tuto funkci povolte jen tehdy, pokud skripty "
+"dokážete sami prověřit."
+
+msgid ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR "
+"Safety Guide</a>"
+msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/"
+"\">Bezpečnostní příručka k AUR</a>"
+
+msgid "Enable"
+msgstr "Povolit"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Keep configuration"
+msgstr "Zachovat konfiguraci"
+
+msgid "App data and settings will be kept."
+msgstr "Data a nastavení aplikace zůstanou zachována."
+
+msgid "Remove configuration"
+msgstr "Odstranit konfiguraci"
+
+msgid "App data will be permanently removed."
+msgstr "Data aplikace budou trvale odstraněna."
+
+msgid "Confirm"
+msgstr "Potvrdit"
+
+msgid "Permissions unavailable"
+msgstr "Oprávnění nejsou k dispozici"
+
+msgid "Shelly could not read the permissions for this app."
+msgstr "Shelly se nepodařilo načíst oprávnění této aplikace."
+
+msgid "No special permissions requested"
+msgstr "Aplikace nežádá o žádná zvláštní oprávnění"
+
+msgid "Review PKGBUILD changes"
+msgstr "Kontrola změn v souboru PKGBUILD"
+
+msgid "Changes"
+msgstr "Změny"
+
+msgid "Warnings"
+msgstr "Varování"
+
+msgid ""
+"These commands fetch and execute code outside of Shelly and libalpm's "
+"control. Review them before continuing."
+msgstr ""
+"Tyto příkazy stahují a spouštějí kód, který Shelly ani libalpm nemají pod "
+"kontrolou. Než budete pokračovat, příkazy zkontrolujte."
+
+msgid "Source Files"
+msgstr "Zdrojové soubory"
+
+msgid "polkit is required"
+msgstr "Je vyžadován polkit"
+
+msgid ""
+"Shelly's GUI needs <b>polkit</b> installed and running to authorize "
+"privileged actions, but it wasn't found on the system bus.\n"
+"\n"
+"Install and enable it, then retry.\n"
+"\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
+"labs.org/shelly-alpm/docs/polkit</a>"
+msgstr ""
+"Grafické rozhraní Shelly vyžaduje k autorizaci akcí se zvýšenými oprávněními "
+"nainstalovaný a spuštěný <b>polkit</b>. Na systémové sběrnici se ho však "
+"nepodařilo najít.\n"
+"\n"
+"Nainstalujte ho a povolte, pak to zkuste znovu.\n"
+"\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
+"labs.org/shelly-alpm/docs/polkit</a>"
+
+msgid "Review PKGBUILD"
+msgstr "Kontrola souboru PKGBUILD"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Retry"
+msgstr "Zkusit znovu"
+
+msgid "Skip"
+msgstr "Přeskočit"
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "Search..."
+msgstr "Hledat…"
+
+msgid "Sync metadata for all AppImages. Useful if AppImage self updated."
+msgstr ""
+"Synchronizovat metadata všech aplikací AppImage. Hodí se, pokud se některá z "
+"nich aktualizovala sama."
+
+msgid "Sync All"
+msgstr "Synchronizovat vše"
+
+msgid "Upgrade all AppImages to their latest versions"
+msgstr "Aktualizovat všechny aplikace AppImage na nejnovější verze"
+
+msgid "Upgrade All"
+msgstr "Aktualizovat vše"
+
+msgid "Install a new AppImage from a file"
+msgstr "Nainstalovat novou aplikaci AppImage ze souboru"
+
+msgid "Install AppImage"
+msgstr "Instalovat AppImage"
+
+msgid "Drop AppImage here to install"
+msgstr "Přetáhněte sem soubor AppImage k instalaci"
+
+msgid "App Name"
+msgstr "Název aplikace"
+
+msgid "Version"
+msgstr "Verze"
+
+msgid "Description goes here..."
+msgstr "Zde bude popis…"
+
+msgid "Size on Disk"
+msgstr "Velikost na disku"
+
+msgid "Update Strategy"
+msgstr "Způsob aktualizace"
+
+msgid "Update URL / Repository Info"
+msgstr "Adresa URL aktualizací / údaje o repozitáři"
+
+msgid "Get more information about Update URL / Repository Info"
+msgstr "Další informace k adrese URL aktualizací a údajům o repozitáři"
+
+msgid "e.g. owner/repo or https://..."
+msgstr "např. owner/repo nebo https://..."
+
+msgid ""
+"Enter the repository as owner/repo, for example seafoam-labs/shelly-alpm."
+msgstr ""
+"Zadejte repozitář ve tvaru owner/repo, například seafoam-labs/shelly-alpm."
+
+msgid "Allow Prerelease"
+msgstr "Povolit předběžná vydání"
+
+msgid "Installation Path"
+msgstr "Umístění instalace"
+
+msgid "Launch Flags"
+msgstr "Parametry spuštění"
+
+msgid "e.g. --no-sandbox %U"
+msgstr "např. --no-sandbox %U"
+
+msgid "Save Launch Flags"
+msgstr "Uložit parametry spuštění"
+
+msgid "Environment Variables"
+msgstr "Proměnné prostředí"
+
+msgid ""
+"One KEY=value per line. Remove a line to restore the normal environment."
+msgstr ""
+"Na každý řádek zadejte jeden zápis KEY=value. Odstraněním řádku zrušíte "
+"vlastní nastavení dané proměnné."
+
+msgid "Save Environment"
+msgstr "Uložit proměnné prostředí"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Sync"
+msgstr "Synchronizovat"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Search the AUR by name or keyword"
+msgstr "Hledat v AUR podle názvu nebo klíčového slova"
+
+msgid "Additional Options"
+msgstr "Další možnosti"
+
+msgid "Search By"
+msgstr "Hledat podle"
+
+msgid "Installed Only"
+msgstr "Pouze nainstalované"
+
+msgid "Show only installed packages"
+msgstr "Zobrazit pouze nainstalované balíčky"
+
+msgid "Page 1 of 1"
+msgstr "Stránka 1 z 1"
+
+msgid "Previous page"
+msgstr "Předchozí stránka"
+
+msgid "Next page"
+msgstr "Další stránka"
+
+msgid "Install Selected"
+msgstr "Instalovat vybrané"
+
+msgid "Select"
+msgstr "Vybrat"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Votes"
+msgstr "Hlasy"
+
+msgid "Popularity"
+msgstr "Oblíbenost"
+
+msgid "Loading the AUR index"
+msgstr "Načítá se index AUR"
+
+msgid "Powered by Atoll."
+msgstr "Využívá Atoll."
+
+msgid "Run checks"
+msgstr "Spustit kontroly"
+
+msgid "Run the --check function during package build"
+msgstr ""
+"Při sestavování balíčku spustit funkci check() ze souboru PKGBUILD (--check)"
+
+msgid "Hide Detail Pane"
+msgstr "Skrýt panel podrobností"
+
+msgid "Hide the detail pane on the right"
+msgstr "Skrýt panel podrobností vpravo"
+
+msgid "Information"
+msgstr "Informace"
+
+msgid "Preview PKGBUILD"
+msgstr "Zobrazit PKGBUILD"
+
+msgid "Search the AUR"
+msgstr "Hledat v AUR"
+
+msgid "The AUR has no browsable index. Type a package name to begin."
+msgstr "V AUR nelze procházet seznam balíčků. Začněte zadáním názvu balíčku."
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Device firmware updates"
+msgstr "Aktualizace firmwaru zařízení"
+
+msgid "Refresh metadata and check devices again"
+msgstr "Obnovit metadata a znovu zkontrolovat zařízení"
+
+msgid "Check Again"
+msgstr "Zkontrolovat znovu"
+
+msgid "Looking for devices…"
+msgstr "Vyhledávají se zařízení…"
+
+msgid "Installing firmware…"
+msgstr "Instaluje se firmware…"
+
+msgid "Select a device to see its firmware releases"
+msgstr "Vyberte zařízení, pro které chcete zobrazit vydání firmwaru"
+
+msgid "Loading releases…"
+msgstr "Načítají se vydání…"
+
+msgid "Current version"
+msgstr "Aktuální verze"
+
+msgid "Minimum version"
+msgstr "Minimální verze"
+
+msgid "Latest update"
+msgstr "Nejnovější dostupná verze"
+
+msgid "Branch"
+msgstr "Větev"
+
+msgid "No releases available"
+msgstr "Žádná vydání nejsou k dispozici"
+
+msgid "No devices found"
+msgstr "Nebyla nalezena žádná zařízení"
+
+msgid "Devices that support firmware updates will appear here."
+msgstr "Zde se zobrazí zařízení, která podporují aktualizace firmwaru."
+
+msgid "Could not load firmware devices."
+msgstr "Nepodařilo se načíst seznam zařízení."
+
+msgid "Try Again"
+msgstr "Zkusit znovu"
+
+msgid "Install a local Flatpak"
+msgstr "Instalace balíčku Flatpak ze souboru"
+
+msgid ""
+"Choose a .flatpak bundle from your system and install it for the current "
+"user or system-wide."
+msgstr ""
+"Vyberte soubor .flatpak a nainstalujte balíček pro aktuálního uživatele nebo "
+"pro celý systém."
+
+msgid "Bundle"
+msgstr "Soubor balíčku"
+
+msgid "Choose file…"
+msgstr "Vybrat soubor…"
+
+msgid "Install for"
+msgstr "Rozsah instalace"
+
+msgid "System-wide"
+msgstr "Pro celý systém"
+
+msgid "Current user"
+msgstr "Pro aktuálního uživatele"
+
+msgid "Install"
+msgstr "Instalovat"
+
+msgid "No matching applications found"
+msgstr "Nebyly nalezeny žádné odpovídající aplikace"
+
+msgid "Loading Flatpak Data..."
+msgstr "Načítají se data Flatpaku…"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Addons"
+msgstr "Doplňky"
+
+msgid "Install source"
+msgstr "Zdroj instalace"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Version: -"
+msgstr "Verze: -"
+
+msgid "Size: -"
+msgstr "Velikost: -"
+
+msgid "License: -"
+msgstr "Licence: -"
+
+msgid "Summary"
+msgstr "Souhrn"
+
+msgid "Show more"
+msgstr "Zobrazit více"
+
+msgid "App Permissions"
+msgstr "Oprávnění aplikace"
+
+msgid "Version History"
+msgstr "Historie verzí"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Search packages..."
+msgstr "Hledat balíčky…"
+
+msgid "Manage"
+msgstr "Spravovat"
+
+msgid "Manage Remote Refs"
+msgstr "Spravovat repozitáře"
+
+msgid "Install Local"
+msgstr "Instalovat ze souboru"
+
+msgid "Delete Selected Remote"
+msgstr "Odebrat vybraný repozitář"
+
+msgid "Add Remote"
+msgstr "Přidat repozitář"
+
+msgid "Add New Flatpak Remote"
+msgstr "Přidat nový repozitář Flatpaku"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Remote Name"
+msgstr "Název repozitáře"
+
+msgid "e.g., flathub"
+msgstr "např. flathub"
+
+msgid "Remote URL"
+msgstr "Adresa URL repozitáře"
+
+msgid "e.g., https://flathub.org/repo/flathub.flatpakrepo"
+msgstr "např. https://flathub.org/repo/flathub.flatpakrepo"
+
+msgid "Scope"
+msgstr "Rozsah"
+
+# Keep the English value: the Flatpak Add Remote form passes it to the CLI.
+msgid "user"
+msgstr "user"
+
+# Keep the English value: the Flatpak Add Remote form passes it to the CLI.
+msgid "system"
+msgstr "system"
+
+msgid "Show Runtimes"
+msgstr "Zobrazit běhová prostředí"
+
+msgid "Flatpak Repair"
+msgstr "Opravit Flatpak"
+
+msgid "Repairs Flatpak Installation (Experimental)"
+msgstr "Opraví instalaci Flatpaku (experimentální funkce)"
+
+msgid "About"
+msgstr "O aplikaci"
+
+msgid "Shelly"
+msgstr "Shelly"
+
+msgid "Install Optional Deps"
+msgstr "Instalovat volitelné závislosti"
+
+msgid "Reinstall"
+msgstr "Přeinstalovat"
+
+msgid "Add Ignore"
+msgstr "Vynechávat při aktualizacích"
+
+msgid "Add Hold"
+msgstr "Chránit před nechtěným odebráním"
+
+msgid "Make Explicit"
+msgstr "Označit jako výslovně nainstalovaný"
+
+msgid "Mark Dependency"
+msgstr "Označit jako závislost"
+
+msgid "Package actions"
+msgstr "Akce s balíčkem"
+
+msgid "Package"
+msgstr "Balíček"
+
+msgid "Package Group Filter"
+msgstr "Filtr skupin balíčků"
+
+msgid "Grid View"
+msgstr "Zobrazení v mřížce"
+
+msgid "List View"
+msgstr "Zobrazení v seznamu"
+
+msgid "Selected Packages"
+msgstr "Vybrané balíčky"
+
+msgid "0 Selected"
+msgstr "Vybráno: 0"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Repository"
+msgstr "Repozitář"
+
+msgid "Install Date"
+msgstr "Datum instalace"
+
+msgid "No matching packages found"
+msgstr "Nebyly nalezeny žádné odpovídající balíčky"
+
+msgid "Had an issue loading your packages. Check if you have a db lock."
+msgstr ""
+"Nepodařilo se načíst balíčky. Ověřte, zda databáze balíčků není zamčená."
+
+msgid "Perform Upgrade"
+msgstr "Aktualizovat systém"
+
+msgid "Perform a full system upgrade with install (-u)"
+msgstr "Spolu s instalací provést úplnou aktualizaci systému (-u)"
+
+msgid "Show Hidden"
+msgstr "Zobrazit skryté"
+
+msgid "Show packages in the IgnorePkg list from pacman.conf"
+msgstr "Zobrazit balíčky ze seznamu IgnorePkg v souboru pacman.conf"
+
+msgid "Show Explicit Only"
+msgstr "Pouze výslovně nainstalované"
+
+msgid "Show only explicitly installed packages"
+msgstr "Zobrazit pouze výslovně nainstalované balíčky"
+
+msgid "Show Dependency Only"
+msgstr "Pouze závislosti"
+
+msgid "Show dependency packages only"
+msgstr "Zobrazit pouze balíčky nainstalované jako závislosti"
+
+msgid "Recommended"
+msgstr "Doporučené"
+
+msgid "Clear selection"
+msgstr "Zrušit výběr"
+
+msgid "Deselect all recommended packages"
+msgstr "Zrušit výběr všech doporučených balíčků"
+
+msgid "Refresh the recommended packages list from the network"
+msgstr "Stáhnout aktuální seznam doporučených balíčků"
+
+msgid "Install all selected packages in one transaction"
+msgstr "Instalovat všechny vybrané balíčky v jedné transakci"
+
+msgid "Loading recommendations…"
+msgstr "Načítají se doporučení…"
+
+msgid "No recommendations found"
+msgstr "Nebyla nalezena žádná doporučení"
+
+msgid "Check your internet connection and try again."
+msgstr "Zkontrolujte připojení k internetu a zkuste to znovu."
+
+msgid "Shelly Search"
+msgstr "Vyhledávání v Shelly"
+
+msgid "Search standard repositories, AUR and Flatpak"
+msgstr "Hledat ve standardních repozitářích, v AUR a ve Flatpaku"
+
+msgid "Search Sources"
+msgstr "Zdroje pro vyhledávání"
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid "Search everywhere"
+msgstr "Hledat všude"
+
+msgid ""
+"Search the standard repositories, the AUR, and Flatpak all at once. Type a "
+"name to begin."
+msgstr ""
+"Hledejte ve standardních repozitářích, v AUR i ve Flatpaku najednou. Začněte "
+"zadáním názvu."
+
+msgid "Standard"
+msgstr "Standardní"
+
+msgid "Show results from the configured ALPM sync databases"
+msgstr "Zobrazit výsledky z nastavených synchronizačních databází ALPM"
+
+msgid "Show results from the Arch User Repository"
+msgstr "Zobrazit výsledky z repozitáře Arch User Repository"
+
+msgid "Show results from the configured Flatpak remotes"
+msgstr "Zobrazit výsledky z nastavených repozitářů Flatpaku"
+
+msgid "Settings"
+msgstr "Nastavení"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "Language"
+msgstr "Jazyk"
+
+msgid "Language for Shelly's menus and messages."
+msgstr "Jazyk nabídek a zpráv v Shelly."
+
+msgid "Software sources"
+msgstr "Zdroje softwaru"
+
+msgid ""
+"Choose which kinds of software Shelly shows. You can change this at any time."
+msgstr ""
+"Zvolte, které druhy softwaru má Shelly zobrazovat. Nastavení můžete kdykoli "
+"změnit."
+
+msgid "Enable AUR"
+msgstr "Povolit AUR"
+
+msgid "Arch User Repository community packages"
+msgstr "Komunitní balíčky z repozitáře Arch User Repository"
+
+msgid "Enable Flatpak"
+msgstr "Povolit Flatpak"
+
+msgid "Sandboxed universal Linux applications"
+msgstr "Univerzální aplikace pro Linux běžící v izolovaném prostředí"
+
+msgid "Enable AppImage"
+msgstr "Povolit AppImage"
+
+msgid "Portable self-contained application bundles"
+msgstr "Přenosné samostatné balíčky aplikací"
+
+msgid "Enable Firmware"
+msgstr "Povolit aktualizace firmwaru"
+
+msgid "Update device firmware such as UEFI/BIOS and peripherals"
+msgstr "Aktualizace firmwaru včetně UEFI/BIOS a firmwaru periferií"
+
+msgid "Enable Recommended"
+msgstr "Zobrazit doporučené balíčky"
+
+msgid "Curated picks from Shelly"
+msgstr "Balíčky z výběru Shelly"
+
+msgid "Updates & Tray"
+msgstr "Aktualizace a oznamovací oblast"
+
+msgid "Update notifications"
+msgstr "Oznámení o aktualizacích"
+
+msgid ""
+"Shelly can check for updates in the background and let you know from the "
+"system tray."
+msgstr ""
+"Shelly může na pozadí kontrolovat aktualizace a upozornit na ně v oznamovací "
+"oblasti."
+
+msgid "Enable Tray Icon"
+msgstr "Zobrazit ikonu v oznamovací oblasti"
+
+msgid "Show a tray icon that checks for updates in the background."
+msgstr ""
+"Po zapnutí se zobrazí ikona a Shelly bude na pozadí kontrolovat aktualizace."
+
+msgid "Add Tray To Auto Start"
+msgstr "Automatické spuštění při přihlášení"
+
+msgid "Start the tray icon when you log in."
+msgstr "Po přihlášení se v oznamovací oblasti zobrazí ikona Shelly."
+
+msgid "Tray Check Interval (Hours)"
+msgstr "Interval kontroly aktualizací (v hodinách)"
+
+msgid "How often the tray looks for updates."
+msgstr "Jak často se na pozadí kontrolují aktualizace."
+
+msgid "Use weekly schedule"
+msgstr "Použít týdenní plán"
+
+msgid "Check on chosen days at a set time instead of every few hours."
+msgstr ""
+"Aktualizace se budou kontrolovat ve zvolené dny a v nastavený čas, nikoli "
+"každých několik hodin."
+
+msgid "Weekly Schedule"
+msgstr "Týdenní plán"
+
+msgid "Days and time when Shelly checks for updates."
+msgstr "Dny a čas, kdy Shelly kontroluje aktualizace."
+
+msgid "Sun"
+msgstr "Ne"
+
+msgid "Mon"
+msgstr "Po"
+
+msgid "Tue"
+msgstr "Út"
+
+msgid "Wed"
+msgstr "St"
+
+msgid "Thu"
+msgstr "Čt"
+
+msgid "Fri"
+msgstr "Pá"
+
+msgid "Sat"
+msgstr "So"
+
+msgid "Update Time (24h):"
+msgstr "Čas kontroly (24 h):"
+
+msgid ":"
+msgstr ":"
+
+msgid "Run Tray as cron"
+msgstr "Kontrola jen podle plánu (cron)"
+
+msgid "Check only at the scheduled time, not when the tray starts."
+msgstr ""
+"Kontrolovat aktualizace jen v naplánovaný čas, ne hned při spuštění aplikace "
+"v oznamovací oblasti."
+
+msgid "Tray update with UI"
+msgstr "Aktualizovat v okně Shelly"
+
+msgid ""
+"Run updates started from the tray in the Shelly window instead of a terminal."
+msgstr ""
+"Aktualizace spuštěné z oznamovací oblasti proběhnou v okně Shelly místo v "
+"terminálu."
+
+msgid "Update terminal"
+msgstr "Terminál pro aktualizace"
+
+msgid "Terminal that runs updates started from the tray."
+msgstr ""
+"Terminál, ve kterém se provádějí aktualizace spuštěné z oznamovací oblasti."
+
+msgid "Terminal command"
+msgstr "Příkaz pro spuštění terminálu"
+
+msgid "Custom update terminal command"
+msgstr "Vlastní příkaz ke spuštění terminálu pro aktualizace"
+
+msgid "Tray icon"
+msgstr "Ikona v oznamovací oblasti"
+
+msgid "Use Symbolic Tray Icon"
+msgstr "Použít symbolickou ikonu v oznamovací oblasti"
+
+msgid ""
+"If enabled, Shelly will use a symbolic SVG icon instead of the default image "
+"one."
+msgstr "Po zapnutí Shelly místo výchozí ikony použije symbolickou ikonu SVG."
+
+msgid "Tray Icon"
+msgstr "Ikona v oznamovací oblasti"
+
+msgid "Use your own image for the tray icon."
+msgstr "Pro ikonu v oznamovací oblasti můžete použít vlastní obrázek."
+
+msgid "Select File"
+msgstr "Vybrat soubor"
+
+msgid "Clear"
+msgstr "Zrušit výběr"
+
+msgid "Tray Updates Icon"
+msgstr "Ikona dostupných aktualizací"
+
+msgid "Image the tray shows when updates are available."
+msgstr ""
+"Obrázek, který se zobrazí v oznamovací oblasti, když jsou k dispozici "
+"aktualizace."
+
+msgid "Look & Feel"
+msgstr "Vzhled a chování"
+
+msgid "Appearance"
+msgstr "Vzhled"
+
+msgid "Theme"
+msgstr "Motiv"
+
+msgid "Use Shelly's colors or your desktop's colors."
+msgstr "Použít barvy Shelly nebo barvy pracovního prostředí."
+
+msgid "Color variant"
+msgstr "Barevná varianta"
+
+msgid "Light, dark, or follow your system."
+msgstr "Světlá, tmavá nebo podle nastavení systému."
+
+msgid "Icons Enabled"
+msgstr "Zobrazovat ikony"
+
+msgid ""
+"If enabled, Shelly will use appstream icons in the package list and details "
+"pages."
+msgstr ""
+"Po zapnutí bude Shelly používat ikony z metadat AppStream v seznamu balíčků "
+"a na stránkách s podrobnostmi."
+
+msgid "Layout"
+msgstr "Rozvržení"
+
+msgid "Default page"
+msgstr "Výchozí stránka"
+
+msgid "The page Shelly opens on."
+msgstr "Stránka, která se zobrazí po spuštění Shelly."
+
+msgid "Navigation style"
+msgstr "Styl navigace"
+
+msgid "Sidebar on the left, or tabs across the top."
+msgstr "Postranní panel vlevo nebo karty nahoře."
+
+msgid "Use System Title Bar"
+msgstr "Použít systémové záhlaví okna"
+
+msgid ""
+"If enabled, the desktop draws the window title bar and its buttons instead "
+"of Shelly."
+msgstr ""
+"Po zapnutí vykreslí záhlaví okna i jeho tlačítka pracovní prostředí místo "
+"Shelly."
+
+msgid "Applies after restarting Shelly."
+msgstr "Projeví se po restartování Shelly."
+
+msgid "Rounded Window Corners"
+msgstr "Zaoblit rohy oken"
+
+msgid ""
+"If enabled, Shelly rounds the corners of the windows it draws. A desktop "
+"that draws the title bar sets its own corners."
+msgstr ""
+"Po zapnutí Shelly zaoblí rohy oken, která vykresluje. Pokud záhlaví okna "
+"vykresluje pracovní prostředí, určuje tvar rohů samo."
+
+msgid "Advanced"
+msgstr "Pokročilé"
+
+msgid "Installing and removing"
+msgstr "Instalace a odebírání"
+
+msgid "No Confirm"
+msgstr "Nevyžadovat potvrzení"
+
+msgid "Skip confirmation prompts when installing, updating, or removing."
+msgstr ""
+"Při instalaci, aktualizaci nebo odebírání se nebude vyžadovat potvrzení."
+
+msgid "Remove Configuration on Uninstall"
+msgstr "Odstranit konfiguraci při odinstalaci"
+
+msgid "Also delete an app's configuration files when you remove it."
+msgstr "Při odinstalaci aplikace odstranit i její konfigurační soubory."
+
+msgid "Search and AUR"
+msgstr "Vyhledávání a AUR"
+
+msgid "Enable Shelly Search"
+msgstr "Povolit vyhledávání v Shelly"
+
+msgid "Add a page that searches every source at once."
+msgstr "Přidat stránku, na které lze hledat ve všech zdrojích najednou."
+
+msgid "Enable Atoll Powered AUR"
+msgstr "Povolit procházení AUR přes Atoll"
+
+msgid "Browse the AUR through Seafoam Labs' Atoll service."
+msgstr "Procházet AUR prostřednictvím služby Atoll od Seafoam Labs."
+
+msgid "Always Recheck AppImage Updates on Upgrade All"
+msgstr "Při volbě „Aktualizovat vše“ vždy znovu vyhledat aktualizace AppImage"
+
+msgid "When off, Upgrade All runs only when the AppImage page shows updates."
+msgstr ""
+"Je-li tato volba vypnutá, akce „Aktualizovat vše“ se spustí, jen když "
+"stránka AppImage zobrazuje dostupné aktualizace."
+
+msgid "AppImage Install Path"
+msgstr "Instalační složka AppImage"
+
+msgid "Folder where new AppImages are saved."
+msgstr "Složka, do které se ukládají nové soubory AppImage."
+
+msgid "Select Directory"
+msgstr "Vybrat složku"
+
+msgid "View Changelog"
+msgstr "Zobrazit přehled změn"
+
+msgid "Toggle output"
+msgstr "Zobrazit nebo skrýt výstup"
+
+msgid "Done"
+msgstr "Hotovo"
+
+msgid "1 · Download"
+msgstr "1 · Stažení"
+
+msgid "2 · Install"
+msgstr "2 · Instalace"
+
+msgid "Update"
+msgstr "Aktualizace"
+
+msgid "7 of 7 updates included"
+msgstr "7 ze 7 – vybráno"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "Check all enabled sources again"
+msgstr "Znovu zkontrolovat všechny povolené zdroje"
+
+msgid "Available updates"
+msgstr "Dostupné aktualizace"
+
+msgid "Checking for updates…"
+msgstr "Kontroluje se dostupnost aktualizací…"
+
+msgid "Your system is up to date"
+msgstr "Systém je aktuální"
+
+msgid "Could not check for updates."
+msgstr "Nepodařilo se zkontrolovat dostupnost aktualizací."
+
+msgid "Upgrading may require administrator authorization."
+msgstr "Aktualizace může vyžadovat oprávnění správce."
+
+msgid "Upgrade"
+msgstr "Aktualizovat"
+
+msgid "Utilities"
+msgstr "Nástroje"
+
+msgid "Maintenance and repair tools for your Shelly installation."
+msgstr "Nástroje pro údržbu a opravu instalace Shelly."
+
+msgid "Force Database Update"
+msgstr "Vynutit obnovu databáze balíčků"
+
+msgid "Force a synchronization of the package database."
+msgstr "Vynutí synchronizaci databáze balíčků."
+
+msgid "Run"
+msgstr "Spustit"
+
+msgid "Remove db.lck"
+msgstr "Odstranit db.lck"
+
+msgid ""
+"Removes the db.lck file if it was left behind by an interrupted ALPM process."
+msgstr "Odstraní soubor db.lck, pokud zůstal po přerušení procesu ALPM."
+
+msgid "Fix Permissions"
+msgstr "Opravit oprávnění"
+
+msgid ""
+"Restores correct user ownership of Shelly configuration and cache folders if "
+"they were accidentally created by root."
+msgstr ""
+"Pokud složky s nastavením a mezipamětí Shelly omylem vytvořil root, převede "
+"je do vlastnictví správného uživatelského účtu."
+
+msgid "Purify Packages"
+msgstr "Vyčistit instalaci balíčků"
+
+msgid "Remove corrupted/orphaned packages."
+msgstr ""
+"Odinstaluje osiřelé balíčky a odstraní poškozené archivy balíčků z "
+"mezipaměti."
+
+msgid "Clean Package Cache"
+msgstr "Vyčistit mezipaměť balíčků"
+
+msgid ""
+"Keeps the selected number of repository package versions and clears the "
+"entire Shelly cache, including AUR sources and build directories."
+msgstr ""
+"V mezipaměti pro balíčky z repozitářů ponechá zvolený počet verzí. Mezipaměť "
+"Shelly však vymaže celou včetně zdrojů z AUR a složek pro sestavení."
+
+msgid "Keep"
+msgstr "Ponechat"
+
+msgid ""
+"Number of repository package versions to keep; the Shelly cache is cleared "
+"completely"
+msgstr ""
+"Kolik verzí balíčků z repozitářů ponechat v mezipaměti; mezipaměť Shelly se "
+"vymaže celá"
+
+msgid "Welcome to Shelly v3"
+msgstr "Vítejte v Shelly v3"
+
+msgid ""
+"Shelly is a modern package manager for Arch Linux. Configure your sources "
+"and preferences to get started."
+msgstr ""
+"Shelly je moderní správce balíčků pro Arch Linux. Než začnete, vyberte si "
+"zdroje a upravte předvolby."
+
+msgid "Select Your Sources"
+msgstr "Výběr zdrojů"
+
+msgid ""
+"Choose which package sources you want to browse. You can always change this "
+"later in settings."
+msgstr ""
+"Vyberte, které zdroje balíčků chcete procházet. Výběr můžete kdykoli změnit "
+"v Nastavení."
+
+msgid "Look and Feel"
+msgstr "Vzhled a chování"
+
+msgid ""
+"Customize how Shelly looks and behaves. All of these can be changed later in "
+"preferences."
+msgstr ""
+"Přizpůsobte si vzhled a chování Shelly. Vše můžete později změnit v "
+"Nastavení."
+
+msgid "Navigation Style"
+msgstr "Rozložení navigace"
+
+msgid "Sidebar"
+msgstr "Postranní panel"
+
+msgid "Vertical icon rail on the left"
+msgstr "Svislý panel ikon vlevo"
+
+msgid "Top Bar"
+msgstr "Horní lišta"
+
+msgid "Horizontal tab switcher at the top"
+msgstr "Vodorovná lišta s kartami v horní části okna"
+
+msgid "System Tray"
+msgstr "Oznamovací oblast"
+
+msgid "Run in system tray when minimized"
+msgstr "Po minimalizaci nechat Shelly běžet v oznamovací oblasti"
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Start Shelly"
+msgstr "Spustit Shelly"
+
+msgid "Enable Atoll?"
+msgstr "Povolit Atoll?"
+
+msgid ""
+"Atoll contains build scripts that are known as PKGBUILDs. Those scripts are "
+"uploaded by users, and are not verified or vetted in any way. Only enable "
+"this feature if you are comfortable in verifying the build scripts."
+msgstr ""
+"Atoll obsahuje skripty pro sestavení balíčků zvané PKGBUILD. Skripty "
+"nahrávají uživatelé a neprocházejí žádnou kontrolou ani ověřením. Tuto "
+"funkci povolte jen tehdy, pokud víte, jak skripty prověřit, a jste "
+"připraveni to dělat sami."
+
+msgid ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll "
+"Safety Guide</a>"
+msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/"
+"\">Bezpečnostní příručka ke službě Atoll</a>"
+
+msgid "System files"
+msgstr "Systémové soubory"
+
+msgid "Other folders"
+msgstr "Ostatní složky"
+
+msgid "Running services"
+msgstr "Spuštěné služby"
+
+msgid "Other apps' data"
+msgstr "Data jiných aplikací"
+
+msgid "Home folder"
+msgstr "Domovská složka"
+
+msgid "User folders"
+msgstr "Uživatelské složky"
+
+msgid "Persistent files"
+msgstr "Trvalé soubory"
+
+msgid "Devices"
+msgstr "Zařízení"
+
+msgid "Session bus"
+msgstr "Sběrnice sezení"
+
+msgid "System bus"
+msgstr "Systémová sběrnice"
+
+msgid "Network access"
+msgstr "Přístup k síti"
+
+msgid "Display server"
+msgstr "Zobrazovací server"
+
+msgid "Sandbox features"
+msgstr "Funkce izolovaného prostředí"
+
+msgid "Environment"
+msgstr "Proměnné prostředí"
+
+msgid "Sound"
+msgstr "Zvuk"
+
+msgid "Printing"
+msgstr "Tisk"
+
+msgid "Inter-process communication"
+msgstr "Meziprocesová komunikace"
+
+msgid "Other"
+msgstr "Ostatní"
+
+msgid "No network access"
+msgstr "Žádný přístup k síti"
+
+msgid "No device access"
+msgstr "Žádný přístup k zařízením"
+
+msgid "No access to system files"
+msgstr "Žádný přístup k systémovým souborům"
+
+msgid "Review PKGBUILD changes for"
+msgstr "Kontrola změn v souboru PKGBUILD balíčku"
+
+msgid "Review Changes"
+msgstr "Zkontrolovat změny"
+
+msgid "Security scan completed -"
+msgstr "Bezpečnostní kontrola dokončena – zjištěno"
+
+msgid "warning(s) found."
+msgstr "× varování."
+
+msgid "Security scan completed - warnings found."
+msgstr "Bezpečnostní kontrola dokončena – zjištěna varování."
+
+msgid "Security scan completed - no issues found."
+msgstr "Bezpečnostní kontrola dokončena – nebyly zjištěny žádné problémy."
+
+msgid "used in"
+msgstr "se používá v"
+
+msgid "Install Anyway"
+msgstr "Přesto instalovat"
+
+msgid "Unknown"
+msgstr "Neznámé"
+
+msgid "package(s)"
+msgstr "× balíček"
+
+msgid "to"
+msgstr "· akce:"
+
+msgid "removed size"
+msgstr "(uvolněné místo)"
+
+msgid "download"
+msgstr "ke stažení"
+
+msgid "net"
+msgstr "(změna obsazeného místa)"
+
+msgid "Scanning PKGBUILD…"
+msgstr "Kontroluje se PKGBUILD…"
+
+msgid "Security scan unavailable."
+msgstr "Bezpečnostní kontrola není k dispozici."
+
+msgid "Could not load the PKGBUILD preview."
+msgstr "Nepodařilo se načíst náhled PKGBUILD."
+
+msgid ""
+"PKGBUILD changed. Close and reopen the preview to scan the current version."
+msgstr ""
+"Soubor PKGBUILD se změnil. Zavřete náhled a znovu ho otevřete, aby se "
+"zkontrolovala aktuální verze."
+
+msgid "No related files."
+msgstr "Žádné související soubory."
+
+msgid "Previous"
+msgstr "Předchozí"
+
+msgid "Dismiss"
+msgstr "Zavřít"
+
+msgid "Reset Columns"
+msgstr "Obnovit výchozí rozložení sloupců"
+
+msgid "Internal error"
+msgstr "Vnitřní chyba"
+
+msgid "Installed newer firmware version"
+msgstr "Je již nainstalována novější verze firmwaru"
+
+msgid "Installed same firmware version"
+msgstr "Je již nainstalována stejná verze firmwaru"
+
+msgid "Already set to be installed offline"
+msgstr "Instalace v režimu offline je už naplánována"
+
+msgid "Failed to get authentication"
+msgstr "Ověření totožnosti se nezdařilo"
+
+msgid "Failed to read from device"
+msgstr "Nepodařilo se načíst data ze zařízení"
+
+msgid "Failed to write to the device"
+msgstr "Nepodařilo se zapsat data do zařízení"
+
+msgid "Invalid file format"
+msgstr "Neplatný formát souboru"
+
+msgid "No matching device exists"
+msgstr "Nebylo nalezeno odpovídající zařízení"
+
+msgid "Nothing to do"
+msgstr "Není třeba nic dělat"
+
+msgid "Action was not possible"
+msgstr "Akci nebylo možné provést"
+
+msgid "Signature was invalid"
+msgstr "Neplatný podpis"
+
+msgid "AC power was required"
+msgstr "Bylo nutné připojit napájení ze sítě"
+
+msgid "Permission was denied"
+msgstr "Přístup byl odepřen"
+
+msgid "User has configured their system in a broken way"
+msgstr "Systém není správně nastaven"
+
+msgid "The system battery level is too low"
+msgstr "Baterie počítače je příliš vybitá"
+
+msgid "User needs to do an action to complete the update"
+msgstr "K dokončení aktualizace je nutný váš zásah"
+
+msgid "Failed to get authentication: credentials expired"
+msgstr ""
+"Ověření totožnosti se nezdařilo: platnost přihlašovacích údajů vypršela"
+
+msgid "The firmware data is invalid"
+msgstr "Data firmwaru jsou neplatná"
+
+msgid "The operation timed out"
+msgstr "Vypršel časový limit operace"
+
+msgid "The device is busy; try again in a moment"
+msgstr "Zařízení je zaneprázdněné; zkuste to za chvíli znovu"
+
+msgid "The device could not be reached"
+msgstr "Se zařízením se nepodařilo spojit"
+
+msgid "Unknown error"
+msgstr "Neznámá chyba"
+
+msgid "Unknown state"
+msgstr "Neznámý stav"
+
+msgid "Idle"
+msgstr "Nečinnost"
+
+msgid "Loading a resource"
+msgstr "Načítání zdroje"
+
+msgid "Decompressing firmware"
+msgstr "Rozbalování firmwaru"
+
+msgid "Restarting the device"
+msgstr "Restartování zařízení"
+
+msgid "Writing to a device"
+msgstr "Zápis do zařízení"
+
+msgid "Verifying (reading) a device"
+msgstr "Ověřování zařízení (čtením)"
+
+msgid "Scheduling an offline update"
+msgstr "Plánování aktualizace v režimu offline"
+
+msgid "A file is downloading"
+msgstr "Stahování souboru"
+
+msgid "Reading from a device"
+msgstr "Čtení ze zařízení"
+
+msgid "Erasing a device"
+msgstr "Mazání obsahu zařízení"
+
+msgid "Waiting for authentication"
+msgstr "Čekání na ověření totožnosti"
+
+msgid "The device is busy"
+msgstr "Zařízení je zaneprázdněné"
+
+msgid "The daemon is shutting down"
+msgstr "Služba se ukončuje"
+
+msgid "Waiting for user action"
+msgstr "Čekání na váš zásah"
+
+msgid "requires"
+msgstr "požadováno"
+
+msgid "The device has a problem that prevents updates"
+msgstr "Aktualizacím brání problém se zařízením"
+
+msgid "System power is too low to perform the update"
+msgstr "Baterie počítače není dostatečně nabitá k provedení aktualizace"
+
+msgid "Device is unreachable, or out of wireless range"
+msgstr "Zařízení je nedostupné nebo mimo dosah bezdrátového připojení"
+
+msgid "Device battery power is too low"
+msgstr "Baterie zařízení je příliš vybitá"
+
+msgid "Device is waiting for the update to be applied"
+msgstr "Zařízení čeká na provedení aktualizace"
+
+msgid "Device requires AC power to be connected"
+msgstr "Zařízení musí být připojeno k napájení ze sítě"
+
+msgid "Device cannot be used while the lid is closed"
+msgstr "Zařízení nelze používat, když je víko zavřené"
+
+msgid "Device is emulated"
+msgstr "Zařízení je emulováno"
+
+msgid "The firmware license is missing"
+msgstr "Chybí licence firmwaru"
+
+msgid "Another process is blocking firmware updates"
+msgstr "Jiný proces blokuje aktualizace firmwaru"
+
+msgid "Device is already being updated"
+msgstr "Aktualizace zařízení už probíhá"
+
+msgid "Device is in use"
+msgstr "Zařízení se právě používá"
+
+msgid "Device cannot be used while there are no displays plugged in"
+msgstr "Zařízení nelze používat, pokud není připojen žádný displej"
+
+msgid "A higher-priority connection to this device is in use"
+msgstr "K tomuto zařízení se používá připojení s vyšší prioritou"
+
+msgid "The device is signed with an insecure key"
+msgstr "K podpisu zařízení byl použit nezabezpečený klíč"
+
+msgid "Device firmware is locked"
+msgstr "Firmware zařízení je uzamčený"
+
+msgid ""
+"The update will continue when the device USB cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"Aktualizace bude pokračovat, jakmile odpojíte a znovu připojíte kabel USB "
+"zařízení."
+
+msgid "Press unlock on the device to continue the update process."
+msgstr ""
+"Chcete-li pokračovat v aktualizaci, stiskněte na zařízení tlačítko pro "
+"odemknutí."
+
+msgid "The update will continue when the device USB cable has been unplugged."
+msgstr "Aktualizace bude pokračovat, jakmile odpojíte kabel USB zařízení."
+
+msgid ""
+"The update will continue when the device USB cable has been re-inserted."
+msgstr ""
+"Aktualizace bude pokračovat, jakmile znovu připojíte kabel USB zařízení."
+
+msgid ""
+"Do not turn off your computer or remove the AC adaptor until you are sure "
+"the update has completed."
+msgstr ""
+"Dokud nemáte jistotu, že aktualizace skončila, nevypínejte počítač ani "
+"neodpojujte napájecí adaptér."
+
+msgid "Unplug and replug the device, to continue the update process."
+msgstr ""
+"Chcete-li pokračovat v aktualizaci, odpojte zařízení a znovu ho připojte."
+
+msgid ""
+"The update will continue when the device power cable has been unplugged and "
+"then re-inserted."
+msgstr ""
+"Aktualizace bude pokračovat, jakmile odpojíte a znovu připojíte napájecí "
+"kabel zařízení."
+
+msgid "Please restart the fwupd service."
+msgstr "Restartujte službu fwupd."
+
+msgid "The device needs your attention to continue the update."
+msgstr "K pokračování aktualizace zařízení je nutný váš zásah."
+
+msgid "None"
+msgstr "Žádný"
+
+msgid "Static URL"
+msgstr "Statická adresa URL"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitLab"
+msgstr "GitLab"
+
+msgid "Codeberg"
+msgstr "Codeberg"
+
+msgid "Forgejo"
+msgstr "Forgejo"
+
+msgid "Zsync"
+msgstr "Zsync"
+
+msgid "Update Available"
+msgstr "Dostupná aktualizace"
+
+msgid "Version ?"
+msgstr "Verze: ?"
+
+msgid "Enter a download URL beginning with http:// or https://."
+msgstr "Zadejte adresu URL pro stažení začínající na http:// nebo https://."
+
+msgid ""
+"Enter a Forgejo repository URL as http(s)://host/owner/repo or http(s)://"
+"host/owner/repo/releases."
+msgstr ""
+"Zadejte adresu URL repozitáře Forgejo ve tvaru http(s)://host/owner/repo "
+"nebo http(s)://host/owner/repo/releases."
+
+msgid ""
+"Enter the http(s) URL of the .zsync control file, optionally as a zsync|"
+"<url> update information string."
+msgstr ""
+"Zadejte adresu URL s protokolem http(s) pro řídicí soubor .zsync. Můžete ji "
+"zadat i jako aktualizační řetězec ve tvaru zsync|<url>."
+
+msgid "Choose an AppImage file"
+msgstr "Vyberte soubor AppImage"
+
+msgid "AppImage files"
+msgstr "Soubory AppImage"
+
+msgid "Only.AppImage files can be installed"
+msgstr "Instalovat lze pouze soubory s příponou .AppImage"
+
+msgid "Installing AppImage"
+msgstr "Instalace AppImage"
+
+msgid "Could not read the AppImage update setting."
+msgstr "Nepodařilo se načíst nastavení aktualizací AppImage."
+
+msgid "No AppImages need to be upgraded"
+msgstr "Žádnou aplikaci AppImage není třeba aktualizovat"
+
+msgid "Upgrading AppImages"
+msgstr "Aktualizace aplikací AppImage"
+
+msgid "Syncing AppImages"
+msgstr "Synchronizace metadat aplikací AppImage"
+
+msgid "Syncing AppImage"
+msgstr "Synchronizace metadat aplikace AppImage"
+
+msgid ""
+"Use unique KEY=value lines. Keys must start with a letter or underscore and "
+"contain only letters, digits, or underscores."
+msgstr ""
+"Použijte jeden zápis KEY=value na řádek a klíče neopakujte. Klíče musí "
+"začínat písmenem ASCII nebo podtržítkem a smí obsahovat jen písmena ASCII, "
+"číslice a podtržítka."
+
+msgid "Saving AppImage environment"
+msgstr "Ukládání proměnných prostředí AppImage"
+
+msgid "Saving AppImage launch flags"
+msgstr "Ukládání parametrů spuštění AppImage"
+
+msgid "Saving update configuration"
+msgstr "Ukládání nastavení aktualizací"
+
+msgid "Remove this AppImage?"
+msgstr "Odebrat tuto aplikaci AppImage?"
+
+msgid "Remove AppImage"
+msgstr "Odebrat AppImage"
+
+msgid "Removing AppImage"
+msgstr "Odebírání aplikace AppImage"
+
+msgid "Operation completed successfully"
+msgstr "Operace proběhla úspěšně"
+
+msgid "Could not complete the requested operation."
+msgstr "Požadovanou operaci se nepodařilo dokončit."
+
+msgid "Discard environment changes?"
+msgstr "Zahodit změny v proměnných prostředí?"
+
+msgid "Discard launch flag changes?"
+msgstr "Zahodit změny parametrů spuštění?"
+
+msgid "Your environment changes have not been saved."
+msgstr "Změny proměnných prostředí nebyly uloženy."
+
+msgid "Your launch flag changes have not been saved."
+msgstr "Změny parametrů spuštění nebyly uloženy."
+
+msgid "Discard"
+msgstr "Zahodit"
+
+msgid "No packages found"
+msgstr "Nebyly nalezeny žádné balíčky"
+
+msgid "Try a shorter or more general keyword."
+msgstr "Zkuste kratší nebo obecnější hledaný výraz."
+
+msgid "Could not reach Atoll"
+msgstr "Nepodařilo se připojit ke službě Atoll"
+
+msgid "Check your connection and try again."
+msgstr "Zkontrolujte připojení a zkuste to znovu."
+
+msgid "Flagged out of date"
+msgstr "Označeno jako neaktuální"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Package(s)"
+msgstr "× balíček"
+
+msgid "Remove Selected"
+msgstr "Odinstalovat vybrané"
+
+msgid "Page"
+msgstr "Stránka"
+
+msgid "of"
+msgstr "z"
+
+msgid "Remove Packages"
+msgstr "Odinstalace balíčků"
+
+msgid "Remove the selected AUR packages?"
+msgstr "Odinstalovat vybrané balíčky z AUR?"
+
+msgid "Build from AUR"
+msgstr "Sestavení z AUR"
+
+msgid "Build and install the selected packages? This may take a while."
+msgstr "Sestavit a nainstalovat vybrané balíčky? Může to chvíli trvat."
+
+msgid "Build"
+msgstr "Sestavit"
+
+msgid "Installing AUR packages"
+msgstr "Instalace balíčků z AUR"
+
+msgid "Removing AUR packages"
+msgstr "Odinstalace balíčků z AUR"
+
+msgid "Maintainer"
+msgstr "Správce balíčku"
+
+msgid "Last Modified"
+msgstr "Poslední změna"
+
+msgid "First Submitted"
+msgstr "První zveřejnění"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Licenses"
+msgstr "Licence"
+
+msgid "Depends"
+msgstr "Závislosti"
+
+msgid "Optional Depends"
+msgstr "Volitelné závislosti"
+
+msgid "Make Depends"
+msgstr "Závislosti pro sestavení"
+
+msgid "Section"
+msgstr "Oddíl"
+
+msgid "The AUR has no browsable index — type a package name to begin."
+msgstr "V AUR nelze procházet seznam balíčků. Začněte zadáním názvu balíčku."
+
+msgid "Could not search the configured AUR service."
+msgstr "Vyhledávání v nastavené službě AUR se nezdařilo."
+
+msgid "Downloading…"
+msgstr "Stahuje se…"
+
+msgid "devices"
+msgstr "× zařízení"
+
+msgid "updates available"
+msgstr "× dostupná aktualizace"
+
+msgid "Firmware devices"
+msgstr "Zařízení s firmwarem"
+
+msgid "Battery too low: connect AC power before updating firmware"
+msgstr ""
+"Příliš vybitá baterie: před aktualizací firmwaru připojte napájení ze sítě"
+
+msgid "Firmware metadata is out of date. Use {s} to refresh."
+msgstr "Metadata firmwaru nejsou aktuální. Obnovte je tlačítkem „{s}“."
+
+msgid "The firmware service stopped. Use Check Again to reconnect."
+msgstr ""
+"Služba pro aktualizaci firmwaru se zastavila. Pro opětovné připojení "
+"použijte tlačítko „Zkontrolovat znovu“."
+
+msgid "Metadata refresh failed"
+msgstr "Obnovení metadat se nezdařilo"
+
+msgid ""
+"Could not refresh the firmware catalog. Check your network connection and "
+"try again."
+msgstr ""
+"Nepodařilo se obnovit katalog firmwaru. Zkontrolujte připojení k síti a "
+"zkuste to znovu."
+
+msgid "View on LVFS"
+msgstr "Zobrazit na LVFS"
+
+msgid "Update {s} to version {s}?"
+msgstr "Aktualizovat firmware zařízení {s} na verzi {s}?"
+
+msgid "Downgrade {s} to version {s}?"
+msgstr "Přejít u zařízení {s} na starší verzi firmwaru {s}?"
+
+msgid "Reinstall {s} version {s}?"
+msgstr "Přeinstalovat firmware zařízení {s} ve verzi {s}?"
+
+msgid "The device will remain usable for the duration of the update."
+msgstr "Zařízení můžete používat po celou dobu aktualizace."
+
+msgid "The device will be unavailable during this action."
+msgstr "Během této operace nebude zařízení dostupné."
+
+msgid "Download size: {s}"
+msgstr "Objem dat ke stažení: {s}"
+
+msgid "Estimated install time: {s} seconds"
+msgstr "Odhadovaná doba instalace: {s} s"
+
+msgid "Update device"
+msgstr "Aktualizace firmwaru"
+
+msgid "Downgrade device"
+msgstr "Přechod na starší verzi firmwaru"
+
+msgid "Reinstall device"
+msgstr "Přeinstalace firmwaru"
+
+msgid "Install firmware"
+msgstr "Instalace firmwaru"
+
+msgid "Switch firmware branch?"
+msgstr "Přepnout větev firmwaru?"
+
+msgid ""
+"This firmware is not supplied by {s}. Installing it may damage your hardware "
+"or void your warranty."
+msgstr ""
+"Tento firmware nedodává {s}. Jeho instalace může poškodit hardware nebo "
+"způsobit ztrátu záruky."
+
+msgid ""
+"This firmware comes from a different branch. Installing it may damage your "
+"hardware or void your warranty."
+msgstr ""
+"Tento firmware pochází z jiné větve. Jeho instalace může poškodit hardware "
+"nebo způsobit ztrátu záruky."
+
+msgid "Switch Branch"
+msgstr "Přepnout větev"
+
+msgid "You may lose all your data without recovery keys"
+msgstr "Bez klíčů pro obnovení můžete přijít o všechna data"
+
+msgid ""
+"Updating this firmware may invalidate the secrets that unlock your encrypted "
+"drives. Make sure you have the recovery keys for all your encrypted drives "
+"before continuing."
+msgstr ""
+"Aktualizace tohoto firmwaru může zneplatnit tajné údaje pro odemknutí "
+"šifrovaných disků. Než budete pokračovat, ujistěte se, že máte klíče pro "
+"obnovení ke všem šifrovaným diskům."
+
+msgid "I have recovery keys for all my encrypted drives"
+msgstr "Mám klíče pro obnovení ke všem svým šifrovaným diskům"
+
+msgid "Continue"
+msgstr "Pokračovat"
+
+msgid "Failed to install firmware"
+msgstr "Nepodařilo se nainstalovat firmware"
+
+msgid "Could not start the installation"
+msgstr "Instalaci se nepodařilo spustit"
+
+msgid "Could not reach the firmware service"
+msgstr "Nepodařilo se připojit ke službě pro aktualizaci firmwaru"
+
+msgid "The firmware source for this release is unavailable"
+msgstr "Zdroj firmwaru pro toto vydání není dostupný"
+
+msgid "This release has no download location"
+msgstr "Pro toto vydání není uvedena adresa ke stažení"
+
+msgid "This release provides no checksums, so it cannot be verified"
+msgstr "Toto vydání nelze ověřit, protože chybí kontrolní součty"
+
+msgid "The release checksum is invalid"
+msgstr "Kontrolní součet vydání je neplatný"
+
+msgid "The downloaded firmware failed verification"
+msgstr "Ověření staženého firmwaru se nezdařilo"
+
+msgid "The firmware download failed"
+msgstr "Stažení firmwaru se nezdařilo"
+
+msgid "Could not access the firmware cache"
+msgstr "Nepodařilo se získat přístup k mezipaměti firmwaru"
+
+msgid "Update complete"
+msgstr "Aktualizace dokončena"
+
+msgid "Device request"
+msgstr "Požadavek zařízení"
+
+msgid "OK"
+msgstr "Budiž"
+
+msgid "Restart to complete this update"
+msgstr "K dokončení aktualizace restartujte počítač"
+
+msgid "Shutdown to complete this update"
+msgstr "K dokončení aktualizace vypněte počítač"
+
+msgid ""
+"You must restart your device to complete the update. Make sure your device "
+"is plugged in or fully charged. Save your files before you restart to avoid "
+"losing data."
+msgstr ""
+"K dokončení aktualizace je třeba počítač restartovat. Ujistěte se, že je "
+"připojený k napájení nebo že má plně nabitou baterii. Před restartem uložte "
+"soubory, abyste nepřišli o data."
+
+msgid ""
+"You must shut down your device to complete the update. Save your files "
+"before you shut down to avoid losing data."
+msgstr ""
+"K dokončení aktualizace je třeba počítač vypnout. Před vypnutím uložte "
+"soubory, abyste nepřišli o data."
+
+msgid "Automatic restart is not available on this system."
+msgstr "V tomto systému není automatický restart k dispozici."
+
+msgid "Automatic shutdown is not available on this system."
+msgstr "V tomto systému není automatické vypnutí k dispozici."
+
+msgid "Restart now"
+msgstr "Restartovat nyní"
+
+msgid "Shut down now"
+msgstr "Vypnout nyní"
+
+msgid "Restart later"
+msgstr "Restartovat později"
+
+msgid "Shut down later"
+msgstr "Vypnout později"
+
+msgid "Restart cancelled"
+msgstr "Restart zrušen"
+
+msgid "Shutdown cancelled"
+msgstr "Vypnutí zrušeno"
+
+msgid ""
+"The restart was cancelled. Restart later to complete the firmware update."
+msgstr ""
+"Restart byl zrušen. K dokončení aktualizace firmwaru restartujte systém "
+"později."
+
+msgid ""
+"The shutdown was cancelled. Shut down later to complete the firmware update."
+msgstr ""
+"Vypnutí bylo zrušeno. K dokončení aktualizace firmwaru vypněte systém "
+"později."
+
+msgid "Restart failed"
+msgstr "Restart se nezdařil"
+
+msgid "Shutdown failed"
+msgstr "Vypnutí se nezdařilo"
+
+msgid "The system did not accept the request. You can try again later."
+msgstr "Systém požadavek nepřijal. Můžete to zkusit znovu později."
+
+msgid "End of life"
+msgstr "Konec životnosti"
+
+msgid "Unsigned payload"
+msgstr "Nepodepsaný firmware"
+
+msgid "Resolve the device problems before updating"
+msgstr "Před aktualizací vyřešte problémy se zařízením"
+
+msgid "An update is in progress"
+msgstr "Aktualizace probíhá"
+
+msgid "Locked"
+msgstr "Uzamčeno"
+
+msgid "Needs bootloader"
+msgstr "Vyžaduje režim zavaděče"
+
+msgid "Needs restart"
+msgstr "Vyžaduje restart"
+
+msgid "Needs shutdown"
+msgstr "Vyžaduje vypnutí"
+
+msgid "Needs activation"
+msgstr "Vyžaduje aktivaci"
+
+msgid "Usable during the update"
+msgstr "Zařízení lze během aktualizace používat"
+
+msgid "Affects full-disk encryption"
+msgstr "Má vliv na šifrování celého disku"
+
+msgid "Low priority"
+msgstr "Nízká priorita"
+
+msgid "Medium priority"
+msgstr "Střední priorita"
+
+msgid "High priority"
+msgstr "Vysoká priorita"
+
+msgid "Critical priority"
+msgstr "Kritická priorita"
+
+msgid "Downgrade"
+msgstr "Přejít na starší verzi"
+
+msgid "Blocked"
+msgstr "Zablokováno"
+
+msgid "This release requires approval before it can be installed"
+msgstr "Instalace tohoto vydání vyžaduje předchozí schválení"
+
+msgid "This version is blocked on this device"
+msgstr "Tato verze je na tomto zařízení zablokována"
+
+msgid "Community supported"
+msgstr "Podporováno komunitou"
+
+msgid "Alternate branch"
+msgstr "Alternativní větev"
+
+msgid "Choose a Flatpak file"
+msgstr "Vyberte soubor Flatpak"
+
+msgid "Flatpak files"
+msgstr "Soubory Flatpak"
+
+msgid "Unsupported file type. Choose a.flatpak or.flatpakref file."
+msgstr ""
+"Nepodporovaný typ souboru. Vyberte soubor s příponou .flatpak "
+"nebo .flatpakref."
+
+msgid "Installing local Flatpak"
+msgstr "Instalace balíčku Flatpak z místního souboru"
+
+msgid "Could not install the selected packages."
+msgstr "Vybrané balíčky se nepodařilo nainstalovat."
+
+msgid "Installation complete."
+msgstr "Instalace dokončena."
+
+msgid "Choose file..."
+msgstr "Vybrat soubor…"
+
+msgid "Verified"
+msgstr "Ověřeno"
+
+msgid "Show less"
+msgstr "Zobrazit méně"
+
+msgid "Installing Flatpak"
+msgstr "Instalace aplikace Flatpak"
+
+msgid "Remove this Flatpak?"
+msgstr "Odinstalovat tuto aplikaci Flatpak?"
+
+msgid "Remove Flatpak"
+msgstr "Odinstalovat aplikaci Flatpak"
+
+msgid "Removing Flatpak"
+msgstr "Odinstalace aplikace Flatpak"
+
+msgid "Permissions"
+msgstr "Oprávnění"
+
+msgid "Available Addons"
+msgstr "Dostupné doplňky"
+
+msgid "Installing Flatpak addon"
+msgstr "Instalace doplňku pro aplikaci Flatpak"
+
+msgid "Unknown developer"
+msgstr "Neznámý vývojář"
+
+msgid "Version: Unknown"
+msgstr "Verze: neznámá"
+
+msgid "Size: Loading..."
+msgstr "Velikost: načítá se…"
+
+msgid "Size: Unknown"
+msgstr "Velikost: neznámá"
+
+msgid "License"
+msgstr "Licence"
+
+msgid "License: Unknown"
+msgstr "Licence: neznámá"
+
+msgid "No summary available"
+msgstr "Krátký popis není k dispozici"
+
+msgid "Size: Unavailable"
+msgstr "Velikost: není k dispozici"
+
+msgid "Download"
+msgstr "Ke stažení"
+
+msgid "No description available."
+msgstr "Popis není k dispozici."
+
+msgid "Could not load this application screenshot."
+msgstr "Nepodařilo se načíst snímek obrazovky této aplikace."
+
+msgid "Could not download this application screenshot."
+msgstr "Nepodařilo se stáhnout snímek obrazovky této aplikace."
+
+msgid "Could not display the downloaded application screenshot."
+msgstr "Nepodařilo se zobrazit stažený snímek obrazovky této aplikace."
+
+msgid "Open link in browser"
+msgstr "Otevřít odkaz v prohlížeči"
+
+msgid "Homepage"
+msgstr "Domovská stránka"
+
+msgid "Bug tracker"
+msgstr "Hlášení chyb"
+
+msgid "Donation"
+msgstr "Přispět"
+
+msgid "FAQ"
+msgstr "Časté dotazy"
+
+msgid "Help"
+msgstr "Nápověda"
+
+msgid "Vcs-browser"
+msgstr "Zdrojový kód"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Translate"
+msgstr "Přeložit"
+
+msgid ""
+"Could not load Flatpak applications because Shelly ran out of memory. Close "
+"other applications and try again."
+msgstr ""
+"Shelly nemá dostatek paměti k načtení aplikací Flatpak. Zavřete jiné "
+"aplikace a zkuste to znovu."
+
+msgid "Could not start loading Flatpak applications."
+msgstr "Nepodařilo se zahájit načítání aplikací Flatpak."
+
+msgid "Could not load Flatpak applications from the selected remote."
+msgstr "Nepodařilo se načíst aplikace Flatpak z vybraného repozitáře."
+
+msgid "No Flatpak applications are available."
+msgstr "Nejsou k dispozici žádné aplikace Flatpak."
+
+msgid "Discover"
+msgstr "Objevování"
+
+msgid "Categories"
+msgstr "Kategorie"
+
+msgid "All Applications"
+msgstr "Všechny aplikace"
+
+msgid "Most Wanted"
+msgstr "Právě oblíbené"
+
+msgid "Recently Added"
+msgstr "Nedávno přidané"
+
+msgid "Recently Updated"
+msgstr "Nedávno aktualizované"
+
+msgid "Audio & Video"
+msgstr "Zvuk a video"
+
+msgid "Development"
+msgstr "Vývoj"
+
+msgid "Education"
+msgstr "Vzdělávání"
+
+msgid "Game"
+msgstr "Hry"
+
+msgid "Graphics"
+msgstr "Grafika"
+
+msgid "Network"
+msgstr "Síť"
+
+msgid "Office"
+msgstr "Kancelář"
+
+msgid "Science"
+msgstr "Věda"
+
+msgid "Utility"
+msgstr "Nástroje"
+
+msgid "Removing Remote"
+msgstr "Odebírání repozitáře"
+
+msgid "Adding Remote"
+msgstr "Přidávání repozitáře"
+
+msgid "App ID"
+msgstr "ID aplikace"
+
+msgid "Remote"
+msgstr "Vzdálený repozitář"
+
+msgid "Developer"
+msgstr "Vývojář"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Download Size"
+msgstr "Velikost ke stažení"
+
+msgid "Installed Size"
+msgstr "Velikost po instalaci"
+
+msgid "Yes"
+msgstr "Ano"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Keywords"
+msgstr "Klíčová slova"
+
+msgid "Flathub"
+msgstr "Flathub"
+
+msgid "Loading..."
+msgstr "Načítání…"
+
+msgid "inferred"
+msgstr "odvozeno"
+
+msgid "Installed From"
+msgstr "Zdroj instalace"
+
+msgid "Build Date"
+msgstr "Datum sestavení"
+
+msgid "Install Reason"
+msgstr "Důvod instalace"
+
+msgid "Available From"
+msgstr "Dostupný v repozitářích"
+
+msgid "Provides"
+msgstr "Poskytuje"
+
+msgid "Conflicts"
+msgstr "Konflikty"
+
+msgid "Required By"
+msgstr "Závislé balíčky"
+
+msgid "Reinstalling package"
+msgstr "Přeinstalace balíčku"
+
+msgid "Adding to package ignore"
+msgstr "Přidávání balíčku na seznam výjimek z aktualizací"
+
+msgid "Adding to package to hold"
+msgstr "Nastavování potvrzení před odinstalací balíčku"
+
+msgid "Making Package Explicit"
+msgstr "Označování balíčku jako výslovně nainstalovaného"
+
+msgid "Making Package Dependency"
+msgstr "Označování balíčku za nainstalovaný jako závislost"
+
+msgid "Select Optional Dependencies to Install"
+msgstr "Vyberte volitelné závislosti k instalaci"
+
+msgid "Installing optional dependencies"
+msgstr "Instalace volitelných závislostí"
+
+msgid "Package is already installed"
+msgstr "Balíček je už nainstalován"
+
+msgid "Remove from selection"
+msgstr "Odebrat z výběru"
+
+msgid "remove"
+msgstr "odinstalovat"
+
+msgid "install"
+msgstr "instalovat"
+
+msgid "No packages selected"
+msgstr "Nejsou vybrány žádné balíčky"
+
+msgid "Selected"
+msgstr "vybráno"
+
+msgid "Mixed selection"
+msgstr "Smíšený výběr"
+
+msgid ""
+"Select only installed packages to remove, or only available ones to install."
+msgstr ""
+"Vyberte buď jen nainstalované balíčky k odinstalaci, nebo jen dostupné "
+"balíčky k instalaci."
+
+msgid "Remove the selected packages?"
+msgstr "Odinstalovat vybrané balíčky?"
+
+msgid "Removing packages"
+msgstr "Odinstalace balíčků"
+
+msgid "Installing packages"
+msgstr "Instalace balíčků"
+
+msgid "Select package for batch installation"
+msgstr "Vybrat balíček pro hromadnou instalaci"
+
+msgid "Could not search the selected sources"
+msgstr "Vybrané zdroje se nepodařilo prohledat"
+
+msgid ""
+"Search the standard repositories, Atoll, and Flatpak all at once. Type a "
+"name to begin."
+msgstr ""
+"Standardní repozitáře, Atoll i Flatpak lze prohledávat najednou. Začněte "
+"zadáním názvu."
+
+msgid "Search standard repositories, Atoll and Flatpak"
+msgstr "Prohledat standardní repozitáře, Atoll a Flatpak"
+
+msgid "Show results from Atoll"
+msgstr "Zobrazovat výsledky ze služby Atoll"
+
+msgid "Installation in progress"
+msgstr "Instalace probíhá"
+
+msgid "Search Sources (some sources hidden)"
+msgstr "Zdroje pro vyhledávání (některé skryté)"
+
+msgid "No sources selected"
+msgstr "Nejsou vybrány žádné zdroje"
+
+msgid "Enable at least one source filter above."
+msgstr "Vyberte výše alespoň jeden zdroj vyhledávání."
+
+msgid "Install Packages"
+msgstr "Instalovat balíčky"
+
+msgid "Install the selected packages?"
+msgstr "Instalovat vybrané balíčky?"
+
+msgid "Enable Atoll"
+msgstr "Povolit Atoll"
+
+msgid ""
+"Could not save settings to the configured file. Your latest changes were not "
+"saved."
+msgstr ""
+"Nastavení se nepodařilo zapsat do určeného souboru. Poslední změny nebyly "
+"uloženy."
+
+msgid "Settings saved"
+msgstr "Nastavení uloženo"
+
+msgid "Installing Flatpak support"
+msgstr "Instalace podpory pro Flatpak"
+
+msgid "Installing AppImage support"
+msgstr "Instalace podpory pro AppImage"
+
+msgid "Installing Firmware support"
+msgstr "Instalace podpory aktualizací firmwaru"
+
+msgid "Could not start installing Flatpak support."
+msgstr "Nepodařilo se zahájit instalaci podpory pro Flatpak."
+
+msgid "Could not start installing AppImage support."
+msgstr "Nepodařilo se zahájit instalaci podpory pro AppImage."
+
+msgid "Could not start installing Firmware support."
+msgstr "Nepodařilo se zahájit instalaci podpory aktualizací firmwaru."
+
+msgid "Could not install Flatpak support."
+msgstr "Nepodařilo se nainstalovat podporu pro Flatpak."
+
+msgid "Could not install AppImage support."
+msgstr "Nepodařilo se nainstalovat podporu pro AppImage."
+
+msgid "Could not install Firmware support."
+msgstr "Nepodařilo se nainstalovat podporu aktualizací firmwaru."
+
+msgid "Flatpak support enabled"
+msgstr "Podpora pro Flatpak povolena"
+
+msgid "AppImage support enabled"
+msgstr "Podpora pro AppImage povolena"
+
+msgid "Firmware support enabled"
+msgstr "Podpora aktualizací firmwaru povolena"
+
+msgid "No changelog entries found"
+msgstr "Seznam změn je prázdný"
+
+msgid "No details for this release"
+msgstr "K tomuto vydání nejsou k dispozici žádné podrobnosti"
+
+msgid "Could not load the release notes."
+msgstr "Nepodařilo se načíst poznámky k vydání."
+
+msgid "Changelog"
+msgstr "Seznam změn"
+
+msgid "Select Tray Icon"
+msgstr "Vyberte ikonu do oznamovací oblasti"
+
+msgid "Select Icon"
+msgstr "Vyberte ikonu"
+
+msgid "Select Tray Updates Icon"
+msgstr "Vyberte ikonu aktualizací do oznamovací oblasti"
+
+msgid "Select AppImage Install Directory"
+msgstr "Vyberte složku pro instalaci AppImage"
+
+msgid "Tray enabled"
+msgstr "Ikona v oznamovací oblasti zapnuta"
+
+msgid ""
+"The tray is disabled, but its autostart service could not be removed. It may "
+"start again at the next login."
+msgstr ""
+"Ikona v oznamovací oblasti je vypnutá, ale její službu pro automatické "
+"spuštění se nepodařilo odebrat. Při příštím přihlášení se může znovu "
+"zobrazit."
+
+msgid "Tray disabled"
+msgstr "Ikona v oznamovací oblasti vypnuta"
+
+msgid "Could not enable the tray autostart service."
+msgstr ""
+"Nepodařilo se povolit službu pro automatické spouštění ikony v oznamovací "
+"oblasti."
+
+msgid "Systemd startup service added."
+msgstr "Služba systemd pro automatické spuštění byla přidána."
+
+msgid "Could not disable the tray autostart service."
+msgstr ""
+"Nepodařilo se zakázat službu pro automatické spouštění ikony v oznamovací "
+"oblasti."
+
+msgid "Systemd startup service removed."
+msgstr "Služba systemd pro automatické spuštění byla odebrána."
+
+msgid "AUR enabled"
+msgstr "Podpora AUR povolena"
+
+msgid "System colors"
+msgstr "Systémové barvy"
+
+msgid "Follow system"
+msgstr "Podle systému"
+
+msgid "Dark"
+msgstr "Tmavý"
+
+msgid "Light"
+msgstr "Světlý"
+
+msgid "System Default"
+msgstr "Výchozí jazyk systému"
+
+msgid "English"
+msgstr "Angličtina"
+
+msgid "Bulgarian"
+msgstr "Bulharština"
+
+msgid "Català"
+msgstr "Katalánština"
+
+msgid "Deutsch"
+msgstr "Němčina"
+
+msgid "Español"
+msgstr "Španělština"
+
+msgid "Français"
+msgstr "Francouzština"
+
+msgid "Magyar"
+msgstr "Maďarština"
+
+msgid "日本語"
+msgstr "Japonština"
+
+msgid "Polski"
+msgstr "Polština"
+
+msgid "Português (Brasil)"
+msgstr "Portugalština (Brazílie)"
+
+msgid "Português (Portugal)"
+msgstr "Portugalština (Portugalsko)"
+
+msgid "Русский"
+msgstr "Ruština"
+
+msgid "Türkçe"
+msgstr "Turečtina"
+
+msgid "中文（简体）"
+msgstr "Čínština (zjednodušené písmo)"
+
+msgid "Default (auto-detect)"
+msgstr "Výchozí (automatické rozpoznání)"
+
+msgid "Custom…"
+msgstr "Vlastní…"
+
+msgid "Packages"
+msgstr "Balíčky"
+
+msgid "Pending"
+msgstr "Čeká na zpracování"
+
+msgid "Working"
+msgstr "Probíhá zpracování"
+
+msgid "Upgraded"
+msgstr "Aktualizováno"
+
+msgid "Downgraded"
+msgstr "Nainstalována starší verze"
+
+msgid "Reinstalled"
+msgstr "Přeinstalováno"
+
+msgid "Removed"
+msgstr "Odebráno"
+
+msgid "Failed"
+msgstr "Selhalo"
+
+msgid "Not processed"
+msgstr "Nezpracováno"
+
+msgid "Interrupted"
+msgstr "Přerušeno"
+
+msgid "Cancelled"
+msgstr "Zrušeno"
+
+msgid "Overall progress"
+msgstr "Celkový průběh"
+
+msgid "Could not start the requested operation."
+msgstr "Požadovanou operaci se nepodařilo zahájit."
+
+msgid "Synchronizing databases"
+msgstr "Synchronizace databází balíčků"
+
+msgid "Building"
+msgstr "Sestavování"
+
+msgid "Downloading"
+msgstr "Stahování"
+
+msgid "Packaging"
+msgstr "Vytváření balíčku"
+
+msgid "Installing"
+msgstr "Instalace"
+
+msgid "Upgrading"
+msgstr "Aktualizace"
+
+msgid "Downgrading"
+msgstr "Přechod na starší verzi"
+
+msgid "Reinstalling"
+msgstr "Přeinstalace"
+
+msgid "Removing"
+msgstr "Odebírání"
+
+msgid "Checking keyring"
+msgstr "Kontrola svazku klíčů"
+
+msgid "Checking integrity"
+msgstr "Kontrola integrity balíčků"
+
+msgid "Loading packages"
+msgstr "Načítání balíčků"
+
+msgid "Checking conflicts"
+msgstr "Kontrola konfliktů"
+
+msgid "Checking disk space"
+msgstr "Kontrola volného místa na disku"
+
+msgid "Preparing transaction"
+msgstr "Příprava transakce"
+
+msgid "Downloading packages"
+msgstr "Stahování balíčků"
+
+msgid "about"
+msgstr "zbývá asi"
+
+msgid "s left"
+msgstr "s"
+
+msgid "packages downloaded"
+msgstr "– stažené balíčky"
+
+msgid "packages processed"
+msgstr "– zpracované balíčky"
+
+msgid "Completed"
+msgstr "Dokončeno"
+
+msgid "Transaction Completed"
+msgstr "Transakce dokončena"
+
+msgid "Operation failed"
+msgstr "Operace se nezdařila"
+
+msgid "Operation cancelled"
+msgstr "Operace zrušena"
+
+msgid "Finished"
+msgstr "Hotovo"
+
+msgid "exit"
+msgstr "návratový kód"
+
+msgid "Operation cancelled."
+msgstr "Operace byla zrušena."
+
+msgid "All operations finished successfully."
+msgstr "Všechny operace proběhly úspěšně."
+
+msgid ""
+"Permission to manage packages was not granted. Try again and approve the "
+"authorization request to continue."
+msgstr ""
+"Oprávnění ke správě balíčků nebylo uděleno. Chcete-li pokračovat, zkuste to "
+"znovu a potvrďte žádost o oprávnění."
+
+msgid ""
+"{package_one}-{version_one} conflicts with {package_two}-{version_two}. "
+"Remove {package_to_remove}?"
+msgstr ""
+"Balíček {package_one}-{version_one} je v konfliktu s balíčkem {package_two}-"
+"{version_two}. Odinstalovat balíček {package_to_remove}?"
+
+msgid "Would you like to remove extra cache entries?"
+msgstr "Vymazat nadbytečné položky z mezipaměti balíčků?"
+
+msgid "System package update"
+msgstr "Aktualizace systémového balíčku"
+
+msgid "Atoll package update"
+msgstr "Aktualizace balíčku ze služby Atoll"
+
+msgid "AUR package update"
+msgstr "Aktualizace balíčku z AUR"
+
+msgid "Include this update"
+msgstr "Zahrnout tuto aktualizaci"
+
+msgid "Update this package"
+msgstr "Aktualizovat tento balíček"
+
+msgid "updates included"
+msgstr "– vybrané aktualizace"
+
+msgid "Updates included"
+msgstr "Vybrané aktualizace"
+
+msgid "No download required"
+msgstr "Není třeba nic stahovat"
+
+msgid "Total download:"
+msgstr "Celkem ke stažení:"
+
+msgid "Upgrade Selected"
+msgstr "Aktualizovat vybrané balíčky"
+
+msgid "Upgrading packages"
+msgstr "Aktualizace balíčků"
+
+msgid "Refreshing package databases"
+msgstr "Obnovování databází balíčků"
+
+msgid "Removing stale database lock"
+msgstr "Odstraňování zbylého zámku databáze balíčků"
+
+msgid "Fixing permissions"
+msgstr "Oprava oprávnění"
+
+msgid "Purifying packages"
+msgstr "Odinstalace osiřelých balíčků a čištění mezipaměti"
+
+msgid "Cleaning package cache"
+msgstr "Čištění mezipaměti balíčků"
+
+msgid "Welcome"
+msgstr "Vítejte"
+
+msgid "Enable Recommended?"
+msgstr "Zobrazit doporučené balíčky?"
+
+msgid ""
+"Recommended shows curated package suggestions based on your installed "
+"software. Package data is fetched from external sources."
+msgstr ""
+"Shelly vám na základě nainstalovaného softwaru zobrazí výběr doporučených "
+"balíčků. Údaje o balíčcích se načítají z externích zdrojů."
+
+msgid "Installing Flatpak, AppImage and Firmware support"
+msgstr "Instalace podpory pro Flatpak, AppImage a aktualizace firmwaru"
+
+msgid "Installing Flatpak and AppImage support"
+msgstr "Instalace podpory pro Flatpak a AppImage"
+
+msgid "Installing Flatpak and Firmware support"
+msgstr "Instalace podpory pro Flatpak a aktualizace firmwaru"
+
+msgid "Installing AppImage and Firmware support"
+msgstr "Instalace podpory pro AppImage a aktualizace firmwaru"
+
+msgid "BROWSE"
+msgstr "PROCHÁZENÍ"
+
+msgid "SYSTEM"
+msgstr "SYSTÉM"
+
+msgid "Expand sidebar"
+msgstr "Rozbalit postranní panel"
+
+msgid "Collapse sidebar"
+msgstr "Sbalit postranní panel"

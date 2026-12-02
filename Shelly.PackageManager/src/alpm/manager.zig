@@ -36,6 +36,11 @@ pub const Manager = struct {
     pub const Backend = @import("backend.zig").Backend;
     pub const default_backend = @import("backend.zig").default_backend;
     pub const libalpm_enabled = @import("backend.zig").libalpm_enabled;
+    /// whether libalpm reads the origin CachyOS's pacman records. RLPM always does.
+    pub const libalpm_records_installed_repository = if (selection.libalpm_enabled)
+        @import("bindings.zig").libalpm.Package.records_installed_repository
+    else
+        false;
     pub const events = @import("events.zig");
     pub const configuration = @import("configuration.zig");
     pub const cache_manager = @import("cache_manager.zig");
@@ -104,6 +109,10 @@ pub const Manager = struct {
     pub fn init(allocator: std.mem.Allocator, environ: std.process.Environ, options: contract.InitOptions) InitError!*Manager {
         const chosen = options.backend orelse selection.selectedDefault();
         try chosen.validate();
+        // Capture the resolved backend so path overrides see the effective
+        // engine even when the caller left the selection to the default.
+        var resolved = options;
+        resolved.backend = chosen;
         const self = allocator.create(Manager) catch {
             if (chosen == .rlpm) Rlpm.reportInitializationFailure(allocator, options, error.OutOfMemory, "allocate native facade", null);
             return error.InitFailed;
@@ -111,11 +120,11 @@ pub const Manager = struct {
         errdefer allocator.destroy(self);
         switch (chosen) {
             .libalpm => if (comptime selection.libalpm_enabled) {
-                const native = try Native.init(allocator, environ, options);
+                const native = try Native.init(allocator, environ, resolved);
                 self.* = .{ .engine = .{ .libalpm = native }, .allocator = allocator, .config = &native.config, .dispatcher = &native.dispatcher };
             } else return error.BackendUnavailable,
             .rlpm => {
-                const native = Rlpm.init(allocator, environ, options) catch |err| return switch (err) {
+                const native = Rlpm.init(allocator, environ, resolved) catch |err| return switch (err) {
                     error.OutOfMemory => error.InitFailed,
                     error.ConfigParseFailed => error.ConfigParseFailed,
                     error.InvalidPreviewRoot => error.InvalidPreviewRoot,

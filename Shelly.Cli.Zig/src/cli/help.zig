@@ -738,7 +738,10 @@ test "upgrade action help documents every backend and its actual modifiers" {
     try std.testing.expect(std.mem.indexOf(u8, rendered, "-Uh") != null);
     for ([_][]const u8{ "[shortcode: -Us]", "[shortcode: -Ux]", "[shortcode: -Ui]", "[shortcode: -Ua]", "[shortcode: -Uf]" }) |needle|
         try std.testing.expect(std.mem.indexOf(u8, rendered, needle) != null);
-    for ([_][]const u8{ "--all", "--no-repo", "--no-aur", "--no-flatpak", "--no-appimage", "--check", "--singlepane", "--ignore" }) |needle|
+    for ([_][]const u8{
+        "--all",        "--no-repo", "--no-aur", "--no-flatpak", "--no-appimage", "--check",
+        "--singlepane", "--ignore",
+    }) |needle|
         try std.testing.expect(std.mem.indexOf(u8, rendered, needle) != null);
     try std.testing.expect(std.mem.indexOf(u8, rendered, "Implementation:") == null);
 }
@@ -757,11 +760,14 @@ test "upgrade help documents --ignore under shared modifiers and individual subc
         try render(a, &manifest, cmd, &output.writer);
         const rendered = output.writer.buffered();
         try std.testing.expect(std.mem.indexOf(u8, rendered, "--ignore <ignore>") != null);
-        try std.testing.expect(std.mem.indexOf(u8, rendered, "[types: standard, all, aur]") != null);
+        const types = "[types: standard, all, aur]";
+        try std.testing.expect(std.mem.find(u8, rendered, types) != null);
     }
 
     // individual subcommands all document --ignore
-    for ([_][]const u8{ "shelly upgrade standard", "shelly upgrade all", "shelly upgrade aur" }) |path| {
+    for ([_][]const u8{
+        "shelly upgrade standard", "shelly upgrade all", "shelly upgrade aur",
+    }) |path| {
         const cmd = manifest.findByPath(path).?;
         var output = std.Io.Writer.Allocating.init(std.testing.allocator);
         defer output.deinit();

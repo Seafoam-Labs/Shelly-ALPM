@@ -124,6 +124,7 @@ pub const CheckOptions = struct {
     show_hidden: bool = false,
     no_devel: bool = false,
     aur_url: ?[]const u8 = null,
+    ignore_packages: []const []const u8 = &.{},
 };
 
 const Real = struct {
@@ -680,14 +681,14 @@ fn runReal(
     options: CheckOptions,
 ) !Result {
     return switch (backend) {
-        .standard => runStandard(context),
+        .standard => runStandard(context, options),
         .aur => runAur(context, options),
         .appimage => runAppImage(context),
         .flatpak => runFlatpak(context),
     };
 }
 
-fn runStandard(context: *runtime.RuntimeContext) !Result {
+fn runStandard(context: *runtime.RuntimeContext, options: CheckOptions) !Result {
     const database_path = try xdg.previewDatabase(context);
     defer context.allocator.free(database_path);
     try std.Io.Dir.cwd().createDirPath(context.io, database_path);
@@ -699,6 +700,7 @@ fn runStandard(context: *runtime.RuntimeContext) !Result {
             .config_path = context.config_path,
             .use_root = false,
             .temp_root_path = database_path,
+            .ignore_packages = options.ignore_packages,
         },
     );
     defer manager.deinit();
@@ -754,6 +756,7 @@ fn runAur(context: *runtime.RuntimeContext, options: CheckOptions) !Result {
         .use_temp_path = true,
         .temp_path = database_path,
         .show_hidden_packages = options.show_hidden,
+        .ignore_packages = options.ignore_packages,
     });
     defer manager.deinit();
     const native_updates = try manager.getPackagesNeedingUpdate(!options.no_devel);
@@ -853,9 +856,9 @@ fn runFlatpak(context: *runtime.RuntimeContext) !Result {
             .branch = try allocator.dupe(u8, native.branch),
             .latest_commit = try allocator.dupe(u8, native.latest_commit),
             .summary = try allocator.dupe(u8, native.summary),
-            .kind = @intFromEnum(native.kind),
+            .kind = @backingInt(native.kind),
             .remote = try allocator.dupe(u8, native.origin),
-            .install_level = @intFromEnum(native.scope),
+            .install_level = @backingInt(native.scope),
             .permissions = try dupeStrings(allocator, native.permissions),
             .installed_size = native.installed_size,
             .download_size = native.download_size,
@@ -971,6 +974,39 @@ fn emptyTestResult(backend: Backend) Result {
 
 test "standard list-updates forces an unconditional database refresh" {
     try std.testing.expect(force_standard_database_refresh);
+}
+
+test "standard update check ignores a stale preview cache lock" {
+    if (std.c.geteuid() == 0) return error.SkipZigTest;
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = std.testing.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    try temporary.dir.createDirPath(io, "system-db/local");
+    try temporary.dir.createDirPath(io, "cache/Shelly/db");
+    try temporary.dir.writeFile(io, .{ .sub_path = "cache/Shelly/db/db.lck", .data = "stale" });
+    var environment = std.process.Environ.Map.init(allocator);
+    try environment.put("XDG_CACHE_HOME", try std.fs.path.join(allocator, &.{ root, "cache" }));
+    tc.context.environment = &environment;
+    const config = try std.fmt.allocPrint(allocator, "[options]\nDBPath = {s}/system-db\nSigLevel = Never\n", .{root});
+    try temporary.dir.writeFile(io, .{ .sub_path = "shelly.conf", .data = config });
+    tc.context.config_path = try std.fs.path.join(allocator, &.{ root, "shelly.conf" });
+
+    const previous_backend = PackageManager.Manager.defaultBackend();
+    defer PackageManager.Manager.setDefaultBackend(previous_backend) catch unreachable;
+    try PackageManager.Manager.setDefaultBackend(.rlpm);
+
+    var result = try collectUpdates(&tc.context, .standard, .{});
+    defer result.deinit(tc.context.allocator);
+    try std.testing.expect(result == .standard);
+    try std.testing.expectEqual(@as(usize, 0), result.standard.items.len);
+    // The abandoned lock is inert: it stays on disk for --repair-db to clean.
+    const lock = try temporary.dir.readFileAlloc(io, "cache/Shelly/db/db.lck", allocator, .limited(16));
+    try std.testing.expectEqualStrings("stale", lock);
 }
 
 test "list-updates routes long and short forms to each backend" {

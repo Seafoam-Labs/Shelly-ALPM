@@ -70,7 +70,11 @@ Explicit caller options and configuration still override those defaults.
 `shelly --config /path/to/config utility --repair-db` resolves `DBPath` from that
 configuration before removing a stale lock. Configuration is parsed without
 opening the package database; an unreadable explicit configuration fails before
-any lock is touched.
+any lock is touched. The command also removes a stale `db.lck` from the invoking
+user's update-check cache (`XDG_CACHE_HOME/Shelly/db`, resolved through
+`SUDO_USER`/`DOAS_USER`/`PKEXEC_UID` when elevated) and reports each path it
+checks. Only a present system database lock triggers elevation; the user-owned
+cache lock is repaired without root.
 
 `shelly-key --populate` reads public bundles and their trusted/revoked lists from
 the profile's public key bundle directory. `--populate-from` overrides that
@@ -285,6 +289,15 @@ Use `CacheManager.Options.manager` instead of a raw libalpm handle. Raw C bindin
 are confined to the libalpm implementation and its conditional reference tests.
 AUR dependency callbacks propagate errors and cancellation separately from missing
 packages.
+
+Installed package records keep `repository()` as `local` and report
+`installed()` and `installed_from()` separately. `installed_from()` is the
+repository recorded in `%INSTALLED_DB%`, or null. RLPM always reads it. libalpm
+reads it only when the linked `alpm.h` declares `alpm_pkg_get_installed_db`, as
+CachyOS's pacman does; `PackageManager.Manager.libalpm_records_installed_repository`
+reports this. The backends never guess a missing origin, since that needs the sync
+databases. The CLI guesses it only for queries that already load them, when exactly
+one repository has the installed name and version, and marks the result as inferred.
 
 Both mappings accept multiple cache directories/architectures, CacheServer,
 AssumeInstalled, ParallelDownloads (1–255), DownloadUser, download timeout and

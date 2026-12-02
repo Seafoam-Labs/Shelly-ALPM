@@ -90,7 +90,9 @@ pub fn parse(
                     const optional_value = option.minimumArity == 0;
                     const next_is_option = index + 1 < arguments.len and
                         isOptionToken(arguments[index + 1]);
-                    if (!optional_value and index + 1 >= arguments.len)
+                    const missing_ignore_value = next_is_option and
+                        std.mem.eql(u8, option.name, "--ignore");
+                    if (!optional_value and (index + 1 >= arguments.len or missing_ignore_value))
                         return .{ .failure = .{
                             .message = try std.fmt.allocPrint(
                                 allocator,
@@ -489,7 +491,7 @@ test "global config accepts separate and equals values and rejects missing value
     try std.testing.expect(missing == .failure);
 }
 
-test "upgrade command parses --ignore with repeated flags, comma separation, and defaults bare upgrade to all" {
+test "upgrade accepts --ignore and defaults to all backends" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -503,13 +505,18 @@ test "upgrade command parses --ignore with repeated flags, comma separation, and
     // Bare "upgrade --ignore pkg" resolves to "shelly upgrade all" with option
     const bare_with_ignore = try parse(a, &manifest, &.{ "upgrade", "--ignore", "spandsp" });
     try std.testing.expect(bare_with_ignore == .dispatch);
-    try std.testing.expectEqualStrings("shelly upgrade all", bare_with_ignore.dispatch.command.path);
+    try std.testing.expectEqualStrings(
+        "shelly upgrade all",
+        bare_with_ignore.dispatch.command.path,
+    );
     try std.testing.expectEqual(@as(usize, 1), bare_with_ignore.dispatch.options.len);
     try std.testing.expectEqualStrings("--ignore", bare_with_ignore.dispatch.options[0].name);
     try std.testing.expectEqualStrings("spandsp", bare_with_ignore.dispatch.options[0].value.?);
 
     // "upgrade standard --ignore a --ignore b" parses repeated flags
-    const repeated = try parse(a, &manifest, &.{ "upgrade", "standard", "--ignore", "pkg-a", "--ignore", "pkg-b" });
+    const repeated = try parse(a, &manifest, &.{
+        "upgrade", "standard", "--ignore", "pkg-a", "--ignore", "pkg-b",
+    });
     try std.testing.expect(repeated == .dispatch);
     try std.testing.expectEqualStrings("shelly upgrade standard", repeated.dispatch.command.path);
     try std.testing.expectEqual(@as(usize, 2), repeated.dispatch.options.len);
@@ -530,8 +537,13 @@ test "upgrade command parses --ignore with repeated flags, comma separation, and
     try std.testing.expectEqual(@as(usize, 1), equals.dispatch.options.len);
     try std.testing.expectEqualStrings("my-pkg", equals.dispatch.options[0].value.?);
 
-    // Missing value for --ignore fails with descriptive message
-    const missing = try parse(a, &manifest, &.{ "upgrade", "standard", "--ignore" });
-    try std.testing.expect(missing == .failure);
-    try std.testing.expect(std.mem.indexOf(u8, missing.failure.message, "Option '--ignore' needs a value") != null);
+    for ([_][]const []const u8{
+        &.{ "upgrade", "standard", "--ignore" },
+        &.{ "upgrade", "standard", "--ignore", "--no-confirm" },
+    }) |arguments| {
+        const missing = try parse(a, &manifest, arguments);
+        try std.testing.expect(missing == .failure);
+        const message = "Option '--ignore' needs a value";
+        try std.testing.expect(std.mem.find(u8, missing.failure.message, message) != null);
+    }
 }

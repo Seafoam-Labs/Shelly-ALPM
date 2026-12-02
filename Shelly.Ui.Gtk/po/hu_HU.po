@@ -1,21 +1,20 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: shelly-ui 2.2.4.1\n"
+"Project-Id-Version: Hungarian (Shelly-ALPM)\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-13 22:42-0500\n"
-"PO-Revision-Date: 2026-08-13 11:51+0200\n"
-"Last-Translator: Impostor0729\n"
-"Language-Team: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"PO-Revision-Date: 2026-11-27 10:27+0100\n"
+"Last-Translator: ghostofsparta222\n"
+"Language-Team: Hungarian\n"
 "Language: hu_HU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
-"|| n%100>=20) ? 1 : 2;\n"
-"X-Generator: Poedit 3.9\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Poedit 3.10\n"
 
 msgid "No installable addons available"
-msgstr "Nem állnak rendelkezésre telepíthető kiegészítők"
+msgstr "Nincs telepíthető kiegészítő"
 
 msgid "Close"
 msgstr "Bezárás"
@@ -23,17 +22,11 @@ msgstr "Bezárás"
 msgid "Enable AUR?"
 msgstr "Engedélyezi az AUR-t?"
 
-msgid ""
-"The Arch User Repository contains build scripts that are known as PKGBUILDs. "
-"Those scripts are uploaded by users, and are not verified or vetted in any "
-"way. Only enable this feature if you are comfortable in verifying the build "
-"scripts."
-msgstr ""
+msgid "The Arch User Repository contains build scripts that are known as PKGBUILDs. Those scripts are uploaded by users, and are not verified or vetted in any way. Only enable this feature if you are comfortable in verifying the build scripts."
+msgstr "Az Arch User Repository (AUR) PKGBUILD néven ismert összeállítási parancsfájlokat tartalmaz. Ezeket a fájlokat felhasználók töltik fel, és semmilyen ellenőrzésen vagy hitelesítési eljáráson nem esnek át. Ezt a funkciót csak akkor engedélyezze, ha vállalja a parancsfájlok saját kezű ellenőrzését."
 
-msgid ""
-"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR "
-"Safety Guide</a>"
-msgstr ""
+msgid "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR Safety Guide</a>"
+msgstr "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Útmutató az AUR biztonságos használatához</a>"
 
 msgid "Enable"
 msgstr "Engedélyezés"
@@ -42,25 +35,25 @@ msgid "Cancel"
 msgstr "Mégse"
 
 msgid "Keep configuration"
-msgstr "Tartsa meg a beállításokat"
+msgstr "Beállítások megtartása"
 
 msgid "App data and settings will be kept."
 msgstr "Az alkalmazás adatai és beállításai megmaradnak."
 
 msgid "Remove configuration"
-msgstr "Konfiguráció eltávolítása"
+msgstr "Beállítások eltávolítása"
 
 msgid "App data will be permanently removed."
-msgstr "Az alkalmazás adatai véglegesen törlésre kerülnek."
+msgstr "Az alkalmazás adatai véglegesen törlődnek."
 
 msgid "Confirm"
 msgstr "Megerősítés"
 
 msgid "Permissions unavailable"
-msgstr ""
+msgstr "A jogosultságok nem érhetők el"
 
 msgid "Shelly could not read the permissions for this app."
-msgstr ""
+msgstr "A Shelly nem tudta lekérdezni az alkalmazás jogosultságait."
 
 msgid "No special permissions requested"
 msgstr "Nincs szükség különleges engedélyekre"
@@ -74,12 +67,8 @@ msgstr "Változások"
 msgid "Warnings"
 msgstr "Figyelmeztetések"
 
-msgid ""
-"These commands fetch and execute code outside of shelly and libalpm's "
-"control. Review them before continuing."
-msgstr ""
-"Ezek a parancsok a shelly és a libalpm felügyeletén kívül eső kódot hívnak "
-"le és hajtanak végre. Tekintse át őket, mielőtt folytatná."
+msgid "These commands fetch and execute code outside of Shelly and libalpm's control. Review them before continuing."
+msgstr "Ezek a parancsok a Shelly és a libalpm felügyeletén kívül eső kódot töltenek le és hajtanak végre. A folytatás előtt ellenőrizze őket."
 
 msgid "Source Files"
 msgstr "Forrásfájlok"
@@ -87,32 +76,25 @@ msgstr "Forrásfájlok"
 msgid "polkit is required"
 msgstr "polkit szükséges"
 
-msgid ""
-"Shelly's GUI needs <b>polkit</b> installed and running to authorize "
-"privileged actions, but it wasn't found on the system bus.\n"
+msgid "Shelly's GUI needs <b>polkit</b> installed and running to authorize privileged actions, but it wasn't found on the system bus.\n"
 "\n"
 "Install and enable it, then retry.\n"
 "\n"
-"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
-"labs.org/shelly-alpm/docs/polkit</a>"
-msgstr ""
-"Shelly GUI-jának telepített és futó <b>polkit</b>-re van szüksége a "
-"privilegizált műveletek engedélyezéséhez, de ez nem volt megtalálható a "
-"rendszerbuszon.\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-labs.org/shelly-alpm/docs/polkit</a>"
+msgstr "Shelly GUI-jának telepített és futó <b>polkit</b>-re van szüksége a privilegizált műveletek engedélyezéséhez, de ez nem volt megtalálható a rendszerbuszon.\n"
 "\n"
 "Telepítse és engedélyezze, majd próbálja újra.\n"
 "\n"
-"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
-"labs.org/shelly-alpm/docs/polkit</a>"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-labs.org/shelly-alpm/docs/polkit</a>"
 
 msgid "Review PKGBUILD"
 msgstr "PKGBUILD áttekintése"
 
 msgid "PKGBUILD"
-msgstr ""
+msgstr "PKGBUILD"
 
 msgid "Retry"
-msgstr ""
+msgstr "Újrapróbálkozás"
 
 msgid "Skip"
 msgstr "Kihagyás"
@@ -120,16 +102,11 @@ msgstr "Kihagyás"
 msgid "AppImage"
 msgstr "AppImage"
 
-msgid "Install and integrate AppImage bundles."
-msgstr ""
-
 msgid "Search..."
 msgstr "Keresés..."
 
 msgid "Sync metadata for all AppImages. Useful if AppImage self updated."
-msgstr ""
-"Az összes AppImage metaadatainak szinkronizálása. Hasznos, ha az AppImage "
-"automatikusan frissül."
+msgstr "Az összes AppImage metaadatainak szinkronizálása. Hasznos, ha az AppImage automatikusan frissül."
 
 msgid "Sync All"
 msgstr "Összes szinkronizálása"
@@ -147,7 +124,7 @@ msgid "Install AppImage"
 msgstr "AppImage telepítése"
 
 msgid "Drop AppImage here to install"
-msgstr "A telepítéshez dobja ide az AppImage alkalmazást"
+msgstr "Húzza ide az AppImage-fájlt a telepítéshez"
 
 msgid "App Name"
 msgstr "Alkalmazás neve"
@@ -156,26 +133,25 @@ msgid "Version"
 msgstr "Verzió"
 
 msgid "Description goes here..."
-msgstr "A leírás ide kerül..."
+msgstr "Ide kerül a leírás..."
 
 msgid "Size on Disk"
-msgstr "Méret a lemezen"
+msgstr "Lemezen elfoglalt méret"
 
 msgid "Update Strategy"
-msgstr "Frissítési stratégia"
+msgstr "Frissítési mód"
 
 msgid "Update URL / Repository Info"
-msgstr "Frissítési URL / Tárolóinformáció"
+msgstr "Frissítési webcím / tároló adatai"
 
 msgid "Get more information about Update URL / Repository Info"
-msgstr "További információ az URL frissítéséről / Tárhelyadatokról"
+msgstr "További információ a frissítési webcímről és a tároló adatairól"
 
 msgid "e.g. owner/repo or https://..."
 msgstr "pl. tulajdonos/tároló vagy https://..."
 
-msgid ""
-"Enter the repository as owner/repo, for example seafoam-labs/shelly-alpm."
-msgstr ""
+msgid "Enter the repository as owner/repo, for example seafoam-labs/shelly-alpm."
+msgstr "Adja meg a tárolót tulajdonos/tároló formátumban, például: seafoam-labs/shelly-alpm."
 
 msgid "Allow Prerelease"
 msgstr "Előzetes kiadás engedélyezése"
@@ -187,14 +163,13 @@ msgid "Launch Flags"
 msgstr "Indítási paraméterek"
 
 msgid "Environment Variables"
-msgstr ""
+msgstr "Környezeti változók"
 
-msgid ""
-"One KEY=value per line. Remove a line to restore the normal environment."
-msgstr ""
+msgid "One KEY=value per line. Remove a line to restore the normal environment."
+msgstr "Soronkét egy KULCS=ÉRTÉK pár adható meg. Egy sor törlésével visszaállítható az adott környezeti változó alapértelmezett értéke."
 
 msgid "Save Environment"
-msgstr ""
+msgstr "Környezeti változók mentése"
 
 msgid "Save"
 msgstr "Mentés"
@@ -208,14 +183,14 @@ msgstr "Eltávolítás"
 msgid "AUR"
 msgstr "AUR"
 
-msgid "Build and install packages from the Arch User Repository."
-msgstr ""
-
 msgid "Search the AUR by name or keyword"
 msgstr "Keresés az AUR-ban név vagy kulcsszó alapján"
 
+msgid "Additional Options"
+msgstr "További lehetőségek"
+
 msgid "Search By"
-msgstr ""
+msgstr "Keresés alapja"
 
 msgid "Installed Only"
 msgstr "Csak telepített"
@@ -223,23 +198,20 @@ msgstr "Csak telepített"
 msgid "Show only installed packages"
 msgstr "Csak a telepített csomagok megjelenítése"
 
-msgid "Previous page"
-msgstr ""
-
 msgid "Page 1 of 1"
-msgstr ""
+msgstr "1. oldal / 1"
+
+msgid "Previous page"
+msgstr "Előző oldal"
 
 msgid "Next page"
-msgstr ""
-
-msgid "Additional Options"
-msgstr "További lehetőségek"
+msgstr "Következő oldal"
 
 msgid "Install Selected"
 msgstr "Kijelöltek telepítése"
 
 msgid "Select"
-msgstr ""
+msgstr "Kijelölés"
 
 msgid "Name"
 msgstr "Név"
@@ -251,10 +223,10 @@ msgid "Popularity"
 msgstr "Népszerűség"
 
 msgid "Loading the AUR index"
-msgstr ""
+msgstr "Az AUR indexének betöltése"
 
 msgid "Powered by Atoll."
-msgstr ""
+msgstr "Az Atoll szolgáltatásával működik."
 
 msgid "Run checks"
 msgstr "Ellenőrzések futtatása"
@@ -263,7 +235,7 @@ msgid "Run the --check function during package build"
 msgstr "A --check funkció futtatása a csomagépítés során"
 
 msgid "Hide Detail Pane"
-msgstr "Részletek ablak elrejtése"
+msgstr "Részletek panel elrejtése"
 
 msgid "Hide the detail pane on the right"
 msgstr "A jobb oldali részletek panel elrejtése"
@@ -271,25 +243,71 @@ msgstr "A jobb oldali részletek panel elrejtése"
 msgid "Information"
 msgstr "Információ"
 
-msgid "Preview Pkgbuild"
+msgid "Preview PKGBUILD"
 msgstr "PKGBUILD előnézete"
 
 msgid "Search the AUR"
 msgstr "Keresés az AUR-ban"
 
 msgid "The AUR has no browsable index. Type a package name to begin."
-msgstr ""
-"Az AUR-nak nincs böngészhető indexe. A kezdéshez írja be a csomag nevét."
+msgstr "Az AUR nem rendelkezik böngészhető indexszel. A kereséshez írja be egy csomag nevét."
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Device firmware updates"
+msgstr "Eszköz firmware-frissítések"
+
+msgid "Refresh metadata and check devices again"
+msgstr "Metaadatok frissítése és az eszközök újbóli ellenőrzése"
+
+msgid "Check Again"
+msgstr "Újbóli ellenőrzés"
+
+msgid "Looking for devices…"
+msgstr "Eszközök keresése…"
+
+msgid "Installing firmware…"
+msgstr "Firmware telepítése…"
+
+msgid "Select a device to see its firmware releases"
+msgstr "Válasszon ki egy eszközt a hozzá tartozó firmware-verziók megtekintéséhez"
+
+msgid "Loading releases…"
+msgstr "Kiadások betöltése…"
+
+msgid "Current version"
+msgstr "Jelenlegi verzió"
+
+msgid "Minimum version"
+msgstr "Minimum verzió"
+
+msgid "Latest update"
+msgstr "Legutóbbi frissítés"
+
+msgid "Branch"
+msgstr "Ág"
+
+msgid "No releases available"
+msgstr "Nincs elérhető kiadás"
+
+msgid "No devices found"
+msgstr "Nem található eszköz"
+
+msgid "Devices that support firmware updates will appear here."
+msgstr "A firmware-frissítést támogató eszközök itt jelennek meg."
+
+msgid "Could not load firmware devices."
+msgstr "Nem sikerült betölteni a firmware-eszközöket."
+
+msgid "Try Again"
+msgstr "Próbálja újra"
 
 msgid "Install a local Flatpak"
-msgstr "Helyi Flatpak telepítése"
+msgstr "Helyi Flatpak-csomag telepítése"
 
-msgid ""
-"Choose a .flatpak bundle from your system and install it for the current "
-"user or system-wide."
-msgstr ""
-"Válasszon ki egy .flatpak csomagot a rendszeréből, és telepítse az aktuális "
-"felhasználóhoz vagy az egész rendszerre."
+msgid "Choose a .flatpak bundle from your system and install it for the current user or system-wide."
+msgstr "Válasszon ki egy .flatpak csomagfájlt a rendszeréről, majd telepítse a jelenlegi felhasználó számára vagy az egész rendszerre."
 
 msgid "Bundle"
 msgstr "Csomag"
@@ -298,22 +316,22 @@ msgid "Choose file…"
 msgstr "Fájl kiválasztása…"
 
 msgid "Install for"
-msgstr "Telepítés ehhez"
+msgstr "Telepítés célja"
 
-msgid "system"
-msgstr "rendszer"
+msgid "System-wide"
+msgstr "Rendszerszintű"
 
-msgid "user"
-msgstr "felhasználó"
+msgid "Current user"
+msgstr "Jelenlegi felhasználó"
 
 msgid "Install"
 msgstr "Telepítés"
 
 msgid "No matching applications found"
-msgstr ""
+msgstr "Nem található a keresési feltételeknek megfelelő alkalmazás"
 
 msgid "Loading Flatpak Data..."
-msgstr "Flatpak adatok betöltése..."
+msgstr "Flatpak-adatok betöltése..."
 
 msgid "Back"
 msgstr "Vissza"
@@ -322,7 +340,7 @@ msgid "Addons"
 msgstr "Kiegészítők"
 
 msgid "Install source"
-msgstr "Forrás telepítése"
+msgstr "Telepítési forrás"
 
 msgid "Author"
 msgstr "Szerző"
@@ -340,7 +358,7 @@ msgid "Summary"
 msgstr "Összegzés"
 
 msgid "Show more"
-msgstr "Mutass többet"
+msgstr "Több megjelenítése"
 
 msgid "App Permissions"
 msgstr "Alkalmazásengedélyek"
@@ -351,14 +369,8 @@ msgstr "Verziótörténet"
 msgid "Flatpak"
 msgstr "Flatpak"
 
-msgid "Manage Flatpak applications and remotes."
-msgstr ""
-
 msgid "Search packages..."
 msgstr "Csomagok keresése..."
-
-msgid "Browse"
-msgstr "Tallózás"
 
 msgid "Manage"
 msgstr "Kezelés"
@@ -388,13 +400,19 @@ msgid "e.g., flathub"
 msgstr "pl. flathub"
 
 msgid "Remote URL"
-msgstr "Távoli tároló-URL"
+msgstr "Távoli tároló webcíme"
 
 msgid "e.g., https://flathub.org/repo/flathub.flatpakrepo"
 msgstr "pl. https://flathub.org/repo/flathub.flatpakrepo"
 
 msgid "Scope"
 msgstr "Hatókör"
+
+msgid "user"
+msgstr "felhasználó"
+
+msgid "system"
+msgstr "rendszer"
 
 msgid "Show Runtimes"
 msgstr "Futási idők megjelenítése"
@@ -403,7 +421,7 @@ msgid "Flatpak Repair"
 msgstr "Flatpak javítása"
 
 msgid "Repairs Flatpak Installation (Experimental)"
-msgstr "Flatpak telepítés javítása (kísérleti)"
+msgstr "A Flatpak-telepítés javítása (kísérleti funkció)"
 
 msgid "About"
 msgstr "Névjegy"
@@ -412,22 +430,22 @@ msgid "Shelly"
 msgstr "Shelly"
 
 msgid "Install Optional Deps"
-msgstr ""
+msgstr "Választható függőségek telepítése"
 
 msgid "Reinstall"
 msgstr "Újratelepítés"
 
 msgid "Add Ignore"
-msgstr "Hozzáadás a mellőzöttekhez"
+msgstr "Hozzáadás a mellőzési listához"
 
 msgid "Add Hold"
-msgstr "Hozzáadás a megtartáshoz"
+msgstr "Hozzáadás a visszatartási listához"
 
 msgid "Make Explicit"
-msgstr "Legyen kifejezetten telepített"
+msgstr "Kifejezetten telepítettként való megjelölés"
 
 msgid "Mark Dependency"
-msgstr "Függőség megjelölése"
+msgstr "Függőségként való megjelölés"
 
 msgid "Package actions"
 msgstr "Csomagműveletek"
@@ -435,26 +453,20 @@ msgstr "Csomagműveletek"
 msgid "Package"
 msgstr "Csomag"
 
-msgid "Packages"
-msgstr "Csomagok"
-
-msgid "Install and manage software on your system."
-msgstr ""
-
 msgid "Package Group Filter"
-msgstr "Csomagcsoport szűrő"
-
-msgid "Selected Packages"
-msgstr "Kiválasztott csomagok"
-
-msgid "0 Selected"
-msgstr "0 Kiválasztott"
+msgstr "Csomagcsoportszűrő"
 
 msgid "Grid View"
 msgstr "Rácsnézet"
 
 msgid "List View"
 msgstr "Listanézet"
+
+msgid "Selected Packages"
+msgstr "Kiválasztott csomagok"
+
+msgid "0 Selected"
+msgstr "0 kijelölve"
 
 msgid "Size"
 msgstr "Méret"
@@ -466,11 +478,10 @@ msgid "Install Date"
 msgstr "Telepítés dátuma"
 
 msgid "No matching packages found"
-msgstr ""
+msgstr "Nem található a keresési feltételeknek megfelelő csomag"
 
 msgid "Had an issue loading your packages. Check if you have a db lock."
-msgstr ""
-"Probléma lépett fel a csomagok betöltésekor. Ellenőrizze, hogy van-e db zár."
+msgstr "Hiba történt a csomagok betöltésekor. Ellenőrizze, hogy nem maradt-e zárolási fájl (`db.lck`)."
 
 msgid "Perform Upgrade"
 msgstr "Frissítés végrehajtása"
@@ -491,7 +502,7 @@ msgid "Show only explicitly installed packages"
 msgstr "Csak a kifejezetten telepített csomagok megjelenítése"
 
 msgid "Show Dependency Only"
-msgstr "Csak a függőség megjelenítése"
+msgstr "Csak a függőségek megjelenítése"
 
 msgid "Show dependency packages only"
 msgstr "Csak a függőségi csomagok megjelenítése"
@@ -499,45 +510,44 @@ msgstr "Csak a függőségi csomagok megjelenítése"
 msgid "Recommended"
 msgstr "Ajánlott"
 
-msgid "Recommended Packages"
-msgstr "Ajánlott csomagok"
+msgid "Clear selection"
+msgstr "Kijelölés törlése"
 
-msgid "Curated suggestions from Seafoam Labs"
-msgstr "A Seafoam Labs válogatott javaslatai"
+msgid "Deselect all recommended packages"
+msgstr "Az összes ajánlott csomag kijelölésének megszüntetése"
 
 msgid "Refresh the recommended packages list from the network"
 msgstr "Az ajánlott csomagok listájának frissítése a hálózatról"
 
-msgid "Clear selection"
-msgstr ""
-
-msgid "Deselect all recommended packages"
-msgstr ""
-
 msgid "Install all selected packages in one transaction"
-msgstr ""
+msgstr "Az összes kijelölt csomag telepítése egyetlen műveletben"
 
-msgid "Loading Recommended Packages..."
-msgstr "Ajánlott csomagok betöltése..."
+msgid "Loading recommendations…"
+msgstr "Ajánlott csomagok betöltése…"
 
-msgid ""
-"No recommendations found. Please check your internet connection and try "
-"again."
-msgstr ""
-"Nem találhatók ajánlások. Kérjük ellenőrizze az internetkapcsolatát, és "
-"próbálja újra."
+msgid "No recommendations found"
+msgstr "Nincsenek ajánlott csomagok"
+
+msgid "Check your internet connection and try again."
+msgstr "Ellenőrizze az internetkapcsolatot, majd próbálja újra."
 
 msgid "Shelly Search"
 msgstr "Shelly-keresés"
 
-msgid "Search"
-msgstr ""
-
-msgid "Search across every enabled backend."
-msgstr ""
-
 msgid "Search standard repositories, AUR and Flatpak"
 msgstr "Keresés az AUR és Flatpak szabványos tárolóiban"
+
+msgid "Search Sources"
+msgstr "Keresési források"
+
+msgid "Source"
+msgstr "Forrás"
+
+msgid "Search everywhere"
+msgstr "Keresés minden forrásban"
+
+msgid "Search the standard repositories, the AUR, and Flatpak all at once. Type a name to begin."
+msgstr "Keresés a hivatalos tárolókban, az AUR-ban és a Flatpak-forrásokban egyszerre. A kereséshez írjon be egy nevet."
 
 msgid "Standard"
 msgstr "Alapértelmezett"
@@ -551,70 +561,92 @@ msgstr "Eredmények megjelenítése az Arch User Repository-ból"
 msgid "Show results from the configured Flatpak remotes"
 msgstr "A beállított Flatpak távoli források eredményeinek megjelenítése"
 
-msgid "Source"
-msgstr "Forrás"
-
-msgid "Search everywhere"
-msgstr "Keressen mindenhol"
-
-msgid ""
-"Search the standard repositories, the AUR, and Flatpak all at once. Type a "
-"name to begin."
-msgstr ""
-
 msgid "Settings"
 msgstr "Beállítások"
-
-msgid "Make Shelly feel at home on your desktop."
-msgstr ""
 
 msgid "General"
 msgstr "Általános"
 
+msgid "Language"
+msgstr "Nyelv"
+
+msgid "Language for Shelly's menus and messages."
+msgstr "A Shelly menüinek és üzeneteinek nyelve."
+
+msgid "Software sources"
+msgstr "Szoftverforrások"
+
+msgid "Choose which kinds of software Shelly shows. You can change this at any time."
+msgstr "Válassza ki, hogy a Shelly milyen típusú szoftvereket jelenítsen meg. A beállítás bármikor módosítható."
+
 msgid "Enable AUR"
 msgstr "AUR engedélyezése"
 
-msgid "Language"
-msgstr "Nyelv"
+msgid "Arch User Repository community packages"
+msgstr "Arch User Repository közösségi csomagok"
 
 msgid "Enable Flatpak"
 msgstr "Flatpak engedélyezése"
 
-msgid "Enable Recommended"
-msgstr "Ajánlott beállítások engedélyezése"
+msgid "Sandboxed universal Linux applications"
+msgstr "Izolált környezetben futó univerzális Linux-alkalmazások"
 
 msgid "Enable AppImage"
 msgstr "AppImage engedélyezése"
 
+msgid "Portable self-contained application bundles"
+msgstr "Hordozható, önálló alkalmazáscsomagok"
+
+msgid "Enable Firmware"
+msgstr "Firmware engedélyezése"
+
+msgid "Update device firmware such as UEFI/BIOS and peripherals"
+msgstr "Eszközök firmware-ének frissítése, például az UEFI/BIOS és a perifériák esetében"
+
+msgid "Enable Recommended"
+msgstr "Ajánlott csomagok engedélyezése"
+
+msgid "Curated picks from Shelly"
+msgstr "A Shelly válogatott ajánlásai"
+
+msgid "Updates & Tray"
+msgstr "Frissítések és tálca"
+
+msgid "Update notifications"
+msgstr "Frissítési értesítések"
+
+msgid "Shelly can check for updates in the background and let you know from the system tray."
+msgstr "A Shelly a háttérben is kereshet frissítéseket, és értesítést küldhet azok elérhetőségéről a rendszertálcán keresztül."
+
 msgid "Enable Tray Icon"
 msgstr "Tálcaikon engedélyezése"
+
+msgid "Show a tray icon that checks for updates in the background."
+msgstr "Frissítéseket a háttérben kereső tálcaikon megjelenítése."
 
 msgid "Add Tray To Auto Start"
 msgstr "Tálcaikon hozzáadása az automatikus indításhoz"
 
-msgid "Use weekly schedule"
-msgstr "Heti ütemezés használata"
-
-msgid "Run Tray as cron"
-msgstr ""
-
-msgid "Tray update with ui"
-msgstr ""
-
-msgid "Update terminal"
-msgstr ""
-
-msgid "Terminal command"
-msgstr ""
-
-msgid "Custom update terminal command"
-msgstr ""
+msgid "Start the tray icon when you log in."
+msgstr "Tálcaikon automatikus indítása bejelentkezéskor."
 
 msgid "Tray Check Interval (Hours)"
 msgstr "Tálcaellenőrzési időköz (órákban)"
 
+msgid "How often the tray looks for updates."
+msgstr "A tálca frissítéskeresésének gyakorisága."
+
+msgid "Use weekly schedule"
+msgstr "Heti ütemezés használata"
+
+msgid "Check on chosen days at a set time instead of every few hours."
+msgstr "Frissítések keresése a kiválasztott napokon, meghatározott időpontban, néhány óránkénti ellenőrzés helyett."
+
 msgid "Weekly Schedule"
 msgstr "Heti ütemezés"
+
+msgid "Days and time when Shelly checks for updates."
+msgstr "A frissítések keresésének napjai és időpontja."
 
 msgid "Sun"
 msgstr "Vas"
@@ -643,31 +675,44 @@ msgstr "Frissítés időpontja (24 órás):"
 msgid ":"
 msgstr ":"
 
-msgid "Look & Feel"
-msgstr "Megjelenés és működés"
+msgid "Run Tray as cron"
+msgstr "A tálcaikon futtatása cron-feladatként"
 
-msgid "Icons Enabled"
-msgstr "Ikonok engedélyezve"
+msgid "Check only at the scheduled time, not when the tray starts."
+msgstr "Ellenőrzés csak az ütemezett időpontban, ne a tálca indításakor."
 
-msgid ""
-"If enabled, Shelly will use appstream icons in the package list and details "
-"pages."
-msgstr ""
-"Ha engedélyezve van, a Shelly az appstream ikonokat fogja használni a "
-"csomaglistában és a részletes leírások oldalain."
+msgid "Tray update with UI"
+msgstr "Tálcaikon frissítése grafikus felülettel"
+
+msgid "Run updates started from the tray in the Shelly window instead of a terminal."
+msgstr "A tálcáról indított frissítések futtatása terminál helyett a Shelly ablakában."
+
+msgid "Update terminal"
+msgstr "Terminál frissítése"
+
+msgid "Terminal that runs updates started from the tray."
+msgstr "A tálcáról indított frissítéseket futtató terminál."
+
+msgid "Terminal command"
+msgstr "Terminálparancs"
+
+msgid "Custom update terminal command"
+msgstr "Egyéni frissítési terminálparancs"
+
+msgid "Tray icon"
+msgstr "Tálcaikon"
 
 msgid "Use Symbolic Tray Icon"
 msgstr "Jelkép tálcaikon használata"
 
-msgid ""
-"If enabled, Shelly will use a symbolic svg icon instead of the default image "
-"one."
-msgstr ""
-"Ha engedélyezve van, a Shelly egy szimbolikus svg ikont fog használni az "
-"alapértelmezett kép helyett."
+msgid "If enabled, Shelly will use a symbolic SVG icon instead of the default image one."
+msgstr "Ha engedélyezve van, a Shelly egy szimbolikus svg ikont fog használni az alapértelmezett kép helyett."
 
 msgid "Tray Icon"
 msgstr "Tálcaikon"
+
+msgid "Use your own image for the tray icon."
+msgstr "Saját kép használata a tálcaikonhoz."
 
 msgid "Select File"
 msgstr "Fájl kiválasztása"
@@ -678,53 +723,113 @@ msgstr "Törlés"
 msgid "Tray Updates Icon"
 msgstr "Tálca frissítési ikonja"
 
+msgid "Image the tray shows when updates are available."
+msgstr "A tálcán megjelenő kép, amikor frissítések érhetők el."
+
+msgid "Look & Feel"
+msgstr "Megjelenés és működés"
+
+msgid "Appearance"
+msgstr "Megjelenés"
+
+msgid "Theme"
+msgstr "Téma"
+
+msgid "Use Shelly's colors or your desktop's colors."
+msgstr "A Shelly vagy az asztali környezet színeinek használata."
+
+msgid "Color variant"
+msgstr "Színváltozat"
+
+msgid "Light, dark, or follow your system."
+msgstr "Világos, sötét vagy a rendszer beállításainak követése."
+
+msgid "Icons Enabled"
+msgstr "Ikonok engedélyezve"
+
+msgid "If enabled, Shelly will use appstream icons in the package list and details pages."
+msgstr "Ha engedélyezve van, a Shelly az appstream ikonokat fogja használni a csomaglistában és a részletes leírások oldalain."
+
+msgid "Layout"
+msgstr "Elrendezés"
+
 msgid "Default page"
 msgstr "Alapértelmezett lap"
+
+msgid "The page Shelly opens on."
+msgstr "A Shelly indításkor megnyíló oldal."
 
 msgid "Navigation style"
 msgstr "Navigációs stílus"
 
-msgid "Theme"
-msgstr ""
+msgid "Sidebar on the left, or tabs across the top."
+msgstr "Bal oldali oldalsáv vagy felül elhelyezkedő lapfülek."
 
-msgid "Color variant"
-msgstr ""
+msgid "Use System Title Bar"
+msgstr "Rendszercímsor használata"
+
+msgid "If enabled, the desktop draws the window title bar and its buttons instead of Shelly."
+msgstr "Ha engedélyezve van, az asztali környezet a Shelly helyett az ablak címsorát és annak gombjait jeleníti meg."
+
+msgid "Applies after restarting Shelly."
+msgstr "A Shelly újraindítása után lép érvénybe."
+
+msgid "Rounded Window Corners"
+msgstr "Lekerekített ablaksarkok"
+
+msgid "If enabled, Shelly rounds the corners of the windows it draws. A desktop that draws the title bar sets its own corners."
+msgstr "Ha engedélyezve van, a Shelly lekerekíti az általa megjelenített ablakok sarkait. A címsort megjelenítő asztali környezet saját maga állítja be a sarkok lekerekítését."
 
 msgid "Advanced"
-msgstr "Haladó"
+msgstr "Speciális"
 
-msgid "Remove Cache on Uninstall"
-msgstr "Gyorsítótár törlése eltávolításkor"
+msgid "Installing and removing"
+msgstr "Telepítés és eltávolítás"
 
 msgid "No Confirm"
 msgstr "Megerősítés kihagyása"
 
+msgid "Skip confirmation prompts when installing, updating, or removing."
+msgstr "Megerősítést kérő párbeszédablakok kihagyása telepítés, frissítés és eltávolítás során."
+
+msgid "Remove Configuration on Uninstall"
+msgstr "Beállítások törlése az eltávolítás során"
+
+msgid "Also delete an app's configuration files when you remove it."
+msgstr "Az alkalmazás eltávolításakor a hozzá tartozó beállításfájlok is törlődnek."
+
+msgid "Search and AUR"
+msgstr "Keresés és AUR"
+
 msgid "Enable Shelly Search"
-msgstr "Shelly keresés engedélyezése"
+msgstr "Shelly-keresés engedélyezése"
+
+msgid "Add a page that searches every source at once."
+msgstr "Olyan oldal hozzáadása, amely egyszerre keres az összes forrásban."
 
 msgid "Enable Atoll Powered AUR"
-msgstr ""
+msgstr "Atoll által biztosított AUR engedélyezése"
+
+msgid "Browse the AUR through Seafoam Labs' Atoll service."
+msgstr "Az AUR böngészése a Seafoam Labs Atoll szolgáltatásán keresztül."
+
+msgid "Always Recheck AppImage Updates on Upgrade All"
+msgstr "Az AppImage-frissítések újbóli ellenőrzése minden alkalommal az Összes frissítése művelet indításakor"
+
+msgid "When off, Upgrade All runs only when the AppImage page shows updates."
+msgstr "Kikapcsolt állapotban az Összes frissítése művelet csak akkor indul el, ha az AppImage oldalon frissítések jelennek meg."
 
 msgid "AppImage Install Path"
 msgstr "AppImage telepítési útvonala"
 
+msgid "Folder where new AppImages are saved."
+msgstr "Az új AppImage-fájlok mentési mappája."
+
 msgid "Select Directory"
 msgstr "Könyvtár kiválasztása"
 
-msgid "v0.0.0"
-msgstr "v0.0.0"
-
-msgid "GitHub"
-msgstr "GitHub"
-
-msgid "Community fluxer"
-msgstr "Közösségi fluxer"
-
-msgid "Sponsor"
-msgstr "Támogató"
-
 msgid "View Changelog"
-msgstr "Változásnapló megtekintése"
+msgstr "Változáslista megtekintése"
 
 msgid "Toggle output"
 msgstr "Kimenet váltása"
@@ -733,16 +838,13 @@ msgid "Done"
 msgstr "Kész"
 
 msgid "1 · Download"
-msgstr ""
+msgstr "1 · Letöltés"
 
 msgid "2 · Install"
-msgstr ""
+msgstr "2 · Telepítés"
 
 msgid "Update"
 msgstr "Frissítés"
-
-msgid "Updates"
-msgstr ""
 
 msgid "7 of 7 updates included"
 msgstr "7 frissítésből 7 szerepel"
@@ -753,23 +855,20 @@ msgstr "Rendszer"
 msgid "Check all enabled sources again"
 msgstr "Az összes engedélyezett forrás újbóli ellenőrzése"
 
-msgid "Check Again"
-msgstr "Újbóli ellenőrzés"
-
 msgid "Available updates"
-msgstr ""
+msgstr "Elérhető frissítések"
 
 msgid "Checking for updates…"
 msgstr "Frissítések keresése…"
 
 msgid "Your system is up to date"
-msgstr "A rendszered naprakész"
+msgstr "A rendszer naprakész"
 
 msgid "Could not check for updates."
-msgstr ""
+msgstr "Nem sikerült ellenőrizni a frissítéseket."
 
 msgid "Upgrading may require administrator authorization."
-msgstr ""
+msgstr "A frissítés rendszergazdai jogosultságot igényelhet."
 
 msgid "Upgrade"
 msgstr "Frissítés"
@@ -792,84 +891,50 @@ msgstr "Futtatás"
 msgid "Remove db.lck"
 msgstr "A db.lck eltávolítása"
 
-msgid ""
-"Removes the db.lck file if it was left behind by an interrupted alpm process."
-msgstr ""
-"Eltávolítja a db.lck fájlt, ha azt egy megszakadt alpm-folyamat hagyta hátra."
+msgid "Removes the db.lck file if it was left behind by an interrupted ALPM process."
+msgstr "Eltávolítja a db.lck fájlt, ha azt egy megszakadt alpm-folyamat hagyta hátra."
 
 msgid "Fix Permissions"
 msgstr "Jogosultságok javítása"
 
-msgid ""
-"Restores correct user ownership of Shelly configuration and cache folders if "
-"they were accidentally created by root."
-msgstr ""
-"Visszaállítja a Shelly beállítás és gyorsítótár mappáinak helyes "
-"felhasználói tulajdonjogát, ha véletlenül a root hozta létre."
+msgid "Restores correct user ownership of Shelly configuration and cache folders if they were accidentally created by root."
+msgstr "Visszaállítja a Shelly beállításait és gyorsítótárát tároló mappák megfelelő felhasználói tulajdonjogát, ha véletlenül a root hozta létre."
 
 msgid "Purify Packages"
-msgstr "Csomagok tisztítása"
+msgstr "Csomagok megtisztítása"
 
 msgid "Remove corrupted/orphaned packages."
-msgstr "A sérült/árva csomagok eltávolítása."
+msgstr "Sérült vagy árva csomagok eltávolítása."
 
 msgid "Clean Package Cache"
 msgstr "Csomaggyorsítótár törlése"
 
-msgid ""
-"Keeps the selected number of repository package versions and clears the "
-"entire Shelly cache, including AUR sources and build directories."
-msgstr ""
+msgid "Keeps the selected number of repository package versions and clears the entire Shelly cache, including AUR sources and build directories."
+msgstr "Megtartja a tárolókból származó csomagverziók megadott számát, és törli a Shelly teljes gyorsítótárát, beleértve az AUR-forrásokat és az összeállítási könyvtárakat is."
 
 msgid "Keep"
-msgstr "Megtart"
+msgstr "Megtartás"
 
-msgid ""
-"Number of repository package versions to keep; the Shelly cache is cleared "
-"completely"
-msgstr ""
+msgid "Number of repository package versions to keep; the Shelly cache is cleared completely"
+msgstr "A megtartandó tárolói csomagverziók száma; a Shelly gyorsítótárának teljes tartalma törlődik"
 
 msgid "Welcome to Shelly v3"
 msgstr "Üdvözöljük a Shelly v3-ban"
 
-msgid ""
-"Shelly is a modern package manager for Arch Linux. Configure your sources "
-"and preferences to get started."
-msgstr ""
-"A Shelly egy modern csomagkezelő az Arch Linuxhoz. A kezdéshez konfigurálja "
-"a forrásokat és a beállításokat."
+msgid "Shelly is a modern package manager for Arch Linux. Configure your sources and preferences to get started."
+msgstr "A Shelly egy korszerű csomagkezelő az Arch Linuxhoz. A kezdéshez állítsa be a csomagforrásokat és a beállításokat."
 
 msgid "Select Your Sources"
 msgstr "Válassza ki a forrásokat"
 
-msgid ""
-"Choose which package sources you want to browse. You can always change this "
-"later in settings."
-msgstr ""
-"Válassza ki, hogy mely csomagforrásokat szeretné böngészni. Ezt később "
-"bármikor megváltoztathatja a beállításokban."
-
-msgid "Arch User Repository community packages"
-msgstr "Arch User Repository közösségi csomagok"
-
-msgid "Sandboxed universal Linux applications"
-msgstr "Sandboxolt univerzális Linux alkalmazások"
-
-msgid "Portable self-contained application bundles"
-msgstr "Hordozható, önálló alkalmazáscsomagok"
-
-msgid "Curated picks from Shelly"
-msgstr "A Shelly válogatott ajánlásai"
+msgid "Choose which package sources you want to browse. You can always change this later in settings."
+msgstr "Válassza ki, hogy mely csomagforrásokat szeretné böngészni. Ezt később bármikor megváltoztathatja a beállításokban."
 
 msgid "Look and Feel"
 msgstr "Megjelenés és működés"
 
-msgid ""
-"Customize how Shelly looks and behaves. All of these can be changed later in "
-"preferences."
-msgstr ""
-"Szabja testre Shelly megjelenését és viselkedését. Mindezek később a "
-"beállításokban módosíthatók."
+msgid "Customize how Shelly looks and behaves. All of these can be changed later in preferences."
+msgstr "Szabja testre Shelly megjelenését és viselkedését. Mindezek később a beállításokban módosíthatók."
 
 msgid "Navigation Style"
 msgstr "Navigációs stílus"
@@ -899,81 +964,76 @@ msgid "Start Shelly"
 msgstr "Shelly indítása"
 
 msgid "Enable Atoll?"
-msgstr ""
+msgstr "Engedélyezi az Atoll használatát?"
 
-msgid ""
-"Atoll contains build scripts that are known as PKGBUILDs. Those scripts are "
-"uploaded by users, and are not verified or vetted in any way. Only enable "
-"this feature if you are comfortable in verifying the build scripts."
-msgstr ""
+msgid "Atoll contains build scripts that are known as PKGBUILDs. Those scripts are uploaded by users, and are not verified or vetted in any way. Only enable this feature if you are comfortable in verifying the build scripts."
+msgstr "Az Atoll PKGBUILD néven ismert csomag-összeállítási parancsfájlokat tartalmaz. Ezeket a felhasználók töltik fel, és semmilyen ellenőrzésen vagy hitelesítési eljáráson nem esnek át. Ezt a funkciót csak akkor engedélyezze, ha vállalja a parancsfájlok saját kezű ellenőrzését."
 
-msgid ""
-"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll "
-"Safety Guide</a>"
-msgstr ""
+msgid "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll Safety Guide</a>"
+msgstr "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Útmutató az Atoll biztonságos használatához</a>"
 
 msgid "System files"
-msgstr ""
+msgstr "Rendszerfájlok"
 
 msgid "Other folders"
-msgstr ""
+msgstr "Egyéb mappák"
 
 msgid "Running services"
-msgstr ""
+msgstr "Futó szolgáltatások"
 
 msgid "Other apps' data"
-msgstr ""
+msgstr "Más alkalmazások adatai"
 
 msgid "Home folder"
-msgstr ""
+msgstr "Saját könyvtár"
 
 msgid "User folders"
-msgstr ""
+msgstr "Felhasználói mappák"
 
 msgid "Persistent files"
-msgstr ""
+msgstr "Megőrzendő fájlok"
 
 msgid "Devices"
 msgstr "Eszközök"
 
 msgid "Session bus"
-msgstr "Munkamenet busz"
+msgstr "Munkamenetbusz"
 
 msgid "System bus"
 msgstr "Rendszerbusz"
 
 msgid "Network access"
-msgstr ""
+msgstr "Hálózati hozzáférés"
 
 msgid "Display server"
-msgstr ""
+msgstr "Megjelenítőszerver"
 
 msgid "Sandbox features"
-msgstr ""
+msgstr "Izolációs funkciók"
 
 msgid "Environment"
 msgstr "Környezet"
 
 msgid "Sound"
-msgstr ""
+msgstr "Hang"
 
 msgid "Printing"
-msgstr ""
+msgstr "Nyomtatás"
 
 msgid "Inter-process communication"
-msgstr ""
+msgstr "Folyamatok közötti kommunikáció"
 
 msgid "Other"
 msgstr "Egyéb"
 
 msgid "No network access"
-msgstr ""
+msgstr "Nincs hálózati hozzáférés"
 
 msgid "No device access"
-msgstr ""
+msgstr "Nincs eszközhozzáférés"
 
 msgid "No access to system files"
-msgstr ""
+msgstr "Nincs hozzáférés a rendszerfájlokhoz"
 
 msgid "Review PKGBUILD changes for"
 msgstr "PKGBUILD-módosítások áttekintése a"
@@ -1009,7 +1069,7 @@ msgid "to"
 msgstr "hogy"
 
 msgid "removed size"
-msgstr ""
+msgstr "eltávolított méret"
 
 msgid "download"
 msgstr "letöltés"
@@ -1018,32 +1078,229 @@ msgid "net"
 msgstr "net"
 
 msgid "Scanning PKGBUILD…"
-msgstr ""
+msgstr "A PKGBUILD beolvasása…"
 
 msgid "Security scan unavailable."
-msgstr ""
+msgstr "A biztonsági ellenőrzés nem érhető el."
 
 msgid "Could not load the PKGBUILD preview."
-msgstr ""
+msgstr "A PKGBUILD-előnézet betöltése nem sikerült."
 
-msgid ""
-"PKGBUILD changed. Close and reopen the preview to scan the current version."
-msgstr ""
+msgid "PKGBUILD changed. Close and reopen the preview to scan the current version."
+msgstr "A PKGBUILD megváltozott. Zárja be, majd nyissa meg újra az előnézetet a jelenlegi verzió beolvasásához."
 
 msgid "No related files."
-msgstr ""
+msgstr "Nincsenek kapcsolódó fájlok."
 
 msgid "Previous"
-msgstr ""
+msgstr "Előző"
 
 msgid "Dismiss"
 msgstr "Elvetés"
+
+msgid "Reset Columns"
+msgstr "Oszlopok alaphelyzetbe állítása"
+
+msgid "Internal error"
+msgstr "Belső hiba"
+
+msgid "Installed newer firmware version"
+msgstr "Installed newer firmware version"
+
+msgid "Installed same firmware version"
+msgstr "Ugyanaz a firmware-verzió van telepítve"
+
+msgid "Already set to be installed offline"
+msgstr "Már beállította az offline telepítést"
+
+msgid "Failed to get authentication"
+msgstr "Nem sikerült a hitelesítés"
+
+msgid "Failed to read from device"
+msgstr "Nem sikerült adatokat beolvasni az eszközről"
+
+msgid "Failed to write to the device"
+msgstr "Nem sikerült adatokat írni az eszközre"
+
+msgid "Invalid file format"
+msgstr "Érvénytelen fájlformátum"
+
+msgid "No matching device exists"
+msgstr "Nem található megfelelő eszköz"
+
+msgid "Nothing to do"
+msgstr "Nincs teendő"
+
+msgid "Action was not possible"
+msgstr "A művelet nem volt végrehajtható"
+
+msgid "Signature was invalid"
+msgstr "Az aláírás érvénytelen volt"
+
+msgid "AC power was required"
+msgstr "Hálózati tápellátásra volt szükség"
+
+msgid "Permission was denied"
+msgstr "A rendszer megtagadta az engedélyt"
+
+msgid "User has configured their system in a broken way"
+msgstr "A felhasználó hibásan állította be a rendszert"
+
+msgid "The system battery level is too low"
+msgstr "A rendszer akkumulátorának töltöttsége túl alacsony"
+
+msgid "User needs to do an action to complete the update"
+msgstr "A felhasználónak műveletet kell végrehajtania a frissítés befejezéséhez"
+
+msgid "Failed to get authentication: credentials expired"
+msgstr "Nem sikerült a hitelesítés: a hitelesítő adatok lejártak"
+
+msgid "The firmware data is invalid"
+msgstr "A firmware adatai érvénytelenek"
+
+msgid "The operation timed out"
+msgstr "A művelet túllépte az időkorlátot"
+
+msgid "The device is busy; try again in a moment"
+msgstr "Az eszköz foglalt, próbálja újra egy kis idő múlva"
+
+msgid "The device could not be reached"
+msgstr "Az eszköz nem érhető el"
+
+msgid "Unknown error"
+msgstr "Ismeretlen hiba"
+
+msgid "Unknown state"
+msgstr "Ismeretlen állapot"
+
+msgid "Idle"
+msgstr "Tétlen"
+
+msgid "Loading a resource"
+msgstr "Erőforrás betöltése"
+
+msgid "Decompressing firmware"
+msgstr "Firmware kicsomagolása"
+
+msgid "Restarting the device"
+msgstr "Az eszköz újraindítása"
+
+msgid "Writing to a device"
+msgstr "Adatok írása az eszközre"
+
+msgid "Verifying (reading) a device"
+msgstr "Az eszköz ellenőrzése (adatainak beolvasása)"
+
+msgid "Scheduling an offline update"
+msgstr "Offline frissítés ütemezése"
+
+msgid "A file is downloading"
+msgstr "Fájl letöltése folyamatban"
+
+msgid "Reading from a device"
+msgstr "Adatok beolvasása az eszközről"
+
+msgid "Erasing a device"
+msgstr "Eszköz törlése"
+
+msgid "Waiting for authentication"
+msgstr "Hitelesítésre vár"
+
+msgid "The device is busy"
+msgstr "Az eszköz foglalt"
+
+msgid "The daemon is shutting down"
+msgstr "A háttérszolgáltatás leállítása folyamatban van"
+
+msgid "Waiting for user action"
+msgstr "Felhasználói beavatkozásra vár"
+
+msgid "requires"
+msgstr "igényli"
+
+msgid "The device has a problem that prevents updates"
+msgstr "Az eszköz olyan hibával rendelkezik, amely megakadályozza a frissítést"
+
+msgid "System power is too low to perform the update"
+msgstr "A rendszer tápellátása nem elegendő a frissítés végrehajtásához"
+
+msgid "Device is unreachable, or out of wireless range"
+msgstr "Az eszköz nem érhető el, vagy kívül esik a vezeték nélküli hálózat hatótávolságán"
+
+msgid "Device battery power is too low"
+msgstr "Az eszköz akkumulátorának töltöttsége túl alacsony"
+
+msgid "Device is waiting for the update to be applied"
+msgstr "Az eszköz várja a frissítés telepítését"
+
+msgid "Device requires AC power to be connected"
+msgstr "Az eszközt hálózati tápegységhez kell csatlakoztatni"
+
+msgid "Device cannot be used while the lid is closed"
+msgstr "Az eszköz nem használható, amíg a készülék fedele le van csukva"
+
+msgid "Device is emulated"
+msgstr "Az eszköz emulált"
+
+msgid "The firmware license is missing"
+msgstr "Hiányzik a firmware licence"
+
+msgid "Another process is blocking firmware updates"
+msgstr "Egy másik folyamat akadályozza a firmware frissítését"
+
+msgid "Device is already being updated"
+msgstr "Az eszköz frissítése már folyamatban van"
+
+msgid "Device is in use"
+msgstr "Az eszköz használatban van"
+
+msgid "Device cannot be used while there are no displays plugged in"
+msgstr "Az eszköz nem használható, ha nincs csatlakoztatva kijelző"
+
+msgid "A higher-priority connection to this device is in use"
+msgstr "Az eszközt egy magasabb prioritású kapcsolat már használja"
+
+msgid "The device is signed with an insecure key"
+msgstr "Az eszköz aláírásához használt kulcs nem biztonságos"
+
+msgid "Device firmware is locked"
+msgstr "Az eszköz firmware-e zárolva van"
+
+msgid "The update will continue when the device USB cable has been unplugged and then re-inserted."
+msgstr "A frissítés akkor folytatódik, ha kihúzza, majd újra csatlakoztatja az eszköz USB-kábelét."
+
+msgid "Press unlock on the device to continue the update process."
+msgstr "A frissítés folytatásához nyomja meg a feloldás gombot az eszközön."
+
+msgid "The update will continue when the device USB cable has been unplugged."
+msgstr "A frissítés akkor folytatódik, ha kihúzza az eszköz USB-kábelét."
+
+msgid "The update will continue when the device USB cable has been re-inserted."
+msgstr "A frissítés akkor folytatódik, ha újra csatlakoztatja az eszköz USB-kábelét."
+
+msgid "Do not turn off your computer or remove the AC adaptor until you are sure the update has completed."
+msgstr "Ne kapcsolja ki a számítógépet, és ne húzza ki a hálózati adaptert, amíg nem biztos abban, hogy a frissítés befejeződött."
+
+msgid "Unplug and replug the device, to continue the update process."
+msgstr "A frissítés folytatásához húzza ki, majd csatlakoztassa újra az eszközt."
+
+msgid "The update will continue when the device power cable has been unplugged and then re-inserted."
+msgstr "A frissítés akkor folytatódik, ha kihúzza, majd újra csatlakoztatja az eszköz tápkábelét."
+
+msgid "Please restart the fwupd service."
+msgstr "Indítsa újra a fwupd szolgáltatást."
+
+msgid "The device needs your attention to continue the update."
+msgstr "A frissítés folytatásához beavatkozás szükséges."
 
 msgid "None"
 msgstr "Nincs"
 
 msgid "Static URL"
-msgstr "Állandó URL"
+msgstr "Állandó webcím"
+
+msgid "GitHub"
+msgstr "GitHub"
 
 msgid "GitLab"
 msgstr "GitLab"
@@ -1055,7 +1312,7 @@ msgid "Forgejo"
 msgstr "Forgejo"
 
 msgid "Zsync"
-msgstr ""
+msgstr "Zsync"
 
 msgid "Update Available"
 msgstr "Frissítés érhető el"
@@ -1064,58 +1321,52 @@ msgid "Version ?"
 msgstr "Verzió ?"
 
 msgid "Enter a download URL beginning with http:// or https://."
-msgstr ""
+msgstr "Adjon meg egy letöltési webcímet, amely http:// vagy https:// előtaggal kezdődik."
 
-msgid ""
-"Enter a Forgejo repository URL as http(s)://host/owner/repo or http(s)://"
-"host/owner/repo/releases."
-msgstr ""
+msgid "Enter a Forgejo repository URL as http(s)://host/owner/repo or http(s)://host/owner/repo/releases."
+msgstr "Adja meg a Forgejo-tároló webcímét a következő formában: http(s)://host/owner/repo vagy http(s)://host/owner/repo/releases."
 
-msgid ""
-"Enter the http(s) URL of the .zsync control file, optionally as a zsync|"
-"<url> update information string."
-msgstr ""
+msgid "Enter the http(s) URL of the .zsync control file, optionally as a zsync|<url> update information string."
+msgstr "Adja meg a .zsync vezérlőfájl http(s) webcímét, lehetőség szerint zsync|<url> formátumú frissítési információs karakterláncként."
 
 msgid "Choose an AppImage file"
-msgstr "Válasszon ki egy AppImage fájlt"
+msgstr "Válasszon ki egy AppImage-fájlt"
 
 msgid "AppImage files"
-msgstr "AppImage fájlok"
+msgstr "AppImage-fájlok"
 
 msgid "Only.AppImage files can be installed"
-msgstr ""
+msgstr "Csak AppImage-fájlok telepíthetők"
 
 msgid "Installing AppImage"
 msgstr "AppImage telepítése"
+
+msgid "Could not read the AppImage update setting."
+msgstr "Nem sikerült beolvasni az AppImage-frissítés beállítását."
 
 msgid "No AppImages need to be upgraded"
 msgstr "Nincs frissítendő AppImage"
 
 msgid "Upgrading AppImages"
-msgstr "AppImages frissítése"
+msgstr "AppImage-ek frissítése"
 
 msgid "Syncing AppImages"
-msgstr "AppImage-k szinkronizálása"
+msgstr "AppImage-ek szinkronizálása"
 
 msgid "Syncing AppImage"
 msgstr "AppImage szinkronizálása"
 
-msgid ""
-"Use unique KEY=value lines. Keys must start with a letter or underscore and "
-"contain only letters, digits, or underscores."
-msgstr ""
+msgid "Use unique KEY=value lines. Keys must start with a letter or underscore and contain only letters, digits, or underscores."
+msgstr "Egyedi KULCS=ÉRTÉK sorokat használjon. A kulcsoknak betűvel vagy aláhúzással kell kezdődniük, és kizárólag betűket, számokat vagy aláhúzásokat tartalmazhatnak."
 
 msgid "Saving AppImage environment"
-msgstr ""
+msgstr "Az AppImage-környezet mentése"
 
 msgid "Saving update configuration"
-msgstr "Frissítési konfiguráció mentése"
-
-msgid "Configuration files will be kept."
-msgstr "A beállításfájlok megtartásra kerülnek."
+msgstr "Frissítési beállítások mentése"
 
 msgid "Remove this AppImage?"
-msgstr "Eltávolítja ezt az AppImage-t?"
+msgstr "Eltávolítja ezt az AppImage-fájlt?"
 
 msgid "Remove AppImage"
 msgstr "AppImage eltávolítása"
@@ -1127,16 +1378,16 @@ msgid "Operation completed successfully"
 msgstr "A művelet sikeresen befejeződött"
 
 msgid "Could not complete the requested operation."
-msgstr ""
+msgstr "A kért művelet végrehajtása nem sikerült."
 
 msgid "Discard environment changes?"
-msgstr ""
+msgstr "Elveti a környezet módosításait?"
 
 msgid "Your environment changes have not been saved."
-msgstr ""
+msgstr "A környezet módosításai nem lettek mentve."
 
 msgid "Discard"
-msgstr ""
+msgstr "Elvetés"
 
 msgid "No packages found"
 msgstr "Nem találhatók csomagok"
@@ -1145,7 +1396,7 @@ msgid "Try a shorter or more general keyword."
 msgstr "Próbálkozzon rövidebb vagy általánosabb kulcsszóval."
 
 msgid "Could not reach Atoll"
-msgstr ""
+msgstr "Nem sikerült elérni az Atollt"
 
 msgid "Check your connection and try again."
 msgstr "Ellenőrizze a kapcsolatot, és próbálja meg újra."
@@ -1156,17 +1407,14 @@ msgstr "Elavultként megjelölve"
 msgid "Installed"
 msgstr "Telepítve"
 
-msgid "Remove Selected"
-msgstr "Kijelöltek eltávolítása"
-
-msgid "Select one or more packages"
-msgstr "Válasszon ki egy vagy több csomagot"
-
 msgid "Package(s)"
 msgstr "Csomag(ok)"
 
+msgid "Remove Selected"
+msgstr "Kijelöltek eltávolítása"
+
 msgid "Page"
-msgstr ""
+msgstr "Lap"
 
 msgid "of"
 msgstr "közülük"
@@ -1178,20 +1426,19 @@ msgid "Remove the selected AUR packages?"
 msgstr "Eltávolítja a kiválasztott AUR-csomagokat?"
 
 msgid "Build from AUR"
-msgstr "Építés AUR-ból"
+msgstr "Összeállítás AUR-ból"
 
 msgid "Build and install the selected packages? This may take a while."
-msgstr ""
-"Összeállítja és telepíti a kiválasztott csomagokat? Ez eltarthat egy ideig."
+msgstr "Összeállítja és telepíti a kiválasztott csomagokat? Ez eltarthat egy ideig."
 
 msgid "Build"
-msgstr "Építés"
+msgstr "Összeállítás"
 
 msgid "Installing AUR packages"
-msgstr "AUR csomagok telepítése"
+msgstr "AUR-csomagok telepítése"
 
 msgid "Removing AUR packages"
-msgstr "AUR csomagok eltávolítása"
+msgstr "AUR-csomagok eltávolítása"
 
 msgid "Maintainer"
 msgstr "Karbantartó"
@@ -1203,7 +1450,7 @@ msgid "First Submitted"
 msgstr "Első beküldés"
 
 msgid "URL"
-msgstr "URL"
+msgstr "Webcím"
 
 msgid "Licenses"
 msgstr "Licencek"
@@ -1212,38 +1459,277 @@ msgid "Depends"
 msgstr "Függőségek"
 
 msgid "Optional Depends"
-msgstr "Választható Függőségek"
+msgstr "Választható függőségek"
 
 msgid "Make Depends"
-msgstr "Építési függőségek"
+msgstr "Összeállítási függőségek"
 
 msgid "Section"
 msgstr "Szakasz"
 
 msgid "The AUR has no browsable index — type a package name to begin."
-msgstr ""
-"Az AUR-nak nincs böngészhető indexe — írjon be egy csomagnevet a kezdéshez."
+msgstr "Az AUR-nak nincs böngészhető indexe — írjon be egy csomagnevet a kezdéshez."
 
 msgid "Could not search the configured AUR service."
-msgstr ""
+msgstr "Nem sikerült keresni a beállított AUR-szolgáltatásban."
+
+msgid "Downloading…"
+msgstr "Letöltés…"
+
+msgid "devices"
+msgstr "eszközök"
+
+msgid "updates available"
+msgstr "elérhető frissítések"
+
+msgid "Firmware devices"
+msgstr "Firmware-eszközök"
+
+msgid "Battery too low: connect AC power before updating firmware"
+msgstr "Az akkumulátor töltöttsége túl alacsony. A firmware frissítése előtt csatlakoztassa az eszközt a hálózati tápegységhez"
+
+msgid "Firmware metadata is out of date. Use {s} to refresh."
+msgstr "A firmware metaadatai elavultak. A frissítéshez használja a(z) {s} parancsot."
+
+msgid "The firmware service stopped. Use Check Again to reconnect."
+msgstr "A firmware-szolgáltatás leállt. Az újracsatlakozáshoz válassza az „Ellenőrzés újra” lehetőséget."
+
+msgid "Metadata refresh failed"
+msgstr "Nem sikerült frissíteni a metaadatokat"
+
+msgid "Could not refresh the firmware catalog. Check your network connection and try again."
+msgstr "Nem sikerült frissíteni a firmware-katalógust. Ellenőrizze a hálózati kapcsolatot, majd próbálja újra."
+
+msgid "View on LVFS"
+msgstr "Megtekintés az LVFS-en"
+
+msgid "Update {s} to version {s}?"
+msgstr "A(z) {s} frissítése a(z) {s} verzióra?"
+
+msgid "Downgrade {s} to version {s}?"
+msgstr "A(z) {s} visszaállítása a(z) {s} verzióra?"
+
+msgid "Reinstall {s} version {s}?"
+msgstr "A(z) {s} verziójának újratelepítése?"
+
+msgid "The device will remain usable for the duration of the update."
+msgstr "A frissítés ideje alatt az eszköz továbbra is használható marad."
+
+msgid "The device will be unavailable during this action."
+msgstr "A művelet ideje alatt az eszköz nem lesz elérhető."
+
+msgid "Download size: {s}"
+msgstr "Letöltési méret: {s}"
+
+msgid "Estimated install time: {s} seconds"
+msgstr "Becsült telepítési idő: {s} másodperc"
+
+msgid "Update device"
+msgstr "Eszköz frissítése"
+
+msgid "Downgrade device"
+msgstr "Eszköz visszaállítása korábbi verzióra"
+
+msgid "Reinstall device"
+msgstr "Eszköz újratelepítése"
+
+msgid "Install firmware"
+msgstr "Firmware telepítése"
+
+msgid "Switch firmware branch?"
+msgstr "Firmware-ág váltása?"
+
+msgid "This firmware is not supplied by {s}. Installing it may damage your hardware or void your warranty."
+msgstr "Ezt a firmware-t nem a(z) {s} biztosítja. Telepítése károsíthatja a hardvert, vagy érvénytelenítheti a garanciát."
+
+msgid "This firmware comes from a different branch. Installing it may damage your hardware or void your warranty."
+msgstr "Ez a firmware egy másik fejlesztési ághoz tartozik. Telepítése károsíthatja a hardvert, vagy érvénytelenítheti a garanciát."
+
+msgid "Switch Branch"
+msgstr "Átváltás másik ágra"
+
+msgid "You may lose all your data without recovery keys"
+msgstr "Helyreállítási kulcsok nélkül az összes adatát elveszítheti"
+
+msgid "Updating this firmware may invalidate the secrets that unlock your encrypted drives. Make sure you have the recovery keys for all your encrypted drives before continuing."
+msgstr "A firmware frissítése érvénytelenné teheti a titkosított meghajtók feloldásához szükséges titkos kulcsokat. A folytatás előtt győződjön meg arról, hogy minden titkosított meghajtóhoz rendelkezik helyreállítási kulccsal."
+
+msgid "I have recovery keys for all my encrypted drives"
+msgstr "Az összes titkosított meghajtómhoz rendelkezem helyreállítási kulccsal"
+
+msgid "Continue"
+msgstr "Folytatás"
+
+msgid "Failed to install firmware"
+msgstr "A firmware telepítése nem sikerült"
+
+msgid "Could not start the installation"
+msgstr "Nem sikerült elindítani a telepítést"
+
+msgid "Could not reach the firmware service"
+msgstr "Nem sikerült kapcsolatot létesíteni a firmware-szolgáltatással"
+
+msgid "The firmware source for this release is unavailable"
+msgstr "Ehhez a kiadáshoz nem érhető el firmware-forrás"
+
+msgid "This release has no download location"
+msgstr "Ehhez a kiadáshoz nem tartozik letöltési hivatkozás"
+
+msgid "This release provides no checksums, so it cannot be verified"
+msgstr "Ehhez a kiadáshoz nem tartozik ellenőrzőösszeg, ezért a hitelessége nem ellenőrizhető"
+
+msgid "The release checksum is invalid"
+msgstr "A kiadás ellenőrzőösszege érvénytelen"
+
+msgid "The downloaded firmware failed verification"
+msgstr "A letöltött firmware ellenőrzése nem sikerült"
+
+msgid "The firmware download failed"
+msgstr "A firmware letöltése nem sikerült"
+
+msgid "Could not access the firmware cache"
+msgstr "Nem sikerült hozzáférni a firmware-gyorsítótárhoz"
+
+msgid "Update complete"
+msgstr "Frissítés befejezve"
+
+msgid "Device request"
+msgstr "Eszközkérés"
+
+msgid "OK"
+msgstr "Rendben"
+
+msgid "Restart to complete this update"
+msgstr "A frissítés befejezéséhez indítsa újra az eszközt"
+
+msgid "Shutdown to complete this update"
+msgstr "A frissítés befejezéséhez állítsa le az eszközt"
+
+msgid "You must restart your device to complete the update. Make sure your device is plugged in or fully charged. Save your files before you restart to avoid losing data."
+msgstr "A frissítés befejezéséhez újra kell indítani az eszközt. Győződjön meg arról, hogy az eszköz csatlakozik a hálózati tápegységhez, vagy teljesen fel van töltve. Az adatvesztés elkerülése érdekében az újraindítás előtt mentse a fájlokat."
+
+msgid "You must shut down your device to complete the update. Save your files before you shut down to avoid losing data."
+msgstr "A frissítés befejezéséhez le kell állítani az eszközt. Az adatvesztés elkerülése érdekében a leállítás előtt mentse a fájlokat."
+
+msgid "Automatic restart is not available on this system."
+msgstr "Az automatikus újraindítás nem érhető el ezen a rendszeren."
+
+msgid "Automatic shutdown is not available on this system."
+msgstr "Az automatikus leállítás nem érhető el ezen a rendszeren."
+
+msgid "Restart now"
+msgstr "Újraindítás most"
+
+msgid "Shut down now"
+msgstr "Leállítás most"
+
+msgid "Restart later"
+msgstr "Újraindítás később"
+
+msgid "Shut down later"
+msgstr "Leállítás később"
+
+msgid "Restart cancelled"
+msgstr "Újraindítás megszakítva"
+
+msgid "Shutdown cancelled"
+msgstr "Leállítás megszakítva"
+
+msgid "The restart was cancelled. Restart later to complete the firmware update."
+msgstr "Az újraindítás megszakadt. A firmware-frissítés befejezéséhez később indítsa újra az eszközt."
+
+msgid "The shutdown was cancelled. Shut down later to complete the firmware update."
+msgstr "A leállítás megszakadt. A firmware-frissítés befejezéséhez később állítsa le az eszközt."
+
+msgid "Restart failed"
+msgstr "Az újraindítás nem sikerült"
+
+msgid "Shutdown failed"
+msgstr "A leállítás nem sikerült"
+
+msgid "The system did not accept the request. You can try again later."
+msgstr "A rendszer nem fogadta el a kérést. Próbálja meg később újra."
+
+msgid "End of life"
+msgstr "A fejlesztése megszűnt"
+
+msgid "Unsigned payload"
+msgstr "Nem aláírt frissítési csomag"
+
+msgid "Resolve the device problems before updating"
+msgstr "A frissítés előtt meg kell oldani az eszköz problémáit"
+
+msgid "An update is in progress"
+msgstr "Frissítés van folyamatban"
+
+msgid "Locked"
+msgstr "Zárolva"
+
+msgid "Needs bootloader"
+msgstr "Rendszerbetöltő szükséges"
+
+msgid "Needs restart"
+msgstr "Újraindítás szükséges"
+
+msgid "Needs shutdown"
+msgstr "Leállítás szükséges"
+
+msgid "Needs activation"
+msgstr "Aktiválás szükséges"
+
+msgid "Usable during the update"
+msgstr "A frissítés alatt is használható"
+
+msgid "Affects full-disk encryption"
+msgstr "Hatással van a teljes lemezes titkosításra"
+
+msgid "Low priority"
+msgstr "Alacsony prioritás"
+
+msgid "Medium priority"
+msgstr "Közepes prioritás"
+
+msgid "High priority"
+msgstr "Magas prioritás"
+
+msgid "Critical priority"
+msgstr "Kritikus prioritás"
+
+msgid "Downgrade"
+msgstr "Visszaállítás korábbi verzióra"
+
+msgid "Blocked"
+msgstr "Letiltva"
+
+msgid "This release requires approval before it can be installed"
+msgstr "A kiadás telepítéséhez előzetes jóváhagyás szükséges"
+
+msgid "This version is blocked on this device"
+msgstr "Ez a verzió nem használható ezen az eszközön"
+
+msgid "Community supported"
+msgstr "Közösségi támogatással rendelkező"
+
+msgid "Alternate branch"
+msgstr "Alternatív ág"
 
 msgid "Choose a Flatpak file"
-msgstr "Válasszon ki egy Flatpak fájlt"
+msgstr "Válasszon ki egy Flatpak-fájlt"
 
 msgid "Flatpak files"
-msgstr "Flatpak fájlok"
+msgstr "Flatpak-fájlok"
 
 msgid "Unsupported file type. Choose a.flatpak or.flatpakref file."
-msgstr ""
+msgstr "Nem támogatott fájltípus. Válasszon egy .flatpak vagy .flatpakref kiterjesztésű fájlt."
 
-msgid "Installing local flatpak"
-msgstr "Flatpak helyi telepítése"
+msgid "Installing local Flatpak"
+msgstr "Helyi Flatpak-csomag telepítése"
 
 msgid "Could not install the selected packages."
-msgstr ""
+msgstr "Nem sikerült telepíteni a kiválasztott csomagokat."
 
 msgid "Installation complete."
-msgstr "A telepítés sikeres."
+msgstr "A telepítés sikeresen befejeződött."
 
 msgid "Choose file..."
 msgstr "Fájl kiválasztása…"
@@ -1252,13 +1738,13 @@ msgid "Verified"
 msgstr "Ellenőrzött"
 
 msgid "Show less"
-msgstr "Mutasson kevesebbet"
+msgstr "Kevesebb megjelenítése"
 
-msgid "Installing flatpak"
+msgid "Installing Flatpak"
 msgstr "Flatpak telepítése"
 
 msgid "Remove this Flatpak?"
-msgstr "Eltávolítja ezt a Flatpak csomagot?"
+msgstr "Eltávolítja ezt a Flatpak-csomagot?"
 
 msgid "Remove Flatpak"
 msgstr "Flatpak eltávolítása"
@@ -1272,7 +1758,7 @@ msgstr "Jogosultságok"
 msgid "Available Addons"
 msgstr "Elérhető kiegészítők"
 
-msgid "Installing flatpak addon"
+msgid "Installing Flatpak addon"
 msgstr "Flatpak-bővítmény telepítése"
 
 msgid "Unknown developer"
@@ -1291,7 +1777,7 @@ msgid "License"
 msgstr "Licenc"
 
 msgid "License: Unknown"
-msgstr "License: Ismeretlen"
+msgstr "Licenc: Ismeretlen"
 
 msgid "No summary available"
 msgstr "Összefoglaló nem érhető el"
@@ -1306,16 +1792,16 @@ msgid "No description available."
 msgstr "Nincs elérhető leírás."
 
 msgid "Could not load this application screenshot."
-msgstr ""
+msgstr "Nem sikerült betölteni az alkalmazás képernyőképét."
 
 msgid "Could not download this application screenshot."
-msgstr ""
+msgstr "Nem sikerült letölteni az alkalmazás képernyőképét."
 
 msgid "Could not display the downloaded application screenshot."
-msgstr ""
+msgstr "Nem sikerült megjeleníteni a letöltött alkalmazás képernyőképét."
 
 msgid "Open link in browser"
-msgstr "Hivatkozást megnyitása böngészőben"
+msgstr "Hivatkozás megnyitása a böngészőben"
 
 msgid "Homepage"
 msgstr "Kezdőlap"
@@ -1324,16 +1810,16 @@ msgid "Bug tracker"
 msgstr "Hibakövető"
 
 msgid "Donation"
-msgstr "Adományozás"
+msgstr "Adakozás"
 
 msgid "FAQ"
 msgstr "GYIK"
 
 msgid "Help"
-msgstr "Help"
+msgstr "Súgó"
 
 msgid "Vcs-browser"
-msgstr "Vcs-böngésző"
+msgstr "VCS-böngésző"
 
 msgid "Contact"
 msgstr "Kapcsolat"
@@ -1341,19 +1827,17 @@ msgstr "Kapcsolat"
 msgid "Translate"
 msgstr "Fordítás"
 
-msgid ""
-"Could not load Flatpak applications because Shelly ran out of memory. Close "
-"other applications and try again."
-msgstr ""
+msgid "Could not load Flatpak applications because Shelly ran out of memory. Close other applications and try again."
+msgstr "Nem sikerült betölteni a Flatpak-alkalmazásokat, mert a Shelly memóriája elfogyott. Zárjon be más alkalmazásokat, majd próbálja újra."
 
 msgid "Could not start loading Flatpak applications."
-msgstr ""
+msgstr "Nem sikerült elindítani a Flatpak-alkalmazások betöltését."
 
 msgid "Could not load Flatpak applications from the selected remote."
-msgstr ""
+msgstr "Nem sikerült betölteni a Flatpak-alkalmazásokat a kiválasztott távoli tárolóból."
 
 msgid "No Flatpak applications are available."
-msgstr "Nem érhetők el Flatpak alkalmazások."
+msgstr "Nem érhetők el Flatpak-alkalmazások."
 
 msgid "Discover"
 msgstr "Felfedezés"
@@ -1362,16 +1846,16 @@ msgid "Categories"
 msgstr "Kategóriák"
 
 msgid "All Applications"
-msgstr "Minden alkalmazás"
+msgstr "Összes alkalmazás"
 
 msgid "Most Wanted"
 msgstr "Legkeresettebb"
 
 msgid "Recently Added"
-msgstr "Legutóbb hozzáadott"
+msgstr "Nemrég hozzáadott"
 
 msgid "Recently Updated"
-msgstr "Legutóbb frissített"
+msgstr "Nemrég frissített"
 
 msgid "Audio & Video"
 msgstr "Hang és videó"
@@ -1407,7 +1891,7 @@ msgid "Adding Remote"
 msgstr "Távoli tároló hozzáadása"
 
 msgid "App ID"
-msgstr "App ID"
+msgstr "Alkalmazásazonosító"
 
 msgid "Remote"
 msgstr "Távoli"
@@ -1439,11 +1923,20 @@ msgstr "Flathub"
 msgid "Loading..."
 msgstr "Betöltés..."
 
+msgid "inferred"
+msgstr "kikövetkeztetett"
+
+msgid "Installed From"
+msgstr "Telepítve innen"
+
 msgid "Build Date"
-msgstr "Építés dátuma"
+msgstr "Összeállítás dátuma"
 
 msgid "Install Reason"
 msgstr "Telepítés oka"
+
+msgid "Available From"
+msgstr "Elérhető innen"
 
 msgid "Provides"
 msgstr "Biztosítja"
@@ -1452,28 +1945,28 @@ msgid "Conflicts"
 msgstr "Ütközések"
 
 msgid "Required By"
-msgstr "Szükséges"
+msgstr "Függőségeként szükséges"
 
 msgid "Reinstalling package"
 msgstr "Csomag újratelepítése"
 
 msgid "Adding to package ignore"
-msgstr "Hozzáadás a mellőzöttekhez"
+msgstr "Hozzáadás a mellőzési listához"
 
 msgid "Adding to package to hold"
-msgstr "Csomag megtartottakhoz adása"
+msgstr "Csomag hozzáadása a visszatartási listához"
 
 msgid "Making Package Explicit"
 msgstr "Csomag kifejezetten telepítetté tétele"
 
 msgid "Making Package Dependency"
-msgstr "Csomagfüggőség készítése"
+msgstr "Függőségként való megjelölés"
 
 msgid "Select Optional Dependencies to Install"
-msgstr ""
+msgstr "Válassza ki a telepíteni kívánt nem kötelező függőségeket"
 
 msgid "Installing optional dependencies"
-msgstr ""
+msgstr "Nem kötelező függőségek telepítése"
 
 msgid "Package is already installed"
 msgstr "A csomag már telepítve van"
@@ -1496,11 +1989,8 @@ msgstr "Kiválasztva"
 msgid "Mixed selection"
 msgstr "Vegyes válogatás"
 
-msgid ""
-"Select only installed packages to remove, or only available ones to install."
-msgstr ""
-"Eltávolításhoz csak telepített, telepítéshez csak elérhető csomagot "
-"válasszon."
+msgid "Select only installed packages to remove, or only available ones to install."
+msgstr "Eltávolításhoz csak telepített, telepítéshez csak elérhető csomagot válasszon."
 
 msgid "Remove the selected packages?"
 msgstr "Eltávolítja a kiválasztott csomagokat?"
@@ -1512,37 +2002,31 @@ msgid "Installing packages"
 msgstr "Csomagok telepítése"
 
 msgid "Select package for batch installation"
-msgstr ""
+msgstr "Válassza ki a kötegelt telepítéshez szükséges csomagot"
+
+msgid "Could not search the selected sources"
+msgstr "Nem sikerült keresni a kiválasztott forrásokban"
+
+msgid "Search the standard repositories, Atoll, and Flatpak all at once. Type a name to begin."
+msgstr "Keressen egyszerre a hivatalos tárolókban, az Atollban és a Flatpakban. A keresés megkezdéséhez írjon be egy nevet."
 
 msgid "Search standard repositories, Atoll and Flatpak"
-msgstr ""
+msgstr "Keresés a hivatalos tárolókban, az Atollban és a Flatpak-tárolókban"
 
 msgid "Show results from Atoll"
-msgstr ""
-
-msgid ""
-"Search the standard repositories, Atoll, and Flatpak all at once. Type a "
-"name to begin."
-msgstr ""
-
-msgid ""
-"Search standard repositories, the AUR and Flatpak at once. Type a name to "
-"begin."
-msgstr ""
-"Keresés a hivatalos tárolókban, az AUR-ban és a Flatpakben egyszerre. Írjon "
-"be egy nevet a kezdéshez."
-
-msgid "Could not search the selected sources."
-msgstr ""
+msgstr "Atoll-találatok megjelenítése"
 
 msgid "Installation in progress"
 msgstr "Telepítés folyamatban"
 
+msgid "Search Sources (some sources hidden)"
+msgstr "Források keresése (egyes források rejtve)"
+
 msgid "No sources selected"
-msgstr "Nincsenek kiválasztva források"
+msgstr "Nincs kiválasztott forrás"
 
 msgid "Enable at least one source filter above."
-msgstr "Legalább egy forrásszűrőt engedélyezz fent."
+msgstr "Engedélyezzen legalább egy forrásszűrőt a fentiek közül."
 
 msgid "Install Packages"
 msgstr "Csomagok telepítése"
@@ -1551,51 +2035,61 @@ msgid "Install the selected packages?"
 msgstr "Telepíti a kiválasztott csomagokat?"
 
 msgid "Enable Atoll"
-msgstr ""
+msgstr "Atoll engedélyezése"
 
-msgid ""
-"Could not save settings to the configured file. Your latest changes were not "
-"saved."
-msgstr ""
+msgid "Could not save settings to the configured file. Your latest changes were not saved."
+msgstr "Nem sikerült menteni a beállításokat a megadott fájlba. A legutóbbi módosítások nem lettek mentve."
 
 msgid "Settings saved"
-msgstr "A beállítások mentve"
+msgstr "Beállítások mentve"
 
 msgid "Installing Flatpak support"
-msgstr "Flatpak támogatás telepítése"
+msgstr "Flatpak-támogatás telepítése"
 
 msgid "Installing AppImage support"
-msgstr "AppImage támogatás telepítése"
+msgstr "AppImage-támogatás telepítése"
+
+msgid "Installing Firmware support"
+msgstr "Firmware-támogatás telepítése"
 
 msgid "Could not start installing Flatpak support."
-msgstr ""
+msgstr "Nem sikerült elindítani a Flatpak-támogatás telepítését."
 
 msgid "Could not start installing AppImage support."
-msgstr ""
+msgstr "Nem sikerült elindítani az AppImage-támogatás telepítését."
+
+msgid "Could not start installing Firmware support."
+msgstr "A firmware-támogatás telepítésének elindítása nem sikerült."
 
 msgid "Could not install Flatpak support."
-msgstr ""
+msgstr "Nem sikerült telepíteni a Flatpak-támogatást."
 
 msgid "Could not install AppImage support."
-msgstr ""
+msgstr "Nem sikerült telepíteni az AppImage-támogatást."
+
+msgid "Could not install Firmware support."
+msgstr "Firmware-támogatás telepítése nem sikerült."
 
 msgid "Flatpak support enabled"
-msgstr "Flatpak támogatás engedélyezve"
+msgstr "Flatpak-támogatás engedélyezve"
 
 msgid "AppImage support enabled"
-msgstr "AppImage támogatás engedélyezve"
+msgstr "AppImage-támogatás engedélyezve"
+
+msgid "Firmware support enabled"
+msgstr "Firmware-támogatás engedélyezve"
 
 msgid "No changelog entries found"
-msgstr "Nem találhatók változásnapló bejegyzések"
+msgstr "Nem találhatók változáslista-bejegyzések"
 
 msgid "No details for this release"
 msgstr "Nincsenek részletek ehhez a kiadáshoz"
 
 msgid "Could not load the release notes."
-msgstr ""
+msgstr "Nem sikerült betölteni a kiadási megjegyzéseket."
 
 msgid "Changelog"
-msgstr "Változásnapló"
+msgstr "Változáslista"
 
 msgid "Select Tray Icon"
 msgstr "Tálcaikon kiválasztása"
@@ -1604,51 +2098,49 @@ msgid "Select Icon"
 msgstr "Ikon kiválasztása"
 
 msgid "Select Tray Updates Icon"
-msgstr "Tálca frissítés ikonjának kiválasztása"
+msgstr "Tálca frissítési ikonjának kiválasztása"
 
 msgid "Select AppImage Install Directory"
-msgstr "AppImage telepítési könyvtár kiválasztása"
+msgstr "AppImage-fájlok telepítési könyvtárának kiválasztása"
 
 msgid "Tray enabled"
 msgstr "Tálca engedélyezve"
 
-msgid ""
-"The tray is disabled, but its autostart service could not be removed. It may "
-"start again at the next login."
-msgstr ""
+msgid "The tray is disabled, but its autostart service could not be removed. It may start again at the next login."
+msgstr "A tálcaikon le van tiltva, de az automatikus indításért felelős szolgáltatását nem sikerült eltávolítani. Előfordulhat, hogy a következő bejelentkezéskor ismét elindul."
 
 msgid "Tray disabled"
-msgstr "Tálca letiltva"
+msgstr "Tálcaikon letiltva"
 
 msgid "Could not enable the tray autostart service."
-msgstr ""
+msgstr "Nem sikerült engedélyezni a tálcaikon automatikus indítását végző szolgáltatást."
 
 msgid "Systemd startup service added."
-msgstr "Indítási szolgáltatás hozzáadva a Systemd-hez."
+msgstr "Indítási szolgáltatás hozzáadva a systemd-hez."
 
 msgid "Could not disable the tray autostart service."
-msgstr ""
+msgstr "Nem sikerült letiltani a tálcaikon automatikus indítását végző szolgáltatást."
 
 msgid "Systemd startup service removed."
-msgstr "Indítási szolgáltatás eltávolítva a Systemd-ből."
+msgstr "A systemd automatikus indítási szolgáltatása eltávolítva."
 
 msgid "AUR enabled"
 msgstr "AUR engedélyezve"
 
-msgid "System GTK"
-msgstr ""
+msgid "System colors"
+msgstr "Rendszerszínek"
 
 msgid "Follow system"
-msgstr ""
+msgstr "Rendszer beállításainak követése"
 
 msgid "Dark"
-msgstr ""
+msgstr "Sötét"
 
 msgid "Light"
-msgstr ""
+msgstr "Világos"
 
 msgid "System Default"
-msgstr "Rendszer alapértelmezett"
+msgstr "Rendszer alapértelmezése"
 
 msgid "English"
 msgstr "English"
@@ -1693,52 +2185,55 @@ msgid "中文（简体）"
 msgstr "中文（简体）"
 
 msgid "Default (auto-detect)"
-msgstr ""
+msgstr "Alapértelmezett (automatikus felismerés)"
 
 msgid "Custom…"
-msgstr ""
+msgstr "Egyéni…"
+
+msgid "Packages"
+msgstr "Csomagok"
 
 msgid "Pending"
 msgstr "Függőben"
 
 msgid "Working"
-msgstr "Dolgozom"
+msgstr "Folyamatban"
 
 msgid "Upgraded"
-msgstr ""
+msgstr "Frissítve"
 
 msgid "Downgraded"
-msgstr ""
+msgstr "Korábbi verzióra visszaállítva"
 
 msgid "Reinstalled"
-msgstr ""
+msgstr "Újratelepítve"
 
 msgid "Removed"
-msgstr ""
+msgstr "Eltávolítva"
 
 msgid "Failed"
 msgstr "Sikertelen"
 
 msgid "Not processed"
-msgstr ""
+msgstr "Nincs feldolgozva"
 
 msgid "Interrupted"
-msgstr ""
+msgstr "Megszakítva"
 
 msgid "Cancelled"
-msgstr "Törölt<"
+msgstr "Megszakítva"
 
 msgid "Overall progress"
-msgstr ""
+msgstr "Teljes folyamat előrehaladása"
 
 msgid "Could not start the requested operation."
-msgstr ""
+msgstr "Nem sikerült elindítani a kért műveletet."
 
 msgid "Synchronizing databases"
 msgstr "Adatbázisok szinkronizálása"
 
 msgid "Building"
-msgstr "Építés"
+msgstr "Összeállítás"
 
 msgid "Downloading"
 msgstr "Letöltés"
@@ -1753,7 +2248,7 @@ msgid "Upgrading"
 msgstr "Frissítés"
 
 msgid "Downgrading"
-msgstr "Visszaállítás"
+msgstr "Visszaállítás korábbi verzióra"
 
 msgid "Reinstalling"
 msgstr "Újratelepítés"
@@ -1765,7 +2260,7 @@ msgid "Checking keyring"
 msgstr "Kulcstartó ellenőrzése"
 
 msgid "Checking integrity"
-msgstr "Az integritás ellenőrzése"
+msgstr "Integritás ellenőrzése"
 
 msgid "Loading packages"
 msgstr "Csomagok betöltése"
@@ -1777,68 +2272,67 @@ msgid "Checking disk space"
 msgstr "Lemezterület ellenőrzése"
 
 msgid "Preparing transaction"
-msgstr ""
+msgstr "Tranzakció előkészítése"
 
 msgid "Downloading packages"
-msgstr ""
+msgstr "Csomagok letöltése"
 
 msgid "about"
-msgstr ""
+msgstr "névjegy"
 
 msgid "s left"
-msgstr ""
+msgstr "maradt"
 
 msgid "packages downloaded"
-msgstr ""
+msgstr "csomag letöltve"
 
 msgid "packages processed"
-msgstr ""
+msgstr "csomag feldolgozva"
 
 msgid "Completed"
-msgstr ""
+msgstr "Befejezve"
 
 msgid "Transaction Completed"
-msgstr ""
+msgstr "A tranzakció befejeződött"
 
 msgid "Operation failed"
-msgstr "A művelet sikertelen"
+msgstr "A művelet nem sikerült"
 
 msgid "Operation cancelled"
-msgstr ""
+msgstr "Művelet megszakítva"
 
 msgid "Finished"
-msgstr "Befejezett"
+msgstr "Befejezve"
 
 msgid "exit"
 msgstr "kilépés"
 
 msgid "Operation cancelled."
-msgstr ""
+msgstr "Művelet megszakítva."
 
 msgid "All operations finished successfully."
-msgstr ""
+msgstr "Az összes művelet sikeresen befejeződött."
 
-msgid ""
-"Permission to manage packages was not granted. Try again and approve the "
-"authorization request to continue."
-msgstr ""
+msgid "Permission to manage packages was not granted. Try again and approve the authorization request to continue."
+msgstr "Nem kapott engedélyt a csomagok kezelésére. Próbálja újra, és hagyja jóvá az engedélykérést a folytatáshoz."
 
-msgid ""
-"{package_one}-{version_one} conflicts with {package_two}-{version_two}. "
-"Remove {package_to_remove}?"
-msgstr ""
+msgid "{package_one}-{version_one} conflicts with {package_two}-{version_two}. Remove {package_to_remove}?"
+msgstr "A(z) {package_one}-{version_one} ütközik a(z) {package_two}-{version_two} csomaggal. Eltávolítja a(z) {package_to_remove} csomagot?"
 
 msgid "Would you like to remove extra cache entries?"
-msgstr ""
+msgstr "Szeretné eltávolítani a további gyorsítótár-bejegyzéseket?"
 
 msgid "System package update"
 msgstr "Rendszercsomag frissítése"
 
+msgid "Atoll package update"
+msgstr "Atoll-csomag frissítése"
+
 msgid "AUR package update"
-msgstr "AUR csomag frissítése"
+msgstr "AUR-csomag frissítése"
 
 msgid "Include this update"
-msgstr ""
+msgstr "Tartalmazza ezt a frissítést"
 
 msgid "Update this package"
 msgstr "Frissítse ezt a csomagot"
@@ -1850,13 +2344,13 @@ msgid "Updates included"
 msgstr "Frissítéseket tartalmaz"
 
 msgid "No download required"
-msgstr ""
+msgstr "Nincs szükség letöltésre"
 
 msgid "Total download:"
-msgstr ""
+msgstr "Összes letöltés:"
 
 msgid "Upgrade Selected"
-msgstr ""
+msgstr "Frissítés kiválasztva"
 
 msgid "Upgrading packages"
 msgstr "Csomagok frissítése"
@@ -1865,13 +2359,13 @@ msgid "Refreshing package databases"
 msgstr "Csomagadatbázisok frissítése"
 
 msgid "Removing stale database lock"
-msgstr ""
+msgstr "Elavult adatbáziszárolás eltávolítása"
 
 msgid "Fixing permissions"
 msgstr "Engedélyek javítása"
 
 msgid "Purifying packages"
-msgstr "Csomagok teljes eltávolítása"
+msgstr "Sérült vagy árva csomagok megtisztítása"
 
 msgid "Cleaning package cache"
 msgstr "Csomaggyorsítótár tisztítása"
@@ -1880,26 +2374,19 @@ msgid "Welcome"
 msgstr "Üdvözöljük"
 
 msgid "Enable Recommended?"
-msgstr "Engedélyezi az ajánlottakat?"
+msgstr "Engedélyezi az ajánlott csomagokat?"
 
-msgid ""
-"Recommended shows curated package suggestions based on your installed "
-"software. Package data is fetched from external sources."
-msgstr ""
-"Az Ajánlott a telepített szoftver alapján válogatott csomagjavaslatokat "
-"jelenít meg. A csomagadatok külső forrásból kerülnek lekérdezésre."
+msgid "Recommended shows curated package suggestions based on your installed software. Package data is fetched from external sources."
+msgstr "Az Ajánlott funkció a telepített szoftverek alapján válogatott csomagokat javasol. A csomagadatok külső forrásokból származnak."
 
 msgid "Installing Flatpak and AppImage support"
-msgstr "Flatpak és AppImage támogatás telepítése"
+msgstr "Flatpak- és AppImage-támogatás telepítése"
 
-msgid "BROWSE"
-msgstr ""
-
-msgid "SYSTEM"
-msgstr ""
+msgid "Main menu"
+msgstr "Főmenü"
 
 msgid "Expand sidebar"
-msgstr ""
+msgstr "Oldalsáv kibontása"
 
 msgid "Collapse sidebar"
-msgstr ""
+msgstr "Oldalsáv összecsukása"

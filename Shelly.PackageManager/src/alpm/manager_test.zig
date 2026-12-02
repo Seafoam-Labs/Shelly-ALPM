@@ -4332,7 +4332,7 @@ test "native libalpm hook override replaces compiled defaults including an empty
     }
 }
 
-test "InitOptions.ignore_packages temporarily excludes packages from updates and foreign queries without persisting to disk" {
+test "temporary ignores filter updates and foreign packages without changing pacman.conf" {
     const allocator = testing.allocator;
     var threaded: std.Io.Threaded = .init(allocator, .{});
     defer threaded.deinit();
@@ -4368,7 +4368,8 @@ test "InitOptions.ignore_packages temporarily excludes packages from updates and
                 defer allocator.free(path);
                 const desc = try std.fmt.allocPrint(
                     allocator,
-                    "%FILENAME%\n{s}-2.0-1-any.pkg.tar\n\n%NAME%\n{s}\n\n%VERSION%\n2.0-1\n\n%ARCH%\nany\n\n%CSIZE%\n10\n\n%ISIZE%\n20\n\n",
+                    "%FILENAME%\n{s}-2.0-1-any.pkg.tar\n\n%NAME%\n{s}\n\n%VERSION%\n2.0-1\n\n" ++
+                        "%ARCH%\nany\n\n%CSIZE%\n10\n\n%ISIZE%\n20\n\n",
                     .{ package.name, package.name },
                 );
                 defer allocator.free(desc);
@@ -4381,7 +4382,8 @@ test "InitOptions.ignore_packages temporarily excludes packages from updates and
         // Clean pacman.conf without any IgnorePkg
         const initial_config = try std.fmt.allocPrint(
             allocator,
-            "[options]\nArchitecture = auto\nSigLevel = Never\nDBPath = {s}\n[test-repo]\nServer = https://example.invalid\nUsage = All\n",
+            "[options]\nArchitecture = auto\nSigLevel = Never\nDBPath = {s}\n" ++
+                "[test-repo]\nServer = https://example.invalid\nUsage = All\n",
             .{workspace.db_path},
         );
         defer allocator.free(initial_config);
@@ -4408,8 +4410,6 @@ test "InitOptions.ignore_packages temporarily excludes packages from updates and
             try testing.expectEqualStrings("temp-ignored-foreign", foreign[0].name().?);
         }
 
-        // Initialize with temporary ignore_packages via InitOptions:
-        // "temp-ignored-repo" is ignored from updates, "temp-ignored-foreign" is ignored from foreign packages
         {
             const ignored_names = [_][]const u8{ "temp-ignored-repo", "temp-ignored-foreign" };
             const mgr = try BackendManager.init(allocator, testing.environ, .{
@@ -4430,9 +4430,13 @@ test "InitOptions.ignore_packages temporarily excludes packages from updates and
             try testing.expectEqual(@as(usize, 0), foreign.len);
         }
 
-        // Verify zero persistence: pacman.conf on disk remains byte-for-byte identical to initial_config
         {
-            const current_config = try std.Io.Dir.cwd().readFileAlloc(io, workspace.config_path, allocator, .limited(4096));
+            const current_config = try std.Io.Dir.cwd().readFileAlloc(
+                io,
+                workspace.config_path,
+                allocator,
+                .limited(4096),
+            );
             defer allocator.free(current_config);
             try testing.expectEqualStrings(initial_config, current_config);
             try testing.expect(std.mem.indexOf(u8, current_config, "IgnorePkg") == null);

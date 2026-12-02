@@ -42,6 +42,12 @@ default_signature_policy: SignaturePolicy = disabled_signatures,
 local_file_signature_policy: ?SignaturePolicy = disabled_signatures,
 remote_file_signature_policy: ?SignaturePolicy = disabled_signatures,
 disable_download_timeout: bool = false,
+
+/// Skip the pacman-style db.lck during repository refresh. Intended for
+/// read-only preview roots that never run transactions; publication stays
+/// serialized by the kernel directory locks. A leftover db.lck is ignored,
+/// never removed.
+no_lock_refresh: bool = false,
 parallel_downloads: u32 = 1,
 address_family_policy: transport.AddressFamilyPolicy = .prefer_ipv4,
 sandbox_user: ?[]const u8 = null,

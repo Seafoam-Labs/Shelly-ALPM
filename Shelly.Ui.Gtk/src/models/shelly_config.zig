@@ -8,15 +8,15 @@ pub const NavMode = enum(u8) {
     topbar = 1,
 };
 
-/// Which paint the UI uses: the built-in Pearl-style theme or the desktop's
-/// GTK theme. `system` reproduces the pre-theme rendering exactly.
+/// GTK theme colors. `system` takes the desktop's GTK 4 colors.
 pub const ThemeMode = enum(u8) {
     shelly = 0,
     system = 1,
 };
 
 /// Color variant for the built-in theme; `follow_system` tracks the desktop's
-/// dark/light preference. In `system` mode it only sets the dark preference.
+/// dark/light preference. Applies only in `shelly` mode: `system` mode always
+/// follows the desktop, and the stored variant is kept for the switch back.
 pub const ThemeVariant = enum(u8) {
     follow_system = 0,
     dark = 1,
@@ -31,6 +31,7 @@ pub const ShellyTabs = enum(u8) {
     shelly_search = 4,
     recommend = 5,
     update = 6,
+    firmware = 7,
 };
 
 pub const DayOfWeek = enum(u8) {
@@ -43,6 +44,14 @@ pub const DayOfWeek = enum(u8) {
     saturday = 6,
 };
 
+/// a resized or hidden table column; `Width` -1 keeps the natural width.
+pub const TableColumn = struct {
+    Table: []const u8 = "",
+    Column: []const u8 = "",
+    Width: i32 = -1,
+    Hidden: bool = false,
+};
+
 pub const ShellyConfig = struct {
     // General
     Culture: []const u8 = "",
@@ -53,8 +62,10 @@ pub const ShellyConfig = struct {
     AurEnabled: bool = false,
     AurWarningConfirmed: bool = false,
     AtollAurEnabled: bool = false,
+    AppImageUpgradeAllRecheck: bool = false,
     AppImageEnabled: bool = false,
     FlatPackEnabled: bool = false,
+    FirmwareEnabled: bool = false,
     RecommendedEnabled: bool = true,
     ShellyIconsEnabled: bool = true,
     ShellySearchEnabled: bool = false,
@@ -64,6 +75,8 @@ pub const ShellyConfig = struct {
     NavMode: NavMode = .sidebar,
     ThemeMode: ThemeMode = .shelly,
     ThemeVariant: ThemeVariant = .follow_system,
+    UseSystemTitlebar: bool = false,
+    RoundedWindowCorners: bool = true,
     // Internal: persisted window geometry, not exposed in settings UI
     WindowLastWidth: i32 = 0,
     WindowLastHeight: i32 = 0,
@@ -94,6 +107,8 @@ pub const ShellyConfig = struct {
 
     // Search Page
     SearchShowDetailPane: bool = false,
+
+    TableColumns: []const TableColumn = &.{},
 
     // Tray
     TrayEnabled: bool = false,

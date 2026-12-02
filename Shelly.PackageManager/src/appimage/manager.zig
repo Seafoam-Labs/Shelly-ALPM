@@ -64,6 +64,24 @@ pub const AppImageManager = struct {
         return std.ascii.eqlIgnoreCase(std.fs.path.extension(file_path), ".AppImage");
     }
 
+    /// Whether `location` already lives inside the install directory under a
+    /// name that differs from the canonical destination (see #2263). The
+    /// comparison uses resolved paths, so it also holds when the caller
+    /// passed a relative path from inside the install directory or when the
+    /// install directory itself is a symlink.
+    fn sourceIsAdoptableInPlace(self: AppImageManager, location: []const u8, dest_path: []const u8) bool {
+        var location_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+        var dest_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+        const location_len = std.Io.Dir.cwd().realPathFile(self.io, location, &location_buf) catch return false;
+        const dest_len = std.Io.Dir.cwd().realPathFile(self.io, dest_path, &dest_buf) catch return false;
+        const canonical_location = location_buf[0..location_len];
+        const canonical_dest = dest_buf[0..dest_len];
+        if (std.mem.eql(u8, canonical_location, canonical_dest)) return false;
+        const location_dir = std.fs.path.dirname(canonical_location) orelse return false;
+        const dest_dir = std.fs.path.dirname(canonical_dest) orelse return false;
+        return std.mem.eql(u8, location_dir, dest_dir);
+    }
+
     pub fn installAppImage(self: AppImageManager, location: []const u8) !bool {
         try ensureNonRootMutation();
         var operation_scope = events.OperationScope.init(self.operation_context, self.dispatcher, .install, location);
@@ -175,6 +193,17 @@ pub const AppImageManager = struct {
             self.emitStatusFmt(.warning, "Could not remove the backup for the requested package at the backup path. {0s} The backup remains on disk.\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
         };
         self.refreshDesktopCachesBestEffort(content.icon_source != null);
+
+        // The source already lived in the install directory (see #2263), so
+        // the copy above left a case-only duplicate behind. The install has
+        // succeeded, so the original is redundant: remove it and keep only
+        // the canonical file the database now points at. A failed install
+        // never reaches this point, so the user's only copy is never at risk.
+        if (self.sourceIsAdoptableInPlace(location, dest_path)) {
+            std.Io.Dir.cwd().deleteFile(self.io, location) catch |err| {
+                self.emitStatusFmt(.warning, "Could not remove the duplicate AppImage for the requested package from the install directory. {0s} The original file remains beside the installed copy.\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
+            };
+        }
 
         self.emitStatusFmt(.success, "Installed AppImage {s}.", .{app_name});
         operation_scope.finish(.success);
@@ -743,8 +772,8 @@ pub const AppImageManager = struct {
         var term_buffer: [96]u8 = undefined;
         const term_description = switch (result.term) {
             .exited => |code| std.fmt.bufPrint(&term_buffer, "exited with status {d}", .{code}) catch "failed",
-            .signal => |signal| std.fmt.bufPrint(&term_buffer, "terminated by signal {d}", .{@intFromEnum(signal)}) catch "failed",
-            .stopped => |signal| std.fmt.bufPrint(&term_buffer, "stopped by signal {d}", .{@intFromEnum(signal)}) catch "failed",
+            .signal => |signal| std.fmt.bufPrint(&term_buffer, "terminated by signal {d}", .{@backingInt(signal)}) catch "failed",
+            .stopped => |signal| std.fmt.bufPrint(&term_buffer, "stopped by signal {d}", .{@backingInt(signal)}) catch "failed",
             .unknown => |status| std.fmt.bufPrint(&term_buffer, "returned unknown status {d}", .{status}) catch "failed",
         };
 
@@ -884,7 +913,7 @@ pub const AppImageManager = struct {
 
         const desktop_name: []const u8 = if (metadata.desktop_name.len > 0) metadata.desktop_name else metadata.name;
         const comment: []const u8 = if (metadata.description.len > 0) metadata.description else "application";
-        const escaped_exec_path = try launch_environment.composeExec(self.allocator, exec_path, null, metadata.environment_variables);
+        const escaped_exec_path = try launch_environment.composeExec(self.allocator, exec_path, null, metadata.environment_variables, metadata.command_line_args);
         defer self.allocator.free(escaped_exec_path);
         const escaped_try_exec_path = try escapeDesktopStringValue(self.allocator, exec_path);
         defer self.allocator.free(escaped_try_exec_path);
@@ -947,14 +976,14 @@ pub const AppImageManager = struct {
                     in_desktop_entry = true;
                     try out.writer.writeAll("[Desktop Entry]\n");
                 } else if (in_desktop_entry and std.mem.startsWith(u8, line, "Exec=")) {
-                    const command = try launch_environment.composeExec(self.allocator, exec_path, line["Exec=".len..], metadata.environment_variables);
+                    const command = try launch_environment.composeExec(self.allocator, exec_path, line["Exec=".len..], metadata.environment_variables, metadata.command_line_args);
                     defer self.allocator.free(command);
                     try out.writer.print("Exec={s}\n", .{command});
                     wrote_exec = true;
                 } else if (in_action and main_exec != null and
                     std.mem.startsWith(u8, line, "Exec=") and launch_environment.sameExecutable(main_exec.?, line[5..]))
                 {
-                    const command = try launch_environment.composeExec(self.allocator, exec_path, line[5..], metadata.environment_variables);
+                    const command = try launch_environment.composeExec(self.allocator, exec_path, line[5..], metadata.environment_variables, metadata.command_line_args);
                     defer self.allocator.free(command);
                     try out.writer.print("Exec={s}\n", .{command});
                 } else if (in_desktop_entry and std.mem.startsWith(u8, line, "TryExec=")) {
@@ -1093,6 +1122,41 @@ pub const AppImageManager = struct {
         const variables = try launch_environment.mutate(self.allocator, candidate.environment_variables, mutation);
         defer launch_environment.free(self.allocator, variables);
         candidate.environment_variables = variables;
+        var content = (try self.extractMetadataPure(candidate.path, null, null)) orelse return error.AppImageExtractionFailed;
+        defer content.deinit();
+        var integration = try self.beginDesktopIntegration(candidate, candidate.path, content.source_desktop_path, content.icon_source, &.{candidate.path});
+        defer integration.deinit();
+        self.addAppImageToLocalDb(candidate) catch |err| {
+            try integration.rollback();
+            return err;
+        };
+        try integration.finish();
+        // The entry may still sit under the name derived from the AppImage file
+        // from before entries followed the name the application ships.
+        self.removeSupersededDesktopEntry(candidate.name, integration.desktop_path, &.{candidate.path}) catch |err|
+            std.log.warn("Could not remove the superseded desktop entry for {0f}. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(candidate.name), diagnostics.cause(err), @errorName(err) });
+        self.refreshDesktopCachesBestEffort(content.icon_source != null);
+    }
+
+    /// Replaces the launch arguments appended to every `Exec=` line of the
+    /// installed desktop entry. An empty string clears them.
+    pub fn configureCommandLineArgs(self: AppImageManager, name: []const u8, args: []const u8) !void {
+        try launch_environment.validateArguments(args);
+        try ensureNonRootMutation();
+        try self.checkCancelled();
+        const apps = try self.getAppImagesFromLocalDb();
+        defer self.freeAppImages(apps);
+        var selected: ?appimage.AppImage = null;
+        for (apps) |app| {
+            if (std.ascii.eqlIgnoreCase(app.name, name)) {
+                if (selected != null) return error.AmbiguousAppImage;
+                selected = app;
+            }
+        }
+        var candidate = selected orelse return error.AppImageNotFound;
+        const command_line_args = try self.allocator.dupe(u8, args);
+        defer self.allocator.free(command_line_args);
+        candidate.command_line_args = command_line_args;
         var content = (try self.extractMetadataPure(candidate.path, null, null)) orelse return error.AppImageExtractionFailed;
         defer content.deinit();
         var integration = try self.beginDesktopIntegration(candidate, candidate.path, content.source_desktop_path, content.icon_source, &.{candidate.path});
@@ -1380,15 +1444,34 @@ pub const AppImageManager = struct {
                 break :blk null;
             };
 
-            const dest_name = std.fmt.allocPrint(self.allocator, "{s}.AppImage", .{app_name}) catch {
-                success = false;
-                continue;
-            };
-            defer self.allocator.free(dest_name);
-            const appimage_path = std.fs.path.join(self.allocator, &.{ self.install_directory, dest_name }) catch {
-                success = false;
-                continue;
-            };
+            // Versioned AppImage filenames are persisted in the database.
+            // Keep that managed path during synchronization instead of
+            // incorrectly treating the stable legacy name as the only path.
+            var appimage_path: []u8 = undefined;
+            if (existing) |ex| {
+                const same_directory = if (std.fs.path.dirname(ex.path)) |directory|
+                    std.mem.eql(u8, directory, self.install_directory)
+                else
+                    false;
+                const existing_stat = if (same_directory and ex.path.len > 0)
+                    std.Io.Dir.cwd().statFile(self.io, ex.path, .{}) catch |err| switch (err) {
+                        error.FileNotFound => null,
+                        else => return err,
+                    }
+                else
+                    null;
+                if (existing_stat != null) {
+                    appimage_path = try self.allocator.dupe(u8, ex.path);
+                } else {
+                    const dest_name = try std.fmt.allocPrint(self.allocator, "{s}.AppImage", .{app_name});
+                    defer self.allocator.free(dest_name);
+                    appimage_path = try std.fs.path.join(self.allocator, &.{ self.install_directory, dest_name });
+                }
+            } else {
+                const dest_name = try std.fmt.allocPrint(self.allocator, "{s}.AppImage", .{app_name});
+                defer self.allocator.free(dest_name);
+                appimage_path = try std.fs.path.join(self.allocator, &.{ self.install_directory, dest_name });
+            }
             defer self.allocator.free(appimage_path);
 
             // Only a missing file is stale. Permission and I/O errors must leave
@@ -2085,6 +2168,65 @@ test "configureEnvironment survives sync and replacement and rolls back failed w
     try std.testing.expectEqualStrings("editor.desktop", desktop_names.items[0]);
 }
 
+test "configureCommandLineArgs persists launch arguments and rolls back failed writes" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var path_buffer: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const root = path_buffer[0..try tmp.dir.realPath(std.testing.io, &path_buffer)];
+    const source = try std.fs.path.join(allocator, &.{ root, "Editor.AppImage" });
+    const install_dir = try std.fs.path.join(allocator, &.{ root, "install" });
+    const database = try std.fs.path.join(allocator, &.{ root, "appimages.db" });
+    try writeTestAppImageDb(source, validTestAppImage);
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    var manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = database,
+        .cache_command_run = successfulCacheCommand,
+    };
+    try std.testing.expect(try manager.installAppImage(source));
+
+    try std.testing.expectError(error.InvalidLaunchArguments, manager.configureCommandLineArgs("editor", "--safe\nExec=evil"));
+
+    try manager.configureCommandLineArgs("editor", "--no-sandbox");
+    const desktop_path = try manager.installedDesktopPath("editor");
+    defer std.testing.allocator.free(desktop_path);
+    const installed = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(installed);
+    try std.testing.expectEqualStrings("--no-sandbox", installed[0].command_line_args);
+    const configured_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\" --no-sandbox\n", .{installed[0].path});
+    try std.testing.expect(std.mem.indexOf(u8, try readTestAppImageDb(allocator, desktop_path), configured_exec) != null);
+
+    manager.database_commit = failDatabaseCommit;
+    const desktop_before = try readTestAppImageDb(allocator, desktop_path);
+    const database_before = try readTestAppImageDb(allocator, database);
+    try std.testing.expectError(error.InjectedDatabaseCommitFailure, manager.configureCommandLineArgs("Editor", "--other"));
+    try std.testing.expectEqualStrings(desktop_before, try readTestAppImageDb(allocator, desktop_path));
+    try std.testing.expectEqualStrings(database_before, try readTestAppImageDb(allocator, database));
+    manager.database_commit = commitDatabase;
+
+    // Launch arguments also survive a metadata sync, matching environment overrides.
+    try std.testing.expect(try manager.syncAppImageMeta(&.{"Editor"}));
+    const synced = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(synced);
+    try std.testing.expectEqualStrings("--no-sandbox", synced[0].command_line_args);
+
+    try manager.configureCommandLineArgs("Editor", "");
+    const cleared = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(cleared);
+    try std.testing.expectEqualStrings("", cleared[0].command_line_args);
+    const cleared_desktop = try readTestAppImageDb(allocator, desktop_path);
+    try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, "--no-sandbox") == null);
+    const plain_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\"\n", .{cleared[0].path});
+    try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, plain_exec) != null);
+}
+
 /// A native Wayland application identifies itself with the basename of its
 /// installed desktop file, so an entry named after the AppImage file leaves the
 /// application without an icon or taskbar grouping. See issue #2126.
@@ -2415,6 +2557,92 @@ test "installAppImage atomically replaces a validated AppImage" {
     defer std.testing.allocator.free(desktop);
     try std.testing.expect(std.mem.indexOf(u8, desktop, installed_path) != null);
     try std.testing.expect(std.mem.indexOf(u8, desktop, ".shelly-install-") == null);
+}
+
+test "installAppImage adopts an AppImage already in the install directory" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    var path_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const len = try tmp.dir.realPath(std.testing.io, &path_buf);
+    const root = try std.testing.allocator.dupe(u8, path_buf[0..len]);
+    defer std.testing.allocator.free(root);
+    const install_dir = try std.fs.path.join(std.testing.allocator, &.{ root, "install" });
+    defer std.testing.allocator.free(install_dir);
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, install_dir);
+
+    // The source already lives in the install directory under a lowercase
+    // extension and is not yet in the local database (see #2263).
+    const source_path = try std.fs.path.join(std.testing.allocator, &.{ install_dir, "Editor.appimage" });
+    defer std.testing.allocator.free(source_path);
+    const installed_path = try std.fs.path.join(std.testing.allocator, &.{ install_dir, "Editor.AppImage" });
+    defer std.testing.allocator.free(installed_path);
+    const db_path = try std.fs.path.join(std.testing.allocator, &.{ root, "config", "appimages.db" });
+    defer std.testing.allocator.free(db_path);
+    try writeTestAppImageDb(source_path, validTestAppImage);
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    const manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = db_path,
+    };
+
+    try std.testing.expect(try manager.installAppImage(source_path));
+
+    // Exactly one file remains, under the canonical casing, and the local
+    // database points at it.
+    try expectOnlyInstalledAppImage(install_dir, "Editor.AppImage");
+    const installed = try readTestAppImageDb(std.testing.allocator, installed_path);
+    defer std.testing.allocator.free(installed);
+    try std.testing.expectEqualStrings(validTestAppImage, installed);
+    const app_images = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(app_images);
+    try std.testing.expectEqual(@as(usize, 1), app_images.len);
+    try std.testing.expectEqualStrings(installed_path, app_images[0].path);
+}
+
+test "installAppImage keeps an AppImage already installed under the canonical name" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    var path_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const len = try tmp.dir.realPath(std.testing.io, &path_buf);
+    const root = try std.testing.allocator.dupe(u8, path_buf[0..len]);
+    defer std.testing.allocator.free(root);
+    const install_dir = try std.fs.path.join(std.testing.allocator, &.{ root, "install" });
+    defer std.testing.allocator.free(install_dir);
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, install_dir);
+
+    // The source is already the canonical file in the install directory and
+    // is not yet in the local database: installing it must keep that file.
+    const source_path = try std.fs.path.join(std.testing.allocator, &.{ install_dir, "Editor.AppImage" });
+    defer std.testing.allocator.free(source_path);
+    const db_path = try std.fs.path.join(std.testing.allocator, &.{ root, "config", "appimages.db" });
+    defer std.testing.allocator.free(db_path);
+    try writeTestAppImageDb(source_path, validTestAppImage);
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    const manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = db_path,
+    };
+
+    try std.testing.expect(try manager.installAppImage(source_path));
+
+    try expectOnlyInstalledAppImage(install_dir, "Editor.AppImage");
+    const installed = try readTestAppImageDb(std.testing.allocator, source_path);
+    defer std.testing.allocator.free(installed);
+    try std.testing.expectEqualStrings(validTestAppImage, installed);
+    const app_images = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(app_images);
+    try std.testing.expectEqual(@as(usize, 1), app_images.len);
+    try std.testing.expectEqualStrings(source_path, app_images[0].path);
 }
 
 test "installAppImage follows a symlinked install directory" {

@@ -42,7 +42,13 @@ pub fn build(b: *std.Build) void {
     const path_profile = b.option([]const u8, "path-profile", "Distribution path defaults: pacman or devario") orelse "pacman";
     const paths = b.dependency("shelly_paths", .{ .target = target, .optimize = optimize, .@"path-profile" = path_profile }).module("paths");
     const requested_libalpm = b.option(bool, "libalpm", "Include the libalpm backend alongside RLPM (tests auto-detect when omitted)");
-    const enable_libalpm = requested_libalpm orelse true;
+    // Devario ships the RLPM-only backend; libalpm is never available under its
+    // profile. Reject a contradictory explicit selection and force RLPM otherwise.
+    const devario_profile = std.mem.eql(u8, path_profile, "devario");
+    if (devario_profile and requested_libalpm == true) {
+        @panic("-Dlibalpm=true is incompatible with -Dpath-profile=devario: Devario uses the RLPM-only backend");
+    }
+    const enable_libalpm = if (devario_profile) false else (requested_libalpm orelse true);
     const rlpm_dependency = b.dependency("shelly_rlpm", .{ .target = target, .optimize = optimize, .@"path-profile" = path_profile });
     const diagnostics = b.dependency("shelly_diagnostics", .{ .target = target, .optimize = optimize }).module("diagnostics");
     const operation_context_mod = b.createModule(.{
@@ -191,7 +197,7 @@ pub fn build(b: *std.Build) void {
 
     // Keep production defaults stable while allowing tests on RLPM-only hosts.
     // Consumers must use this module throughout their test graph as well.
-    const test_libalpm = testLibalpmEnabled(b, requested_libalpm, target);
+    const test_libalpm = if (devario_profile) false else testLibalpmEnabled(b, requested_libalpm, target);
     const test_mod = b.addModule("PackageManagerTests", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
@@ -283,7 +289,7 @@ pub fn build(b: *std.Build) void {
     const goose_dep = b.dependency("goose", .{});
     exe.root_module.addImport("goose", goose_dep.module("goose"));
 
-    const xml_dep = b.dependency("zig-xml", .{});
+    const xml_dep = b.dependency("zig-xml", .{ .target = target, .optimize = optimize });
     exe.root_module.addImport("zig-xml", xml_dep.module("xml"));
     mod.addImport("zig-xml", xml_dep.module("xml"));
     test_mod.addImport("zig-xml", xml_dep.module("xml"));
@@ -542,6 +548,26 @@ pub fn build(b: *std.Build) void {
             "fixture checkout cannot invoke fake makepkg before review and integrity gates pass",
             "embedded whitespace does not bypass homograph analysis",
             "risky tool in local_source_contents produces finding",
+            "su article in desktop translation is not flagged",
+            "pipx prose in EXTERNALLY-MANAGED is not flagged",
+            "tool words in xml and license prose are not flagged",
+            "su in shell local source is still critical",
+            "extensionless shell shebang source is still scanned",
+            "risky tool in install local source is still flagged",
+            "is_shell_like_source: extensions and shebangs",
+            "scan_hook: tool words inside quoted file names are not flagged",
+            "scan_hook: sudo inside echoed install message is not flagged",
+            "scan_hook: sudo inside die message is not flagged as obfuscated",
+            "scan_hook: su inside locale-translated echo string is not flagged",
+            "scan_hook: unquoted su invocation is still critical",
+            "scan_hook: bash -c literal is still scanned",
+            "scan_hook: shell -c double-quoted literal is still scanned",
+            "scan_hook: eval literal is still scanned",
+            "scan_hook: intra-word quote splicing stays obfuscated",
+            "scan_hook: command substitution tool is still flagged",
+            "scan_hook: substitution inside double quotes is still code",
+            "validate: pip in shell local source is flagged",
+            "validate: install script produces expected findings",
             "aggregate split-package review includes member-specific files and detects changes",
             "install script discovers every libalpm hook and preserves exact bytes",
             "install script uses the last duplicate hook definition",
@@ -894,6 +920,7 @@ pub fn build(b: *std.Build) void {
             "VCS checks retry and baseline transiently failed sources",
             "helper cache identity recognizes installed split-package members",
             "prepared non-chroot split package builds use the custom builder",
+            "non-historical split builds run every member and return only requested artifacts",
             "all requested PKGBUILDs are reviewed before the first build",
             "AUR upgrades skip declined reviews",
             "AUR package failures are emitted after all builds and fail the operation",
@@ -1051,7 +1078,9 @@ pub fn build(b: *std.Build) void {
         .filters = &.{
             "environment ",
             "desktop composition",
+            "launch argument",
             "configureEnvironment",
+            "configureCommandLineArgs",
             "AppImage dispatcher forwards typed status and download progress",
             "AppImage classification is case insensitive and extension based",
             "AppImage desktop discovery skips files that only borrow the desktop extension",

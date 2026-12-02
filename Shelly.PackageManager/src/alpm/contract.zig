@@ -215,7 +215,7 @@ pub const InitOptions = struct {
     root_hooks_only: bool = false,
     /// RLPM host executable with internal worker dispatch; null re-executes self.
     worker_executable: ?[]const u8 = null,
-    /// Additional package names to temporarily ignore during upgrade/sysupgrade operations without modifying pacman.conf.
+    /// Package names to ignore during the upgrade without modifying pacman.conf.
     ignore_packages: ?[]const []const u8 = null,
 };
 
@@ -248,7 +248,8 @@ pub fn applyInitPathOverrides(
     }
     if (options.root_hooks_only) {
         config.hook_directory.clearRetainingCapacity();
-        for (options.hook_directories orelse &@import("paths").hook_directories) |directory| {
+        const defaults = @import("paths").provisioningHookDirectories(options.backend == .rlpm);
+        for (options.hook_directories orelse defaults) |directory| {
             const relative = std.mem.trimStart(u8, directory, "/");
             const path = try std.fs.path.join(allocator, &.{ config.root_directory, relative });
             try config.hook_directory.append(allocator, try allocator.dupeSentinel(u8, path, 0));

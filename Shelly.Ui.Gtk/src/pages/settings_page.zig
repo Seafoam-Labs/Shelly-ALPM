@@ -23,6 +23,7 @@ const icon_fetcher = @import("../services/icon_fetcher.zig");
 const support = @import("support.zig");
 const datetime = @import("../helpers/datetime.zig");
 const ShellyWindow = @import("../shelly_window.zig").ShellyWindow;
+const project_links = @import("../helpers/project_links.zig");
 const Toast = @import("../helpers/custom_ui_comps/toast.zig").Toast;
 const VersionHistoryDialog = @import("../dialog/page/version_history.zig").VersionHistoryDialog;
 const HistoryEntry = @import("../dialog/page/version_history.zig").Entry;
@@ -56,10 +57,13 @@ pub const ShellySettingsPage = extern struct {
         // General
         aur_switch: *gtk.Switch,
         aur_row_label: *gtk.Label,
+        aur_row_subtitle: *gtk.Label,
+        aur_row_icon: *gtk.Image,
         language_drop: *gtk.DropDown,
         flatpak_switch: *gtk.Switch,
         recommended_switch: *gtk.Switch,
         appimage_switch: *gtk.Switch,
+        fwupd_switch: *gtk.Switch,
         tray_switch: *gtk.Switch,
         tray_auto_switch: *gtk.Switch,
         tray_auto_switch_box: *gtk.Box,
@@ -100,22 +104,22 @@ pub const ShellySettingsPage = extern struct {
         nav_mode_drop: *gtk.DropDown,
         theme_mode_drop: *gtk.DropDown,
         theme_variant_drop: *gtk.DropDown,
+        system_titlebar_switch: *gtk.Switch,
+        rounded_corners_switch: *gtk.Switch,
 
         // Advanced
         remove_cache_switch: *gtk.Switch,
         no_confirm_switch: *gtk.Switch,
         shelly_search_switch: *gtk.Switch,
         atoll_aur_switch: *gtk.Switch,
+        appimage_upgrade_all_recheck_switch: *gtk.Switch,
         appimage_install_path_box: *gtk.Box,
         appimage_install_path_button: *gtk.Button,
 
         // Bottom action bar
         save_button: *gtk.Button,
         changelog_button: *gtk.Button,
-        version_label: *gtk.Label,
-        github_link: *gtk.LinkButton,
-        fluxer_link: *gtk.LinkButton,
-        sponsor_link: *gtk.LinkButton,
+        corner_box: *gtk.Box,
 
         toast: *Toast,
         loaded: bool,
@@ -163,6 +167,9 @@ pub const ShellySettingsPage = extern struct {
 
         _ = gtk.Button.signals.clicked.connect(p.save_button, *Self, &onSaveClicked, self, .{});
         _ = gtk.Button.signals.clicked.connect(p.changelog_button, *Self, &onChangelogClicked, self, .{});
+        gtk.Widget.setCursorFromName(p.changelog_button.as(gtk.Widget), "pointer");
+        // Devario builds have no project links in the navigation.
+        if (features.builtWithDevario) gtk.Box.append(p.corner_box, project_links.build(.horizontal).as(gtk.Widget));
 
         _ = gtk.Button.signals.clicked.connect(p.tray_icon_button, *Self, &onPickTrayIcon, self, .{});
         _ = gtk.Button.signals.clicked.connect(p.tray_icon_clear_button, *Self, &onClearTrayIcon, self, .{});
@@ -203,6 +210,10 @@ pub const ShellySettingsPage = extern struct {
             const aur_row_text = translations._("Enable Atoll");
             gtk.Label.setLabel(p.aur_row_label, aur_row_text);
             a11y.setName(p.aur_switch.as(gtk.Widget), aur_row_text);
+            const aur_row_description = translations._("Browse the AUR through Seafoam Labs' Atoll service.");
+            gtk.Label.setLabel(p.aur_row_subtitle, aur_row_description);
+            a11y.setDescription(p.aur_switch.as(gtk.Widget), aur_row_description);
+            gtk.Image.setFromIconName(p.aur_row_icon, "atoll-shark-symbolic");
         }
         hideUnbuiltRows(p);
 
@@ -262,15 +273,25 @@ pub const ShellySettingsPage = extern struct {
             self,
             .{ .detail = "active" },
         );
+        _ = gobject.Object.signals.notify.connect(
+            p.fwupd_switch.as(gobject.Object),
+            *Self,
+            &onFwupdNotify,
+            self,
+            .{ .detail = "active" },
+        );
 
         const autosave_switches = .{
             p.recommended_switch,
             p.shelly_icons_switch,
             p.symbolic_tray_switch,
+            p.system_titlebar_switch,
+            p.rounded_corners_switch,
             p.tray_cron_switch,
             p.no_confirm_switch,
             p.shelly_search_switch,
             p.atoll_aur_switch,
+            p.appimage_upgrade_all_recheck_switch,
             p.remove_cache_switch,
         };
         inline for (autosave_switches) |s| {
@@ -361,7 +382,12 @@ pub const ShellySettingsPage = extern struct {
             return;
         };
         defer std.heap.c_allocator.free(version);
-        p.version_label.setLabel(version);
+        gtk.Button.setLabel(p.changelog_button, version);
+        // The accessible name starts with the visible text, so voice control
+        // can activate the button by saying the version.
+        var name_buf: [256]u8 = undefined;
+        const name = std.fmt.bufPrint(&name_buf, "{s}, {s}", .{ version, translations._("View Changelog") }) catch version;
+        a11y.setName(p.changelog_button.as(gtk.Widget), name);
 
         const svc = obtainConfigService() catch |err| {
             std.log.warn("Could not open the settings service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
@@ -380,6 +406,7 @@ pub const ShellySettingsPage = extern struct {
 
         applyScheduleVisibility(p);
         applyTrayVisibility(p);
+        applyThemeVariantVisibility(p);
     }
 
     pub fn onUnmap(self: *Self) void {
@@ -428,6 +455,7 @@ pub const ShellySettingsPage = extern struct {
 
         applyScheduleVisibility(p);
         applyTrayVisibility(p);
+        applyThemeVariantVisibility(p);
 
         if (support.getWindow(ShellyWindow, self)) |win| {
             win.applyConfig();
@@ -460,6 +488,7 @@ pub const ShellySettingsPage = extern struct {
             updated.AurEnabled != cfg.AurEnabled or
             updated.FlatPackEnabled != cfg.FlatPackEnabled or
             updated.AppImageEnabled != cfg.AppImageEnabled or
+            updated.FirmwareEnabled != cfg.FirmwareEnabled or
             updated.ShellySearchEnabled != cfg.ShellySearchEnabled or
             !std.mem.eql(u8, updated.Culture, cfg.Culture);
 
@@ -515,6 +544,10 @@ pub const ShellySettingsPage = extern struct {
 
     fn onAppImageNotify(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
         self.onSupportNotify(.appimage);
+    }
+
+    fn onFwupdNotify(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
+        self.onSupportNotify(.fwupd);
     }
 
     fn onSupportNotify(self: *Self, feature: SupportFeature) void {
@@ -660,6 +693,7 @@ pub const ShellySettingsPage = extern struct {
         const save_result = switch (feature) {
             .flatpak => persistFeatureEnabled(.FlatPackEnabled, true),
             .appimage => persistFeatureEnabled(.AppImageEnabled, true),
+            .fwupd => persistFeatureEnabled(.FirmwareEnabled, true),
         };
         save_result catch {
             self.restoreSupportSwitch(feature, false);
@@ -693,6 +727,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => p.flatpak_switch,
             .appimage => p.appimage_switch,
+            .fwupd => p.fwupd_switch,
         };
     }
 
@@ -700,6 +735,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => cfg.FlatPackEnabled,
             .appimage => cfg.AppImageEnabled,
+            .fwupd => cfg.FirmwareEnabled,
         };
     }
 
@@ -711,6 +747,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => translations._("Installing Flatpak support"),
             .appimage => translations._("Installing AppImage support"),
+            .fwupd => translations._("Installing Firmware support"),
         };
     }
 
@@ -718,6 +755,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => translations._("Could not start installing Flatpak support."),
             .appimage => translations._("Could not start installing AppImage support."),
+            .fwupd => translations._("Could not start installing Firmware support."),
         };
     }
 
@@ -725,6 +763,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => translations._("Could not install Flatpak support."),
             .appimage => translations._("Could not install AppImage support."),
+            .fwupd => translations._("Could not install Firmware support."),
         };
     }
 
@@ -732,6 +771,7 @@ pub const ShellySettingsPage = extern struct {
         return switch (feature) {
             .flatpak => translations._("Flatpak support enabled"),
             .appimage => translations._("AppImage support enabled"),
+            .fwupd => translations._("Firmware support enabled"),
         };
     }
 
@@ -1145,6 +1185,7 @@ pub const ShellySettingsPage = extern struct {
         const dd: *gtk.DropDown = @ptrCast(@alignCast(obj));
         const idx = gtk.DropDown.getSelected(dd);
         if (idx >= theme_mode_entries.len) return;
+        applyThemeVariantVisibility(p);
         const vidx = gtk.DropDown.getSelected(p.theme_variant_drop);
         const variant = if (vidx < theme_variant_entries.len) theme_variant_entries[vidx].value else .follow_system;
         if (support.getWindow(ShellyWindow, self)) |win| {
@@ -1183,10 +1224,13 @@ pub const ShellySettingsPage = extern struct {
         // General
         .{ "aur_switch", @offsetOf(Private, "aur_switch") },
         .{ "aur_row_label", @offsetOf(Private, "aur_row_label") },
+        .{ "aur_row_subtitle", @offsetOf(Private, "aur_row_subtitle") },
+        .{ "aur_row_icon", @offsetOf(Private, "aur_row_icon") },
         .{ "language_drop", @offsetOf(Private, "language_drop") },
         .{ "flatpak_switch", @offsetOf(Private, "flatpak_switch") },
         .{ "recommended_switch", @offsetOf(Private, "recommended_switch") },
         .{ "appimage_switch", @offsetOf(Private, "appimage_switch") },
+        .{ "fwupd_switch", @offsetOf(Private, "fwupd_switch") },
         .{ "tray_switch", @offsetOf(Private, "tray_switch") },
         .{ "tray_auto_switch", @offsetOf(Private, "tray_auto_switch") },
         .{ "tray_auto_switch_box", @offsetOf(Private, "tray_auto_switch_box") },
@@ -1225,22 +1269,22 @@ pub const ShellySettingsPage = extern struct {
         .{ "nav_mode_drop", @offsetOf(Private, "nav_mode_drop") },
         .{ "theme_mode_drop", @offsetOf(Private, "theme_mode_drop") },
         .{ "theme_variant_drop", @offsetOf(Private, "theme_variant_drop") },
+        .{ "system_titlebar_switch", @offsetOf(Private, "system_titlebar_switch") },
+        .{ "rounded_corners_switch", @offsetOf(Private, "rounded_corners_switch") },
 
         // Advanced
         .{ "remove_cache_switch", @offsetOf(Private, "remove_cache_switch") },
         .{ "no_confirm_switch", @offsetOf(Private, "no_confirm_switch") },
         .{ "shelly_search_switch", @offsetOf(Private, "shelly_search_switch") },
         .{ "atoll_aur_switch", @offsetOf(Private, "atoll_aur_switch") },
+        .{ "appimage_upgrade_all_recheck_switch", @offsetOf(Private, "appimage_upgrade_all_recheck_switch") },
         .{ "appimage_install_path_box", @offsetOf(Private, "appimage_install_path_box") },
         .{ "appimage_install_path_button", @offsetOf(Private, "appimage_install_path_button") },
 
         // Bottom action bar
         .{ "save_button", @offsetOf(Private, "save_button") },
         .{ "changelog_button", @offsetOf(Private, "changelog_button") },
-        .{ "version_label", @offsetOf(Private, "version_label") },
-        .{ "github_link", @offsetOf(Private, "github_link") },
-        .{ "fluxer_link", @offsetOf(Private, "fluxer_link") },
-        .{ "sponsor_link", @offsetOf(Private, "sponsor_link") },
+        .{ "corner_box", @offsetOf(Private, "corner_box") },
     };
 
     pub const Class = extern struct {
@@ -1273,6 +1317,7 @@ const PageFilter = struct {
     flatpak: bool = false,
     app_image: bool = false,
     shelly_search: bool = false,
+    firmware: bool = false,
 
     fn fromConfig(cfg: *const ShellyConfig) PageFilter {
         return .{
@@ -1281,6 +1326,7 @@ const PageFilter = struct {
             .flatpak = cfg.FlatPackEnabled,
             .app_image = cfg.AppImageEnabled,
             .shelly_search = cfg.ShellySearchEnabled,
+            .firmware = cfg.FirmwareEnabled,
         };
     }
 };
@@ -1293,6 +1339,7 @@ const default_page_entries = [_]DefaultPageEntry{
     .{ .label = "AppImage", .value = .app_image },
     .{ .label = "Shelly Search", .value = .shelly_search },
     .{ .label = "Update", .value = .update },
+    .{ .label = "Firmware", .value = .firmware },
 };
 
 const NavModeEntry = struct {
@@ -1312,7 +1359,7 @@ const ThemeModeEntry = struct {
 
 const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Shelly", .value = .shelly },
-    .{ .label = "System GTK", .value = .system },
+    .{ .label = "System colors", .value = .system },
 };
 
 const ThemeVariantEntry = struct {
@@ -1386,6 +1433,7 @@ const language_entries = [_]struct {
     .{ .label = "Русский", .value = "ru_RU" },
     .{ .label = "Türkçe", .value = "tr_TR" },
     .{ .label = "中文（简体）", .value = "zh_CN" },
+    .{ .label = "Bahasa Indonesia", .value = "id" },
 };
 
 fn populateDropdowns(p: *ShellySettingsPage.Private) void {
@@ -1399,7 +1447,7 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     inline for (theme_mode_entries, 0..) |_, index| {
         const label = switch (index) {
             0 => translations._("Shelly"),
-            1 => translations._("System GTK"),
+            1 => translations._("System colors"),
             else => translations._("Shelly"),
         };
         gtk.StringList.append(theme_mode_strings, label);
@@ -1419,8 +1467,9 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     gtk.DropDown.setModel(p.theme_variant_drop, theme_variant_strings.as(gio.ListModel));
 
     const lang_strings = gtk.StringList.new(null);
-    inline for (language_entries, 0..) |_, index| {
-        const label = switch (index) {
+    inline for (language_entries, 0..) |entry, index| {
+        // Indonesian is an autonym and does not require translation.
+        const label = if (std.mem.eql(u8, entry.value, "id")) entry.label else switch (index) {
             0 => translations._("System Default"),
             1 => translations._("English"),
             2 => translations._("Bulgarian"),
@@ -1493,9 +1542,19 @@ fn terminalNeedsWarning(previous: []const u8, updated: []const u8) bool {
 const terminal_missing_warning = "The selected terminal was not found on this system. Updates will try it first and fall back to another terminal.";
 
 fn hideSettingsRow(widget: anytype) void {
-    if (gtk.Widget.getParent(widget.as(gtk.Widget))) |row| {
-        gtk.Widget.setVisible(row, @intFromBool(false));
+    if (gtk.Widget.getParent(widget.as(gtk.Widget))) |row| hideRow(row);
+}
+
+/// Hides a settings row, and its whole section (heading and card) when the
+/// build left that card with no visible rows.
+fn hideRow(row: *gtk.Widget) void {
+    gtk.Widget.setVisible(row, @intFromBool(false));
+    const card = gtk.Widget.getParent(row) orelse return;
+    var child = gtk.Widget.getFirstChild(card);
+    while (child) |c| : (child = gtk.Widget.getNextSibling(c)) {
+        if (gtk.Widget.getVisible(c) != 0) return;
     }
+    if (gtk.Widget.getParent(card)) |section| gtk.Widget.setVisible(section, @intFromBool(false));
 }
 
 fn hideUnbuiltRows(p: *ShellySettingsPage.Private) void {
@@ -1508,9 +1567,11 @@ fn hideUnbuiltRows(p: *ShellySettingsPage.Private) void {
     if (!features.builtWithRecommend) hideSettingsRow(p.recommended_switch);
     if (!features.builtWithAppImage) {
         hideSettingsRow(p.appimage_switch);
-        gtk.Widget.setVisible(p.appimage_install_path_box.as(gtk.Widget), @intFromBool(false));
+        hideRow(p.appimage_install_path_box.as(gtk.Widget));
+        hideSettingsRow(p.appimage_upgrade_all_recheck_switch);
     }
     if (!features.builtWithShellySearch) hideSettingsRow(p.shelly_search_switch);
+    if (!features.builtWithFwupd) hideSettingsRow(p.fwupd_switch);
 }
 
 fn isPageEntryEnabled(entry: DefaultPageEntry, filter: PageFilter) bool {
@@ -1524,6 +1585,7 @@ fn isPageEntryEnabled(entry: DefaultPageEntry, filter: PageFilter) bool {
         .app_image => filter.app_image,
         .shelly_search => filter.shelly_search,
         .update => true,
+        .firmware => filter.firmware,
     };
 }
 
@@ -1536,6 +1598,7 @@ fn pageEntryLabel(entry: DefaultPageEntry) [:0]const u8 {
         .app_image => translations._("AppImage"),
         .shelly_search => translations._("Shelly Search"),
         .update => translations._("Update"),
+        .firmware => translations._("Firmware"),
     };
 }
 
@@ -1593,6 +1656,7 @@ fn applyConfig(p: *ShellySettingsPage.Private, cfg: *ShellyConfig) void {
     setSwitch(p.flatpak_switch, cfg.FlatPackEnabled);
     setSwitch(p.recommended_switch, cfg.RecommendedEnabled);
     setSwitch(p.appimage_switch, cfg.AppImageEnabled);
+    setSwitch(p.fwupd_switch, cfg.FirmwareEnabled);
     setSwitch(p.tray_switch, cfg.TrayEnabled);
     setSwitch(p.tray_auto_switch, cfg.TrayAutoStart);
     setSwitch(p.daily_schedule, cfg.UseWeeklySchedule);
@@ -1621,6 +1685,8 @@ fn applyConfig(p: *ShellySettingsPage.Private, cfg: *ShellyConfig) void {
     gtk.DropDown.setSelected(p.nav_mode_drop, navModeIndex(cfg.NavMode));
     gtk.DropDown.setSelected(p.theme_mode_drop, themeModeIndex(cfg.ThemeMode));
     gtk.DropDown.setSelected(p.theme_variant_drop, themeVariantIndex(cfg.ThemeVariant));
+    setSwitch(p.system_titlebar_switch, cfg.UseSystemTitlebar);
+    setSwitch(p.rounded_corners_switch, cfg.RoundedWindowCorners);
     gtk.DropDown.setSelected(p.language_drop, languageIndex(cfg.Culture));
 
     setButtonLabel(p.tray_icon_button, std.heap.c_allocator, cfg.TrayIconPath, translations._("Select Icon"));
@@ -1630,6 +1696,7 @@ fn applyConfig(p: *ShellySettingsPage.Private, cfg: *ShellyConfig) void {
     setSwitch(p.no_confirm_switch, cfg.NoConfirm);
     setSwitch(p.shelly_search_switch, cfg.ShellySearchEnabled);
     setSwitch(p.atoll_aur_switch, cfg.AtollAurEnabled or features.builtWithAtollOnly);
+    setSwitch(p.appimage_upgrade_all_recheck_switch, cfg.AppImageUpgradeAllRecheck);
     setSwitch(p.remove_cache_switch, cfg.PackageManagementRemoveConfigs);
 
     applyAppImageInstallPath(p);
@@ -1675,6 +1742,7 @@ fn collectIntoConfig(p: *ShellySettingsPage.Private, allocator: std.mem.Allocato
     cfg.FlatPackEnabled = getSwitch(p.flatpak_switch);
     cfg.RecommendedEnabled = getSwitch(p.recommended_switch);
     cfg.AppImageEnabled = getSwitch(p.appimage_switch);
+    cfg.FirmwareEnabled = getSwitch(p.fwupd_switch);
     cfg.TrayEnabled = getSwitch(p.tray_switch);
     cfg.TrayAutoStart = getSwitch(p.tray_auto_switch);
     cfg.UseWeeklySchedule = getSwitch(p.daily_schedule);
@@ -1716,12 +1784,25 @@ fn collectIntoConfig(p: *ShellySettingsPage.Private, allocator: std.mem.Allocato
     if (theme_variant_idx != std.math.maxInt(u32) and theme_variant_idx < theme_variant_entries.len) {
         cfg.ThemeVariant = theme_variant_entries[theme_variant_idx].value;
     }
+    cfg.UseSystemTitlebar = getSwitch(p.system_titlebar_switch);
+    cfg.RoundedWindowCorners = getSwitch(p.rounded_corners_switch);
 
     // Advanced
     cfg.NoConfirm = getSwitch(p.no_confirm_switch);
     cfg.ShellySearchEnabled = getSwitch(p.shelly_search_switch);
     cfg.AtollAurEnabled = getSwitch(p.atoll_aur_switch);
+    cfg.AppImageUpgradeAllRecheck = getSwitch(p.appimage_upgrade_all_recheck_switch);
     cfg.PackageManagementRemoveConfigs = getSwitch(p.remove_cache_switch);
+}
+
+test "Indonesian is a selectable language and round trips through culture lookup" {
+    const index = languageIndex("id");
+    try std.testing.expect(index != 0);
+    try std.testing.expectEqualStrings("id", language_entries[index].value);
+    try std.testing.expectEqualStrings("Bahasa Indonesia", language_entries[index].label);
+    try std.testing.expectEqual(index, languageIndex("ID"));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex(null));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex("unknown"));
 }
 
 test "Flatpak support uses libflatpak and the configured companion backend" {
@@ -1767,6 +1848,38 @@ test "AppImage support installs fuse2" {
     );
 }
 
+test "Firmware support installs fwupd without a backend stage" {
+    const packages = support_packages.dependenciesForFeature(.fwupd);
+    try std.testing.expectEqualSlices(
+        []const u8,
+        &.{"fwupd"},
+        packages,
+    );
+
+    const argv = try ShellyCommands.install(std.testing.allocator, packages);
+    defer std.testing.allocator.free(argv);
+    try std.testing.expectEqualSlices(
+        []const u8,
+        &.{ "install", "standard", "fwupd" },
+        argv,
+    );
+}
+
+test "Firmware is a selectable default page only while enabled" {
+    if (!features.builtWithFwupd) return error.SkipZigTest;
+
+    const entry = DefaultPageEntry{ .label = "Firmware", .value = .firmware };
+    const disabled = PageFilter{};
+    const enabled = PageFilter{ .firmware = true };
+
+    try std.testing.expect(!isPageEntryEnabled(entry, disabled));
+    try std.testing.expect(isPageEntryEnabled(entry, enabled));
+
+    const idx = defaultPageIndex(.firmware, enabled);
+    try std.testing.expectEqual(@as(?ShellyTabs, .firmware), pageEntryValue(idx, enabled));
+    try std.testing.expectEqualStrings("Firmware", pageEntryLabel(entry));
+}
+
 fn applyScheduleVisibility(p: *ShellySettingsPage.Private) void {
     const tray_enabled = gtk.Switch.getActive(p.tray_switch) != 0;
     if (!tray_enabled) {
@@ -1793,6 +1906,15 @@ fn applyTrayVisibility(p: *ShellySettingsPage.Private) void {
     const enabled = gtk.Switch.getActive(p.tray_switch) != 0;
     gtk.Widget.setVisible(p.tray_auto_switch_box.as(gtk.Widget), @intFromBool(enabled));
     gtk.Widget.setVisible(p.symbolic_tray_box.as(gtk.Widget), @intFromBool(enabled));
+}
+
+/// System colors follow the desktop, so the color variant row is only
+/// shown for the built-in theme. The stored variant is left untouched.
+fn applyThemeVariantVisibility(p: *ShellySettingsPage.Private) void {
+    const idx = gtk.DropDown.getSelected(p.theme_mode_drop);
+    const mode = if (idx < theme_mode_entries.len) theme_mode_entries[idx].value else .shelly;
+    const row = gtk.Widget.getParent(p.theme_variant_drop.as(gtk.Widget)) orelse return;
+    gtk.Widget.setVisible(row, @intFromBool(mode == .shelly));
 }
 
 fn setSwitch(s: *gtk.Switch, value: bool) void {

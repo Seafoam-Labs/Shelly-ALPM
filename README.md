@@ -76,6 +76,9 @@ paru -Rns shelly
 - **Optional Flatpak Support**: Install `shelly-flatpak-backend` to manage
   Flatpak applications alongside native packages without making Flatpak a
   runtime dependency of the base Shelly package.
+- **Optional Firmware Support**: Install `fwupd` to update device firmware
+  (UEFI/BIOS and peripherals) from the Firmware page without making fwupd a
+  runtime dependency of the base Shelly package.
 
 ## AUR package availability
 
@@ -244,9 +247,8 @@ Upcoming features and development targets:
 - **vala** (for building)
 - **libalpm** (provided by `pacman`; omitted from the CLI build with `-Dlibalpm=false`)
 
-CI installs the official Zig **0.17.1** Linux archive, verifies its SHA-256,
-and checks the compiler version. The shared setup action selects the matching
-runner architecture. Builds retain Zig's normal backend defaults.
+CI installs Zig from the Arch repositories with `pacman -S zig` after a full
+system update. Use a Zig version at least as new as the one listed above.
 
 ### Optional Prerequisites
 
@@ -410,7 +412,11 @@ The path defaults to `./PKGBUILD`. Shelly downloads missing sources, preserves
 existing checksum algorithms and `SKIP` entries, and updates generic and
 architecture-specific arrays. Recipes without checksum arrays get SHA-256.
 Pinned Git tags/commits use deterministic archive checksums; moving references
-use `SKIP`. Existing cached downloads are reused; remove a cached file first
+use `SKIP`. Git sources whose every selected checksum is `SKIP` (including
+moving references) are not downloaded: Shelly only probes that the branch or
+tag still exists with `git ls-remote`, without transferring objects. Commit
+pins cannot be probed this way and are not existence-checked when skipped.
+Existing cached downloads are reused; remove a cached file first
 when intentionally refreshing a URL whose contents changed.
 
 Both files are staged before publication. Metadata uses the same native
