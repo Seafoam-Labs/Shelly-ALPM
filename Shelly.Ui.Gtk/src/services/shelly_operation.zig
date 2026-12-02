@@ -365,8 +365,9 @@ pub const ShellyCommands = struct {
         return argv.toOwnedSlice(alloc);
     }
 
-    pub fn add_remote(alloc: std.mem.Allocator, name: []const u8, url: []const u8, scope: [:0]const u8) ![]const []const u8 {
+    pub fn add_remote(alloc: std.mem.Allocator, name: []const u8, url: []const u8, scope: Scope) ![]const []const u8 {
         var argv: std.ArrayListUnmanaged([]const u8) = .empty;
+        errdefer argv.deinit(alloc);
         try argv.append(alloc, "sync");
         try argv.append(alloc, "flatpak");
         try argv.append(alloc, "remote");
@@ -374,8 +375,10 @@ pub const ShellyCommands = struct {
         if (name.len > 0) try argv.append(alloc, name);
         try argv.append(alloc, "--remote-url");
         try argv.append(alloc, url);
-        if (!std.mem.eql(u8, scope, "system")) try argv.append(alloc, "--system");
-        if (!std.mem.eql(u8, scope, "system")) try argv.append(alloc, "false");
+        if (scope == .user) {
+            try argv.append(alloc, "--system");
+            try argv.append(alloc, "false");
+        }
         return argv.toOwnedSlice(alloc);
     }
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"POT-Creation-Date: 2026-12-02 04:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,6 +170,12 @@ msgid "Installation Path"
 msgstr ""
 
 msgid "Launch Flags"
+msgstr ""
+
+msgid "e.g. --no-sandbox %U"
+msgstr ""
+
+msgid "Save Launch Flags"
 msgstr ""
 
 msgid "Environment Variables"
@@ -1421,6 +1427,9 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr ""
 
+msgid "Saving AppImage launch flags"
+msgstr ""
+
 msgid "Saving update configuration"
 msgstr ""
 
@@ -1442,7 +1451,13 @@ msgstr ""
 msgid "Discard environment changes?"
 msgstr ""
 
+msgid "Discard launch flag changes?"
+msgstr ""
+
 msgid "Your environment changes have not been saved."
+msgstr ""
+
+msgid "Your launch flag changes have not been saved."
 msgstr ""
 
 msgid "Discard"
@@ -2080,6 +2095,12 @@ msgid "Installing packages"
 msgstr ""
 
 msgid "Select package for batch installation"
+msgstr ""
+
+msgid "Remove package"
+msgstr ""
+
+msgid "Install package"
 msgstr ""
 
 msgid "Could not search the selected sources"

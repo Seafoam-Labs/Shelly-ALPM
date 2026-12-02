@@ -2,13 +2,14 @@ const std = @import("std");
 const bindings = @import("Shelly_Ui_Gtk");
 const gtk = bindings.gtk;
 const glib = bindings.glib;
-const gio = bindings.gio;
 const gobject = bindings.gobject;
 const support = @import("../support.zig");
 const cstr = @import("../../helpers/c_string.zig").cstr;
 
 const ShellyCli = @import("../../services/shelly_cli.zig").ShellyCli;
-const Remote = @import("../../models/flatpak.zig").Remote;
+const flatpak = @import("../../models/flatpak.zig");
+const Remote = flatpak.Remote;
+const InstallLevel = flatpak.InstallLevel;
 const ShellyCommands = @import("../../services/shelly_operation.zig").ShellyCommands;
 const ShellyWindow = @import("../../shelly_window.zig").ShellyWindow;
 const translations = @import("../../helpers/translations.zig");
@@ -225,21 +226,22 @@ pub const FlatpakRemotesView = extern struct {
         }
     }
 
+    fn addRemoteScope(selected: c_uint) ?InstallLevel {
+        // The GtkBuilder model lists user first, then system. Its labels can be translated.
+        return switch (selected) {
+            0 => .user,
+            1 => .system,
+            else => null,
+        };
+    }
+
     fn addRemoteConfirm(self: *Self) callconv(.c) void {
-        std.debug.print("test", .{});
         const p = self.priv();
 
         const name = std.mem.span(gtk.Editable.getText(p.overlay_add_remote_name_entry.as(gtk.Editable)));
         const url = std.mem.span(gtk.Editable.getText(p.overlay_add_remote_url_entry.as(gtk.Editable)));
 
-        const selected = gtk.DropDown.getSelected(p.overlay_add_remote_scope_dropdown);
-        const model = gtk.DropDown.getModel(p.overlay_add_remote_scope_dropdown) orelse return;
-        const item = gio.ListModel.getObject(model, selected) orelse return;
-        const string_obj = gobject.ext.cast(gtk.StringObject, item) orelse return;
-        const scope = std.mem.span(gtk.StringObject.getString(string_obj));
-
-        std.debug.print("name: {s}, url: {s}, scope: {s}\n", .{ name, url, scope });
-
+        const scope = addRemoteScope(gtk.DropDown.getSelected(p.overlay_add_remote_scope_dropdown)) orelse return;
         const argv = ShellyCommands.add_remote(std.heap.c_allocator, name, url, scope) catch return;
         defer std.mem.Allocator.free(std.heap.c_allocator, argv);
 
@@ -308,7 +310,10 @@ pub const FlatpakRemotesView = extern struct {
         gtk.Widget.addCssClass(name_label.as(gtk.Widget), "bold");
         gtk.Grid.attach(grid, name_label.as(gtk.Widget), 0, 0, 1, 1);
 
-        const scope_label = gtk.Label.new(@tagName(remote.Scope));
+        const scope_label = gtk.Label.new(switch (remote.Scope) {
+            .user => translations._("user"),
+            .system => translations._("system"),
+        });
         gtk.Widget.setHalign(scope_label.as(gtk.Widget), .start);
         gtk.Label.setXalign(scope_label, 0);
         gtk.Widget.addCssClass(scope_label.as(gtk.Widget), "dim-label");
@@ -324,3 +329,16 @@ pub const FlatpakRemotesView = extern struct {
         return row.as(gtk.Widget);
     }
 };
+
+test "Flatpak add remote scope keeps CLI arguments independent of the displayed label" {
+    const allocator = std.testing.allocator;
+    const url = "https://example.test/repo.flatpakrepo";
+    const user = try ShellyCommands.add_remote(allocator, "example", url, FlatpakRemotesView.addRemoteScope(0).?);
+    defer allocator.free(user);
+    try std.testing.expectEqualDeep(@as([]const []const u8, &.{ "sync", "flatpak", "remote", "add", "example", "--remote-url", url, "--system", "false" }), user);
+
+    const system = try ShellyCommands.add_remote(allocator, "example", url, FlatpakRemotesView.addRemoteScope(1).?);
+    defer allocator.free(system);
+    try std.testing.expectEqualDeep(@as([]const []const u8, &.{ "sync", "flatpak", "remote", "add", "example", "--remote-url", url }), system);
+    try std.testing.expectEqual(@as(?InstallLevel, null), FlatpakRemotesView.addRemoteScope(std.math.maxInt(c_uint)));
+}

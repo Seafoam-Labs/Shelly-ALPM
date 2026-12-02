@@ -456,7 +456,7 @@ pub const RecommendPage = extern struct {
         const installed_check = gtk.Image.newFromIconName("object-select-symbolic");
         gtk.Widget.setVisible(installed_check.as(gtk.Widget), @intFromBool(pkg.Installed));
         gtk.Widget.setValign(installed_check.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(installed_check.as(gtk.Widget), "Package is already installed");
+        gtk.Widget.setTooltipText(installed_check.as(gtk.Widget), translations._("Package is already installed"));
         a11y.setName(installed_check.as(gtk.Widget), translations._("Package is already installed"));
         gtk.Box.append(title_box, installed_check.as(gtk.Widget));
 
@@ -501,7 +501,7 @@ pub const RecommendPage = extern struct {
         gtk.Widget.setVisible(remove_button.as(gtk.Widget), @intFromBool(pkg.Installed));
         gtk.Widget.addCssClass(remove_button.as(gtk.Widget), "destructive-action");
         gtk.Widget.setValign(remove_button.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(remove_button.as(gtk.Widget), "Remove package");
+        gtk.Widget.setTooltipText(remove_button.as(gtk.Widget), translations._("Remove package"));
         gobject.Object.setData(remove_button.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
         gobject.Object.setData(remove_button.as(gobject.Object), "page", self);
         _ = gtk.Button.signals.clicked.connect(remove_button, ?*anyopaque, &on_remove_clicked, null, .{});
@@ -511,7 +511,7 @@ pub const RecommendPage = extern struct {
         gtk.Widget.setVisible(install_button.as(gtk.Widget), @intFromBool(!pkg.Installed));
         gtk.Widget.addCssClass(install_button.as(gtk.Widget), "suggested-action");
         gtk.Widget.setValign(install_button.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(install_button.as(gtk.Widget), "Install package");
+        gtk.Widget.setTooltipText(install_button.as(gtk.Widget), translations._("Install package"));
         gobject.Object.setData(install_button.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
         gobject.Object.setData(install_button.as(gobject.Object), "page", self);
         _ = gtk.Button.signals.clicked.connect(install_button, ?*anyopaque, &on_install_clicked, null, .{});
