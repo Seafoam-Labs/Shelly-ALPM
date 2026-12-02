@@ -458,8 +458,16 @@
                                     </child>
                                     <child>
                                       <object class="GtkEntry" id="LaunchFlagsEntry">
-                                        <property name="editable">false</property>
                                         <property name="can-focus">true</property>
+                                        <property name="placeholder-text" translatable="yes">e.g. --no-sandbox %U</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="SaveLaunchFlagsButton">
+                                        <property name="label" translatable="yes">Save Launch Flags</property>
+                                        <property name="halign">end</property>
+                                        <property name="sensitive">false</property>
+                                        <signal name="clicked" handler="save_launch_flags" swapped="true"/>
                                       </object>
                                     </child>
                                     <child>

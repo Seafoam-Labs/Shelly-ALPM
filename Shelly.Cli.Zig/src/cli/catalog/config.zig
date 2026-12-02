@@ -7,14 +7,16 @@ pub const variants = [_]types.Variant{
     .{
         .action = .config,
         .name = "appimage",
-        .description = "Edit an installed AppImage's environment overrides.",
-        .implementation = "PackageManager.AppImageManager.configureEnvironment",
+        .description = "Edit an installed AppImage's environment overrides or launch arguments.",
+        .implementation = "PackageManager.AppImageManager.configureEnvironment / configureCommandLineArgs",
         .arguments = &.{requiredArgument("name", "Exact installed AppImage name")},
         .options = &.{
             types.stringOption("--set-env", &.{}, "Add or replace one KEY=value environment override", false),
             types.stringOption("--unset-env", &.{}, "Remove one environment override by key", false),
             types.flag("--clear-env", &.{}, "Remove all environment overrides"),
             types.stringOption("--replace-env", &.{}, "Replace all overrides with a JSON object of string values", false),
+            types.stringOption("--set-args", &.{}, "Replace the arguments appended when launching the AppImage", false),
+            types.flag("--clear-args", &.{}, "Remove the AppImage's launch arguments"),
         },
     },
     .{
