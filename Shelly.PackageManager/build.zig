@@ -1078,7 +1078,9 @@ pub fn build(b: *std.Build) void {
         .filters = &.{
             "environment ",
             "desktop composition",
+            "launch argument",
             "configureEnvironment",
+            "configureCommandLineArgs",
             "AppImage dispatcher forwards typed status and download progress",
             "AppImage classification is case insensitive and extension based",
             "AppImage desktop discovery skips files that only borrow the desktop extension",

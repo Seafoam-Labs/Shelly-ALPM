@@ -84,6 +84,22 @@ shelly config appimage YARC --unset-env WEBKIT_DISABLE_DMABUF_RENDERER
 shelly config appimage YARC --clear-env
 ```
 
+### AppImage Launch Flags (#2314)
+
+- [ ] Open an installed AppImage, type launch parameters such as `--no-sandbox` into the Launch Flags field (the field accepts keyboard input), and select Save Launch Flags.
+- [ ] Launch from the desktop menu and `shelly run appimage <name>`; confirm the arguments reach the application.
+- [ ] Restart Shelly, sync one/all AppImages, update, and replace the AppImage with a newer filename; confirm the arguments survive.
+- [ ] Edit the flags, navigate away without saving, and return; Back prompts to discard the unsaved draft.
+- [ ] While the flags field has unsaved changes, confirm Save, Sync, and Remove are disabled until the flags are saved or discarded.
+- [ ] Clear the field and save; confirm the application launches with its original bundled arguments again.
+
+CLI equivalents (use the exact installed name):
+
+```sh
+shelly config appimage YARC --set-args=--no-sandbox
+shelly config appimage YARC --clear-args
+```
+
 ### Package Search & Display
 
 - [ ] Search functionality returns relevant results
