@@ -25,7 +25,7 @@ set -euo pipefail
 script_path="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$(basename -- "${BASH_SOURCE[0]}")"
 cd -- "$(dirname -- "$script_path")"
 
-# Config 
+# Config
 DOMAIN="shelly-tui"
 SRC_DIR="src"
 PO_DIR="po"
@@ -37,7 +37,7 @@ BUGS_ADDRESS="csnyder@seafoam-labs.org"
 SELECTED_LANGS=()
 NEW_LANGS=()
 UPDATE_ALL=0
-FUZZY_MODE="keep"   
+FUZZY_MODE="keep"
 usage() {
     sed -n '2,/^set -euo/p' "$script_path" | sed '$d'
 }
