@@ -167,6 +167,15 @@ any of its names matches, so canonical display-manager units such as
 unit names cannot be resolved, automatic restart is skipped and reported as a
 failure.
 
+In a combined upgrade (`upgrade all`), restarts are deferred until every
+selected backend phase has finished, so restarting a connectivity service such
+as `NetworkManager` cannot interrupt a later phase (for example AUR lookups).
+The affected units are still detected from the libraries replaced by the ALPM
+transaction; only the `systemctl` invocations and the `[RESTARTED]`/
+`[RESTART_REQUIRED]service:*` output are emitted at the end. They are applied
+even when a later backend fails, because the replaced libraries are already on
+disk.
+
 `RestartPolicy = report` lists affected services without restarting anything.
 
 `upgrade standard`, `upgrade all`, and `install standard --upgrade` accept

@@ -28,6 +28,9 @@ pub const Manager = struct {
     operation_context: ?*op.OperationContext,
     show_hidden_packages: bool = false,
     hooks_disabled: bool = false,
+    /// Defers automatic service restarts collected by the post-upgrade scan
+    /// until the caller applies them via `restarts.applyAutomaticRestarts`.
+    defer_restarts: bool = false,
     package_setup_failed: bool = false,
     detected_cachyos: bool = false,
     databases_synced: bool = false,
@@ -873,6 +876,7 @@ pub const Manager = struct {
         if (!check_restarts) return contract.RestartReport.empty(self.allocator);
         return restart_checks.check(self, .{
             .policy = if (library_state_snapshot != null) self.config.restart_policy else contract.RestartPolicy.report,
+            .defer_apply = self.defer_restarts,
             .library_snapshot = if (library_state_snapshot) |*captured| captured else null,
         });
     }

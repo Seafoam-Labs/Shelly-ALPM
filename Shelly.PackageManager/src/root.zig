@@ -221,6 +221,7 @@ test "public library surface exposes package manager APIs" {
     _ = Manager.SigLevel;
     _ = Manager.DependencySatisfier;
     _ = Manager.RestartReport;
+    _ = Manager.RestartApplyOptions;
     _ = Manager.AffectedProcess;
     _ = Manager.ServiceRestartFailure;
     _ = Manager.ServiceRestartFailureKind;
