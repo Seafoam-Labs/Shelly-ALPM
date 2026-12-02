@@ -1071,9 +1071,14 @@ pub const RefreshResult = struct {
 pub fn refresh(owner: *Owner, io: std.Io, force: bool) !RefreshResult {
     try owner.checkCancelled();
 
-    var lock = try DatabaseLock.acquire(owner.allocator, owner.lock_file);
+    var lock: ?DatabaseLock = if (owner.configuration.no_lock_refresh)
+        null
+    else
+        try DatabaseLock.acquire(owner.allocator, owner.lock_file);
     var lock_live = true;
-    defer if (lock_live) lock.release(owner.allocator) catch {};
+    defer if (lock_live) {
+        if (lock) |*held| held.release(owner.allocator) catch {};
+    };
     const entries = try owner.allocator.alloc(Refresh, owner.sync_databases.items.len);
     errdefer owner.allocator.free(entries);
     var arena = std.heap.ArenaAllocator.init(owner.allocator);
@@ -1165,7 +1170,7 @@ pub fn refresh(owner: *Owner, io: std.Io, force: bool) !RefreshResult {
                     error.DownloadFailed;
 
             if (job.failure == null) {
-                const accepted = acceptDatabase(owner, io, db, job, &lock, index + 1, jobs.len) catch |err| blk: {
+                const accepted = acceptDatabase(owner, io, db, job, if (lock) |*held| held else null, index + 1, jobs.len) catch |err| blk: {
                     job.failure = err;
                     break :blk true; // Fatal errors must not try another mirror.
                 };
@@ -1233,7 +1238,7 @@ pub fn refresh(owner: *Owner, io: std.Io, force: bool) !RefreshResult {
         };
 
     lock_live = false;
-    try lock.release(owner.allocator);
+    if (lock) |*held| try held.release(owner.allocator);
     owner.transactionEvent(
         .{
             .phase = .{
@@ -1269,7 +1274,7 @@ fn acceptDatabase(
     io: std.Io,
     db: *Database,
     job: *Job,
-    lock: *const DatabaseLock,
+    lock: ?*const DatabaseLock,
     position: usize,
     total: usize,
 ) !bool {
@@ -1309,7 +1314,7 @@ fn acceptDatabase(
     verified = true;
     processing(owner, job, .verification, .done, position, total);
     try owner.checkCancelled();
-    try lock.validate();
+    if (lock) |held| try held.validate();
 
     // Verify and parse exactly the sealed bytes subsequently published.
     var old_signature_invalid = false;
@@ -1334,7 +1339,7 @@ fn acceptDatabase(
     if (!job.unchanged or !same_signature) {
         processing(owner, job, .publication, .start, position, total);
         try owner.checkCancelled();
-        try lock.validate();
+        if (lock) |held| try held.validate();
         errdefer processing(owner, job, .publication, .failed, position, total);
         try Publication.publish(
             io,

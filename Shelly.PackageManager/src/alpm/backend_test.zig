@@ -511,6 +511,48 @@ test "native backend RLPM preview copies metadata and rejects database aliases a
     try t.expect(manager.is_package_installed("backend-fixture"));
 }
 
+test "native backend RLPM preview refresh ignores a stale cache lock while the system lock still blocks" {
+    var fixture = try Fixture.init(.rlpm);
+    defer fixture.deinit();
+    {
+        const manager = try fixture.manager();
+        defer manager.deinit();
+        try manager.install_local_packages(&.{fixture.archive}, .{ .nohooks = true, .noscriptlet = true });
+    }
+    const preview = try std.fs.path.join(fixture.arena.allocator(), &.{ fixture.options.database_path.?, "../preview" });
+    try fixture.temp.dir.createDirPath(t.io, "preview");
+    try fixture.temp.dir.writeFile(t.io, .{ .sub_path = "preview/db.lck", .data = "stale" });
+    fixture.options.temp_root_path = preview;
+    {
+        const manager = try fixture.manager();
+        defer manager.deinit();
+        try manager.sync_for_update_check(true);
+        // Reopening the owner must keep the preview no-lock behavior.
+        try manager.refresh();
+        try manager.sync_for_update_check(true);
+        const lock = try fixture.temp.dir.readFileAlloc(t.io, "preview/db.lck", t.allocator, .limited(16));
+        defer t.allocator.free(lock);
+        try t.expectEqualStrings("stale", lock);
+    }
+    // A clean preview never gains a lock file.
+    try fixture.temp.dir.deleteFile(t.io, "preview/db.lck");
+    {
+        const manager = try fixture.manager();
+        defer manager.deinit();
+        try manager.sync_for_update_check(true);
+        try t.expectError(error.FileNotFound, fixture.temp.dir.statFile(t.io, "preview/db.lck", .{}));
+    }
+    // The system database keeps its pacman-style lock semantics.
+    fixture.options.temp_root_path = null;
+    try fixture.temp.dir.writeFile(t.io, .{ .sub_path = "db/db.lck", .data = "" });
+    {
+        const manager = try fixture.manager();
+        defer manager.deinit();
+        try t.expectError(error.SyncDbFailed, manager.sync_for_update_check(true));
+        try fixture.temp.dir.access(t.io, "db/db.lck", .{});
+    }
+}
+
 test "native backend RLPM sync reports repository causes through both event interfaces" {
     var fixture = try Fixture.init(.rlpm);
     defer fixture.deinit();

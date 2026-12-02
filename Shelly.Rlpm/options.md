@@ -81,6 +81,7 @@ these rows partial until the downstream consumer fixtures pass.
 | `check_space` | Per-filesystem peak, native cushion, serialized DB sizes and staging; actual ENOSPC tested | Broader mount matrix |
 | `default_signature_policy`, `local_file_signature_policy`, `remote_file_signature_policy` | Enforced inheritance, presence, crypto validity and trust; sealed snapshots and preflight full-stream/current-policy checks | — |
 | `disable_download_timeout`, `parallel_downloads` | Shared bounded queue and cancellable setup/header/body deadlines | — |
+| `no_lock_refresh` | Opt-in refresh without the pacman-style `db.lck`, for read-only preview roots that never run transactions; a leftover lock is ignored and preserved, and publication stays serialized by the kernel directory locks. Default refresh keeps acquiring `db.lck` | — |
 | `worker_executable` | Optional copied absolute path implementing `Workers.dispatch`; null launches `/proc/self/exe` with the reserved action/download argument | Early dispatcher or embedding override required |
 | `sandbox_user` | Account lookup and child credential changes when native applicability requires it | Root-only integration must run in a privileged environment |
 | `sandbox.disable_filesystem`, `sandbox.disable_syscalls` | Independent Landlock and syscall filter controls in the child | Privileged integration |
