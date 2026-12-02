@@ -108,6 +108,10 @@ pub const Manager = struct {
         self.owner = try mapping.createOwner(self.io(), allocator, &self.config, self.parallel_download_count, options.worker_executable);
         self.owner.configuration.address_family_policy = self.download_address_family_policy;
         self.owner.configuration.callbacks = .{ .event = legacyEvent, .event_context = self };
+        // Preview roots run no transactions. Skipping db.lck there keeps an
+        // interrupted check from leaving a lock that blocks every later check;
+        // publication stays serialized by the kernel directory locks.
+        self.owner.configuration.no_lock_refresh = self.temporary;
         return self;
     }
     pub fn deinit(self: *Manager) void {
@@ -151,6 +155,7 @@ pub const Manager = struct {
         errdefer replacement.deinit() catch unreachable;
         replacement.configuration.address_family_policy = self.download_address_family_policy;
         replacement.configuration.callbacks = .{ .event = legacyEvent, .event_context = self };
+        replacement.configuration.no_lock_refresh = self.temporary;
         try self.owner.deinit();
         self.owner = replacement;
         _ = self.names.reset(.retain_capacity);
