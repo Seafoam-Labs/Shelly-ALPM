@@ -352,6 +352,55 @@ test "refresh lock contention does not discard another owner's lock" {
     try fixture.temporary.dir.access(io, "db.lck", .{});
 }
 
+test "no-lock preview refresh ignores and preserves a foreign database lock" {
+    var fixture = try Fixture.init();
+    defer fixture.deinit();
+    try fixture.repository("1-1");
+    try fixture.temporary.dir.writeFile(io, .{ .sub_path = "db.lck", .data = "foreign" });
+
+    var owner = try fixture.owner();
+    defer owner.deinit() catch unreachable;
+    owner.configuration.no_lock_refresh = true;
+    var refreshed = try owner.refreshDatabases(io, true);
+    defer refreshed.deinit();
+    try refreshed.check();
+    const lock = try fixture.temporary.dir.readFileAlloc(io, "db.lck", a, .limited(16));
+    defer a.free(lock);
+    try std.testing.expectEqualStrings("foreign", lock);
+}
+
+test "no-lock preview refresh creates no database lock" {
+    var fixture = try Fixture.init();
+    defer fixture.deinit();
+    try fixture.repository("1-1");
+
+    var owner = try fixture.owner();
+    defer owner.deinit() catch unreachable;
+    owner.configuration.no_lock_refresh = true;
+    var refreshed = try owner.refreshDatabases(io, true);
+    defer refreshed.deinit();
+    try refreshed.check();
+    try std.testing.expectError(error.FileNotFound, fixture.temporary.dir.access(io, "db.lck", .{}));
+}
+
+test "no-lock preview refresh proceeds while another owner holds a transaction lock" {
+    var fixture = try Fixture.init();
+    defer fixture.deinit();
+    try fixture.repository("1-1");
+
+    var first = try fixture.owner();
+    defer first.deinit() catch unreachable;
+    var second = try fixture.owner();
+    defer second.deinit() catch unreachable;
+    _ = try first.initializeTransaction(io, .{});
+    defer first.releaseTransaction() catch unreachable;
+    second.configuration.no_lock_refresh = true;
+    var refreshed = try second.refreshDatabases(io, true);
+    defer refreshed.deinit();
+    try refreshed.check();
+    try fixture.temporary.dir.access(io, "db.lck", .{});
+}
+
 const FetchContext = struct {
     owner: *rlpm.Owner,
     source: []const u8,
