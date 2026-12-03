@@ -684,6 +684,12 @@ Document any known issues that are being tracked:
 - [ ] Upgrade unrelated packages after a previous upgrade left a service stale;
   confirm the stale service is not restarted again because its libraries did not
   change in the current transaction.
+- [ ] With restarts enabled, run `shelly upgrade all` so the ALPM transaction
+  replaces a library mapped by a safe unit and the AUR phase follows; confirm
+  no `systemctl try-restart` runs while AUR, Flatpak, or AppImage phases are
+  still in progress, and that `[RESTARTED]service:<unit>` and
+  `[RESTART_REQUIRED]service:<unit>|<reason>` appear only after the last
+  backend finishes, including when a later backend fails.
 
 ## Pearl-style default theme (docs/pearl-redesign)
 
