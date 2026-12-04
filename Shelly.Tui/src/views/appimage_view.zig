@@ -1,13 +1,16 @@
-const styles = @import("styles.zig");
+const pane_focus = @import("components/pane_focus.zig");
+const styles = @import("components/styles.zig");
+const commands = @import("../commands.zig");
 const std = @import("std");
-const Border = @import("border.zig");
+const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
 const vxfw = @import("vaxis").vxfw;
 const Allocator = std.mem.Allocator;
 const AppImage = @import("../models/appimage.zig").AppImage;
 const HeaderIcons = @import("../models/settings.zig").HeaderIcons;
-const detail_fields = @import("detail_fields.zig");
-const formatSize = @import("detail_format.zig").formatSize;
+const detail_fields = @import("components/detail_fields.zig");
+const link_regions = @import("components/link_regions.zig");
+const formatSize = @import("components/detail_format.zig").formatSize;
 
 pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const AppImage = @ptrCast(@alignCast(ptr));
@@ -20,9 +23,24 @@ pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
 
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const AppImage = @ptrCast(@alignCast(ptr));
-    const arena = ctx.arena;
     var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, app, &fields);
+    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
+}
 
+pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
+    const app: *const AppImage = @ptrCast(@alignCast(details.data));
+    var fields: std.ArrayList(detail_fields.Field) = .empty;
+    try appendFields(ctx.arena, app, &fields);
+    return detail_fields.drawWithLinks(.{
+        .userdata = ptr,
+        .drawFn = drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    }, ctx, fields.items, details.regions);
+}
+
+fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = "Name", .value = app.Name },
         .{ .label = "Version", .value = app.Version, .gap = true },
@@ -55,8 +73,6 @@ pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
     try fields.appendSlice(arena, &.{
         .{ .label = "Size on disk", .value = try formatSize(arena, app.SizeOnDisk), .gap = true },
     });
-
-    return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
 test "details render representative and sparse metadata at normal and narrow widths" {
@@ -171,6 +187,8 @@ const DetailsBody = struct {
 };
 
 pub const View = struct {
+    model: ?*@import("../model.zig").Model = null,
+    result_list: ?vxfw.Widget = null,
     state: *@import("../models/appimage_model.zig").State,
     list_percent: u8 = 40,
     help: ?*@import("help_view.zig").Panel = null,
@@ -184,7 +202,7 @@ pub const View = struct {
         const size = ctx.max.size();
         if (size.width < 2 or size.height < 4) return;
         const split = size.width >= 64;
-        const left_w: u16 = if (split) @import("split_layout.zig").listWidth(size.width, self.list_percent) else size.width;
+        const left_w: u16 = if (split) @import("components/split_layout.zig").listWidth(size.width, self.list_percent) else size.width;
         const right_w = if (split) size.width - left_w else size.width;
         const list_width = left_w -| @as(u16, if (split) 1 else 0);
         const pane_height = size.height -| 2;
@@ -193,12 +211,13 @@ pub const View = struct {
             const message = self.contentMessage();
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };
             const labels = [_]Border.BorderLabel{.{ .text = "Installed AppImages", .alignment = .top_left }};
-            const content = if (message != null) label.widget() else self.state.list_view.widget();
+            const content = if (message != null) label.widget() else self.result_list orelse self.state.list_view.widget();
             var border: Border = .{ .child = content, .labels = &labels, .focused = self.state.list_active and !self.state.details_active and self.help == null };
             if (list_width >= 2 and pane_height >= 2)
                 try children.append(arena, .{ .origin = .{ .row = 1, .col = 0 }, .surface = try border.draw(ctx.withConstraints(.{ .width = list_width, .height = pane_height }, .{ .width = list_width, .height = pane_height })) })
             else
                 try children.append(arena, .{ .origin = .{ .row = 1, .col = 0 }, .surface = try content.draw(ctx.withConstraints(.{}, .{ .width = list_width, .height = pane_height })) });
+            if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .appimage, .results);
         }
         if (show_pane and pane_height >= 2 and right_w >= 2) {
             const pane_ctx = ctx.withConstraints(.{}, .{ .width = right_w, .height = pane_height });
@@ -220,6 +239,7 @@ pub const View = struct {
                 break :blk try border.draw(pane_ctx.withConstraints(.{ .width = right_w, .height = pane_height }, .{ .width = right_w, .height = pane_height }));
             };
             try children.append(arena, .{ .origin = .{ .row = 1, .col = if (split) @intCast(left_w) else 0 }, .surface = surface });
+            if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .appimage, .details);
         }
     }
 };
@@ -243,13 +263,14 @@ const PathRow = struct {
         }, diagnostics.safe(if (self.form.has_parent and self.index == 0) ".." else std.fs.path.basename(std.mem.trimEnd(u8, candidate.path, "/"))), if (candidate.is_directory) "/" else "" }), .style = if (selected) styles.selected else styles.secondary, .softwrap = false, .overflow = .ellipsis, .width_basis = .parent };
         var surface = try text.draw(ctx);
         surface.widget = self.widget();
+        try styles.hoverLabel(ctx.arena, &surface);
         return surface;
     }
     fn event(ptr: *anyopaque, ctx: *vxfw.EventContext, input: vxfw.Event) !void {
         const self: *PathRow = @ptrCast(@alignCast(ptr));
-        if (input == .mouse and input.mouse.button == .left and input.mouse.type == .press) {
-            self.form.editing_path = false;
-            try @import("../models/appimage_model.zig").selectInstallPath(self.form, self.index);
+
+        if (input == .mouse and commands.Mouse.primaryPress(input.mouse)) {
+            try commands.Mouse.selectPath(self.form, self.index);
             ctx.consumeAndRedraw();
         }
     }
@@ -344,20 +365,13 @@ const SourceEditor = struct {
 
     fn event(ptr: *anyopaque, ctx: *vxfw.EventContext, input: vxfw.Event) !void {
         const self: *SourceEditor = @ptrCast(@alignCast(ptr));
-        if (input != .mouse or input.mouse.button != .left or input.mouse.type != .press or input.mouse.row < 0) return;
+        if (input != .mouse or !commands.Mouse.primaryPress(input.mouse) or input.mouse.row < 0) return;
         const draft = self.draft.?;
         if (draft.save_job != null) return;
         const row: usize = @intCast(input.mouse.row);
         if (row >= self.controls.len) return;
         const control = self.controls[row] orelse return;
-        if (control == 1 and draft.update_type == .None) return;
-        draft.selected = control;
-        if (control != 1) {
-            _ = try @import("../models/appimage_model.zig").captureSource(draft.owner, ctx, .{ .key_press = @import("../commands.zig").bindings.confirm });
-        } else {
-            try ctx.requestFocus(draft.owner.widget());
-            ctx.consumeAndRedraw();
-        }
+        try commands.Mouse.activateSourceControl(draft, ctx, control);
     }
 
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -379,8 +393,8 @@ const SourceEditor = struct {
                 .Zsync => "Example: https://example.org/Application.AppImage.zsync",
             },
             if (draft.hosted()) (if (draft.prerelease) "[x] Allow prereleases" else "[ ] Allow prereleases") else "",
-            if (draft.save_job != null) "Saving…" else "[ Save ]",
-            "[ Cancel ]",
+            if (draft.save_job != null) "Saving…" else "[Save]",
+            "[Cancel]",
             draft.error_text orelse "",
         };
         var visible: [texts.len]usize = undefined;
@@ -407,7 +421,10 @@ const SourceEditor = struct {
             };
             const style = if (index == selected_index) styles.selected else styles.secondary;
             var label: vxfw.Text = .{ .text = text, .style = style, .softwrap = false, .overflow = .ellipsis, .width_basis = .parent };
-            try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = try label.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })) });
+            var surface = try label.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 }));
+            if (self.controls[position - first] != null and draft.save_job == null and (index != 2 or draft.update_type != .None))
+                try styles.hoverLabel(ctx.arena, &surface);
+            try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = surface });
             if (index == 2 and draft.update_type != .None and size.width > 0) {
                 const col: u16 = if (size.width > 8) 8 else 0;
                 try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = @intCast(col) }, .surface = try draft.field.draw(ctx.withConstraints(.{}, .{ .width = size.width - col, .height = 1 })) });
@@ -423,4 +440,29 @@ pub fn drawConfigureButton(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Err
     var surface = try button.draw(ctx.withConstraints(.{ .width = width }, .{ .width = width, .height = 1 }));
     surface.widget.drawFn = drawConfigureButton;
     return surface;
+}
+
+test "linked AppImage details expose clickable update URL regions" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var regions = link_regions.LinkRegions.init(std.testing.allocator);
+    defer regions.deinit();
+    var app: AppImage = .{ .Name = "demo", .UpdateURl = "https://example.org/demo.AppImage", .UpdateType = .StaticUrl };
+    const details: link_regions.DetailsContext = .{ .data = &app, .regions = &regions };
+    const surface = try drawDetailsLinked(@constCast(&details), .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 40, .height = null },
+        .cell_size = .{ .width = 10, .height = 20 },
+    });
+    var found = false;
+    for (0..surface.size.height) |row| {
+        for (0..surface.size.width) |col| {
+            if (surface.buffer[row * surface.size.width + col].link.uri.len == 0) continue;
+            found = true;
+            try std.testing.expectEqualStrings("https://example.org/demo.AppImage", regions.hit(@intCast(row), @intCast(col)).?);
+        }
+    }
+    try std.testing.expect(found);
 }

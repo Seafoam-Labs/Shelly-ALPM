@@ -85,6 +85,7 @@ pub const ShellyConfig = struct {
     ThemeVariant: ThemeVariant = .follow_system,
     OperationLogFontSize: OperationLogFontSize = .px_14,
     UseSystemTitlebar: bool = false,
+    RoundedWindowCorners: bool = true,
     // Internal: persisted window geometry, not exposed in settings UI
     WindowLastWidth: i32 = 0,
     WindowLastHeight: i32 = 0,

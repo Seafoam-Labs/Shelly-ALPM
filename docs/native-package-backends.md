@@ -167,6 +167,15 @@ any of its names matches, so canonical display-manager units such as
 unit names cannot be resolved, automatic restart is skipped and reported as a
 failure.
 
+In a combined upgrade (`upgrade all`), restarts are deferred until every
+selected backend phase has finished, so restarting a connectivity service such
+as `NetworkManager` cannot interrupt a later phase (for example AUR lookups).
+The affected units are still detected from the libraries replaced by the ALPM
+transaction; only the `systemctl` invocations and the `[RESTARTED]`/
+`[RESTART_REQUIRED]service:*` output are emitted at the end. They are applied
+even when a later backend fails, because the replaced libraries are already on
+disk.
+
 `RestartPolicy = report` lists affected services without restarting anything.
 
 `upgrade standard`, `upgrade all`, and `install standard --upgrade` accept
@@ -289,6 +298,15 @@ Use `CacheManager.Options.manager` instead of a raw libalpm handle. Raw C bindin
 are confined to the libalpm implementation and its conditional reference tests.
 AUR dependency callbacks propagate errors and cancellation separately from missing
 packages.
+
+Installed package records keep `repository()` as `local` and report
+`installed()` and `installed_from()` separately. `installed_from()` is the
+repository recorded in `%INSTALLED_DB%`, or null. RLPM always reads it. libalpm
+reads it only when the linked `alpm.h` declares `alpm_pkg_get_installed_db`, as
+CachyOS's pacman does; `PackageManager.Manager.libalpm_records_installed_repository`
+reports this. The backends never guess a missing origin, since that needs the sync
+databases. The CLI guesses it only for queries that already load them, when exactly
+one repository has the installed name and version, and marks the result as inferred.
 
 Both mappings accept multiple cache directories/architectures, CacheServer,
 AssumeInstalled, ParallelDownloads (1–255), DownloadUser, download timeout and

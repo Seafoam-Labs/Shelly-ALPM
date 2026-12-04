@@ -28,6 +28,9 @@ pub const Manager = struct {
     operation_context: ?*op.OperationContext,
     show_hidden_packages: bool = false,
     hooks_disabled: bool = false,
+    /// Defers automatic service restarts collected by the post-upgrade scan
+    /// until the caller applies them via `restarts.applyAutomaticRestarts`.
+    defer_restarts: bool = false,
     package_setup_failed: bool = false,
     detected_cachyos: bool = false,
     databases_synced: bool = false,
@@ -108,6 +111,10 @@ pub const Manager = struct {
         self.owner = try mapping.createOwner(self.io(), allocator, &self.config, self.parallel_download_count, options.worker_executable);
         self.owner.configuration.address_family_policy = self.download_address_family_policy;
         self.owner.configuration.callbacks = .{ .event = legacyEvent, .event_context = self };
+        // Preview roots run no transactions. Skipping db.lck there keeps an
+        // interrupted check from leaving a lock that blocks every later check;
+        // publication stays serialized by the kernel directory locks.
+        self.owner.configuration.no_lock_refresh = self.temporary;
         return self;
     }
     pub fn deinit(self: *Manager) void {
@@ -151,6 +158,7 @@ pub const Manager = struct {
         errdefer replacement.deinit() catch unreachable;
         replacement.configuration.address_family_policy = self.download_address_family_policy;
         replacement.configuration.callbacks = .{ .event = legacyEvent, .event_context = self };
+        replacement.configuration.no_lock_refresh = self.temporary;
         try self.owner.deinit();
         self.owner = replacement;
         _ = self.names.reset(.retain_capacity);
@@ -868,6 +876,7 @@ pub const Manager = struct {
         if (!check_restarts) return contract.RestartReport.empty(self.allocator);
         return restart_checks.check(self, .{
             .policy = if (library_state_snapshot != null) self.config.restart_policy else contract.RestartPolicy.report,
+            .defer_apply = self.defer_restarts,
             .library_snapshot = if (library_state_snapshot) |*captured| captured else null,
         });
     }
@@ -1115,6 +1124,10 @@ fn owned(a: std.mem.Allocator, package: *const rlpm.Package) !types.OwnedPackage
     };
     // Restoring repository value to be "local" to fix a current bug. Will be reworking  old response was package.installed_database
     result.repository_value = try a.dupeSentinel(u8, if (package.origin == .local) "local" else package.database_name, 0);
+    result.installed_value = package.origin == .local;
+    if (package.origin == .local) if (package.installed_database) |database| if (database.len > 0) {
+        result.installed_from_value = try a.dupeSentinel(u8, database, 0);
+    };
     result.download_size_value = @intCast(package.download_size orelse package.compressed_size orelse 0);
     result.install_size_value = @intCast(package.installed_size orelse 0);
     result.build_date_value = package.build_date orelse 0;

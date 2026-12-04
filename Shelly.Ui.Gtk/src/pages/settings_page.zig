@@ -24,6 +24,7 @@ const icon_fetcher = @import("../services/icon_fetcher.zig");
 const support = @import("support.zig");
 const datetime = @import("../helpers/datetime.zig");
 const ShellyWindow = @import("../shelly_window.zig").ShellyWindow;
+const project_links = @import("../helpers/project_links.zig");
 const Toast = @import("../helpers/custom_ui_comps/toast.zig").Toast;
 const VersionHistoryDialog = @import("../dialog/page/version_history.zig").VersionHistoryDialog;
 const HistoryEntry = @import("../dialog/page/version_history.zig").Entry;
@@ -57,6 +58,8 @@ pub const ShellySettingsPage = extern struct {
         // General
         aur_switch: *gtk.Switch,
         aur_row_label: *gtk.Label,
+        aur_row_subtitle: *gtk.Label,
+        aur_row_icon: *gtk.Image,
         language_drop: *gtk.DropDown,
         flatpak_switch: *gtk.Switch,
         recommended_switch: *gtk.Switch,
@@ -104,6 +107,7 @@ pub const ShellySettingsPage = extern struct {
         theme_variant_drop: *gtk.DropDown,
         operation_log_font_size_drop: *gtk.DropDown,
         system_titlebar_switch: *gtk.Switch,
+        rounded_corners_switch: *gtk.Switch,
 
         // Advanced
         remove_cache_switch: *gtk.Switch,
@@ -117,10 +121,7 @@ pub const ShellySettingsPage = extern struct {
         // Bottom action bar
         save_button: *gtk.Button,
         changelog_button: *gtk.Button,
-        version_label: *gtk.Label,
-        github_link: *gtk.LinkButton,
-        fluxer_link: *gtk.LinkButton,
-        sponsor_link: *gtk.LinkButton,
+        corner_box: *gtk.Box,
 
         toast: *Toast,
         loaded: bool,
@@ -168,6 +169,9 @@ pub const ShellySettingsPage = extern struct {
 
         _ = gtk.Button.signals.clicked.connect(p.save_button, *Self, &onSaveClicked, self, .{});
         _ = gtk.Button.signals.clicked.connect(p.changelog_button, *Self, &onChangelogClicked, self, .{});
+        gtk.Widget.setCursorFromName(p.changelog_button.as(gtk.Widget), "pointer");
+        // Devario builds have no project links in the navigation.
+        if (features.builtWithDevario) gtk.Box.append(p.corner_box, project_links.build(.horizontal).as(gtk.Widget));
 
         _ = gtk.Button.signals.clicked.connect(p.tray_icon_button, *Self, &onPickTrayIcon, self, .{});
         _ = gtk.Button.signals.clicked.connect(p.tray_icon_clear_button, *Self, &onClearTrayIcon, self, .{});
@@ -208,6 +212,10 @@ pub const ShellySettingsPage = extern struct {
             const aur_row_text = translations._("Enable Atoll");
             gtk.Label.setLabel(p.aur_row_label, aur_row_text);
             a11y.setName(p.aur_switch.as(gtk.Widget), aur_row_text);
+            const aur_row_description = translations._("Browse the AUR through Seafoam Labs' Atoll service.");
+            gtk.Label.setLabel(p.aur_row_subtitle, aur_row_description);
+            a11y.setDescription(p.aur_switch.as(gtk.Widget), aur_row_description);
+            gtk.Image.setFromIconName(p.aur_row_icon, "atoll-shark-symbolic");
         }
         hideUnbuiltRows(p);
 
@@ -287,6 +295,7 @@ pub const ShellySettingsPage = extern struct {
             p.shelly_icons_switch,
             p.symbolic_tray_switch,
             p.system_titlebar_switch,
+            p.rounded_corners_switch,
             p.tray_cron_switch,
             p.no_confirm_switch,
             p.shelly_search_switch,
@@ -389,7 +398,12 @@ pub const ShellySettingsPage = extern struct {
             return;
         };
         defer std.heap.c_allocator.free(version);
-        p.version_label.setLabel(version);
+        gtk.Button.setLabel(p.changelog_button, version);
+        // The accessible name starts with the visible text, so voice control
+        // can activate the button by saying the version.
+        var name_buf: [256]u8 = undefined;
+        const name = std.fmt.bufPrint(&name_buf, "{s}, {s}", .{ version, translations._("View Changelog") }) catch version;
+        a11y.setName(p.changelog_button.as(gtk.Widget), name);
 
         const svc = obtainConfigService() catch |err| {
             std.log.warn("Could not open the settings service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
@@ -1235,6 +1249,8 @@ pub const ShellySettingsPage = extern struct {
         // General
         .{ "aur_switch", @offsetOf(Private, "aur_switch") },
         .{ "aur_row_label", @offsetOf(Private, "aur_row_label") },
+        .{ "aur_row_subtitle", @offsetOf(Private, "aur_row_subtitle") },
+        .{ "aur_row_icon", @offsetOf(Private, "aur_row_icon") },
         .{ "language_drop", @offsetOf(Private, "language_drop") },
         .{ "flatpak_switch", @offsetOf(Private, "flatpak_switch") },
         .{ "recommended_switch", @offsetOf(Private, "recommended_switch") },
@@ -1280,6 +1296,7 @@ pub const ShellySettingsPage = extern struct {
         .{ "theme_variant_drop", @offsetOf(Private, "theme_variant_drop") },
         .{ "operation_log_font_size_drop", @offsetOf(Private, "operation_log_font_size_drop") },
         .{ "system_titlebar_switch", @offsetOf(Private, "system_titlebar_switch") },
+        .{ "rounded_corners_switch", @offsetOf(Private, "rounded_corners_switch") },
 
         // Advanced
         .{ "remove_cache_switch", @offsetOf(Private, "remove_cache_switch") },
@@ -1293,10 +1310,7 @@ pub const ShellySettingsPage = extern struct {
         // Bottom action bar
         .{ "save_button", @offsetOf(Private, "save_button") },
         .{ "changelog_button", @offsetOf(Private, "changelog_button") },
-        .{ "version_label", @offsetOf(Private, "version_label") },
-        .{ "github_link", @offsetOf(Private, "github_link") },
-        .{ "fluxer_link", @offsetOf(Private, "fluxer_link") },
-        .{ "sponsor_link", @offsetOf(Private, "sponsor_link") },
+        .{ "corner_box", @offsetOf(Private, "corner_box") },
     };
 
     pub const Class = extern struct {
@@ -1447,6 +1461,7 @@ const language_entries = [_]struct {
     .{ .label = "Русский", .value = "ru_RU" },
     .{ .label = "Türkçe", .value = "tr_TR" },
     .{ .label = "中文（简体）", .value = "zh_CN" },
+    .{ .label = "Bahasa Indonesia", .value = "id" },
 };
 
 fn populateDropdowns(p: *ShellySettingsPage.Private) void {
@@ -1495,8 +1510,9 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     operation_log_font_size_strings.as(gobject.Object).unref();
 
     const lang_strings = gtk.StringList.new(null);
-    inline for (language_entries, 0..) |_, index| {
-        const label = switch (index) {
+    inline for (language_entries, 0..) |entry, index| {
+        // Indonesian is an autonym and does not require translation.
+        const label = if (std.mem.eql(u8, entry.value, "id")) entry.label else switch (index) {
             0 => translations._("System Default"),
             1 => translations._("English"),
             2 => translations._("Bulgarian"),
@@ -1569,9 +1585,19 @@ fn terminalNeedsWarning(previous: []const u8, updated: []const u8) bool {
 const terminal_missing_warning = "The selected terminal was not found on this system. Updates will try it first and fall back to another terminal.";
 
 fn hideSettingsRow(widget: anytype) void {
-    if (gtk.Widget.getParent(widget.as(gtk.Widget))) |row| {
-        gtk.Widget.setVisible(row, @intFromBool(false));
+    if (gtk.Widget.getParent(widget.as(gtk.Widget))) |row| hideRow(row);
+}
+
+/// Hides a settings row, and its whole section (heading and card) when the
+/// build left that card with no visible rows.
+fn hideRow(row: *gtk.Widget) void {
+    gtk.Widget.setVisible(row, @intFromBool(false));
+    const card = gtk.Widget.getParent(row) orelse return;
+    var child = gtk.Widget.getFirstChild(card);
+    while (child) |c| : (child = gtk.Widget.getNextSibling(c)) {
+        if (gtk.Widget.getVisible(c) != 0) return;
     }
+    if (gtk.Widget.getParent(card)) |section| gtk.Widget.setVisible(section, @intFromBool(false));
 }
 
 fn hideUnbuiltRows(p: *ShellySettingsPage.Private) void {
@@ -1584,7 +1610,7 @@ fn hideUnbuiltRows(p: *ShellySettingsPage.Private) void {
     if (!features.builtWithRecommend) hideSettingsRow(p.recommended_switch);
     if (!features.builtWithAppImage) {
         hideSettingsRow(p.appimage_switch);
-        gtk.Widget.setVisible(p.appimage_install_path_box.as(gtk.Widget), @intFromBool(false));
+        hideRow(p.appimage_install_path_box.as(gtk.Widget));
         hideSettingsRow(p.appimage_upgrade_all_recheck_switch);
     }
     if (!features.builtWithShellySearch) hideSettingsRow(p.shelly_search_switch);
@@ -1704,6 +1730,7 @@ fn applyConfig(p: *ShellySettingsPage.Private, cfg: *ShellyConfig) void {
     gtk.DropDown.setSelected(p.theme_variant_drop, themeVariantIndex(cfg.ThemeVariant));
     gtk.DropDown.setSelected(p.operation_log_font_size_drop, operationLogFontSizeIndex(cfg.OperationLogFontSize));
     setSwitch(p.system_titlebar_switch, cfg.UseSystemTitlebar);
+    setSwitch(p.rounded_corners_switch, cfg.RoundedWindowCorners);
     gtk.DropDown.setSelected(p.language_drop, languageIndex(cfg.Culture));
 
     setButtonLabel(p.tray_icon_button, std.heap.c_allocator, cfg.TrayIconPath, translations._("Select Icon"));
@@ -1802,6 +1829,7 @@ fn collectIntoConfig(p: *ShellySettingsPage.Private, allocator: std.mem.Allocato
         cfg.ThemeVariant = theme_variant_entries[theme_variant_idx].value;
     }
     cfg.UseSystemTitlebar = getSwitch(p.system_titlebar_switch);
+    cfg.RoundedWindowCorners = getSwitch(p.rounded_corners_switch);
 
     const operation_log_font_size_idx = gtk.DropDown.getSelected(p.operation_log_font_size_drop);
     if (operation_log_font_size_idx != std.math.maxInt(u32) and operation_log_font_size_idx < operation_log_font_size_entries.len) {
@@ -1814,6 +1842,16 @@ fn collectIntoConfig(p: *ShellySettingsPage.Private, allocator: std.mem.Allocato
     cfg.AtollAurEnabled = getSwitch(p.atoll_aur_switch);
     cfg.AppImageUpgradeAllRecheck = getSwitch(p.appimage_upgrade_all_recheck_switch);
     cfg.PackageManagementRemoveConfigs = getSwitch(p.remove_cache_switch);
+}
+
+test "Indonesian is a selectable language and round trips through culture lookup" {
+    const index = languageIndex("id");
+    try std.testing.expect(index != 0);
+    try std.testing.expectEqualStrings("id", language_entries[index].value);
+    try std.testing.expectEqualStrings("Bahasa Indonesia", language_entries[index].label);
+    try std.testing.expectEqual(index, languageIndex("ID"));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex(null));
+    try std.testing.expectEqual(@as(c_uint, 0), languageIndex("unknown"));
 }
 
 test "Flatpak support uses libflatpak and the configured companion backend" {

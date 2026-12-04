@@ -15,6 +15,7 @@ const ShellyCli = shelly_cli.ShellyCli;
 const runtime = @import("../runtime.zig");
 const Package = @import("packages.zig").Package;
 const AurPackage = @import("packages.zig").AurPackage;
+const packageTarget = @import("packages.zig").packageTarget;
 
 const flatpak = @import("flatpak.zig");
 
@@ -35,6 +36,7 @@ pub const State = struct {
     pkgbuild_failure: ?anyerror = null,
     pkgbuild_scan_status: []const u8 = "",
     pkgbuild_wrap: bool = true,
+    preview_back: vxfw.Button,
     pkgbuild_scroll: vxfw.ScrollView,
 
     /// The currently running install, if any.
@@ -63,10 +65,13 @@ pub const SudoPrompt = struct {
     name: []const u8,
     targets: []const []const u8 = &.{},
     review_text: []const u8 = "",
+    repository_url: ?[]const u8 = null,
+    repository_fingerprint: ?[]const u8 = null,
     panel: operation_view.Panel = .{},
     backend: OperationBackend,
     action: shelly_operation.Action = .install,
     remove_unused_dependencies: bool = false,
+    skip_repository_sync: bool = false,
     elevated: bool = true,
     include_flatpak: bool = true,
     include_aur: bool = true,
@@ -84,6 +89,8 @@ pub const SudoPrompt = struct {
         gpa.free(self.name);
         for (self.targets) |target| gpa.free(target);
         if (self.targets.len > 0) gpa.free(self.targets);
+        if (self.repository_url) |url| gpa.free(url);
+        if (self.repository_fingerprint) |fingerprint| gpa.free(fingerprint);
         if (self.review_text.len > 0) gpa.free(self.review_text);
         if (self.flatpak_target) |target| target.deinit(gpa);
         if (self.detail.len > 0) gpa.free(self.detail);
@@ -103,6 +110,7 @@ pub const SudoPrompt = struct {
             .review = self.review_text,
             .action = self.action,
             .remove_unused_dependencies = self.remove_unused_dependencies,
+            .skip_repository_sync = self.skip_repository_sync,
             .detail = self.detail,
             .progress = self.progress,
             .state = switch (self.state) {
@@ -118,6 +126,7 @@ pub const SudoPrompt = struct {
 
 pub fn init(_: Allocator, model: *Model) State {
     return .{
+        .preview_back = .{ .label = "[<]", .userdata = model, .onClick = commands.Mouse.closePkgbuildPreview, .style = @import("../views/components/styles.zig").action_button },
         .dependency_choices = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildDependencyChoice } } },
         .pkgbuild_scroll = .{ .children = .{ .builder = .{
             .userdata = model,
@@ -282,6 +291,13 @@ fn matchingPkgbuild(builds: []const PkgBuild, name: []const u8) ?PkgBuild {
     return null;
 }
 
+pub fn onPreviewBack(ptr: ?*anyopaque, ctx: *vxfw.EventContext) !void {
+    const self: *Model = @ptrCast(@alignCast(ptr.?));
+    if (self.help_open or self.overlay == null or self.overlay.? != .pkgbuild or self.operation_state.operation_question != null) return;
+    closePkgbuild(self);
+    ctx.consumeAndRedraw();
+}
+
 pub fn closePkgbuild(self: *Model) void {
     self.overlay = null;
     for (self.aur_state.aur_packages) |*pkg| {
@@ -301,15 +317,18 @@ pub fn closePkgbuild(self: *Model) void {
 
 pub fn pkgbuildView(self: *Model) pkgbuild_view.View {
     return .{
+        .back = if (self.settings_state.settings.expanded_mouse_support and self.operation_state.operation_question == null) &self.operation_state.preview_back else null,
         .name = self.operation_state.pkgbuild_name,
         .wrap = self.operation_state.pkgbuild_wrap,
         .scroll = &self.operation_state.pkgbuild_scroll,
         .loading = self.operation_state.pkgbuild_job != null and self.operation_state.operation_question == null,
         .failure = self.operation_state.pkgbuild_failure,
         .review = self.operation_state.operation_question != null,
+        .cleanup_review = if (self.operation_state.review_prompt) |prompt| prompt.action == .purify else false,
         .pkgbuild_review = if (self.operation_state.operation_question) |message| message.value.question == .pkgbuild else false,
         .transaction_review = if (self.operation_state.operation_question) |message| message.value.question == .transaction else false,
         .optional_dependencies = if (self.operation_state.operation_question) |message| message.value.question == .select_many else false,
+        .choice_owner = self,
         .choice_list = &self.operation_state.dependency_choices,
         .choice_prompt = if (choiceOptions(self)) |_| switch (self.operation_state.operation_question.?.value.question) {
             .select_one => |q| q.prompt,
@@ -339,6 +358,22 @@ pub fn syncProviderSelection(self: *Model) void {
     const message = self.operation_state.operation_question orelse return;
     if (message.value.question != .select_one) return;
     for (message.value.question.select_one.options, 0..) |*option, index| option.is_selected = index == self.operation_state.dependency_choices.cursor;
+}
+
+fn markDependency(self: *Model, options: []shelly_operation.Option, index: usize) void {
+    if (self.operation_state.operation_question.?.value.question == .select_many)
+        options[index].is_selected = !options[index].is_selected;
+}
+
+pub fn selectDependencyFromMouse(self: *Model, ctx: *vxfw.EventContext, index: usize) !void {
+    if (self.help_open or self.overlay == null or self.overlay.? != .pkgbuild) return;
+    const options = choiceOptions(self) orelse return;
+    if (index >= options.len) return;
+    self.operation_state.dependency_choices.cursor = @intCast(index);
+    markDependency(self, options, index);
+    syncProviderSelection(self);
+    self.operation_state.answer_error = "";
+    ctx.consumeAndRedraw();
 }
 
 pub fn buildDependencyChoice(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
@@ -384,12 +419,16 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
     var available_names: std.ArrayList([]const u8) = .empty;
     defer available_names.deinit(self.gpa);
     var excluded: usize = 0;
+    var target_arena = std.heap.ArenaAllocator.init(self.gpa);
+    defer target_arena.deinit();
+    var included_names: std.ArrayList([]const u8) = .empty;
+    defer included_names.deinit(self.gpa);
     const highlighted = packages_model.selectedPackage(self);
     for (packages) |pkg| {
         const included = if (include_all) true else if (self.packages_state.selected_packages.items.len > 0)
-            packages_model.packageMarked(self, pkg.Name)
+            packages_model.packageCopyMarked(self, pkg)
         else if (highlighted) |item|
-            std.mem.eql(u8, item.Name, pkg.Name)
+            std.mem.eql(u8, item.Name, pkg.Name) and std.mem.eql(u8, item.Repository, pkg.Repository)
         else
             false;
         if (!included) continue;
@@ -397,16 +436,19 @@ pub fn openPackageBatchPrompt(self: *Model, action: shelly_operation.Action, bac
             excluded += 1;
             continue;
         }
+        // removal takes the bare name. one copy per name: the first wins.
+        const target = if (action == .remove or backend != .standard) pkg.Name else try packageTarget(target_arena.allocator(), pkg);
         var duplicate = false;
-        for (targets.items) |target| {
-            if (std.mem.eql(u8, target, pkg.Name)) duplicate = true;
+        for (included_names.items) |existing| {
+            if (std.mem.eql(u8, existing, pkg.Name)) duplicate = true;
         }
         if (duplicate) continue;
-        try targets.append(self.gpa, pkg.Name);
+        try included_names.append(self.gpa, pkg.Name);
+        try targets.append(self.gpa, target);
         if (pkg.Installed) {
-            try installed_names.append(self.gpa, pkg.Name);
+            try installed_names.append(self.gpa, target);
         } else {
-            try available_names.append(self.gpa, pkg.Name);
+            try available_names.append(self.gpa, target);
         }
     }
     if (targets.items.len == 0) {
@@ -454,7 +496,7 @@ pub fn closeOverlay(self: *Model) void {
     if (self.overlay) |overlay| {
         switch (overlay) {
             .sudo => |prompt| {
-                if (prompt.backend == .standard or prompt.backend == .aur) resetPackageSelection(self);
+                if (prompt.action != .purify and !prompt.action.isRepair() and !prompt.action.isRepositoryMutation() and (prompt.backend == .standard or prompt.backend == .aur)) resetPackageSelection(self);
                 prompt.deinit(self.gpa);
                 if (self.notice.len > 0) self.gpa.free(self.notice);
                 self.notice = "";
@@ -552,7 +594,8 @@ pub fn answerOperationQuestion(self: *Model, approve: bool) !void {
         self.operation_state.answer_error = "Could not send the answer. The operation may have ended.";
         return;
     };
-    if (!approve and (std.mem.eql(u8, job.request.backend, "standard") or std.mem.eql(u8, job.request.backend, "aur"))) resetPackageSelection(self);
+    if (!approve and job.request.action != .purify and (std.mem.eql(u8, job.request.backend, "standard") or std.mem.eql(u8, job.request.backend, "aur"))) resetPackageSelection(self);
+    if (self.operation_state.review_prompt) |prompt| prompt.progress = job.snapshot(runtime.io);
     finishOperationQuestion(self);
 }
 
@@ -576,6 +619,124 @@ fn sendAuthenticationKey(job: *shelly_operation.Operation, key: vaxis.Key) !void
     }
 }
 
+pub fn startCleanup(self: *Model, ctx: *vxfw.EventContext, backend: OperationBackend) !void {
+    if (self.overlay != null or self.operation_state.install_job != null) return ctx.consumeEvent();
+    const name = try self.gpa.dupe(u8, if (backend == .flatpak) "unused Flatpak dependencies" else "standard packages");
+    errdefer self.gpa.free(name);
+    const prompt = try self.gpa.create(SudoPrompt);
+    errdefer self.gpa.destroy(prompt);
+    prompt.* = .{ .name = name, .backend = backend, .action = .purify, .elevated = backend == .standard };
+    try ctx.requestFocus(self.widget());
+    if (backend != .standard) try confirmPrompt(self, ctx, prompt);
+    self.overlay = .{ .sudo = prompt };
+    ctx.consumeAndRedraw();
+}
+
+fn databaseRepairBlocked(self: *Model) !bool {
+    const aur_job = self.aur_state.aur_job;
+    if (self.updates_state.updates_job == null and !(aur_job != null and aur_job.?.installed_only)) return false;
+    try self.setNotice("Lock removal was blocked. Retry after the background database check finishes.");
+    return true;
+}
+
+pub fn openRepair(self: *Model, ctx: *vxfw.EventContext, action: enum { repair_permissions, repair_database }) !void {
+    if (self.overlay != null or self.operation_state.install_job != null) return ctx.consumeEvent();
+    if (action == .repair_database and try databaseRepairBlocked(self)) return ctx.consumeAndRedraw();
+    const prompt = try self.gpa.create(SudoPrompt);
+    errdefer self.gpa.destroy(prompt);
+    prompt.* = .{
+        .name = try self.gpa.dupe(u8, if (action == .repair_permissions) "Shelly directory ownership" else "database locks"),
+        .backend = .standard,
+        .elevated = action == .repair_permissions,
+        .action = if (action == .repair_permissions) .repair_permissions else .repair_database,
+    };
+    self.overlay = .{ .sudo = prompt };
+    ctx.consumeAndRedraw();
+}
+
+pub fn openRepositoryPrompt(self: *Model, ctx: *vxfw.EventContext, name: []const u8, url: ?[]const u8, fingerprint: ?[]const u8) !void {
+    if (self.overlay != null or self.operation_state.install_job != null) return ctx.consumeEvent();
+    const prompt = try self.gpa.create(SudoPrompt);
+    errdefer self.gpa.destroy(prompt);
+    const owned_name = try self.gpa.dupe(u8, name);
+    errdefer self.gpa.free(owned_name);
+    const owned_url = if (url) |server| try self.gpa.dupe(u8, server) else null;
+    errdefer if (owned_url) |server| self.gpa.free(server);
+    const owned_fingerprint = if (fingerprint) |key| try self.gpa.dupe(u8, key) else null;
+    errdefer if (owned_fingerprint) |key| self.gpa.free(key);
+    const safe = @import("diagnostics").safe;
+    const review = if (owned_url) |server|
+        if (owned_fingerprint) |key|
+            try std.fmt.allocPrint(self.gpa, "Add repository {f}?\nServer: {f}\nSigning key: {s}\nConfirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring.", .{ safe(name), safe(server), key })
+        else
+            try std.fmt.allocPrint(self.gpa, "Add repository {f}?\nServer: {f}\nConfigure only: no signing key will be imported or trusted.", .{ safe(name), safe(server) })
+    else
+        try std.fmt.allocPrint(self.gpa, "Remove repository {f}?\n\nShelly edits the main configuration file. If this repository is defined in an included file, it may remain configured.", .{@import("diagnostics").safe(name)});
+    prompt.* = .{
+        .name = owned_name,
+        .repository_url = owned_url,
+        .repository_fingerprint = owned_fingerprint,
+        .review_text = review,
+        .backend = .standard,
+        .action = if (url != null) .repository_add else .repository_remove,
+    };
+    self.overlay = .{ .sudo = prompt };
+    ctx.consumeAndRedraw();
+}
+
+fn confirmPrompt(self: *Model, ctx: *vxfw.EventContext, prompt: *SudoPrompt) !void {
+    if (prompt.action == .repair_database and try databaseRepairBlocked(self)) return ctx.consumeAndRedraw();
+    try startElevatedInstall(self, ctx, prompt);
+    prompt.state = .running;
+}
+
+pub fn runMouseOperationAction(self: *Model, ctx: *vxfw.EventContext, action: commands.Mouse.OperationAction) !void {
+    if (self.help_open) return;
+    switch (action) {
+        .confirm, .cancel => {
+            const prompt = operationPrompt(self) orelse return;
+            if (action == .cancel and prompt.action == .purify and prompt.state == .running) {
+                const job = self.operation_state.install_job orelse return;
+                if (!job.snapshot(runtime.io).authenticating) return;
+                job.sendAuthentication(runtime.io, "\x03") catch {
+                    try self.setNotice("Could not interrupt sudo authentication.");
+                };
+                return ctx.consumeAndRedraw();
+            }
+            if (prompt.state != .entering) return;
+            if (action == .cancel) {
+                closeOverlay(self);
+                try self.restoreTabFocus(ctx);
+            } else if (prompt.panel.ready) try confirmPrompt(self, ctx, prompt);
+        },
+        .close => {
+            const prompt = operationPrompt(self) orelse return;
+            if (prompt.state == .entering or prompt.state == .running) return;
+            closeOverlay(self);
+            try self.restoreTabFocus(ctx);
+        },
+        .approve, .decline => {
+            if (self.overlay == null or self.overlay.? != .pkgbuild or self.operation_state.operation_question == null) return;
+            try answerOperationQuestion(self, action == .approve);
+        },
+    }
+    ctx.consumeAndRedraw();
+}
+
+pub fn toggleUnusedDependencies(self: *Model, ctx: *vxfw.EventContext) void {
+    const prompt = operationPrompt(self) orelse return;
+    if (self.help_open or prompt.state != .entering or prompt.action != .remove or (prompt.backend != .standard and prompt.backend != .aur)) return;
+    prompt.remove_unused_dependencies = !prompt.remove_unused_dependencies;
+    ctx.consumeAndRedraw();
+}
+
+pub fn toggleRepositorySync(self: *Model, ctx: *vxfw.EventContext) void {
+    const prompt = operationPrompt(self) orelse return;
+    if (self.help_open or prompt.state != .entering or !prompt.action.isRepositoryMutation()) return;
+    prompt.skip_repository_sync = !prompt.skip_repository_sync;
+    ctx.consumeAndRedraw();
+}
+
 pub fn handleSudoKey(self: *Model, prompt: *SudoPrompt, ctx: *vxfw.EventContext, key: vaxis.Key) anyerror!void {
     if (prompt.state == .running) if (self.operation_state.install_job) |job| {
         if (job.snapshot(runtime.io).authenticating) {
@@ -586,16 +747,15 @@ pub fn handleSudoKey(self: *Model, prompt: *SudoPrompt, ctx: *vxfw.EventContext,
         }
     };
     if (prompt.state == .entering and (prompt.backend == .standard or prompt.backend == .aur) and prompt.action == .remove and commands.matches(key, .mark)) {
-        prompt.remove_unused_dependencies = !prompt.remove_unused_dependencies;
-        return ctx.consumeAndRedraw();
+        return toggleUnusedDependencies(self, ctx);
+    }
+    if (prompt.state == .entering and prompt.action.isRepositoryMutation() and commands.matches(key, .mark)) {
+        return toggleRepositorySync(self, ctx);
     }
     switch (try prompt.panel.handleKey(promptView(self, prompt), ctx, key)) {
         .none => {},
         .close => closeOverlay(self),
-        .confirm => {
-            try startElevatedInstall(self, ctx, prompt);
-            prompt.state = .running;
-        },
+        .confirm => try confirmPrompt(self, ctx, prompt),
     }
     return ctx.consumeAndRedraw();
 }
@@ -612,8 +772,9 @@ pub fn operationPrompt(self: *Model) ?*SudoPrompt {
     return if (overlay == .sudo) overlay.sudo else null;
 }
 
-pub fn promptView(self: *const Model, prompt: *const SudoPrompt) operation_view.View {
+pub fn promptView(self: *Model, prompt: *const SudoPrompt) operation_view.View {
     var view = prompt.operationView();
+    view.owner = self;
     view.refresh_pending = self.appimage_state.refresh_after_operation or self.appimage_state.load != null or self.updates_state.refresh_after_upgrade or self.flatpak_state.refresh_flatpak_after_operation or
         self.updates_state.refresh_updates_after_operation or self.packages_state.loading or self.updates_state.updates_job != null or self.flatpak_state.flatpak_job != null;
     return view;
@@ -628,6 +789,9 @@ pub fn startElevatedInstall(self: *Model, ctx: *vxfw.EventContext, prompt: *Sudo
         .session = &self.operation_state.sudo_session,
         .environ_map = runtime.environ_map,
         .name = prompt.name,
+        .repository_url = prompt.repository_url,
+        .repository_fingerprint = prompt.repository_fingerprint,
+        .skip_repository_sync = prompt.skip_repository_sync,
         .targets = prompt.targets,
         .action = prompt.action,
         .remove_unused_dependencies = prompt.remove_unused_dependencies,
@@ -677,7 +841,7 @@ pub fn pollInstall(self: *Model) !bool {
         @import("updates_model.zig").invalidate(self);
     }
     const is_flatpak = std.mem.eql(u8, job.request.backend, "flatpak");
-    if (!is_flatpak and !is_appimage) {
+    if (!is_flatpak and !is_appimage and !job.request.action.isRepair()) {
         aur_model.invalidateInstalledCache(self);
         if (self.settings_state.settings.aur_enabled) self.aur_state.refresh_aur_after_operation = true;
     }
@@ -690,7 +854,7 @@ pub fn pollInstall(self: *Model) !bool {
         self.updates_state.refresh_updates_after_operation = true;
         if (self.settings_state.settings.aur_enabled) self.aur_state.refresh_aur_after_operation = true;
     }
-    if (package_batch or job.request.action == .sync) {
+    if (package_batch or job.request.action == .sync or (job.request.action == .purify and !is_flatpak and !completed.declined)) {
         self.updates_state.refresh_after_upgrade = true;
         self.updates_state.refresh_updates_after_operation = true;
     }
@@ -714,7 +878,18 @@ pub fn pollInstall(self: *Model) !bool {
             }
         }
     }
-    if (self.packages_state.installed_only) try packages_model.rebuildFilter(self);
+    if (self.packages_state.installed_only and !job.request.action.isRepair()) try packages_model.rebuildFilter(self);
+    if (job.request.action.isRepositoryMutation()) {
+        self.updates_state.refresh_after_upgrade = true;
+        self.updates_state.refresh_updates_after_operation = true;
+        // A refresh can fail after the configuration was written. Reload the list
+        // without expecting a failed transaction to have applied the change.
+        try self.utilities_state.repositories.verifyAfterOperation(
+            self.gpa,
+            job.request.name,
+            if (failed or completed.declined) null else job.request.action == .repository_add,
+        );
+    }
     // Reflect the outcome in the sudo prompt if it is still open
     if (self.overlay) |overlay| {
         switch (overlay) {
@@ -756,7 +931,7 @@ pub fn handleReviewKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) an
     if (choiceOptions(self)) |options| {
         const cursor = self.operation_state.dependency_choices.cursor;
         if (commands.matches(key, .mark) and cursor < options.len) {
-            if (self.operation_state.operation_question.?.value.question == .select_many) options[cursor].is_selected = !options[cursor].is_selected;
+            markDependency(self, options, cursor);
         } else {
             try self.operation_state.dependency_choices.handleEvent(ctx, .{ .key_press = commands.scrollKey(key) orelse key });
         }
@@ -774,6 +949,51 @@ pub fn handleReviewMouse(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Even
         try self.operation_state.dependency_choices.handleEvent(ctx, event);
         syncProviderSelection(self);
     } else try self.operation_state.pkgbuild_scroll.handleEvent(ctx, event);
+}
+
+test "lock removal checks for preview database users when opened and confirmed" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = model.gpa, .cmds = .empty };
+    defer ctx.cmds.deinit(model.gpa);
+    var updates: @import("updates_model.zig").UpdatesJob = .{};
+    model.updates_state.updates_job = &updates;
+    defer model.updates_state.updates_job = null;
+    try openRepair(model, &ctx, .repair_database);
+    try std.testing.expect(model.overlay == null);
+    try std.testing.expect(model.footerStatus() != null);
+
+    model.updates_state.updates_job = null;
+    try openRepair(model, &ctx, .repair_database);
+    const prompt = operationPrompt(model).?;
+    prompt.panel.ready = true;
+
+    model.updates_state.updates_job = &updates;
+    try handleSudoKey(model, prompt, &ctx, commands.bindings.confirm);
+    try std.testing.expectEqual(SudoPrompt.State.entering, prompt.state);
+    try std.testing.expect(model.operation_state.install_job == null);
+
+    model.updates_state.updates_job = null;
+    var installed_aur: aur_model.AurSearchJob = .{ .installed_only = true };
+    model.aur_state.aur_job = &installed_aur;
+    defer model.aur_state.aur_job = null;
+    try runMouseOperationAction(model, &ctx, .confirm);
+    try std.testing.expectEqual(SudoPrompt.State.entering, prompt.state);
+    try std.testing.expect(model.operation_state.install_job == null);
+}
+
+test "standard cleanup can be cancelled before launching the CLI" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = model.gpa, .cmds = .empty };
+    defer ctx.cmds.deinit(model.gpa);
+
+    try startCleanup(model, &ctx, .standard);
+    try std.testing.expectEqual(SudoPrompt.State.entering, model.overlay.?.sudo.state);
+    try std.testing.expect(model.operation_state.install_job == null);
+    try runMouseOperationAction(model, &ctx, .cancel);
+    try std.testing.expect(model.overlay == null);
+    try std.testing.expect(model.operation_state.install_job == null);
 }
 
 test "operation panel reserves one third of the terminal across stages" {
@@ -973,13 +1193,40 @@ test "dependency checkboxes navigate toggle and submit actual CLI indices" {
     try std.testing.expectEqualSlices(usize, &.{7}, answer.optional_dependencies);
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    _ = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 80, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } });
+    const draw_ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 80, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } };
+    const clickFirst = struct {
+        fn locate(surface: vxfw.Surface, list: vxfw.Widget, origin: vxfw.Point) ?vxfw.Point {
+            if (surface.widget.eql(list)) return origin;
+            for (surface.children) |child| {
+                if (child.origin.row < 0 or child.origin.col < 0) continue;
+                if (locate(child.surface, list, .{ .row = origin.row + @as(u16, @intCast(child.origin.row)), .col = origin.col + @as(u16, @intCast(child.origin.col)) })) |point| return point;
+            }
+            return null;
+        }
+        fn run(owner: *Model, draw: vxfw.DrawContext, events: *vxfw.EventContext) !void {
+            const surface = try owner.widget().draw(draw);
+            var point = locate(surface, owner.operation_state.dependency_choices.widget(), .{ .row = 0, .col = 0 }) orelse return error.MissingList;
+            point.col += 2;
+            var hits: std.ArrayList(vxfw.HitResult) = .empty;
+            try surface.hitTest(draw.arena, &hits, point);
+            events.consume_event = false;
+            while (hits.pop()) |hit| {
+                try hit.widget.handleEvent(events, .{ .mouse = .{ .button = .left, .type = .press, .row = @intCast(hit.local.row), .col = @intCast(hit.local.col), .mods = .{} } });
+                if (events.consume_event) return;
+            }
+        }
+    };
+    try clickFirst.run(model, draw_ctx, &ctx);
+    try std.testing.expect(choiceOptions(model).?[0].is_selected);
     try std.testing.expect(choiceOptions(model).?[1].is_selected);
+    try clickFirst.run(model, draw_ctx, &ctx);
+    try std.testing.expect(!choiceOptions(model).?[0].is_selected);
     finishOperationQuestion(model);
     try showOperationQuestion(model, try shelly_operation.decodeJson(std.testing.allocator,
         \\{"$kind":"q.provider","QuestionId":"102","QuestionText":"Choose provider","Options":[{"Index":3,"Name":"first"},{"Index":9,"Name":"second","IsSelected":true}]}
     ));
     try std.testing.expectEqual(@as(usize, 9), (try dependencyAnswer(model, &indices)).provider);
+    try clickFirst.run(model, draw_ctx, &ctx);
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.previous });
     try std.testing.expectEqual(@as(usize, 3), (try dependencyAnswer(model, &indices)).provider);
     try std.testing.expect(choiceOptions(model).?[0].is_selected);
@@ -1004,7 +1251,7 @@ test "successful native and AUR installs and removals deselect both lists throug
                 model.packages_state.packages = &packages;
                 model.packages_state.loading = false;
                 try packages_model.rebuildFilter(model);
-                try model.packages_state.selected_packages.appendSlice(std.testing.allocator, &.{ "target", "other-native" });
+                try model.packages_state.selected_packages.appendSlice(std.testing.allocator, &.{ .{ .name = "target" }, .{ .name = "other-native" } });
                 model.packages_state.selected_list_view.item_count = 2;
                 model.packages_state.selected_list_view.jumpToItem(1);
                 var aur = [_]AurPackage{ .{ .Name = "target" }, .{ .Name = "other-aur" } };
@@ -1065,7 +1312,7 @@ test "cancelling native and AUR authentication or declining a review clears both
         model.packages_state.loading = false;
         try packages_model.rebuildFilter(model);
         try aur_model.rebuildAurFilter(model);
-        try model.packages_state.selected_packages.append(std.testing.allocator, "native");
+        try model.packages_state.selected_packages.append(std.testing.allocator, .{ .name = "native" });
         try aur_model.toggleAurSelection(model);
         if (backend == .standard) try packages_model.openNativePrompt(model, .remove) else try aur_model.openAurPrompt(model, .remove);
         var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
@@ -1074,7 +1321,7 @@ test "cancelling native and AUR authentication or declining a review clears both
         try std.testing.expect(model.overlay == null);
         try std.testing.expectEqual(@as(usize, 0), model.packages_state.selected_packages.items.len);
         try std.testing.expectEqual(@as(usize, 0), model.aur_state.aur_selection.items.len);
-        try model.packages_state.selected_packages.append(std.testing.allocator, "native");
+        try model.packages_state.selected_packages.append(std.testing.allocator, .{ .name = "native" });
         try aur_model.toggleAurSelection(model);
         const job = try std.heap.page_allocator.create(shelly_operation.Operation);
         job.* = .{
@@ -1089,6 +1336,39 @@ test "cancelling native and AUR authentication or declining a review clears both
         try std.testing.expectEqual(@as(usize, 0), model.aur_state.aur_selection.items.len);
         try std.testing.expectEqual(@as(u32, 0), model.packages_state.selected_list_view.item_count.?);
     }
+}
+
+test "native install prompt names the selected repository copy" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var packages = [_]Package{
+        .{ .Name = "foo", .Repository = "first" },
+        .{ .Name = "foo", .Repository = "second" },
+        .{ .Name = "bar", .Repository = "local", .Installed = true },
+    };
+    model.packages_state.packages = &packages;
+    model.packages_state.loading = false;
+    try packages_model.rebuildFilter(model);
+    try model.packages_state.selected_packages.append(std.testing.allocator, .{ .name = "foo", .repository = "second" });
+    try packages_model.openNativePrompt(model, .install);
+    const prompt = model.overlay.?.sudo;
+    try std.testing.expectEqual(@as(usize, 1), prompt.targets.len);
+    try std.testing.expectEqualStrings("second/foo", prompt.targets[0]);
+    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "second/foo") != null);
+    closeOverlay(model);
+
+    model.packages_state.selected_packages.clearRetainingCapacity();
+    try model.packages_state.selected_packages.appendSlice(std.testing.allocator, &.{ .{ .name = "foo", .repository = "first" }, .{ .name = "foo", .repository = "second" } });
+    try packages_model.openNativePrompt(model, .install);
+    try std.testing.expectEqual(@as(usize, 1), model.overlay.?.sudo.targets.len);
+    try std.testing.expectEqualStrings("first/foo", model.overlay.?.sudo.targets[0]);
+    closeOverlay(model);
+
+    model.packages_state.selected_packages.clearRetainingCapacity();
+    try model.packages_state.selected_packages.append(std.testing.allocator, .{ .name = "bar", .repository = "local" });
+    try packages_model.openNativePrompt(model, .remove);
+    try std.testing.expectEqualStrings("bar", model.overlay.?.sudo.targets[0]);
+    closeOverlay(model);
 }
 
 test "AUR batch removal refresh failure and retry remain drawable and navigable" {
@@ -1246,4 +1526,28 @@ test "missing Atoll preview source is displayed without scheduling another reque
     const text = try std.mem.join(model.gpa, "\n", model.operation_state.pkgbuild_document.?.lines);
     defer model.gpa.free(text);
     try std.testing.expect(std.mem.indexOf(u8, text, "PKGBUILD unavailable for demo.") != null);
+}
+
+test "mouse and keyboard Cancel restore package search and results focus" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
+    defer ctx.cmds.deinit(ctx.alloc);
+    for ([_]bool{ false, true }) |list_active| {
+        for ([_]bool{ false, true }) |mouse| {
+            model.packages_state.package_list_active = list_active;
+            const prompt = try model.gpa.create(SudoPrompt);
+            prompt.* = .{ .name = try model.gpa.dupe(u8, "package"), .backend = .standard };
+            model.overlay = .{ .sudo = prompt };
+            ctx.cmds.clearRetainingCapacity();
+            ctx.consume_event = false;
+            if (mouse) {
+                try Model.typeErasedCaptureHandler(model, &ctx, .{ .mouse = .{ .button = .left, .type = .press, .row = 5, .col = 10, .mods = .{} } });
+                try commands.Mouse.operationAction(model, &ctx, .cancel);
+            } else try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.cancel });
+            try std.testing.expect(model.overlay == null);
+            try std.testing.expect(ctx.cmds.items[ctx.cmds.items.len - 1].request_focus.eql(model.packages_state.text_field.widget()));
+            try std.testing.expectEqual(list_active, model.packages_state.package_list_active);
+        }
+    }
 }

@@ -1,10 +1,11 @@
 const appimage_model = @import("models/appimage_model.zig");
 const command_context = @import("command_context.zig");
 const app_view = @import("views/app_view.zig");
-const tab_bar_view = @import("views/tab_bar.zig");
+const tab_bar_view = @import("views/components/tab_bar.zig");
 const packages_model = @import("models/packages_model.zig");
 const aur_model = @import("models/aur_model.zig");
 const flatpak_model = @import("models/flatpak_model.zig");
+const utilities_model = @import("models/utilities_model.zig");
 const updates_model = @import("models/updates_model.zig");
 const settings_model = @import("models/settings_model.zig");
 const operation_model = @import("models/operation_model.zig");
@@ -24,7 +25,58 @@ const flatpak = @import("models/flatpak.zig");
 
 const Allocator = std.mem.Allocator;
 
-pub const Tab = tab_bar_view.Tab;
+const HeaderIcons = @import("models/settings.zig").HeaderIcons;
+
+pub const Tab = enum {
+    packages,
+    aur,
+    flatpak,
+    appimage,
+    upgrade,
+    settings,
+    utilities,
+
+    pub const always: []const Tab = &.{ .packages, .upgrade,.utilities, .settings};
+
+    pub const all: []const Tab = &.{ .packages, .aur, .flatpak, .appimage, .upgrade, .utilities, .settings };
+
+    pub fn title(self: Tab) []const u8 {
+        return switch (self) {
+            .packages => "Packages",
+            .aur => "AUR",
+            .upgrade => "Updates",
+            .flatpak => "Flatpak",
+            .appimage => "AppImage",
+            .settings => "Settings",
+            .utilities => "Utilities",
+        };
+    }
+    pub fn icon(self: Tab, style: HeaderIcons) []const u8 {
+        return switch (style) {
+            .none => "",
+            // Nerd Fonts mappings: Octicons package/sync/gear, Font Logos Arch,
+            // and Font Awesome cube. See nerd-fonts/bin/scripts/lib upstream.
+            .nerd_font => switch (self) {
+                .packages => "\u{f487}",
+                .aur => "\u{f303}",
+                .flatpak => "\u{f1b2}",
+                .appimage => "\u{f085}",
+                .upgrade => "\u{f46a}",
+                .settings => "\u{f423}",
+                .utilities => "\u{f0ad}",
+            },
+            .ascii => switch (self) {
+                .packages => "[#]",
+                .aur => "[*]",
+                .flatpak => "[F]",
+                .appimage => "[A]",
+                .upgrade => "[^]",
+                .settings => "[=]",
+                .utilities => "[U]",
+            },
+        };
+    }
+};
 
 /// Operation state owned by Model and presented by the reusable panel.
 pub const SudoPrompt = operation_model.SudoPrompt;
@@ -42,6 +94,7 @@ pub const Model = struct {
     gpa: Allocator,
     list_percent: std.enums.EnumFieldStruct(Tab, u8, 40) = .{ .aur = 30 },
     viewport_width: ?u16 = null,
+    utilities_split_visible: bool = false,
 
     active: Tab = .packages,
     visible_tabs: [Tab.all.len]Tab = undefined,
@@ -52,6 +105,8 @@ pub const Model = struct {
     notice: []const u8 = "",
     quit_blocked_notice: bool = false,
     help_open: bool = false,
+
+    hover_point: ?vxfw.Point = null,
     help_button: ?struct { col: u16, width: u16, height: u16 } = null,
     help_panel: help_view.Panel = .{},
 
@@ -60,6 +115,7 @@ pub const Model = struct {
     aur_state: aur_model.State,
     flatpak_state: flatpak_model.State,
     updates_state: updates_model.State,
+    utilities_state: utilities_model.State,
     settings_state: settings_model.State = .{},
     operation_state: operation_model.State,
 
@@ -73,6 +129,7 @@ pub const Model = struct {
             .aur_state = aur_model.init(gpa, model),
             .flatpak_state = flatpak_model.init(gpa, model),
             .updates_state = updates_model.init(gpa, model),
+            .utilities_state = utilities_model.State.init(model, gpa),
             .operation_state = operation_model.init(gpa, model),
         };
         return model;
@@ -84,6 +141,7 @@ pub const Model = struct {
         self.appimage_state.deinit(self.gpa);
         flatpak_model.deinit(self);
         updates_model.deinit(self);
+        self.utilities_state.deinit(self.gpa);
         aur_model.deinit(self);
         packages_model.deinit(self);
         settings_model.deinit(self);
@@ -118,19 +176,14 @@ pub const Model = struct {
             // replaces browsing with the operation panel.
             try ctx.requestFocus(self.widget());
         } else if (had_operation or had_help or had_aur_pane) {
-            const list_active = self.packages_state.package_list_active;
-            const aur_active = self.aur_state.aur_list_active;
-            const flatpak_active = self.flatpak_state.flatpak_list_active;
-            try self.focusActiveTab(ctx);
-            self.packages_state.package_list_active = list_active;
-            self.aur_state.aur_list_active = aur_active;
-            self.flatpak_state.flatpak_list_active = flatpak_active;
+            try self.restoreTabFocus(ctx);
         }
     }
 
     pub fn captureEvent(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
         if (try appimage_model.captureSource(self, ctx, event)) return;
         if (try appimage_model.captureInstall(self, ctx, event)) return;
+        if (event == .paste and try utilities_model.pasteRepository(self, ctx, event.paste)) return;
         switch (event) {
             .key_press => |key| {
                 if (try settings_model.captureBinding(self, ctx, key)) return;
@@ -157,10 +210,11 @@ pub const Model = struct {
                     self.help_open = !self.help_open;
                     return ctx.consumeAndRedraw();
                 }
-                if (!self.help_open and operation_model.operationPrompt(self) == null and self.operation_state.review_prompt == null and (self.active == .packages or self.active == .aur or self.active == .flatpak or self.active == .appimage or self.active == .settings) and (self.overlay == null or self.overlay.? == .package or self.overlay.? == .aur or self.overlay.? == .flatpak)) {
+                if (!self.help_open and operation_model.operationPrompt(self) == null and self.operation_state.review_prompt == null and self.canResizeActiveSplit() and (self.overlay == null or self.overlay.? == .package or self.overlay.? == .aur or self.overlay.? == .flatpak)) {
                     if (commands.matches(key, .narrow_view) or commands.matches(key, .widen_view)) {
+                        if (self.active == .utilities and try utilities_model.handleKey(self, ctx, key)) return;
                         const percent = self.activeListPercent();
-                        percent.* = @import("views/split_layout.zig").resize(self.viewport_width, percent.*, commands.matches(key, .widen_view)) orelse return ctx.consumeEvent();
+                        percent.* = @import("views/components/split_layout.zig").resize(self.viewport_width, percent.*, commands.matches(key, .widen_view)) orelse return ctx.consumeEvent();
                         return ctx.consumeAndRedraw();
                     }
                 }
@@ -192,6 +246,7 @@ pub const Model = struct {
                                     .select_tab => |index| try self.setTab(self.visibleTabs()[index], ctx),
                                 }
                                 try self.focusActiveTab(ctx);
+                                try utilities_model.ensureSelected(self, ctx);
                                 try updates_model.ensureUpdates(self, ctx);
                                 try appimage_model.ensureLoaded(self, ctx);
                                 try aur_model.ensureAur(self, ctx);
@@ -212,6 +267,7 @@ pub const Model = struct {
                     .upgrade => try updates_model.handleKey(self, ctx, key),
                     .appimage => try appimage_model.handleKey(self, ctx, key),
                     .settings => try settings_model.handleKey(self, ctx, key),
+                    .utilities => try utilities_model.handleKey(self, ctx, key),
                 };
                 if (handled) return;
 
@@ -221,6 +277,7 @@ pub const Model = struct {
                         .next_tab, .previous_tab => {
                             self.switchTab(if (action == .next_tab) 1 else -1);
                             try self.focusActiveTab(ctx);
+                            try utilities_model.ensureSelected(self, ctx);
                             try updates_model.ensureUpdates(self, ctx);
                             try appimage_model.ensureLoaded(self, ctx);
                             try aur_model.ensureAur(self, ctx);
@@ -232,22 +289,26 @@ pub const Model = struct {
                 }
             },
             .mouse => {
-                if (self.settings_state.keybinding_capture) return ctx.consumeEvent();
+                self.trackPointer(ctx, event.mouse);
+                if (self.settings_state.keybinding_capture) {
+                    if (self.settings_state.mouse_binding_capture) return;
+                    return ctx.consumeEvent();
+                }
                 if (self.help_button) |button| {
                     if (event.mouse.row >= 0 and event.mouse.row < @as(i17, button.height) and
                         event.mouse.col >= @as(i17, button.col) and event.mouse.col < @as(i17, button.col) + @as(i17, button.width) and
-                        event.mouse.button == .left and event.mouse.type == .press)
+                        commands.Mouse.primaryPress(event.mouse))
                     {
-                        self.help_open = !self.help_open;
-                        return ctx.consumeAndRedraw();
+                        return commands.Mouse.toggleHelp(self, ctx);
                     }
                 }
                 if (self.help_open) {
-                    try self.help_panel.scroll.handleEvent(ctx, event);
+                    try commands.Mouse.scrollHelp(self, ctx, event);
                     return ctx.consumeAndRedraw();
                 }
                 if (self.active == .aur and self.overlay != null and self.overlay.? == .pkgbuild and self.operation_state.operation_question == null) {
-                    try operation_model.handleReviewMouse(self, ctx, event);
+                    if (event.mouse.button == .left) return;
+                    try commands.Mouse.navigateReview(self, ctx, event);
                     return ctx.consumeAndRedraw();
                 }
             },
@@ -277,6 +338,8 @@ pub const Model = struct {
                 const installing = try operation_model.pollInstall(self);
                 try appimage_model.ensureLoaded(self, ctx);
                 updates_model.pollUpdates(self);
+                self.utilities_state.poll(self.gpa);
+                try utilities_model.pollRepositories(self, ctx);
                 try updates_model.ensureUpdates(self, ctx);
                 try aur_model.ensureAur(self, ctx);
                 try flatpak_model.pollFlatpak(self);
@@ -297,15 +360,15 @@ pub const Model = struct {
                     try flatpak_model.startFlatpak(self, ctx);
                     self.flatpak_state.refresh_flatpak_after_operation = false;
                 }
-                if (self.updates_state.refresh_updates_after_operation and self.updates_state.updates_job == null) {
+                if (!installing and self.updates_state.refresh_updates_after_operation and self.updates_state.updates_job == null) {
                     try updates_model.startUpdates(self, ctx);
                     self.updates_state.refresh_updates_after_operation = false;
                 }
-                if (self.aur_state.refresh_aur_after_operation and self.aur_state.aur_job == null) {
+                if (!installing and self.aur_state.refresh_aur_after_operation and self.aur_state.aur_job == null) {
                     if (aur_model.catalogActive(self) or self.aur_state.aur_installed_only or self.aur_state.aur_query.len > 0) try aur_model.startAurSearch(self, ctx, self.aur_state.aur_query);
                     self.aur_state.refresh_aur_after_operation = false;
                 }
-                if ((self.appimage_state.source_draft != null and self.appimage_state.source_draft.?.save_job != null) or self.appimage_state.install_closing != null or (self.appimage_state.install_form != null and self.appimage_state.install_form.?.job != null) or self.appimage_state.load != null or loading or installing or self.packages_state.loading or self.updates_state.updates_job != null or self.operation_state.pkgbuild_job != null or self.flatpak_state.flatpak_job != null or self.flatpak_state.flatpak_probe_job != null) {
+                if ((self.appimage_state.source_draft != null and self.appimage_state.source_draft.?.save_job != null) or self.appimage_state.install_closing != null or (self.appimage_state.install_form != null and self.appimage_state.install_form.?.job != null) or self.appimage_state.load != null or self.utilities_state.job != null or self.utilities_state.repositories.job != null or utilities_model.previewLoading(&self.utilities_state) or loading or installing or self.packages_state.loading or self.updates_state.updates_job != null or self.operation_state.pkgbuild_job != null or self.flatpak_state.flatpak_job != null or self.flatpak_state.flatpak_probe_job != null) {
                     try ctx.tick(100, self.widget());
                 }
                 return ctx.consumeAndRedraw();
@@ -315,17 +378,19 @@ pub const Model = struct {
                 .aur => aur_model.handleUnhandledKey(self, ctx, key),
                 .flatpak => flatpak_model.handleUnhandledKey(self, ctx, key),
                 .upgrade => updates_model.handleScrollEvent(self, ctx, event),
+                .utilities => utilities_model.handleScroll(self, ctx, event),
                 .appimage => {},
                 .settings => {},
             },
             .mouse => {
+                self.trackPointer(ctx, event.mouse);
                 if (self.overlay) |overlay| {
                     if (overlay == .pkgbuild and self.operation_state.pkgbuild_document != null and !operation_model.pkgbuildView(self).loading) {
-                        return operation_model.handleReviewMouse(self, ctx, event);
+                        return commands.Mouse.navigateReview(self, ctx, event);
                     }
                 }
                 if (self.active == .upgrade and self.overlay == null)
-                    return updates_model.handleScrollEvent(self, ctx, event);
+                    return commands.Mouse.scrollUpdates(self, ctx, event);
             },
             else => {},
         }
@@ -351,6 +416,14 @@ pub const Model = struct {
         };
     }
 
+    fn canResizeActiveSplit(self: *const Model) bool {
+        return switch (self.active) {
+            .packages, .aur, .flatpak, .appimage, .settings => true,
+            .utilities => self.utilities_split_visible and !self.utilities_state.preview_open and self.utilities_state.repositories.editing == null,
+            .upgrade => false,
+        };
+    }
+
     pub fn visibleTabs(self: *Model) []const Tab {
         var count: usize = 0;
         for (Tab.all) |tab| {
@@ -373,6 +446,7 @@ pub const Model = struct {
     }
 
     pub fn setTab(self: *Model, tab: Tab, ctx: *vxfw.EventContext) !void {
+        if (self.settings_state.keybinding_capture) return;
         if (self.appimage_state.install_form != null or self.appimage_state.source_open) return;
         if (!self.tabEnabled(tab)) return;
         if (tab == self.active) return;
@@ -385,22 +459,42 @@ pub const Model = struct {
         self.settings_state.header_open = false;
         self.active = tab;
         try self.focusActiveTab(ctx);
+        try utilities_model.ensureSelected(self, ctx);
         try updates_model.ensureUpdates(self, ctx);
         try appimage_model.ensureLoaded(self, ctx);
         try aur_model.ensureAur(self, ctx);
         try flatpak_model.ensureFlatpak(self, ctx);
     }
 
+    pub fn allowsMousePaneFocus(self: *const Model, tab: Tab, target: commands.Mouse.FocusTarget) bool {
+        if (self.active != tab or self.help_open or self.settings_state.keybinding_capture or
+            self.operation_state.review_prompt != null or self.operation_state.operation_question != null) return false;
+        return if (self.overlay) |overlay| switch (overlay) {
+            .sudo, .flatpak_install => false,
+            .pkgbuild => target != .details,
+            else => true,
+        } else true;
+    }
+
     pub fn focusActiveTab(self: *Model, ctx: *vxfw.EventContext) !void {
-        if (self.active == .appimage) if (self.appimage_state.install_form) |form| return ctx.requestFocus(if (form.editing_path) form.field.widget() else self.widget());
+        if (self.active == .appimage and self.appimage_state.install_form != null) return self.restoreTabFocus(ctx);
         if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open) return ctx.requestFocus(self.widget());
         self.packages_state.package_list_active = false;
         self.aur_state.aur_list_active = false;
         self.flatpak_state.flatpak_list_active = false;
+        try self.restoreTabFocus(ctx);
+    }
+
+    /// Search and results share the field widget. Preserve their logical focus on dismissal.
+    pub fn restoreTabFocus(self: *Model, ctx: *vxfw.EventContext) !void {
+        if (self.active == .appimage) if (self.appimage_state.install_form) |form| return ctx.requestFocus(if (form.editing_path) form.field.widget() else self.widget());
+        if (self.active == .utilities and self.utilities_state.selected == .repository) {
+            if (self.utilities_state.repositories.editing) |field| return ctx.requestFocus(self.utilities_state.repositories.field(field).widget());
+        }
         switch (self.active) {
             .packages => try ctx.requestFocus(self.packages_state.text_field.widget()),
             .aur => try ctx.requestFocus(self.aur_state.aur_field.widget()),
-            .upgrade, .settings, .appimage => try ctx.requestFocus(self.widget()),
+            .upgrade, .settings, .appimage, .utilities => try ctx.requestFocus(self.widget()),
             .flatpak => try ctx.requestFocus(self.flatpak_state.flatpak_field.widget()),
         }
     }
@@ -431,9 +525,19 @@ pub const Model = struct {
 
     // -- drawing -----------------------------------------------------------
 
+    fn trackPointer(self: *Model, ctx: *vxfw.EventContext, mouse: vaxis.Mouse) void {
+        self.hover_point = if (mouse.row >= 0 and mouse.col >= 0)
+            .{ .row = @intCast(mouse.row), .col = @intCast(mouse.col) }
+        else
+            null;
+        if (mouse.type == .motion or mouse.type == .drag) ctx.redraw = true;
+    }
+
     pub fn typeErasedDrawFn(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *Model = @ptrCast(@alignCast(ptr));
-        return app_view.draw(self, ctx);
+        const surface = try app_view.draw(self, ctx);
+        if (self.hover_point) |point| try @import("views/components/styles.zig").paintHover(surface, ctx.arena, point);
+        return surface;
     }
 
     pub fn drawTabBar(self: *Model, arena: Allocator) Allocator.Error!vxfw.Widget {
@@ -442,11 +546,16 @@ pub const Model = struct {
             .active = self.active,
             .header_icons = self.settings_state.settings.header_icons,
             .userdata = self,
-            .on_select = onTabSelected,
+            .on_select = commands.Mouse.selectTab,
         });
     }
 
-    fn onTabSelected(ptr: *anyopaque, ctx: *vxfw.EventContext, tab: Tab) anyerror!void {
+    pub fn toggleHelpFromMouse(self: *Model, ctx: *vxfw.EventContext) void {
+        self.help_open = !self.help_open;
+        ctx.consumeAndRedraw();
+    }
+
+    pub fn onTabSelected(ptr: *anyopaque, ctx: *vxfw.EventContext, tab: Tab) anyerror!void {
         const self: *Model = @ptrCast(@alignCast(ptr));
         try self.setTab(tab, ctx);
     }
@@ -456,9 +565,31 @@ pub const Model = struct {
     }
 
     /// Source loading and query errors belong to their page, not shortcut hints.
-    pub fn footerStatus(self: *const Model) ?[]const u8 {
+    pub fn footerStatus(self: *Model) ?[]const u8 {
+        self.drainLinkFailure();
         if (self.quit_blocked_notice and self.operation_state.install_job != null) return "Operation in progress. Wait for it to finish before quitting.  ";
+        if (self.active == .utilities and self.overlay == null and !self.help_open) {
+            if (utilities_model.previewRetryStatus(&self.utilities_state)) |status| return status;
+        }
         return if (self.notice.len > 0) self.notice else null;
+    }
+
+    fn drainLinkFailure(self: *Model) void {
+        const regions = switch (self.active) {
+            .packages => &self.packages_state.link_regions,
+            .aur => &self.aur_state.link_regions,
+            .flatpak => &self.flatpak_state.link_regions,
+            .appimage => &self.appimage_state.link_regions,
+            else => return,
+        };
+        if (regions.takeFailure()) |err| {
+            const message = switch (err) {
+                error.NoLauncher => "Could not open the link: install xdg-utils or gio.",
+                error.SpawnFailed => "Could not open the link.",
+                error.UnsupportedScheme, error.InvalidUrl => "Could not open the link: unsupported address.",
+            };
+            self.setNotice(message) catch {};
+        }
     }
 
     pub fn statusText(self: *Model, arena: Allocator) Allocator.Error![]const u8 {
@@ -471,6 +602,7 @@ pub const Model = struct {
             .flatpak => flatpak_model.flatpakView(self).statusText(arena),
             .appimage => "Installed AppImages",
             .settings => "Settings — source preferences are saved for future sessions",
+            .utilities => "Utilities",
         };
     }
 };
@@ -498,7 +630,7 @@ test "tab switching requests focus on a widget in the active page" {
         const expected = switch (model.active) {
             .packages => model.packages_state.text_field.widget(),
             .aur => model.aur_state.aur_field.widget(),
-            .upgrade, .settings, .appimage => model.widget(),
+            .upgrade, .settings, .appimage, .utilities => model.widget(),
             .flatpak => model.flatpak_state.flatpak_field.widget(),
         };
         try std.testing.expect(ctx.cmds.items[0].request_focus.eql(expected));
@@ -686,6 +818,45 @@ test "panel resizing keeps pages independent, respects bounds, and preserves set
     try std.testing.expectEqual(selected, model.settings_state.settings_selected);
 }
 
+test "Utilities resize shortcuts apply only to a visible split outside repository text entry" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.active = .utilities;
+    var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
+    defer events.cmds.deinit(std.testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const draw: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } };
+    const widen: vxfw.Event = .{ .key_press = commands.bindings.widen_view };
+    const narrow: vxfw.Event = .{ .key_press = commands.bindings.narrow_view };
+
+    const before = try model.widget().draw(draw);
+    try std.testing.expectEqual(@as(u16, 40), before.children[1].surface.size.width);
+    try model.captureEvent(&events, widen);
+    const after = try model.widget().draw(draw);
+    try std.testing.expectEqual(@as(u16, 45), after.children[1].surface.size.width);
+    try model.captureEvent(&events, narrow);
+    try std.testing.expectEqual(@as(u8, 40), model.list_percent.utilities);
+    try std.testing.expectEqual(@as(u8, 40), model.list_percent.settings);
+
+    model.utilities_state.preview_open = true;
+    try model.captureEvent(&events, widen);
+    try std.testing.expectEqual(@as(u8, 40), model.list_percent.utilities);
+    model.utilities_state.preview_open = false;
+
+    model.utilities_state.selected = .repository;
+    model.utilities_state.repositories.editing = .name;
+    try model.captureEvent(&events, widen);
+    try std.testing.expectEqual(@as(u8, 40), model.list_percent.utilities);
+    model.utilities_state.repositories.editing = null;
+
+    for ([_]vxfw.Size{ .{ .width = 79, .height = 24 }, .{ .width = 100, .height = 12 } }) |size| {
+        _ = try model.widget().draw(draw.withConstraints(.{}, .{ .width = size.width, .height = size.height }));
+        try model.captureEvent(&events, widen);
+        try std.testing.expectEqual(@as(u8, 40), model.list_percent.utilities);
+    }
+}
+
 test "quit is blocked across pages and help until the operation is collected" {
     const model = try Model.init(std.testing.allocator);
     defer model.deinit();
@@ -791,4 +962,35 @@ test "settings help keeps editor state and restores it on dismissal" {
     try std.testing.expect(!model.help_open);
     try std.testing.expect(model.settings_state.keybindings_open);
     try std.testing.expectEqual(@as(usize, 4), model.settings_state.keybinding_selected);
+}
+
+test "mouse focus transfers from the AUR preview to the results and details panes" {
+    vxfw.DrawContext.init(.unicode);
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.active = .aur;
+    model.aur_state.aur_packages = &.{ .{ .Name = "a" }, .{ .Name = "b" } };
+    model.aur_state.aur_installed_only = true;
+    try aur_model.rebuildAurFilter(model);
+    model.overlay = .pkgbuild;
+
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const draw: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } };
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = arena.allocator(), .cmds = .empty };
+    const pane = @import("views/components/pane_focus.zig");
+    var surface = try model.widget().draw(draw);
+    try pane.testClick(surface, &ctx, .results);
+    try std.testing.expect(model.overlay == null);
+    try std.testing.expect(model.aur_state.aur_list_active);
+    try std.testing.expect(!ctx.consume_event);
+    try model.widget().captureEvent(&ctx, .{ .key_press = .{ .codepoint = vaxis.Key.down } });
+    try std.testing.expectEqual(@as(u32, 1), model.aur_state.aur_list.cursor);
+
+    surface = try model.widget().draw(draw);
+    try pane.testClick(surface, &ctx, .details);
+    try std.testing.expectEqualStrings("b", model.overlay.?.aur.Name);
+    try pane.testClick(surface, &ctx, .search);
+    try std.testing.expect(model.overlay == null);
+    try std.testing.expect(!model.aur_state.aur_list_active);
 }
