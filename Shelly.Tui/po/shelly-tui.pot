@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 16:19-0300\n"
+"POT-Creation-Date: 2026-12-04 15:26-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -79,7 +79,7 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-msgid "Choose a Flatpak category; All categories clears the filter"
+msgid "Choose a category. All categories clears the filter"
 msgstr ""
 
 msgid "Previous image"
@@ -1521,9 +1521,6 @@ msgid "PKGBUILD preview"
 msgstr ""
 
 msgid "Operation choices"
-msgstr ""
-
-msgid "Flatpak categories"
 msgstr ""
 
 msgid "Remote and scope"

@@ -3,7 +3,9 @@ const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const packages_view = @import("../views/packages_view.zig");
+const flatpak_view = @import("../views/flatpak_view.zig");
 const link_regions = @import("../views/components/link_regions.zig");
+const styles = @import("../views/components/styles.zig");
 const shelly_operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -74,6 +76,11 @@ pub const State = struct {
     /// Owned by `gpa` unless empty.
     query: []const u8 = "",
     installed_only: bool = false,
+    category: []const u8 = "",
+    categories: std.ArrayList(flatpak_view.CategoryOption) = .empty,
+    category_open: bool = false,
+    category_button: vxfw.Button,
+    category_list: vxfw.ListView,
 
     selected_list_view: vxfw.ListView,
     package_details_scroll: vxfw.ScrollView,
@@ -121,6 +128,8 @@ pub fn init(gpa: Allocator, model: *Model) !State {
             .userdata = model,
             .onChange = onQueryChange,
         },
+        .category_button = .{ .label = translations._("All categories ▾"), .userdata = model, .onClick = onCategoryClick, .style = styles.action_button },
+        .category_list = .{ .item_count = 0, .children = .{ .builder = .{ .userdata = model, .buildFn = buildCategory } } },
         .selected_list_view = .{
             .item_count = 0,
             .children = .{ .builder = .{
@@ -146,6 +155,8 @@ pub fn deinit(self: *Model) void {
     self.packages_state.link_regions.deinit();
     self.packages_state.filtered.deinit(gpa);
     self.packages_state.selected_packages.deinit(gpa);
+    self.packages_state.categories.deinit(gpa);
+    if (self.packages_state.category.len > 0) gpa.free(self.packages_state.category);
     if (self.packages_state.query.len > 0) gpa.free(self.packages_state.query);
     if (self.packages_state.parsed) |*parsed| parsed.deinit();
 }
@@ -219,6 +230,7 @@ pub fn pollLoad(self: *Model) !bool {
     self.packages_state.load.result = null;
     self.packages_state.loading = false;
     self.packages_state.load_failed = failed;
+    self.packages_state.category_open = false;
     self.packages_state.load_failure = self.packages_state.load.failure;
     if (self.packages_state.load.failure_detail) |detail| {
         if (self.packages_state.load_failure_detail.len > 0) self.gpa.free(self.packages_state.load_failure_detail);
@@ -248,6 +260,7 @@ pub fn pollLoad(self: *Model) !bool {
             }
         }
         self.packages_state.selected_list_view.item_count = @intCast(self.packages_state.selected_packages.items.len);
+        try rebuildCategories(self);
         try rebuildFilter(self);
         if (selected) |previous| {
             for (self.packages_state.filtered.items, 0..) |pkg, index| {
@@ -319,11 +332,88 @@ pub fn setQuery(self: *Model, str: []const u8) Allocator.Error!void {
     try rebuildFilter(self);
 }
 
+fn onCategoryClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) anyerror!void {
+    const self: *Model = @ptrCast(@alignCast(ptr.?));
+    try toggleCategories(self, ctx);
+    return ctx.consumeAndRedraw();
+}
+
+fn toggleCategories(self: *Model, ctx: *vxfw.EventContext) !void {
+    if (self.help_open or self.operation_state.install_job != null or operation_model.operationPrompt(self) != null or self.operation_state.review_prompt != null or (self.overlay != null and self.overlay.? != .package)) return;
+    self.packages_state.category_open = !self.packages_state.category_open;
+    if (self.packages_state.category_open) {
+        try rebuildCategories(self);
+        try ctx.requestFocus(self.widget());
+    } else try self.focusActiveTab(ctx);
+}
+
+fn onCategorySelected(ptr: *anyopaque, ctx: *vxfw.EventContext, name: []const u8) anyerror!void {
+    const self: *Model = @ptrCast(@alignCast(ptr));
+    try chooseCategory(self, name);
+    try self.focusActiveTab(ctx);
+}
+
+fn chooseCategory(self: *Model, name: []const u8) !void {
+    const owned = if (name.len > 0) try self.gpa.dupe(u8, name) else "";
+    if (self.packages_state.category.len > 0) self.gpa.free(self.packages_state.category);
+    self.packages_state.category = owned;
+    self.packages_state.category_open = false;
+    if (self.overlay) |overlay| {
+        if (overlay == .package) operation_model.closeOverlay(self);
+    }
+    self.packages_state.filtered.clearRetainingCapacity();
+    self.packages_state.list_view.jumpToItem(0);
+    try rebuildFilter(self);
+}
+
+fn rebuildCategories(self: *Model) !void {
+    self.packages_state.categories.clearRetainingCapacity();
+    try self.packages_state.categories.append(self.gpa, .{ .name = "", .userdata = self, .onSelect = onCategorySelected });
+    var names: std.StringHashMapUnmanaged(void) = .empty;
+    defer names.deinit(self.gpa);
+    for (self.packages_state.packages) |pkg| {
+        for (pkg.Groups) |name| {
+            if (name.len == 0) continue;
+            const entry = try names.getOrPut(self.gpa, name);
+            if (entry.found_existing) continue;
+            try self.packages_state.categories.append(self.gpa, .{ .name = name, .userdata = self, .onSelect = onCategorySelected });
+        }
+    }
+    std.mem.sort(flatpak_view.CategoryOption, self.packages_state.categories.items[1..], {}, struct {
+        fn less(_: void, a: flatpak_view.CategoryOption, b: flatpak_view.CategoryOption) bool {
+            return std.mem.lessThan(u8, a.name, b.name);
+        }
+    }.less);
+    if (self.packages_state.category.len > 0 and !names.contains(self.packages_state.category)) {
+        self.gpa.free(self.packages_state.category);
+        self.packages_state.category = "";
+    }
+    self.packages_state.category_list.item_count = @intCast(self.packages_state.categories.items.len);
+    self.packages_state.category_list.jumpToItem(0);
+    for (self.packages_state.categories.items, 0..) |option, i| if (std.mem.eql(u8, option.name, self.packages_state.category)) {
+        self.packages_state.category_list.jumpToItem(@intCast(i));
+        break;
+    };
+}
+
+fn buildCategory(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
+    const self: *const Model = @ptrCast(@alignCast(ptr));
+    if (index >= self.packages_state.categories.items.len) return null;
+    return self.packages_state.categories.items[index].widget();
+}
+
+fn matchesCategory(self: *const Model, pkg: *const Package) bool {
+    if (self.packages_state.category.len == 0) return true;
+    for (pkg.Groups) |name| if (std.mem.eql(u8, name, self.packages_state.category)) return true;
+    return false;
+}
+
 pub fn rebuildFilter(self: *Model) Allocator.Error!void {
     self.packages_state.package_details_scroll.scroll = .{};
     self.packages_state.filtered.clearRetainingCapacity();
     for (self.packages_state.packages) |*pkg| {
         if (self.packages_state.installed_only and !pkg.Installed) continue;
+        if (!matchesCategory(self, pkg)) continue;
         if (self.packages_state.query.len == 0 or
             Model.containsFold(pkg.Name, self.packages_state.query) or
             Model.containsFold(pkg.Description, self.packages_state.query))
@@ -354,6 +444,10 @@ pub fn packagesView(self: *Model) packages_view.View {
         .list_percent = self.list_percent.packages,
         .model = self,
         .text_field = &self.packages_state.text_field,
+        .category_button = &self.packages_state.category_button,
+        .category_list = &self.packages_state.category_list,
+        .category_open = self.packages_state.category_open,
+        .category = self.packages_state.category,
         .details_scroll = &self.packages_state.package_details_scroll,
         .help = if (self.help_open) &self.help_panel else null,
         .selected = selectedPackage(self),
@@ -552,6 +646,23 @@ pub fn handleDetailsKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key, g
     return true;
 }
 
+pub fn handleCategoryShortcut(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) anyerror!bool {
+    if (self.help_open or self.operation_state.install_job != null or operation_model.operationPrompt(self) != null or self.operation_state.review_prompt != null or (self.overlay != null and self.overlay.? != .package) or !commands.matches(key, .categories)) return false;
+    try toggleCategories(self, ctx);
+    ctx.consumeAndRedraw();
+    return true;
+}
+
+pub fn handleCategoryKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) anyerror!void {
+    if (commands.matches(key, .close) or commands.matches(key, .back)) {
+        self.packages_state.category_open = false;
+    } else if (commands.matches(key, .confirm)) {
+        const index = self.packages_state.category_list.cursor;
+        if (index < self.packages_state.categories.items.len) try chooseCategory(self, self.packages_state.categories.items[index].name);
+    } else try self.packages_state.category_list.handleEvent(ctx, .{ .key_press = commands.scrollKey(key) orelse key });
+    return ctx.consumeAndRedraw();
+}
+
 pub fn handleUnhandledKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) anyerror!void {
     if (self.packages_state.filtered.items.len == 0) return ctx.consumeEvent();
     if (commands.matches(key, .select) and self.packages_state.list_view.cursor < self.packages_state.filtered.items.len) {
@@ -575,6 +686,7 @@ test "empty startup lists have known bounds and navigation does not block loadin
         &model.aur_state.aur_list,
         &model.flatpak_state.flatpak_list,
         &model.flatpak_state.flatpak_category_list,
+        &model.packages_state.category_list,
         &model.operation_state.dependency_choices,
     };
     for (lists) |list| {
@@ -691,6 +803,119 @@ test "installed package filters combine local text and installed state" {
     try std.testing.expectEqual(@as(usize, 2), model.packages_state.filtered.items.len);
 }
 
+test "package categories combine with search and refresh drops stale selections" {
+    const allocator = std.testing.allocator;
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    var packages = [_]Package{
+        .{ .Name = "editor", .Groups = &.{ "base", "devel" } },
+        .{ .Name = "player", .Groups = &.{"base"} },
+        .{ .Name = "unknown", .Groups = &.{} },
+    };
+    model.packages_state.packages = &packages;
+    try rebuildCategories(model);
+    try rebuildFilter(model);
+    try std.testing.expectEqual(@as(usize, 3), model.packages_state.filtered.items.len);
+    // Options dedupe and sort after the empty "All categories" entry.
+    try std.testing.expectEqual(@as(usize, 3), model.packages_state.categories.items.len);
+    try std.testing.expectEqualStrings("", model.packages_state.categories.items[0].name);
+    try std.testing.expectEqualStrings("base", model.packages_state.categories.items[1].name);
+    try std.testing.expectEqualStrings("devel", model.packages_state.categories.items[2].name);
+    try chooseCategory(model, "base");
+    try std.testing.expectEqual(@as(usize, 2), model.packages_state.filtered.items.len);
+    try setQuery(model, "player");
+    try std.testing.expectEqual(@as(usize, 1), model.packages_state.filtered.items.len);
+    try std.testing.expectEqualStrings("player", model.packages_state.filtered.items[0].Name);
+    try chooseCategory(model, "devel");
+    try std.testing.expectEqual(@as(usize, 0), model.packages_state.filtered.items.len);
+    try chooseCategory(model, "");
+    try std.testing.expectEqual(@as(usize, 1), model.packages_state.filtered.items.len);
+    try setQuery(model, "");
+    try std.testing.expectEqual(@as(usize, 3), model.packages_state.filtered.items.len);
+    try chooseCategory(model, "devel");
+    var refreshed = [_]Package{.{ .Name = "game", .Groups = &.{"game"} }};
+    model.packages_state.packages = &refreshed;
+    try rebuildCategories(model);
+    try rebuildFilter(model);
+    try std.testing.expectEqualStrings("", model.packages_state.category);
+    try std.testing.expectEqual(@as(u32, 0), model.packages_state.category_list.cursor);
+    try std.testing.expectEqual(@as(usize, 2), model.packages_state.categories.items.len);
+    try std.testing.expectEqualStrings("game", model.packages_state.categories.items[1].name);
+}
+
+test "package category menu supports keyboard mouse and narrow layouts" {
+    const allocator = std.testing.allocator;
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.active = .packages;
+    var packages = [_]Package{.{ .Name = "editor", .Groups = &.{ "utility", "development" } }};
+    model.packages_state.packages = &packages;
+    try rebuildFilter(model);
+    var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = allocator, .cmds = .empty };
+    defer events.cmds.deinit(allocator);
+    try model.captureEvent(&events, .{ .key_press = commands.bindings.categories });
+    try std.testing.expect(model.packages_state.category_open);
+    try std.testing.expect(model.commandContext().category_choice);
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    for ([_]vxfw.Size{ .{ .width = 100, .height = 30 }, .{ .width = 64, .height = 18 }, .{ .width = 25, .height = 16 }, .{ .width = 12, .height = 5 } }) |size| {
+        _ = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = size.width, .height = size.height }, .cell_size = .{ .width = 10, .height = 20 } });
+    }
+    try model.captureEvent(&events, .{ .key_press = commands.bindings.next });
+    try model.captureEvent(&events, .{ .key_press = commands.bindings.confirm });
+    try std.testing.expectEqualStrings("development", model.packages_state.category);
+    try std.testing.expect(!model.packages_state.category_open);
+    try std.testing.expectEqual(@as(usize, 1), model.packages_state.filtered.items.len);
+    try model.captureEvent(&events, .{ .key_press = commands.bindings.categories });
+    try model.captureEvent(&events, .{ .key_press = commands.bindings.close });
+    try std.testing.expectEqualStrings("development", model.packages_state.category);
+    try std.testing.expect(!model.packages_state.category_open);
+    try onCategoryClick(model, &events);
+    try std.testing.expect(model.packages_state.category_open);
+    const surface = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 30 }, .cell_size = .{ .width = 10, .height = 20 } });
+    var hits: std.ArrayList(vxfw.HitResult) = .empty;
+    defer hits.deinit(allocator);
+    try surface.hitTest(allocator, &hits, .{ .col = 3, .row = 7 });
+    try hits.items[hits.items.len - 1].widget.handleEvent(&events, .{ .mouse = .{ .button = .left, .type = .press, .col = 0, .row = 0, .mods = .{} } });
+    try std.testing.expectEqualStrings("", model.packages_state.category);
+    try std.testing.expect(!model.packages_state.category_open);
+    try std.testing.expectEqual(@as(usize, 1), model.packages_state.filtered.items.len);
+}
+
+test "narrow package details give way to the open category menu" {
+    vxfw.DrawContext.init(.unicode);
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var packages = [_]Package{.{ .Name = "editor", .Groups = &.{"devel"} }};
+    model.packages_state.packages = &packages;
+    model.packages_state.loading = false;
+    try rebuildCategories(model);
+    try rebuildFilter(model);
+    model.overlay = .{ .package = &packages[0] };
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const ctx: vxfw.DrawContext = .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 40, .height = 16 },
+        .cell_size = .{ .width = 10, .height = 20 },
+    };
+    for ([_]bool{ true, false }) |menu_open| {
+        model.packages_state.category_open = menu_open;
+        var children: std.ArrayList(vxfw.SubSurface) = .empty;
+        try packagesView(model).appendContent(ctx, &children);
+        var list_visible = false;
+        var details_visible = false;
+        for (children.items) |child| {
+            if (containsWidget(child.surface, model.packages_state.list_view.widget())) list_visible = true;
+            if (containsWidget(child.surface, model.packages_state.package_details_scroll.widget())) details_visible = true;
+        }
+        try std.testing.expectEqual(menu_open, list_visible);
+        try std.testing.expectEqual(!menu_open, details_visible);
+    }
+}
+
 fn containsWidget(surface: vxfw.Surface, widget: vxfw.Widget) bool {
     if (surface.widget.eql(widget)) return true;
     for (surface.children) |child| {
@@ -732,16 +957,17 @@ test "packages split details follow selection and remain within the page on resi
         try packagesView(model).appendContent(ctx, &children);
         var details_on_right = false;
         var list_on_left = false;
+        const rows = try packages_view.splitRows(ctx, size.width, size.height, model.list_percent.packages, model.packages_state.category);
+        const content_row: i17 = @intCast(rows.content_row);
         for (children.items) |child| {
             try std.testing.expect(child.origin.col >= 0 and child.origin.row >= 0);
             try std.testing.expect(@as(usize, @intCast(child.origin.col)) + child.surface.size.width <= size.width);
             try std.testing.expect(@as(usize, @intCast(child.origin.row)) + child.surface.size.height <= size.height - 1);
-            if (child.origin.col > 0) {
+            if (child.origin.col > 0 and containsWidget(child.surface, model.packages_state.package_details_scroll.widget())) {
                 details_on_right = true;
                 try std.testing.expectEqual(@as(i17, 1), child.origin.row);
                 try std.testing.expectEqual(size.height - 2, child.surface.size.height);
             }
-            const content_row: i17 = if (size.width >= 2 and size.height >= 8) 4 else 2;
             if (child.origin.row == content_row and containsWidget(child.surface, model.packages_state.list_view.widget()))
                 list_on_left = true;
         }

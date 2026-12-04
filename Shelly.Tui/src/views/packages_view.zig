@@ -1,5 +1,6 @@
 const pane_focus = @import("components/pane_focus.zig");
 const commands = @import("../commands.zig");
+const flatpak_view = @import("flatpak_view.zig");
 const std = @import("std");
 const styles = @import("components/styles.zig");
 const Border = @import("components/border.zig");
@@ -18,6 +19,35 @@ const copy = @import("../i18n/copy.zig");
 const error_copy = @import("../i18n/error_copy.zig");
 const formatSize = @import("components/detail_format.zig").formatSize;
 
+const selector_min_width: u16 = 21;
+const selector_gap: u16 = 12;
+
+fn searchHeight(width: u16, height: u16) u16 {
+    return if (width >= 2 and height >= 8) 3 else 1;
+}
+
+pub const SplitRows = struct {
+    search_row: u16,
+    content_row: u16,
+    side_by_side: bool,
+};
+
+pub fn splitRows(ctx: vxfw.DrawContext, width: u16, height: u16, list_percent: u8, category: []const u8) Allocator.Error!SplitRows {
+    const split = width >= 64;
+    const left_w: u16 = if (split) @import("components/split_layout.zig").listWidth(width, list_percent) else width;
+    const list_width = left_w -| @as(u16, if (split) 1 else 0);
+    const search_height = searchHeight(width, height);
+    const selector_label = try std.fmt.allocPrint(ctx.arena, "{f} ▾", .{diagnostics.safe(if (category.len == 0) translations._("All categories") else category)});
+    const selector_label_width: u16 = @intCast(ctx.stringWidth(selector_label));
+    const selector_width: u16 = @min(list_width, @max(selector_min_width, selector_label_width + 2));
+    const side_by_side = list_width >= selector_width + selector_gap;
+    return .{
+        .search_row = if (side_by_side) 1 else 1 + search_height,
+        .content_row = 1 + search_height + @as(u16, if (side_by_side) 0 else search_height),
+        .side_by_side = side_by_side,
+    };
+}
+
 /// Borrows display state and widgets owned by the application.
 /// Query execution and user-action handling remain in Model.
 pub const View = struct {
@@ -25,6 +55,10 @@ pub const View = struct {
     model: *Model,
     installed_only: bool = false,
     text_field: *vxfw.TextField,
+    category_button: *vxfw.Button,
+    category_list: *vxfw.ListView,
+    category_open: bool,
+    category: []const u8,
     details_scroll: *vxfw.ScrollView,
     help: ?*help_view.Panel = null,
     selected: ?*const Package,
@@ -54,29 +88,41 @@ pub const View = struct {
         const left_w: u16 = if (split) @import("components/split_layout.zig").listWidth(max.width, self.list_percent) else max.width;
         const right_w: u16 = if (split) max.width - left_w else max.width;
         const list_width = left_w -| @as(u16, if (split) 1 else 0);
-        const bordered_search = max.width >= 2 and max.height >= 8;
-        const search_height: u16 = if (bordered_search) 3 else 1;
-        const content_row = 1 + search_height;
-        const height = max.height -| (content_row + 1);
-        const details_row: u16 = if (split) 1 else content_row;
+        const search_height = searchHeight(max.width, max.height);
+        const selector_label = try std.fmt.allocPrint(arena, "{f} ▾", .{diagnostics.safe(if (self.category.len == 0) translations._("All categories") else self.category)});
+        const selector_label_width: u16 = @intCast(ctx.stringWidth(selector_label));
+        const selector_width: u16 = @min(list_width, @max(selector_min_width, selector_label_width + 2));
+        const selector_border = search_height == 3 and selector_width >= selector_label_width + 2;
+        const rows = try splitRows(ctx, max.width, max.height, self.list_percent, self.category);
+        const show_details = split or (!self.category_open and self.details_active);
+        const search_width: u16 = if (rows.side_by_side) list_width -| selector_width -| 1 else list_width;
+        const height = max.height -| (rows.content_row + 1);
+        const details_row: u16 = if (split) 1 else rows.content_row;
         const details_height = max.height -| (details_row + 1);
         var search_border: Border = .{
             .child = self.text_field.widget(),
             .focused = !self.list_active and !self.details_active,
         };
         try children.append(arena, .{
-            .origin = .{ .row = 1, .col = 0 },
-            .surface = if (bordered_search)
+            .origin = .{ .row = @intCast(rows.search_row), .col = 0 },
+            .surface = if (search_height == 3)
                 try search_border.widget().draw(ctx.withConstraints(
-                    .{ .width = list_width, .height = search_height },
-                    .{ .width = list_width, .height = search_height },
+                    .{ .width = search_width, .height = search_height },
+                    .{ .width = search_width, .height = search_height },
                 ))
             else
-                try self.text_field.draw(ctx.withConstraints(.{}, .{ .width = list_width, .height = search_height })),
+                try self.text_field.draw(ctx.withConstraints(.{}, .{ .width = search_width, .height = search_height })),
         });
         if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .packages, .search);
+        self.category_button.label = selector_label;
+        var button_border: Border = .{ .child = flatpak_view.categoryButtonWidget(self.category_button) };
+        const selector_ctx = ctx.withConstraints(.{ .width = selector_width, .height = search_height }, .{ .width = selector_width, .height = search_height });
+        try children.append(arena, .{
+            .origin = .{ .row = 1, .col = if (rows.side_by_side) @intCast(search_width + 1) else 0 },
+            .surface = if (selector_border) try button_border.draw(selector_ctx) else try flatpak_view.categoryButtonWidget(self.category_button).draw(selector_ctx),
+        });
 
-        if ((split or !self.details_active) and height > 0) {
+        if ((split or !show_details) and height > 0) {
             const message: ?[]const u8 = if (self.loading)
                 translations._("Loading packages…")
             else if (self.load_failed)
@@ -87,14 +133,14 @@ pub const View = struct {
                 null;
             var label: vxfw.Text = .{ .text = message orelse "" };
             const content: vxfw.Widget = if (message != null) label.widget() else .{ .userdata = self.model, .drawFn = drawPackageTable };
-            const action_height = try @import("components/marked_actions.zig").append(ctx.withConstraints(.{}, .{ .width = list_width, .height = height }), children, content_row, self.model, if (self.loading or self.load_failed) 0 else self.selected_count, self.selected_installed > 0);
+            const action_height = try @import("components/marked_actions.zig").append(ctx.withConstraints(.{}, .{ .width = list_width, .height = height }), children, rows.content_row, self.model, if (self.loading or self.load_failed) 0 else self.selected_count, self.selected_installed > 0);
             const remaining = height - action_height;
             var border: Border = .{
                 .child = content,
                 .focused = self.list_active and !self.details_active,
             };
             try children.append(arena, .{
-                .origin = .{ .row = @intCast(content_row + action_height), .col = 0 },
+                .origin = .{ .row = @intCast(rows.content_row + action_height), .col = 0 },
                 .surface = if (list_width >= 2 and remaining >= 2)
                     try border.widget().draw(ctx.withConstraints(
                         .{ .width = list_width, .height = remaining },
@@ -114,7 +160,7 @@ pub const View = struct {
             return;
         }
 
-        if ((split or self.details_active) and right_w >= 2 and details_height >= 2) {
+        if (show_details and right_w >= 2 and details_height >= 2) {
             const labels = [_]Border.BorderLabel{.{
                 .text = if (self.selected) |pkg|
                     try std.fmt.allocPrint(arena, "{f}", .{diagnostics.safe(pkg.Name)})
@@ -137,6 +183,15 @@ pub const View = struct {
                 )),
             });
             if (split) try pane_focus.attach(ctx, &children.items[children.items.len - 1].surface, self.model, .packages, .details);
+        }
+
+        if (self.category_open and self.help == null) {
+            const popup_height = @min(@as(u16, 14), max.height -| (1 + search_height + 1));
+            if (popup_height >= 3 and list_width >= 3) {
+                const labels = [_]Border.BorderLabel{.{ .text = translations._("Categories"), .alignment = .top_left }};
+                var menu: Border = .{ .child = self.category_list.widget(), .labels = &labels };
+                try children.append(arena, .{ .origin = .{ .row = @intCast(1 + search_height), .col = 0 }, .z_index = 3, .surface = try menu.draw(ctx.withConstraints(.{ .width = list_width, .height = popup_height }, .{ .width = list_width, .height = popup_height })) });
+            }
         }
     }
     fn packagesFailureText(arena: Allocator, err: ?anyerror, detail: []const u8) Allocator.Error![]const u8 {

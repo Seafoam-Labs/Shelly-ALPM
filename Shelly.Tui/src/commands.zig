@@ -487,7 +487,7 @@ pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Err
         try add(arena, &list, .narrow_view, translations.N_("Narrow panel"), translations.N_("Reduce left panel width (package pages and Settings)"));
         try add(arena, &list, .widen_view, translations.N_("Widen panel"), translations.N_("Increase left panel width (package pages and Settings)"));
     }
-    if (context.categories_available) try add(arena, &list, .categories, translations.N_("Categories"), translations.N_("Choose a Flatpak category; All categories clears the filter"));
+    if (context.categories_available) try add(arena, &list, .categories, translations.N_("Categories"), translations.N_("Choose a category. All categories clears the filter"));
     if (context.screenshots_navigable) {
         try add(arena, &list, .previous_screenshot, translations.N_("Previous image"), translations.N_("Show the previous Flatpak screenshot"));
         try add(arena, &list, .next_screenshot, translations.N_("Next image"), translations.N_("Show the next Flatpak screenshot"));

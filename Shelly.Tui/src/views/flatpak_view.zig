@@ -408,7 +408,7 @@ pub const CategoryOption = struct {
     }
 };
 
-fn categoryButtonWidget(button: *vxfw.Button) vxfw.Widget {
+pub fn categoryButtonWidget(button: *vxfw.Button) vxfw.Widget {
     return .{ .userdata = button, .drawFn = drawCategoryButton, .eventHandler = categoryButtonEvent };
 }
 fn drawCategoryButton(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {

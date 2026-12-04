@@ -168,15 +168,15 @@ pub const Model = struct {
         const self: *Model = @ptrCast(@alignCast(ptr));
         const had_operation = operation_model.operationPrompt(self) != null;
         const had_help = self.help_open;
-        const had_aur_pane = operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open;
+        const had_transient_pane = operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open;
         try self.captureEvent(ctx, event);
         if (ctx.quit) return;
         try flatpak_model.syncScreenshots(self, ctx);
-        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open) {
+        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open) {
             // The root remains present when a small terminal temporarily
             // replaces browsing with the operation panel.
             try ctx.requestFocus(self.widget());
-        } else if (had_operation or had_help or had_aur_pane) {
+        } else if (had_operation or had_help or had_transient_pane) {
             try self.restoreTabFocus(ctx);
         }
     }
@@ -224,7 +224,9 @@ pub const Model = struct {
                     return ctx.consumeAndRedraw();
                 }
                 if (self.active == .flatpak and try flatpak_model.handleCategoryShortcut(self, ctx, key)) return;
+                if (self.active == .packages and try packages_model.handleCategoryShortcut(self, ctx, key)) return;
                 if (self.flatpak_state.flatpak_category_open) return flatpak_model.handleCategoryKey(self, ctx, key);
+                if (self.packages_state.category_open) return packages_model.handleCategoryKey(self, ctx, key);
                 if (self.overlay) |overlay| {
                     switch (overlay) {
                         .flatpak => |row| {
@@ -457,6 +459,7 @@ pub const Model = struct {
         };
         flatpak_model.closeScreenshots(self);
         self.flatpak_state.flatpak_category_open = false;
+        self.packages_state.category_open = false;
         self.settings_state.header_open = false;
         self.active = tab;
         try self.focusActiveTab(ctx);
@@ -479,7 +482,7 @@ pub const Model = struct {
 
     pub fn focusActiveTab(self: *Model, ctx: *vxfw.EventContext) !void {
         if (self.active == .appimage and self.appimage_state.install_form != null) return self.restoreTabFocus(ctx);
-        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open) return ctx.requestFocus(self.widget());
+        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open) return ctx.requestFocus(self.widget());
         self.packages_state.package_list_active = false;
         self.aur_state.aur_list_active = false;
         self.flatpak_state.flatpak_list_active = false;

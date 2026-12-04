@@ -56,7 +56,7 @@ pub const Panel = struct {
             .review => translations._("Operation review"),
             .preview_document => translations._("PKGBUILD preview"),
             .answers => translations._("Operation choices"),
-            .choice => if (self.context.category_choice) translations._("Flatpak categories") else translations._("Remote and scope"),
+            .choice => if (self.context.category_choice) translations._("Categories") else translations._("Remote and scope"),
             .help => translations._("Help"),
         };
         try lines.appendSlice(arena, &.{ heading, "" });

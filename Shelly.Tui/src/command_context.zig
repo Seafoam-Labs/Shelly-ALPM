@@ -24,8 +24,13 @@ pub fn resolve(self: *Model) commands.Context {
         context.removal_confirmation = prompt.state == .entering and (prompt.backend == .standard or prompt.backend == .aur) and prompt.action == .remove;
         return context;
     }
-    context.categories_available = self.active == .flatpak and !self.flatpak_state.flatpak_installed_only and (self.overlay == null or self.overlay.? == .flatpak);
-    if (self.flatpak_state.flatpak_category_open) {
+    context.categories_available = if (self.active == .flatpak)
+        !self.flatpak_state.flatpak_installed_only and (self.overlay == null or self.overlay.? == .flatpak)
+    else if (self.active == .packages)
+        !self.help_open and self.operation_state.install_job == null and operation_model.operationPrompt(self) == null and self.operation_state.review_prompt == null and (self.overlay == null or self.overlay.? == .package)
+    else
+        false;
+    if (self.flatpak_state.flatpak_category_open or self.packages_state.category_open) {
         context.mode = .choice;
         context.category_choice = true;
         return context;
