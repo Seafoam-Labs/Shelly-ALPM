@@ -295,16 +295,21 @@ fn launchAppImage(context: *runtime.RuntimeContext, target: []const u8) !bool {
     defer environment.deinit();
     const resolved_target = try std.Io.Dir.cwd().realPathFileAlloc(context.io, target, context.allocator);
     defer context.allocator.free(resolved_target);
+    var launch_args: []const []const u8 = &.{};
     for (apps) |app| {
         const resolved_app = std.Io.Dir.cwd().realPathFileAlloc(context.io, app.path, context.allocator) catch continue;
         defer context.allocator.free(resolved_app);
         if (std.mem.eql(u8, resolved_target, resolved_app)) {
             try PackageManager.appimage.environment.overlay(&environment, app.environment_variables);
+            launch_args = try PackageManager.appimage.environment.splitArguments(context.allocator, app.command_line_args);
             break;
         }
     }
+    var argv: std.ArrayListUnmanaged([]const u8) = .empty;
+    try argv.append(context.allocator, target);
+    try argv.appendSlice(context.allocator, launch_args);
     var child = try std.process.spawn(context.io, .{
-        .argv = &.{target},
+        .argv = argv.items,
         .environ_map = &environment,
         .stdin = .ignore,
         .stdout = .ignore,

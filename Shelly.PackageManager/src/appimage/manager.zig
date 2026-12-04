@@ -913,7 +913,7 @@ pub const AppImageManager = struct {
 
         const desktop_name: []const u8 = if (metadata.desktop_name.len > 0) metadata.desktop_name else metadata.name;
         const comment: []const u8 = if (metadata.description.len > 0) metadata.description else "application";
-        const escaped_exec_path = try launch_environment.composeExec(self.allocator, exec_path, null, metadata.environment_variables);
+        const escaped_exec_path = try launch_environment.composeExec(self.allocator, exec_path, null, metadata.environment_variables, metadata.command_line_args);
         defer self.allocator.free(escaped_exec_path);
         const escaped_try_exec_path = try escapeDesktopStringValue(self.allocator, exec_path);
         defer self.allocator.free(escaped_try_exec_path);
@@ -976,14 +976,14 @@ pub const AppImageManager = struct {
                     in_desktop_entry = true;
                     try out.writer.writeAll("[Desktop Entry]\n");
                 } else if (in_desktop_entry and std.mem.startsWith(u8, line, "Exec=")) {
-                    const command = try launch_environment.composeExec(self.allocator, exec_path, line["Exec=".len..], metadata.environment_variables);
+                    const command = try launch_environment.composeExec(self.allocator, exec_path, line["Exec=".len..], metadata.environment_variables, metadata.command_line_args);
                     defer self.allocator.free(command);
                     try out.writer.print("Exec={s}\n", .{command});
                     wrote_exec = true;
                 } else if (in_action and main_exec != null and
                     std.mem.startsWith(u8, line, "Exec=") and launch_environment.sameExecutable(main_exec.?, line[5..]))
                 {
-                    const command = try launch_environment.composeExec(self.allocator, exec_path, line[5..], metadata.environment_variables);
+                    const command = try launch_environment.composeExec(self.allocator, exec_path, line[5..], metadata.environment_variables, metadata.command_line_args);
                     defer self.allocator.free(command);
                     try out.writer.print("Exec={s}\n", .{command});
                 } else if (in_desktop_entry and std.mem.startsWith(u8, line, "TryExec=")) {
@@ -1122,6 +1122,41 @@ pub const AppImageManager = struct {
         const variables = try launch_environment.mutate(self.allocator, candidate.environment_variables, mutation);
         defer launch_environment.free(self.allocator, variables);
         candidate.environment_variables = variables;
+        var content = (try self.extractMetadataPure(candidate.path, null, null)) orelse return error.AppImageExtractionFailed;
+        defer content.deinit();
+        var integration = try self.beginDesktopIntegration(candidate, candidate.path, content.source_desktop_path, content.icon_source, &.{candidate.path});
+        defer integration.deinit();
+        self.addAppImageToLocalDb(candidate) catch |err| {
+            try integration.rollback();
+            return err;
+        };
+        try integration.finish();
+        // The entry may still sit under the name derived from the AppImage file
+        // from before entries followed the name the application ships.
+        self.removeSupersededDesktopEntry(candidate.name, integration.desktop_path, &.{candidate.path}) catch |err|
+            std.log.warn("Could not remove the superseded desktop entry for {0f}. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(candidate.name), diagnostics.cause(err), @errorName(err) });
+        self.refreshDesktopCachesBestEffort(content.icon_source != null);
+    }
+
+    /// Replaces the launch arguments appended to every `Exec=` line of the
+    /// installed desktop entry. An empty string clears them.
+    pub fn configureCommandLineArgs(self: AppImageManager, name: []const u8, args: []const u8) !void {
+        try launch_environment.validateArguments(args);
+        try ensureNonRootMutation();
+        try self.checkCancelled();
+        const apps = try self.getAppImagesFromLocalDb();
+        defer self.freeAppImages(apps);
+        var selected: ?appimage.AppImage = null;
+        for (apps) |app| {
+            if (std.ascii.eqlIgnoreCase(app.name, name)) {
+                if (selected != null) return error.AmbiguousAppImage;
+                selected = app;
+            }
+        }
+        var candidate = selected orelse return error.AppImageNotFound;
+        const command_line_args = try self.allocator.dupe(u8, args);
+        defer self.allocator.free(command_line_args);
+        candidate.command_line_args = command_line_args;
         var content = (try self.extractMetadataPure(candidate.path, null, null)) orelse return error.AppImageExtractionFailed;
         defer content.deinit();
         var integration = try self.beginDesktopIntegration(candidate, candidate.path, content.source_desktop_path, content.icon_source, &.{candidate.path});
@@ -2131,6 +2166,65 @@ test "configureEnvironment survives sync and replacement and rolls back failed w
     }
     try std.testing.expectEqual(@as(usize, 1), desktop_names.items.len);
     try std.testing.expectEqualStrings("editor.desktop", desktop_names.items[0]);
+}
+
+test "configureCommandLineArgs persists launch arguments and rolls back failed writes" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var path_buffer: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const root = path_buffer[0..try tmp.dir.realPath(std.testing.io, &path_buffer)];
+    const source = try std.fs.path.join(allocator, &.{ root, "Editor.AppImage" });
+    const install_dir = try std.fs.path.join(allocator, &.{ root, "install" });
+    const database = try std.fs.path.join(allocator, &.{ root, "appimages.db" });
+    try writeTestAppImageDb(source, validTestAppImage);
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    var manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = database,
+        .cache_command_run = successfulCacheCommand,
+    };
+    try std.testing.expect(try manager.installAppImage(source));
+
+    try std.testing.expectError(error.InvalidLaunchArguments, manager.configureCommandLineArgs("editor", "--safe\nExec=evil"));
+
+    try manager.configureCommandLineArgs("editor", "--no-sandbox");
+    const desktop_path = try manager.installedDesktopPath("editor");
+    defer std.testing.allocator.free(desktop_path);
+    const installed = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(installed);
+    try std.testing.expectEqualStrings("--no-sandbox", installed[0].command_line_args);
+    const configured_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\" --no-sandbox\n", .{installed[0].path});
+    try std.testing.expect(std.mem.indexOf(u8, try readTestAppImageDb(allocator, desktop_path), configured_exec) != null);
+
+    manager.database_commit = failDatabaseCommit;
+    const desktop_before = try readTestAppImageDb(allocator, desktop_path);
+    const database_before = try readTestAppImageDb(allocator, database);
+    try std.testing.expectError(error.InjectedDatabaseCommitFailure, manager.configureCommandLineArgs("Editor", "--other"));
+    try std.testing.expectEqualStrings(desktop_before, try readTestAppImageDb(allocator, desktop_path));
+    try std.testing.expectEqualStrings(database_before, try readTestAppImageDb(allocator, database));
+    manager.database_commit = commitDatabase;
+
+    // Launch arguments also survive a metadata sync, matching environment overrides.
+    try std.testing.expect(try manager.syncAppImageMeta(&.{"Editor"}));
+    const synced = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(synced);
+    try std.testing.expectEqualStrings("--no-sandbox", synced[0].command_line_args);
+
+    try manager.configureCommandLineArgs("Editor", "");
+    const cleared = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(cleared);
+    try std.testing.expectEqualStrings("", cleared[0].command_line_args);
+    const cleared_desktop = try readTestAppImageDb(allocator, desktop_path);
+    try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, "--no-sandbox") == null);
+    const plain_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\"\n", .{cleared[0].path});
+    try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, plain_exec) != null);
 }
 
 /// A native Wayland application identifies itself with the basename of its

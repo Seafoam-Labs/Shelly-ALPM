@@ -57,6 +57,9 @@ pub const Manager = struct {
     is_initialized: bool = false,
     detected_cachyos: bool = false,
     hooks_disabled: bool = false,
+    /// Defers automatic service restarts collected by the post-upgrade scan
+    /// until the caller applies them via `restarts.applyAutomaticRestarts`.
+    defer_restarts: bool = false,
     root_hooks_only: bool = false,
     package_setup_failed: bool = false,
     active_hook: ?[]const u8 = null,
@@ -1134,6 +1137,7 @@ pub const Manager = struct {
         if (!check_restarts) return RestartReport.empty(self.allocator);
         return self.checkForRequiredRestarts(.{
             .policy = if (library_state_snapshot != null) self.config.restart_policy else contract.RestartPolicy.report,
+            .defer_apply = self.defer_restarts,
             .library_snapshot = if (library_state_snapshot) |*captured| captured else null,
         }) catch TransactionError.OutOfMemory;
     }
@@ -5521,6 +5525,45 @@ test "ALPM init path overrides replace parsed host paths for target provisioning
     try testing.expectEqual(@as(usize, 2), config.hook_directory.items.len);
     try testing.expectEqualStrings("/target" ++ @import("paths").system_hooks, config.hook_directory.items[0]);
     try testing.expectEqualStrings("/target" ++ @import("paths").admin_hooks, config.hook_directory.items[1]);
+}
+
+test "ALPM init path overrides widen provisioning hooks for Arch rlpm builds" {
+    const arena = try testing.allocator.create(std.heap.ArenaAllocator);
+    arena.* = .init(testing.allocator);
+    var config = try configuration.Configuration.Config.initialize_with_defaults(arena);
+    defer config.deinitialize();
+
+    try applyInitPathOverrides(&config, .{
+        .backend = .rlpm,
+        .root_directory = "/target",
+        .root_hooks_only = true,
+    });
+
+    const expected = @import("paths").provisioningHookDirectories(true);
+    try testing.expectEqual(expected.len, config.hook_directory.items.len);
+    for (expected, config.hook_directory.items) |directory, actual| {
+        const rooted = try std.fmt.allocPrint(arena.allocator(), "/target{s}", .{directory});
+        try testing.expectEqualStrings(rooted, actual);
+    }
+}
+
+test "ALPM init path overrides honor explicit provisioning hook directories verbatim" {
+    const arena = try testing.allocator.create(std.heap.ArenaAllocator);
+    arena.* = .init(testing.allocator);
+    var config = try configuration.Configuration.Config.initialize_with_defaults(arena);
+    defer config.deinitialize();
+
+    const explicit = [_][]const u8{ "/custom/one", "/custom/two" };
+    try applyInitPathOverrides(&config, .{
+        .backend = .rlpm,
+        .root_directory = "/target",
+        .root_hooks_only = true,
+        .hook_directories = &explicit,
+    });
+
+    try testing.expectEqual(@as(usize, 2), config.hook_directory.items.len);
+    try testing.expectEqualStrings("/target/custom/one", config.hook_directory.items[0]);
+    try testing.expectEqualStrings("/target/custom/two", config.hook_directory.items[1]);
 }
 
 test "provisioning log errors retain the hook name and mark setup incomplete" {
