@@ -1,7 +1,7 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 
-pub fn appendDetailList(arena: Allocator, lines: *std.ArrayList([]const u8), comptime label: []const u8, items: []const []const u8) Allocator.Error!void {
+pub fn appendDetailList(arena: Allocator, lines: *std.ArrayList([]const u8), label: []const u8, items: []const []const u8) Allocator.Error!void {
     if (items.len == 0) return;
     try lines.append(arena, try std.fmt.allocPrint(arena, "{s}{s}", .{
         label, try std.mem.join(arena, ", ", items),

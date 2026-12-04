@@ -125,7 +125,7 @@ fn scope(id: commands.Id) u16 {
         .sync_packages, .sort_package_name, .sort_package_repository => package_lists | searches,
         .filter => lists | searches,
         .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage => updates,
-        .categories => flatpak_list | flatpak_details | searches,
+        .categories => flatpak_list | flatpak_details | package_lists | package_details | searches,
         .previous_catalog_page, .next_catalog_page => aur_list,
         .previous_screenshot, .next_screenshot => flatpak_details,
         .clear_selection => package_lists | aur_list,

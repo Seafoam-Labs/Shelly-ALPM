@@ -4,6 +4,8 @@ const commands = @import("../commands.zig");
 const std = @import("std");
 const Border = @import("components/border.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const vxfw = @import("vaxis").vxfw;
 const Allocator = std.mem.Allocator;
 const AppImage = @import("../models/appimage.zig").AppImage;
@@ -42,10 +44,10 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
 
 fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
-        .{ .label = "Name", .value = app.Name },
-        .{ .label = "Version", .value = app.Version, .gap = true },
-        .{ .label = "Description", .value = if (app.Description.len > 0) app.Description else "No description." },
-        .{ .label = "Update type", .value = app.UpdateType.toCliString() },
+        .{ .label = translations._("Name"), .value = app.Name },
+        .{ .label = translations._("Version"), .value = app.Version, .gap = true },
+        .{ .label = translations._("Description"), .value = if (app.Description.len > 0) app.Description else translations._("No description.") },
+        .{ .label = translations._("Update type"), .value = app.UpdateType.toCliString() },
     });
 
     const hosted = switch (app.UpdateType) {
@@ -56,22 +58,22 @@ fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(d
         if (app.RepoOwner != null and app.RepoName != null and app.RepoOwner.?.len > 0 and app.RepoName.?.len > 0) {
             const owner = app.RepoOwner.?;
             const repo = app.RepoName.?;
-            try fields.append(arena, .{ .label = "Repository", .value = try std.fmt.allocPrint(arena, "{s}/{s}", .{ owner, repo }) });
+            try fields.append(arena, .{ .label = translations._("Repository"), .value = try std.fmt.allocPrint(arena, "{s}/{s}", .{ owner, repo }) });
         } else if (app.UpdateURl.len > 0) {
-            try fields.append(arena, .{ .label = "Update URL", .value = app.UpdateURl, .preserve_url = true });
+            try fields.append(arena, .{ .label = translations._("Update URL"), .value = app.UpdateURl, .preserve_url = true });
         }
     } else if (app.UpdateURl.len > 0) {
-        try fields.append(arena, .{ .label = "Update URL", .value = app.UpdateURl, .preserve_url = true });
+        try fields.append(arena, .{ .label = translations._("Update URL"), .value = app.UpdateURl, .preserve_url = true });
     }
 
     if (hosted or app.UpdateType == .Forgejo)
-        try fields.append(arena, .{ .label = "Prereleases", .value = if (app.AllowPrerelease) "Yes" else "No" });
+        try fields.append(arena, .{ .label = translations._("Prereleases"), .value = if (app.AllowPrerelease) translations._("Yes") else translations._("No") });
 
     if (app.Path) |path| if (path.len > 0)
-        try fields.append(arena, .{ .label = "Install path", .value = path });
+        try fields.append(arena, .{ .label = translations._("Install path"), .value = path });
 
     try fields.appendSlice(arena, &.{
-        .{ .label = "Size on disk", .value = try formatSize(arena, app.SizeOnDisk), .gap = true },
+        .{ .label = translations._("Size on disk"), .value = try formatSize(arena, app.SizeOnDisk), .gap = true },
     });
 }
 
@@ -193,8 +195,16 @@ pub const View = struct {
     list_percent: u8 = 40,
     help: ?*@import("help_view.zig").Panel = null,
 
-    pub fn contentMessage(self: View) ?[]const u8 {
-        return if (self.state.items().len > 0) null else if (self.state.failure != null) "Could not load AppImages." else if (self.state.load != null and self.state.items().len == 0) "Loading AppImages…" else if (self.state.items().len == 0) "No installed AppImages." else null;
+    pub fn contentMessage(self: View, arena: Allocator) Allocator.Error!?[]const u8 {
+        if (self.state.items().len > 0) return null;
+        if (self.state.failure) |err| {
+            const problem = translations._("The installed AppImage list could not be loaded.");
+            if (self.state.failure_detail.len > 0) return try error_copy.render(arena, .{ .component = translations._("AppImage"), .problem = problem, .cause = self.state.failure_detail }, false);
+            return try error_copy.render(arena, error_copy.describe(translations._("AppImage"), problem, err), false);
+        }
+        if (self.state.load != null and self.state.items().len == 0) return translations._("Loading AppImages…");
+        if (self.state.items().len == 0) return translations._("No installed AppImages.");
+        return null;
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -208,9 +218,9 @@ pub const View = struct {
         const pane_height = size.height -| 2;
         const show_pane = split or self.state.details_active or self.help != null;
         if (split or !show_pane) {
-            const message = self.contentMessage();
+            const message = try self.contentMessage(arena);
             var label: vxfw.Text = .{ .text = message orelse "", .style = styles.secondary };
-            const labels = [_]Border.BorderLabel{.{ .text = "Installed AppImages", .alignment = .top_left }};
+            const labels = [_]Border.BorderLabel{.{ .text = translations._("Installed AppImages"), .alignment = .top_left }};
             const content = if (message != null) label.widget() else self.result_list orelse self.state.list_view.widget();
             var border: Border = .{ .child = content, .labels = &labels, .focused = self.state.list_active and !self.state.details_active and self.help == null };
             if (list_width >= 2 and pane_height >= 2)
@@ -224,9 +234,9 @@ pub const View = struct {
             const surface = if (self.help) |panel|
                 try panel.draw(pane_ctx)
             else blk: {
-                const labels = [_]Border.BorderLabel{.{ .text = if (self.state.source_open) "Configure update source" else "AppImage details", .alignment = .top_left }};
+                const labels = [_]Border.BorderLabel{.{ .text = if (self.state.source_open) translations._("Configure update source") else translations._("AppImage details"), .alignment = .top_left }};
                 const loading = self.state.load != null and self.state.items().len == 0;
-                var empty: vxfw.Text = .{ .text = if (loading) (if (split) "" else "Loading AppImages…") else "Select an AppImage to see details." };
+                var empty: vxfw.Text = .{ .text = if (loading) (if (split) "" else translations._("Loading AppImages…")) else translations._("Select an AppImage to see details.") };
                 const details = try arena.create(DetailsBody);
                 details.* = .{ .scroll = &self.state.details_scroll };
                 const editor = try arena.create(SourceEditor);
@@ -278,17 +288,17 @@ const PathRow = struct {
 
 fn pathErrorMessage(err: anyerror) []const u8 {
     return switch (err) {
-        error.AccessDenied, error.PermissionDenied => "Permission denied. Choose a readable file or folder.",
-        error.FileNotFound => "This location no longer exists. Check the path and try again.",
-        error.NotDir => "Part of this path is not a folder. Check the path.",
-        error.NotAFile, error.IsDir => "Choose an AppImage file to install.",
-        error.WrongExtension => "Choose a file ending in .AppImage.",
-        error.EmptyPath => "Enter a path or select an AppImage.",
-        error.InvalidPath, error.BadPathName => "This path contains invalid characters. Correct it and try again.",
-        error.NameTooLong => "This path is too long. Try a shorter path.",
-        error.SymLinkLoop => "This path contains a link loop. Choose another path.",
-        error.OutOfMemory, error.SystemResources, error.ProcessFdQuotaExceeded, error.SystemFdQuotaExceeded => "Not enough resources to open this location. Try again later.",
-        else => "Could not read this location. Check the path and try again.",
+        error.AccessDenied, error.PermissionDenied => translations._("Permission denied. Choose a readable file or folder."),
+        error.FileNotFound => translations._("This location no longer exists. Check the path and try again."),
+        error.NotDir => translations._("Part of this path is not a folder. Check the path."),
+        error.NotAFile, error.IsDir => translations._("Choose an AppImage file to install."),
+        error.WrongExtension => translations._("Choose a file ending in .AppImage."),
+        error.EmptyPath => translations._("Enter a path or select an AppImage."),
+        error.InvalidPath, error.BadPathName => translations._("This path contains invalid characters. Correct it and try again."),
+        error.NameTooLong => translations._("This path is too long. Try a shorter path."),
+        error.SymLinkLoop => translations._("This path contains a link loop. Choose another path."),
+        error.OutOfMemory, error.SystemResources, error.ProcessFdQuotaExceeded, error.SystemFdQuotaExceeded => translations._("Not enough resources to open this location. Try again later."),
+        else => translations._("Could not read this location. Check the path and try again."),
     };
 }
 
@@ -299,10 +309,10 @@ pub fn drawInstall(form: *@import("../models/appimage_model.zig").Form, icons: H
         try children.append(ctx.arena, .{ .origin = .{ .row = 1, .col = 0 }, .surface = try form.field.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })) });
         return;
     }
-    var border: Border = .{ .child = form.field.widget(), .labels = &.{.{ .text = "Install AppImage", .alignment = .top_left }}, .focused = form.editing_path };
+    var border: Border = .{ .child = form.field.widget(), .labels = &.{.{ .text = translations._("Install AppImage"), .alignment = .top_left }}, .focused = form.editing_path };
     try children.append(ctx.arena, .{ .origin = .{ .row = 1, .col = 0 }, .surface = try border.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 3 })) });
     if (size.height <= 5) return;
-    const status: ?[]const u8 = if (form.failure) |err| pathErrorMessage(err) else if (form.job != null) "Loading…" else null;
+    const status: ?[]const u8 = if (form.failure) |err| pathErrorMessage(err) else if (form.job != null) translations._("Loading…") else null;
     const content_row: u16 = if (status != null) 5 else 4;
     if (status) |message| {
         var hint: vxfw.Text = .{ .text = message, .softwrap = false, .overflow = .ellipsis };
@@ -347,7 +357,7 @@ const BrowserBody = struct {
                 try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(index - first), .col = 0 }, .surface = try row.widget().draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })) });
             }
             if (note_visible) {
-                var note: vxfw.Text = .{ .text = if (completion.candidates.len == 0) "No matching AppImages or folders." else if (completion.truncated) "Suggestions limited; type a longer path." else "", .softwrap = false };
+                var note: vxfw.Text = .{ .text = if (completion.candidates.len == 0) translations._("No matching AppImages or folders.") else if (completion.truncated) translations._("Suggestions limited; type a longer path.") else "", .softwrap = false };
                 try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(size.height - 1), .col = 0 }, .surface = try note.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })) });
             }
         }
@@ -383,18 +393,18 @@ const SourceEditor = struct {
         const selected_index: usize = draft.selected + 1 + @as(usize, if (draft.selected >= 2) 1 else 0);
         const texts = [_][]const u8{
             try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(draft.name)}),
-            try std.fmt.allocPrint(ctx.arena, "Type: < {s} >", .{draft.update_type.toCliString()}),
-            if (draft.update_type == .None) "Source: disabled" else "Source:",
+            try std.fmt.allocPrint(ctx.arena, "{s}: < {s} >", .{ translations._("Type"), draft.update_type.toCliString() }),
+            if (draft.update_type == .None) translations._("Source: disabled") else translations._("Source:"),
             switch (draft.update_type) {
                 .None => "",
-                .GitHub, .GitLab, .Codeberg => "Example: owner/repo (not a full URL)",
-                .StaticUrl => "Example: https://example.org/Application.AppImage (direct download)",
-                .Forgejo => "Example: https://forge.example.org/owner/repo",
-                .Zsync => "Example: https://example.org/Application.AppImage.zsync",
+                .GitHub, .GitLab, .Codeberg => translations._("Example: owner/repo (not a full URL)"),
+                .StaticUrl => translations._("Example: https://example.org/Application.AppImage (direct download)"),
+                .Forgejo => translations._("Example: https://forge.example.org/owner/repo"),
+                .Zsync => translations._("Example: https://example.org/Application.AppImage.zsync"),
             },
-            if (draft.hosted()) (if (draft.prerelease) "[x] Allow prereleases" else "[ ] Allow prereleases") else "",
-            if (draft.save_job != null) "Saving…" else "[Save]",
-            "[Cancel]",
+            if (draft.hosted()) (if (draft.prerelease) translations._("[x] Allow prereleases") else translations._("[ ] Allow prereleases")) else "",
+            if (draft.save_job != null) translations._("Saving…") else translations._("[Save]"),
+            translations._("[Cancel]"),
             draft.error_text orelse "",
         };
         var visible: [texts.len]usize = undefined;
@@ -426,7 +436,8 @@ const SourceEditor = struct {
                 try styles.hoverLabel(ctx.arena, &surface);
             try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = surface });
             if (index == 2 and draft.update_type != .None and size.width > 0) {
-                const col: u16 = if (size.width > 8) 8 else 0;
+                const source_col: u16 = @intCast(ctx.stringWidth(translations._("Source:")) + 1);
+                const col: u16 = if (size.width > source_col) source_col else 0;
                 try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = @intCast(col) }, .surface = try draft.field.draw(ctx.withConstraints(.{}, .{ .width = size.width - col, .height = 1 })) });
             }
         }

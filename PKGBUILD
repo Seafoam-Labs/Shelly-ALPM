@@ -107,6 +107,12 @@ build() {
     lang=$(basename "$po_file" .po)
     msgfmt "$po_file" -o "shelly-notifications-${lang}.mo"
   done
+
+  for po_file in Shelly.Tui/po/*.po; do
+    [ -f "$po_file" ] || continue
+    lang=$(basename "$po_file" .po)
+    msgfmt "$po_file" -o "shelly-tui-${lang}.mo"
+  done
 }
 
 check() {
@@ -217,6 +223,14 @@ package_shelly() {
         install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-notifications.mo"
       fi
     done
+
+  # Install TUI translations
+  for mo_file in shelly-tui-*.mo; do
+    if [ -f "$mo_file" ]; then
+      lang=$(echo "$mo_file" | sed 's/shelly-tui-\(.*\)\.mo/\1/')
+      install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-tui.mo"
+    fi
+  done
 
   # Install Flatpak integration script
   install -Dm755 "$srcdir/shelly-flatpak-integrate" \

@@ -18,6 +18,7 @@ const diagnostics = @import("diagnostics");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("runtime.zig");
+const translations = @import("services/translations.zig");
 const Package = @import("models/packages.zig").Package;
 const AurPackage = @import("models/packages.zig").AurPackage;
 
@@ -36,19 +37,19 @@ pub const Tab = enum {
     settings,
     utilities,
 
-    pub const always: []const Tab = &.{ .packages, .upgrade,.utilities, .settings};
+    pub const always: []const Tab = &.{ .packages, .upgrade, .utilities, .settings };
 
     pub const all: []const Tab = &.{ .packages, .aur, .flatpak, .appimage, .upgrade, .utilities, .settings };
 
     pub fn title(self: Tab) []const u8 {
         return switch (self) {
-            .packages => "Packages",
+            .packages => translations._("Packages"),
             .aur => "AUR",
-            .upgrade => "Updates",
+            .upgrade => translations._("Updates"),
             .flatpak => "Flatpak",
             .appimage => "AppImage",
-            .settings => "Settings",
-            .utilities => "Utilities",
+            .settings => translations._("Settings"),
+            .utilities => translations._("Utilities"),
         };
     }
     pub fn icon(self: Tab, style: HeaderIcons) []const u8 {
@@ -167,15 +168,15 @@ pub const Model = struct {
         const self: *Model = @ptrCast(@alignCast(ptr));
         const had_operation = operation_model.operationPrompt(self) != null;
         const had_help = self.help_open;
-        const had_aur_pane = operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open;
+        const had_transient_pane = operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open;
         try self.captureEvent(ctx, event);
         if (ctx.quit) return;
         try flatpak_model.syncScreenshots(self, ctx);
-        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open) {
+        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open) {
             // The root remains present when a small terminal temporarily
             // replaces browsing with the operation panel.
             try ctx.requestFocus(self.widget());
-        } else if (had_operation or had_help or had_aur_pane) {
+        } else if (had_operation or had_help or had_transient_pane) {
             try self.restoreTabFocus(ctx);
         }
     }
@@ -193,7 +194,7 @@ pub const Model = struct {
                         if (!self.help_open) if (self.operation_state.install_job) |job| {
                             if (job.snapshot(runtime.io).authenticating) {
                                 job.sendAuthentication(runtime.io, "\x03") catch {
-                                    try self.setNotice("Could not interrupt sudo authentication.");
+                                    try self.setNotice(translations._("Could not interrupt sudo authentication."));
                                 };
                                 return ctx.consumeAndRedraw();
                             }
@@ -223,7 +224,9 @@ pub const Model = struct {
                     return ctx.consumeAndRedraw();
                 }
                 if (self.active == .flatpak and try flatpak_model.handleCategoryShortcut(self, ctx, key)) return;
+                if (self.active == .packages and try packages_model.handleCategoryShortcut(self, ctx, key)) return;
                 if (self.flatpak_state.flatpak_category_open) return flatpak_model.handleCategoryKey(self, ctx, key);
+                if (self.packages_state.category_open) return packages_model.handleCategoryKey(self, ctx, key);
                 if (self.overlay) |overlay| {
                     switch (overlay) {
                         .flatpak => |row| {
@@ -456,6 +459,7 @@ pub const Model = struct {
         };
         flatpak_model.closeScreenshots(self);
         self.flatpak_state.flatpak_category_open = false;
+        self.packages_state.category_open = false;
         self.settings_state.header_open = false;
         self.active = tab;
         try self.focusActiveTab(ctx);
@@ -478,7 +482,7 @@ pub const Model = struct {
 
     pub fn focusActiveTab(self: *Model, ctx: *vxfw.EventContext) !void {
         if (self.active == .appimage and self.appimage_state.install_form != null) return self.restoreTabFocus(ctx);
-        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open) return ctx.requestFocus(self.widget());
+        if (self.help_open or operation_model.operationPrompt(self) != null or operation_model.aurPaneFocused(self) or self.flatpak_state.flatpak_category_open or self.packages_state.category_open) return ctx.requestFocus(self.widget());
         self.packages_state.package_list_active = false;
         self.aur_state.aur_list_active = false;
         self.flatpak_state.flatpak_list_active = false;
@@ -567,7 +571,8 @@ pub const Model = struct {
     /// Source loading and query errors belong to their page, not shortcut hints.
     pub fn footerStatus(self: *Model) ?[]const u8 {
         self.drainLinkFailure();
-        if (self.quit_blocked_notice and self.operation_state.install_job != null) return "Operation in progress. Wait for it to finish before quitting.  ";
+        if (self.quit_blocked_notice and self.operation_state.install_job != null) return translations._("Operation in progress. Wait for it to finish before quitting.  ");
+        if (self.settings_state.language_restart_required) return translations._("Restart Shelly TUI to apply the language change.");
         if (self.active == .utilities and self.overlay == null and !self.help_open) {
             if (utilities_model.previewRetryStatus(&self.utilities_state)) |status| return status;
         }
@@ -584,9 +589,9 @@ pub const Model = struct {
         };
         if (regions.takeFailure()) |err| {
             const message = switch (err) {
-                error.NoLauncher => "Could not open the link: install xdg-utils or gio.",
-                error.SpawnFailed => "Could not open the link.",
-                error.UnsupportedScheme, error.InvalidUrl => "Could not open the link: unsupported address.",
+                error.NoLauncher => translations._("Could not open the link: install xdg-utils or gio."),
+                error.SpawnFailed => translations._("Could not open the link."),
+                error.UnsupportedScheme, error.InvalidUrl => translations._("Could not open the link: unsupported address."),
             };
             self.setNotice(message) catch {};
         }
@@ -600,9 +605,9 @@ pub const Model = struct {
             .aur => aur_model.aurView(self).statusText(arena),
             .upgrade => updates_model.updatesView(self).statusText(arena),
             .flatpak => flatpak_model.flatpakView(self).statusText(arena),
-            .appimage => "Installed AppImages",
-            .settings => "Settings — source preferences are saved for future sessions",
-            .utilities => "Utilities",
+            .appimage => translations._("Installed AppImages"),
+            .settings => translations._("Settings — source preferences are saved for future sessions"),
+            .utilities => translations._("Utilities"),
         };
     }
 };
