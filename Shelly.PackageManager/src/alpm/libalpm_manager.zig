@@ -2598,7 +2598,9 @@ pub const Manager = struct {
         registered_arches: *std.ArrayList([]const u8),
     ) void {
         const use_default: u32 = @bitCast((libalpm.SigLevel{ .use_default = true }).to_sig_level());
-        const effective_sig: c_int = if (repo.sig_level == 0 or repo.sig_level == use_default)
+        // An explicit `SigLevel = Never` parses to 0 and must reach libalpm
+        // unchanged; only the use_default sentinel inherits the global policy.
+        const effective_sig: c_int = if (repo.sig_level == use_default)
             @intCast(self.config.signature_level)
         else
             @intCast(repo.sig_level);
@@ -2710,6 +2712,25 @@ pub const Manager = struct {
         defer self.allocator.free(cached_path);
 
         std.Io.Dir.cwd().access(self.io(), cached_path, .{}) catch {
+            // A missing detached signature is not a missing package: libalpm
+            // tolerates it for optional siglevels and reports its own error
+            // when signatures are required. Only report a real predownload
+            // gap when the archive itself is absent (issue 2331).
+            if (std.mem.endsWith(u8, file_name, ".sig") and file_name.len > ".sig".len) {
+                const archive_path = std.fs.path.join(
+                    self.allocator,
+                    &.{ std.mem.span(local_path), file_name[0 .. file_name.len - ".sig".len] },
+                ) catch {
+                    self.reportUnexpectedFetch();
+                    return -1;
+                };
+                defer self.allocator.free(archive_path);
+                std.Io.Dir.cwd().access(self.io(), archive_path, .{}) catch {
+                    self.reportUnexpectedFetch();
+                    return -1;
+                };
+                return -1;
+            }
             self.reportUnexpectedFetch();
             return -1;
         };
@@ -4305,6 +4326,25 @@ test "fetchCallback accepts prepared cache entries and rejects missing artifacts
         0,
     ));
     try testing.expectEqual(@as(usize, 0), capture.len);
+
+    // A missing detached signature for a cached archive is left to libalpm's
+    // siglevel policy and must not raise a missing-package error (issue 2331).
+    try testing.expectEqual(@as(c_int, -1), Manager.fetchCallback(
+        @ptrCast(&mgr),
+        "https://example.invalid/prepared.pkg.tar.zst.sig?mirror=primary",
+        cache_path.ptr,
+        0,
+    ));
+    try testing.expectEqual(@as(usize, 0), capture.len);
+
+    // A missing signature whose archive is also absent is a real predownload gap.
+    try testing.expectEqual(@as(c_int, -1), Manager.fetchCallback(
+        @ptrCast(&mgr),
+        "https://example.invalid/absent.pkg.tar.zst.sig",
+        cache_path.ptr,
+        0,
+    ));
+    try testing.expectEqual(@as(usize, 1), capture.count);
 
     try testing.expectEqual(@as(c_int, -1), Manager.fetchCallback(
         @ptrCast(&mgr),

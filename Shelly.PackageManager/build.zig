@@ -687,6 +687,7 @@ pub fn build(b: *std.Build) void {
             "get_single_installed_package matches an entry from get_installed_packages",
             "get_foreign_packages excludes packages provided by a sync database",
             "fetchCallback accepts prepared cache entries and rejects missing artifacts",
+            "registerRepository keeps explicit SigLevel Never under a required global policy (issue 2331)",
             "parses repositories, servers, siglevel and usage",
             "configuration includes",
             "hold package mutations rewrite HoldPkg and preserve shelly",
