@@ -263,6 +263,7 @@ jobs:
           cd Shelly.Tui
           zig build
           zig build test
+          zig run tools/check-translation-placeholders.zig -- po/*.po po/*.pot
 
   key:
     needs: changes

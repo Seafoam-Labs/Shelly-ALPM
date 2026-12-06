@@ -138,7 +138,7 @@ build() {
   printf '\n.SH AUTHORS\nSeafoam Labs.\n' >> "${srcdir}/shelly.1"
 
   local domain component po
-  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig; do
+  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig shelly-tui:Shelly.Tui; do
     component="${domain#*:}"
     domain="${domain%%:*}"
     for po in "${component}"/po/*.po; do
@@ -311,6 +311,12 @@ package_shelly-tui-git() {
   conflicts=('shelly-tui')
 
   install -Dm755 "${srcdir}/out-tui/bin/Shelly_Tui" "${pkgdir}/usr/bin/shelly-tui"
+
+  local mo
+  for mo in "${srcdir}"/locale/*/LC_MESSAGES/shelly-tui.mo; do
+    [[ -f ${mo} ]] || continue
+    install -Dm644 "${mo}" "${pkgdir}/usr/share/locale/${mo#"${srcdir}"/locale/}"
+  done
 }
 
 package_shelly-notify-git() {
