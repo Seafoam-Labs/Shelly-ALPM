@@ -1,6 +1,7 @@
 const vaxis = @import("vaxis");
 
 const std = @import("std");
+const translations = @import("services/translations.zig");
 
 // Application mouse operations.
 pub const Mouse = struct {
@@ -31,8 +32,16 @@ pub const Mouse = struct {
         }
     }
 
-    pub const SettingsTarget = union(enum) { control: usize, header: usize };
+    pub const SettingsTarget = union(enum) { control: usize, header: usize, language: usize };
     pub const BindingTarget = union(enum) { binding: usize, scroll_down: bool, save, cancel };
+    pub const closePacfilePreview = @import("models/utilities_model.zig").closePreviewFromMouse;
+    pub const repositoryControl = @import("models/utilities_model.zig").repositoryControl;
+    pub const focusUtilityPane = @import("models/utilities_model.zig").focusPaneFromMouse;
+    pub const selectUtilityResult = @import("models/utilities_model.zig").selectResultFromMouse;
+    pub const retryPacfiles = @import("models/utilities_model.zig").retryPacfilesFromMouse;
+    pub const previewPacfile = @import("models/utilities_model.zig").previewFromMouse;
+    pub const moveUtilityFocus = @import("models/utilities_model.zig").moveActionFromMouse;
+    pub const activateUtility = @import("models/utilities_model.zig").activateFromMouse;
     pub const editBinding = @import("models/settings_model.zig").editBindingFromMouse;
     pub const activateSetting = @import("models/settings_model.zig").onSettingsAction;
     pub const selectTab = @import("model.zig").Model.onTabSelected;
@@ -56,6 +65,7 @@ pub const Mouse = struct {
     pub const sortPackages = @import("models/packages_model.zig").sortBy;
     pub const OperationAction = enum { confirm, cancel, close, approve, decline };
     pub const operationAction = @import("models/operation_model.zig").runMouseOperationAction;
+    pub const toggleRepositorySync = @import("models/operation_model.zig").toggleRepositorySync;
     pub const toggleUnusedDependencies = @import("models/operation_model.zig").toggleUnusedDependencies;
     pub const selectDependency = @import("models/operation_model.zig").selectDependencyFromMouse;
     pub const navigateReview = @import("models/operation_model.zig").handleReviewMouse;
@@ -90,6 +100,7 @@ pub const Id = enum {
     mark,
     clear_selection,
     toggle_wrap,
+    pacfile_compare,
     categories,
     previous_catalog_page,
     next_catalog_page,
@@ -145,6 +156,7 @@ pub const Bindings = struct {
     previous_screenshot: vaxis.Key = .{ .codepoint = '[' },
     next_screenshot: vaxis.Key = .{ .codepoint = ']' },
     categories: vaxis.Key = .{ .codepoint = 'g', .mods = .{ .ctrl = true } },
+    pacfile_compare: vaxis.Key = .{ .codepoint = 'd' },
     toggle_wrap: vaxis.Key = .{ .codepoint = 'w' },
     clear_selection: vaxis.Key = .{ .codepoint = 'x', .mods = .{ .ctrl = true } },
     install: vaxis.Key = .{ .codepoint = 'i' },
@@ -394,9 +406,18 @@ pub fn scrollsOperation(key: vaxis.Key) bool {
     return scrollKey(key) != null;
 }
 
-pub const Mode = enum { appimage, search, packages, details, aur, flatpak, updates, settings, authentication, confirmation, running, result, review, preview_document, answers, choice, help };
+pub const Mode = enum { appimage, search, packages, details, aur, flatpak, updates, utilities, settings, authentication, confirmation, running, result, review, preview_document, answers, choice, help };
 pub const Context = struct {
+    utilities_action: [:0]const u8 = "",
+    repositories: bool = false,
+    repository_editing: bool = false,
+    repository_selected: bool = false,
+    utilities_has_results: bool = false,
+    utilities_results: bool = false,
+    pacfile_preview: bool = false,
+    pacfile_can_compare: bool = false,
     removal_confirmation: bool = false,
+    repository_confirmation: bool = false,
     appimage_source: bool = false,
     appimage_configure_selected: bool = false,
     appimage_path: bool = false,
@@ -441,8 +462,8 @@ pub const Context = struct {
 };
 
 pub const Entry = struct { id: Id, short: []const u8, description: []const u8 };
-fn add(arena: std.mem.Allocator, list: *std.ArrayList(Entry), id: Id, short: []const u8, description: []const u8) !void {
-    try list.append(arena, .{ .id = id, .short = short, .description = description });
+fn add(arena: std.mem.Allocator, list: *std.ArrayList(Entry), id: Id, short: [:0]const u8, description: [:0]const u8) !void {
+    try list.append(arena, .{ .id = id, .short = translations._(short), .description = translations._(description) });
 }
 
 /// Context and live bindings are evaluated on every render, including while an
@@ -450,183 +471,217 @@ fn add(arena: std.mem.Allocator, list: *std.ArrayList(Entry), id: Id, short: []c
 pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Error![]const Entry {
     var list: std.ArrayList(Entry) = .empty;
     if (context.appimage_source) {
-        try add(arena, &list, .previous, "Previous", "Previous update-source control");
-        try add(arena, &list, .next, "Next", "Next update-source control");
-        try add(arena, &list, .confirm, "Select", "Change the selected update-source control");
-        try add(arena, &list, .cancel_capture, "Cancel", "Discard the update-source draft");
+        try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous update-source control"));
+        try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next update-source control"));
+        try add(arena, &list, .confirm, translations.N_("Select"), translations.N_("Change the selected update-source control"));
+        try add(arena, &list, .cancel_capture, translations.N_("Cancel"), translations.N_("Discard the update-source draft"));
         return list.toOwnedSlice(arena);
     }
     if (context.appimage_path) {
-        if (!context.appimage_path_editing) try add(arena, &list, .toggle_hidden, if (context.hidden_files) "Hide hidden" else "Show hidden", "Toggle hidden files and folders in the AppImage browser");
-        try add(arena, &list, .confirm, "Open/Install", "Open a folder or review AppImage installation");
-        try add(arena, &list, .cancel_capture, "Cancel", "Return to installed AppImages");
+        if (!context.appimage_path_editing) try add(arena, &list, .toggle_hidden, if (context.hidden_files) translations.N_("Hide hidden") else translations.N_("Show hidden"), translations.N_("Toggle hidden files and folders in the AppImage browser"));
+        try add(arena, &list, .confirm, translations.N_("Open/Install"), translations.N_("Open a folder or review AppImage installation"));
+        try add(arena, &list, .cancel_capture, translations.N_("Cancel"), translations.N_("Return to installed AppImages"));
         return list.toOwnedSlice(arena);
     }
     if (context.mode == .search or context.mode == .packages or context.mode == .aur or context.mode == .flatpak or context.mode == .appimage or context.mode == .settings or (context.mode == .details and context.split_details)) {
-        try add(arena, &list, .narrow_view, "Narrow panel", "Reduce left panel width (package pages and Settings)");
-        try add(arena, &list, .widen_view, "Widen panel", "Increase left panel width (package pages and Settings)");
+        try add(arena, &list, .narrow_view, translations.N_("Narrow panel"), translations.N_("Reduce left panel width (package pages and Settings)"));
+        try add(arena, &list, .widen_view, translations.N_("Widen panel"), translations.N_("Increase left panel width (package pages and Settings)"));
     }
-    if (context.categories_available) try add(arena, &list, .categories, "Categories", "Choose a Flatpak category; All categories clears the filter");
+    if (context.categories_available) try add(arena, &list, .categories, translations.N_("Categories"), translations.N_("Choose a category. All categories clears the filter"));
     if (context.screenshots_navigable) {
-        try add(arena, &list, .previous_screenshot, "Previous image", "Show the previous Flatpak screenshot");
-        try add(arena, &list, .next_screenshot, "Next image", "Show the next Flatpak screenshot");
+        try add(arena, &list, .previous_screenshot, translations.N_("Previous image"), translations.N_("Show the previous Flatpak screenshot"));
+        try add(arena, &list, .next_screenshot, translations.N_("Next image"), translations.N_("Show the next Flatpak screenshot"));
     }
-    if (context.screenshot_retry) try add(arena, &list, .refresh_list, "Retry image", "Retry loading the Flatpak screenshot");
+    if (context.screenshot_retry) try add(arena, &list, .refresh_list, translations.N_("Retry image"), translations.N_("Retry loading the Flatpak screenshot"));
     switch (context.mode) {
         .search, .packages => {
-            try add(arena, &list, .refresh_list, "Refresh", "Reload available and installed packages");
-            try add(arena, &list, .sync_packages, "Sync", "Synchronize package databases and reload the list");
-            try add(arena, &list, .sort_package_name, "Sort by name", "Sort by package name or reverse the name order");
-            try add(arena, &list, .sort_package_repository, "Sort by repository", "Sort by repository or reverse the repository order");
+            try add(arena, &list, .refresh_list, translations.N_("Refresh"), translations.N_("Reload available and installed packages"));
+            try add(arena, &list, .sync_packages, translations.N_("Sync"), translations.N_("Synchronize package databases and reload the list"));
+            try add(arena, &list, .sort_package_name, translations.N_("Sort by name"), translations.N_("Sort by package name or reverse the name order"));
+            try add(arena, &list, .sort_package_repository, translations.N_("Sort by repository"), translations.N_("Sort by repository or reverse the repository order"));
             if (context.mode == .packages and context.selected_count > 0)
-                try add(arena, &list, .clear_selection, "Clear", "Clear all package selections, including entries hidden by filters");
+                try add(arena, &list, .clear_selection, translations.N_("Clear"), translations.N_("Clear all package selections, including entries hidden by filters"));
             if (context.mode == .search) {
-                try add(arena, &list, .previous, "Browse", "Move from search into the package list");
-                try add(arena, &list, .next, "Browse", "Move from search into the package list (also Esc)");
+                try add(arena, &list, .previous, translations.N_("Browse"), translations.N_("Move from search into the package list"));
+                try add(arena, &list, .next, translations.N_("Browse"), translations.N_("Move from search into the package list (also Esc)"));
             }
-            try add(arena, &list, .select, "Select", "Toggle selection of the highlighted package");
-            if (context.installable) try add(arena, &list, .install, "Install", "Install/reinstall selection, or the highlighted package (list focus)");
-            if (context.removable) try add(arena, &list, .remove, "Remove", "Remove installed selections, or the highlighted installed package (list focus)");
+            try add(arena, &list, .select, translations.N_("Select"), translations.N_("Toggle selection of the highlighted package"));
+            if (context.installable) try add(arena, &list, .install, translations.N_("Install"), translations.N_("Install/reinstall selection, or the highlighted package (list focus)"));
+            if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove installed selections, or the highlighted installed package (list focus)"));
             if (context.mode == .packages) {
-                try add(arena, &list, .previous, "Previous", "Previous package (also k); at the first row, return to search");
-                try add(arena, &list, .next, "Next", "Next package (also j)");
-                try add(arena, &list, .details, "Details", "Focus package details (also l); h returns to the list");
-                try add(arena, &list, .search, "Search", "Return to editing the search field");
-                try add(arena, &list, .mark, "Select", "Toggle selection (alternative to Enter)");
+                try add(arena, &list, .previous, translations.N_("Previous"), "Previous package (also k); at the first row, return to search");
+                try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next package (also j)"));
+                try add(arena, &list, .details, translations.N_("Details"), "Focus package details (also l); h returns to the list");
+                try add(arena, &list, .search, translations.N_("Search"), translations.N_("Return to editing the search field"));
+                try add(arena, &list, .mark, translations.N_("Select"), translations.N_("Toggle selection (alternative to Enter)"));
             }
-            try add(arena, &list, .filter, if (context.installed_only) "All" else "Installed", "Toggle all / installed packages; selection survives filtering");
+            try add(arena, &list, .filter, if (context.installed_only) translations.N_("All") else translations.N_("Installed"), translations.N_("Toggle all / installed packages; selection survives filtering"));
         },
         .details => {
-            if (context.preview_button) try add(arena, &list, .confirm, "View PKGBUILD", "Activate the PKGBUILD preview button");
+            if (context.preview_button) try add(arena, &list, .confirm, translations.N_("View PKGBUILD"), translations.N_("Activate the PKGBUILD preview button"));
             if (context.scrollable) {
-                try add(arena, &list, .previous, "Scroll up", "Scroll package details up (also k)");
-                try add(arena, &list, .next, "Scroll down", "Scroll package details down (also j)");
+                try add(arena, &list, .previous, translations.N_("Scroll up"), translations.N_("Scroll package details up (also k)"));
+                try add(arena, &list, .next, translations.N_("Scroll down"), translations.N_("Scroll package details down (also j)"));
             }
-            if (context.installable) try add(arena, &list, .install, "Install", "Install/reinstall selection, or the displayed package");
-            if (context.removable) try add(arena, &list, .remove, "Remove", "Remove installed selections, or the displayed installed package");
-            if (context.preview) try add(arena, &list, .preview, "PKGBUILD", "Preview the PKGBUILD and supplied related files");
-            if (context.split_details) try add(arena, &list, .back, "Packages", "Return to the selected package");
-            try add(arena, &list, .close, "Back", "Close details and return to browsing");
+            if (context.installable) try add(arena, &list, .install, translations.N_("Install"), translations.N_("Install/reinstall selection, or the displayed package"));
+            if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove installed selections, or the displayed installed package"));
+            if (context.preview) try add(arena, &list, .preview, translations.N_("PKGBUILD"), translations.N_("Preview the PKGBUILD and supplied related files"));
+            if (context.split_details) try add(arena, &list, .back, translations.N_("Packages"), translations.N_("Return to the selected package"));
+            try add(arena, &list, .close, translations.N_("Back"), translations.N_("Close details and return to browsing"));
         },
         .aur, .flatpak => {
-            try add(arena, &list, .confirm, if (context.mode == .aur and context.browsing_list) "Select" else if (context.mode == .aur and !context.installed_only and !context.browsing_list) "Search" else "Details", if (context.mode == .aur and context.browsing_list) "Toggle selection of the highlighted AUR package" else if (context.mode == .aur and !context.installed_only and !context.browsing_list) "Submit the AUR search; Enter on an unchanged query opens details" else "Open details of the highlighted entry");
+            try add(arena, &list, .confirm, if (context.mode == .aur and context.browsing_list) translations.N_("Select") else if (context.mode == .aur and !context.installed_only and !context.browsing_list) translations.N_("Search") else translations.N_("Details"), if (context.mode == .aur and context.browsing_list) translations.N_("Toggle selection of the highlighted AUR package") else if (context.mode == .aur and !context.installed_only and !context.browsing_list) translations.N_("Submit the AUR search; Enter on an unchanged query opens details") else translations.N_("Open details of the highlighted entry"));
             if (context.mode == .aur and context.browsing_list) {
-                if (context.selected_count > 0) try add(arena, &list, .clear_selection, "Clear", "Clear all AUR selections, including other search results");
-                try add(arena, &list, .mark, "Select", "Toggle selection (alternative to Enter)");
-                if (context.installable) try add(arena, &list, .install, "Install", "Install/reinstall selected AUR packages, or the highlighted package");
-                if (context.removable) try add(arena, &list, .remove, "Remove", "Remove installed AUR selections, or the highlighted installed package");
-                if (context.preview) try add(arena, &list, .preview, "PKGBUILD", "Preview source in the details pane");
-                try add(arena, &list, .details, "Details", "Focus AUR package details");
-                try add(arena, &list, .search, "Search", "Return to editing the AUR query");
+                if (context.selected_count > 0) try add(arena, &list, .clear_selection, translations.N_("Clear"), translations.N_("Clear all AUR selections, including other search results"));
+                try add(arena, &list, .mark, translations.N_("Select"), translations.N_("Toggle selection (alternative to Enter)"));
+                if (context.installable) try add(arena, &list, .install, translations.N_("Install"), translations.N_("Install/reinstall selected AUR packages, or the highlighted package"));
+                if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove installed AUR selections, or the highlighted installed package"));
+                if (context.preview) try add(arena, &list, .preview, translations.N_("PKGBUILD"), translations.N_("Preview source in the details pane"));
+                try add(arena, &list, .details, translations.N_("Details"), translations.N_("Focus AUR package details"));
+                try add(arena, &list, .search, translations.N_("Search"), translations.N_("Return to editing the AUR query"));
             }
             if (context.mode == .flatpak and context.browsing_list) {
-                try add(arena, &list, .details, "Details", "Focus Flatpak details");
-                try add(arena, &list, .search, "Search", "Return to editing the filter");
-                if (context.installable) try add(arena, &list, .install, "Install", "Choose a remote and installation scope");
-                if (context.removable) try add(arena, &list, .remove, "Remove", "Remove the highlighted Flatpak");
+                try add(arena, &list, .details, translations.N_("Details"), translations.N_("Focus Flatpak details"));
+                try add(arena, &list, .search, translations.N_("Search"), translations.N_("Return to editing the filter"));
+                if (context.installable) try add(arena, &list, .install, translations.N_("Install"), translations.N_("Choose a remote and installation scope"));
+                if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove the highlighted Flatpak"));
             }
             if (context.catalog_available and context.browsing_list) {
-                if (context.catalog_previous) try add(arena, &list, .previous_catalog_page, "Previous page", "Load the previous AUR catalog page");
-                if (context.catalog_next) try add(arena, &list, .next_catalog_page, "Next page", "Load the next AUR catalog page");
+                if (context.catalog_previous) try add(arena, &list, .previous_catalog_page, translations.N_("Previous page"), translations.N_("Load the previous AUR catalog page"));
+                if (context.catalog_next) try add(arena, &list, .next_catalog_page, translations.N_("Next page"), translations.N_("Load the next AUR catalog page"));
             }
-            try add(arena, &list, .previous, "Previous", "Previous result");
-            try add(arena, &list, .next, "Next", "Next result");
-            try add(arena, &list, .filter, if (context.installed_only) "All" else "Installed", "Toggle browsing / installed packages");
-            if (context.mode == .flatpak or context.installed_only or context.catalog_available) try add(arena, &list, .refresh_list, "Refresh", "Refresh the current package list");
+            try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous result"));
+            try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next result"));
+            try add(arena, &list, .filter, if (context.installed_only) translations.N_("All") else translations.N_("Installed"), translations.N_("Toggle browsing / installed packages"));
+            if (context.mode == .flatpak or context.installed_only or context.catalog_available) try add(arena, &list, .refresh_list, translations.N_("Refresh"), translations.N_("Refresh the current package list"));
+        },
+        .utilities => {
+            if (context.repositories) {
+                if (context.repository_editing) {
+                    try add(arena, &list, .confirm, translations.N_("Continue"), translations.N_("Advance through the repository fields or review the addition"));
+                    try add(arena, &list, .cancel_capture, translations.N_("Cancel"), translations.N_("Back to the repository list"));
+                } else if (!context.utilities_results) {
+                    try add(arena, &list, .details, translations.N_("Repositories"), translations.N_("Focus the repository list"));
+                    try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Select the previous Utility"));
+                    try add(arena, &list, .next, translations.N_("Next"), translations.N_("Select the next Utility"));
+                } else {
+                    try add(arena, &list, .install, translations.N_("Add"), translations.N_("Add a repository"));
+                    if (context.repository_selected) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Review removal of the selected repository"));
+                    try add(arena, &list, .refresh_list, translations.N_("Refresh"), translations.N_("Reload configured repositories"));
+                    try add(arena, &list, .back, translations.N_("Actions"), translations.N_("Focus the Utilities actions"));
+                }
+            } else if (context.pacfile_preview) {
+                try add(arena, &list, .close, translations.N_("Back"), translations.N_("Return to pacfile results"));
+                try add(arena, &list, .previous, translations.N_("Scroll up"), translations.N_("Scroll the diff up"));
+                try add(arena, &list, .next, translations.N_("Scroll down"), translations.N_("Scroll the diff down"));
+                try add(arena, &list, .toggle_wrap, if (context.source_wrap) translations.N_("Unwrap") else translations.N_("Wrap"), translations.N_("Toggle diff wrapping"));
+            } else {
+                try add(arena, &list, .confirm, context.utilities_action, context.utilities_action);
+                if (context.utilities_has_results) try add(arena, &list, .refresh, translations.N_("Rescan"), translations.N_("Refresh the pacfile list"));
+                if (context.pacfile_can_compare) try add(arena, &list, .pacfile_compare, translations.N_("Diff"), translations.N_("Compare the selected pacfile with the active configuration"));
+                try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Move up in the active pane"));
+                try add(arena, &list, .next, translations.N_("Next"), translations.N_("Move down in the active pane"));
+                if (context.utilities_has_results) try add(arena, &list, if (context.utilities_results) .back else .details, if (context.utilities_results) translations.N_("Actions") else translations.N_("Details"), translations.N_("Switch between actions and results"));
+            }
+            if (!context.repository_editing and (context.utilities_results or context.pacfile_preview)) {
+                try add(arena, &list, .page_up, translations.N_("Page up"), translations.N_("Move up by a page"));
+                try add(arena, &list, .page_down, translations.N_("Page down"), translations.N_("Move down by a page"));
+            }
         },
         .updates => {
-            if (context.upgrade_all) try add(arena, &list, .upgrade_all, "Update all", "Upgrade all enabled package sources");
-            if (context.upgrade_system) try add(arena, &list, .upgrade_system, "System", "Upgrade native system packages");
-            if (context.upgrade_aur) try add(arena, &list, .upgrade_aur, "AUR", "Upgrade AUR packages with PKGBUILD review");
-            if (context.upgrade_flatpak) try add(arena, &list, .upgrade_flatpak, "Flatpak", "Upgrade system and user Flatpaks");
-            if (context.upgrade_appimage) try add(arena, &list, .upgrade_appimage, "AppImages", "Upgrade all configured AppImages with available updates");
-            try add(arena, &list, .refresh, "Refresh", "Check for updates again");
-            try add(arena, &list, .previous, "Up", "Scroll updates up");
-            try add(arena, &list, .next, "Down", "Scroll updates down");
-            try add(arena, &list, .page_up, "Page up", "Scroll updates up half a page");
-            try add(arena, &list, .page_down, "Page down", "Scroll updates down half a page");
+            if (context.upgrade_all) try add(arena, &list, .upgrade_all, translations.N_("Update all"), translations.N_("Upgrade all enabled package sources"));
+            if (context.upgrade_system) try add(arena, &list, .upgrade_system, translations.N_("System"), translations.N_("Upgrade native system packages"));
+            if (context.upgrade_aur) try add(arena, &list, .upgrade_aur, translations.N_("AUR"), translations.N_("Upgrade AUR packages with PKGBUILD review"));
+            if (context.upgrade_flatpak) try add(arena, &list, .upgrade_flatpak, translations.N_("Flatpak"), translations.N_("Upgrade system and user Flatpaks"));
+            if (context.upgrade_appimage) try add(arena, &list, .upgrade_appimage, translations.N_("AppImages"), translations.N_("Upgrade all configured AppImages with available updates"));
+            try add(arena, &list, .refresh, translations.N_("Refresh"), translations.N_("Check for updates again"));
+            try add(arena, &list, .previous, translations.N_("Up"), translations.N_("Scroll updates up"));
+            try add(arena, &list, .next, translations.N_("Down"), translations.N_("Scroll updates down"));
+            try add(arena, &list, .page_up, translations.N_("Page up"), translations.N_("Scroll updates up half a page"));
+            try add(arena, &list, .page_down, translations.N_("Page down"), translations.N_("Scroll updates down half a page"));
         },
         .appimage => {
-            if (context.appimage_configure_selected) try add(arena, &list, .confirm, "Configure", "Configure the selected AppImage update source");
-            if (context.removable) try add(arena, &list, .configure_updates, "Configure updates", "Edit the selected AppImage update source");
-            try add(arena, &list, .install, "Install", "Install an AppImage from a local path");
-            if (context.removable) try add(arena, &list, .remove, "Remove", "Remove the selected AppImage");
-            try add(arena, &list, .previous, "Up", "Previous AppImage or scroll up");
-            try add(arena, &list, .next, "Down", "Next AppImage or scroll down");
-            try add(arena, &list, if (context.split_details) .back else .details, if (context.split_details) "Back" else "Details", "Move between the list and details");
-            try add(arena, &list, .refresh_list, "Refresh", "Reload installed AppImages");
+            if (context.appimage_configure_selected) try add(arena, &list, .confirm, translations.N_("Configure"), translations.N_("Configure the selected AppImage update source"));
+            if (context.removable) try add(arena, &list, .configure_updates, translations.N_("Configure updates"), translations.N_("Edit the selected AppImage update source"));
+            try add(arena, &list, .install, translations.N_("Install"), translations.N_("Install an AppImage from a local path"));
+            if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove the selected AppImage"));
+            try add(arena, &list, .previous, translations.N_("Up"), translations.N_("Previous AppImage or scroll up"));
+            try add(arena, &list, .next, translations.N_("Down"), translations.N_("Next AppImage or scroll down"));
+            try add(arena, &list, if (context.split_details) .back else .details, if (context.split_details) translations.N_("Back") else translations.N_("Details"), translations.N_("Move between the list and details"));
+            try add(arena, &list, .refresh_list, translations.N_("Refresh"), translations.N_("Reload installed AppImages"));
         },
         .settings => {
             if (context.settings_capture) {
-                try add(arena, &list, .cancel_capture, "Cancel", "Cancel key capture without changing the binding");
+                try add(arena, &list, .cancel_capture, translations.N_("Cancel"), translations.N_("Cancel key capture without changing the binding"));
             } else if (context.settings_header_open) {
-                try add(arena, &list, .previous, "Previous", "Previous header style");
-                try add(arena, &list, .next, "Next", "Next header style");
-                try add(arena, &list, .confirm, "Select", "Use this header style in the pending settings");
-                try add(arena, &list, .cancel_capture, "Back", "Close the dropdown without changing the style");
+                try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous header style"));
+                try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next header style"));
+                try add(arena, &list, .confirm, translations.N_("Select"), translations.N_("Use this header style in the pending settings"));
+                try add(arena, &list, .cancel_capture, translations.N_("Back"), translations.N_("Close the dropdown without changing the style"));
             } else {
-                try add(arena, &list, .previous, "Previous", "Previous setting or command");
-                try add(arena, &list, .next, "Next", "Next setting or command");
+                try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous setting or command"));
+                try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next setting or command"));
                 if (!context.settings_keybindings and (context.settings_keybindings_button or context.settings_cycle_selected)) {
-                    try add(arena, &list, .details, "Edit", "Focus the expanded editor (also l); Left or h returns to settings");
+                    try add(arena, &list, .details, translations.N_("Edit"), translations.N_("Focus the expanded editor (also l); Left or h returns to settings"));
                 }
-                const action = if (context.settings_save_selected) "Save" else if (context.settings_discard_selected) "Discard" else if (context.settings_keybindings or context.settings_keybindings_button or context.settings_cycle_selected) "Select" else "Toggle";
-                try add(arena, &list, .confirm, action, if (context.settings_keybindings) "Capture a replacement key" else "Activate the selected preference or action");
-                try add(arena, &list, .mark, action, "Activate the selected setting or action (alternative)");
-                if (context.settings_binding_selected) try add(arena, &list, .reset_binding, "Default", "Restore the selected command's default binding without saving");
-                if (context.settings_keybindings) try add(arena, &list, .close, "Back", "Return to preferences, keeping pending edits");
-                try add(arena, &list, .save_settings, "Save", "Save and apply pending settings");
-                try add(arena, &list, .refresh, "Reload", "Discard pending edits and reload saved preferences");
+                const action: [:0]const u8 = if (context.settings_save_selected) translations.N_("Save") else if (context.settings_discard_selected) translations.N_("Discard") else if (context.settings_keybindings or context.settings_keybindings_button or context.settings_cycle_selected) translations.N_("Select") else translations.N_("Toggle");
+                try add(arena, &list, .confirm, action, if (context.settings_keybindings) translations.N_("Capture a replacement key") else translations.N_("Activate the selected preference or action"));
+                try add(arena, &list, .mark, action, translations.N_("Activate the selected setting or action (alternative)"));
+                if (context.settings_binding_selected) try add(arena, &list, .reset_binding, translations.N_("Default"), translations.N_("Restore the selected command's default binding without saving"));
+                if (context.settings_keybindings) try add(arena, &list, .close, translations.N_("Back"), translations.N_("Return to preferences, keeping pending edits"));
+                try add(arena, &list, .save_settings, translations.N_("Save"), translations.N_("Save and apply pending settings"));
+                try add(arena, &list, .refresh, translations.N_("Reload"), translations.N_("Discard pending edits and reload saved preferences"));
             }
         },
         .authentication, .confirmation => {
-            if (context.removal_confirmation) try add(arena, &list, .mark, "Toggle", "Toggle removal of unused dependencies");
-            try add(arena, &list, .confirm, "Run", "Confirm and run the operation");
-            try add(arena, &list, .cancel, "Back", "Dismiss confirmation without starting the operation");
-            if (context.mode == .confirmation) try add(arena, &list, .close, "Back", "Dismiss confirmation without starting the operation");
+            if (context.repository_confirmation) try add(arena, &list, .mark, translations.N_("Toggle refresh"), translations.N_("Toggle skipping the package database refresh"));
+            if (context.removal_confirmation) try add(arena, &list, .mark, translations.N_("Toggle"), translations.N_("Toggle removal of unused dependencies"));
+            try add(arena, &list, .confirm, translations.N_("Run"), translations.N_("Confirm and run the operation"));
+            try add(arena, &list, .cancel, translations.N_("Back"), translations.N_("Dismiss confirmation without starting the operation"));
+            if (context.mode == .confirmation) try add(arena, &list, .close, translations.N_("Back"), translations.N_("Dismiss confirmation without starting the operation"));
         },
         .running => {
-            if (context.authenticating) try add(arena, &list, .cancel, "Cancel auth", "Interrupt sudo authentication; typed credentials are sent without echo");
+            if (context.authenticating) try add(arena, &list, .cancel, translations.N_("Cancel auth"), translations.N_("Interrupt sudo authentication; typed credentials are sent without echo"));
         },
         .result => {
-            try add(arena, &list, .confirm, "Close", "Dismiss the operation result");
-            try add(arena, &list, .close, "Close", "Dismiss the operation result");
+            try add(arena, &list, .confirm, translations.N_("Close"), translations.N_("Dismiss the operation result"));
+            try add(arena, &list, .close, translations.N_("Close"), translations.N_("Dismiss the operation result"));
         },
         .review => {
-            try add(arena, &list, .approve, "Approve", "Approve the current transaction or PKGBUILD review");
-            try add(arena, &list, .decline, "Decline", "Decline the current review");
-            try add(arena, &list, .close, "Decline", "Decline the current review (alternative)");
-            try add(arena, &list, .toggle_wrap, if (context.source_wrap) "Unwrap" else "Wrap", "Toggle source wrapping (enabled by default)");
+            try add(arena, &list, .approve, translations.N_("Approve"), translations.N_("Approve the current transaction or PKGBUILD review"));
+            try add(arena, &list, .decline, translations.N_("Decline"), translations.N_("Decline the current review"));
+            try add(arena, &list, .close, translations.N_("Decline"), translations.N_("Decline the current review (alternative)"));
+            try add(arena, &list, .toggle_wrap, if (context.source_wrap) translations.N_("Unwrap") else translations.N_("Wrap"), translations.N_("Toggle source wrapping (enabled by default)"));
         },
         .preview_document => {
-            try add(arena, &list, .toggle_wrap, if (context.source_wrap) "Unwrap" else "Wrap", "Toggle source wrapping (enabled by default)");
+            try add(arena, &list, .toggle_wrap, if (context.source_wrap) translations.N_("Unwrap") else translations.N_("Wrap"), translations.N_("Toggle source wrapping (enabled by default)"));
             if (!context.source_wrap) {
-                try add(arena, &list, .back, "Left", "Scroll source horizontally left");
-                try add(arena, &list, .details, "Right", "Scroll source horizontally right");
+                try add(arena, &list, .back, translations.N_("Left"), translations.N_("Scroll source horizontally left"));
+                try add(arena, &list, .details, translations.N_("Right"), translations.N_("Scroll source horizontally right"));
             }
-            try add(arena, &list, .refresh, "Retry", "Fetch the PKGBUILD preview again");
-            try add(arena, &list, .close, "Back", "Return to package details");
+            try add(arena, &list, .refresh, translations.N_("Retry"), translations.N_("Fetch the PKGBUILD preview again"));
+            try add(arena, &list, .close, translations.N_("Back"), translations.N_("Return to package details"));
         },
         .answers => {
-            try add(arena, &list, .previous, "Previous", "Highlight the previous dependency");
-            try add(arena, &list, .next, "Next", "Highlight the next dependency");
-            if (context.multiple_choices) try add(arena, &list, .mark, "Toggle", "Check or uncheck an optional dependency");
-            try add(arena, &list, .confirm, "Submit", if (context.multiple_choices) "Submit checked dependencies; leave all unchecked to install none" else "Submit the highlighted provider");
+            try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Highlight the previous dependency"));
+            try add(arena, &list, .next, translations.N_("Next"), translations.N_("Highlight the next dependency"));
+            if (context.multiple_choices) try add(arena, &list, .mark, translations.N_("Toggle"), translations.N_("Check or uncheck an optional dependency"));
+            try add(arena, &list, .confirm, translations.N_("Submit"), if (context.multiple_choices) translations.N_("Submit checked dependencies; leave all unchecked to install none") else translations.N_("Submit the highlighted provider"));
         },
         .choice => {
-            try add(arena, &list, .previous, "Previous", "Previous choice");
-            try add(arena, &list, .next, "Next", "Next choice");
-            try add(arena, &list, .confirm, "Confirm", if (context.category_choice) "Apply the highlighted category" else "Confirm the chosen remote and scope");
-            try add(arena, &list, .close, "Back", "Return without confirming");
+            try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous choice"));
+            try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next choice"));
+            try add(arena, &list, .confirm, translations.N_("Confirm"), if (context.category_choice) translations.N_("Apply the highlighted category") else translations.N_("Confirm the chosen remote and scope"));
+            try add(arena, &list, .close, translations.N_("Back"), translations.N_("Return without confirming"));
         },
         .help => {},
     }
     if (context.mode == .help or context.scrollable or context.mode == .review) {
-        try add(arena, &list, .page_up, "Page up", "Scroll up by a page");
-        try add(arena, &list, .page_down, "Page down", "Scroll down by a page");
+        try add(arena, &list, .page_up, translations.N_("Page up"), translations.N_("Scroll up by a page"));
+        try add(arena, &list, .page_down, translations.N_("Page down"), translations.N_("Scroll down by a page"));
         if (context.mode != .details and context.mode != .answers) {
-            try add(arena, &list, .previous, "Scroll up", "Scroll review/output up");
-            try add(arena, &list, .next, "Scroll down", "Scroll review/output down");
+            try add(arena, &list, .previous, translations.N_("Scroll up"), translations.N_("Scroll review/output up"));
+            try add(arena, &list, .next, translations.N_("Scroll down"), translations.N_("Scroll review/output down"));
         }
     }
     return list.toOwnedSlice(arena);

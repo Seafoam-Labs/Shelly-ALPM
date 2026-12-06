@@ -84,6 +84,22 @@ shelly config appimage YARC --unset-env WEBKIT_DISABLE_DMABUF_RENDERER
 shelly config appimage YARC --clear-env
 ```
 
+### AppImage Launch Flags (#2314)
+
+- [ ] Open an installed AppImage, type launch parameters such as `--no-sandbox` into the Launch Flags field (the field accepts keyboard input), and select Save Launch Flags.
+- [ ] Launch from the desktop menu and `shelly run appimage <name>`; confirm the arguments reach the application.
+- [ ] Restart Shelly, sync one/all AppImages, update, and replace the AppImage with a newer filename; confirm the arguments survive.
+- [ ] Edit the flags, navigate away without saving, and return; Back prompts to discard the unsaved draft.
+- [ ] While the flags field has unsaved changes, confirm Save, Sync, and Remove are disabled until the flags are saved or discarded.
+- [ ] Clear the field and save; confirm the application launches with its original bundled arguments again.
+
+CLI equivalents (use the exact installed name):
+
+```sh
+shelly config appimage YARC --set-args=--no-sandbox
+shelly config appimage YARC --clear-args
+```
+
 ### Package Search & Display
 
 - [ ] Search functionality returns relevant results
@@ -668,6 +684,12 @@ Document any known issues that are being tracked:
 - [ ] Upgrade unrelated packages after a previous upgrade left a service stale;
   confirm the stale service is not restarted again because its libraries did not
   change in the current transaction.
+- [ ] With restarts enabled, run `shelly upgrade all` so the ALPM transaction
+  replaces a library mapped by a safe unit and the AUR phase follows; confirm
+  no `systemctl try-restart` runs while AUR, Flatpak, or AppImage phases are
+  still in progress, and that `[RESTARTED]service:<unit>` and
+  `[RESTART_REQUIRED]service:<unit>|<reason>` appear only after the last
+  backend finishes, including when a later backend fails.
 
 ## Pearl-style default theme (docs/pearl-redesign)
 

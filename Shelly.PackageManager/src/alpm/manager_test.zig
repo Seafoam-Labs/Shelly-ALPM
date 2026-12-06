@@ -4108,6 +4108,60 @@ test "Manager.init applies configured libalpm options and callback contexts" {
     ));
 }
 
+test "registerRepository keeps explicit SigLevel Never under a required global policy (issue 2331)" {
+    const allocator = testing.allocator;
+
+    var threaded: std.Io.Threaded = .init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var workspace = try SyncTestWorkspace.create(allocator, io);
+    defer workspace.cleanup(allocator);
+
+    const cache_path = try std.fmt.allocPrint(allocator, "{s}/cache", .{workspace.root});
+    defer allocator.free(cache_path);
+    try std.Io.Dir.cwd().createDirPath(io, cache_path);
+
+    const config = try std.fmt.allocPrint(
+        allocator,
+        "[options]\n" ++
+            "Architecture = test-architecture\n" ++
+            "CacheDir = {s}\n" ++
+            "DBPath = {s}\n" ++
+            "SigLevel = Required DatabaseOptional\n" ++
+            "\n" ++
+            "[unsigned-repository]\n" ++
+            "SigLevel = Never\n" ++
+            "Server = https://mirror.example.invalid/$repo/os/$arch\n" ++
+            "\n" ++
+            "[inheriting-repository]\n" ++
+            "Server = https://mirror.example.invalid/$repo/os/$arch\n",
+        .{ cache_path, workspace.db_path },
+    );
+    defer allocator.free(config);
+
+    {
+        var config_file = try std.Io.Dir.cwd().createFile(io, workspace.config_path, .{});
+        defer config_file.close(io);
+        try config_file.writeStreamingAll(io, config);
+    }
+
+    const mgr = try Manager.init(allocator, testing.environ, .{ .config_path = workspace.config_path });
+    defer mgr.deinit();
+
+    try testing.expectEqual(@as(usize, 2), mgr.sync_dbs.items.len);
+
+    // An explicit Never parses to 0 and must not inherit the global policy.
+    const unsigned_db = mgr.sync_dbs.items[0];
+    try testing.expectEqualStrings("unsigned-repository", unsigned_db.name() orelse return error.TestFailed);
+    try testing.expectEqual(@as(i32, 0), unsigned_db.sigLevel());
+
+    // Repositories without a SigLevel directive still inherit the global policy.
+    const inheriting_db = mgr.sync_dbs.items[1];
+    try testing.expectEqualStrings("inheriting-repository", inheriting_db.name() orelse return error.TestFailed);
+    try testing.expectEqual(@as(i32, @intCast(mgr.config.signature_level)), inheriting_db.sigLevel());
+}
+
 test "get_foreign_packages hides ignored packages until hidden packages are enabled" {
     const allocator = testing.allocator;
 

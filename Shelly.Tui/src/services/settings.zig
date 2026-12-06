@@ -1,6 +1,7 @@
 const keybindings = @import("keybindings.zig");
 const std = @import("std");
 const Settings = @import("../models/settings.zig").Settings;
+const Language = @import("../models/settings.zig").Language;
 const xdg = @import("../xdg_paths.zig").xdg_paths;
 
 pub const Store = struct {
@@ -45,6 +46,7 @@ pub const Store = struct {
         try document.value.object.put(alloc, "AppImageEnabled", .{ .bool = settings.appimage_enabled });
         try document.value.object.put(alloc, "FlatpakEnabled", .{ .bool = settings.flatpak_enabled });
         try document.value.object.put(alloc, "HeaderIcons", .{ .string = @tagName(settings.header_icons) });
+        try document.value.object.put(alloc, "Language", .{ .string = settings.language.slice() });
         try document.value.object.put(alloc, "ExpandedMouseSupport", .{ .bool = settings.expanded_mouse_support });
         try document.value.object.put(alloc, "ShowFooterShortcuts", .{ .bool = settings.show_footer_shortcuts });
         try document.value.object.put(alloc, "ShowFlatpakScreenshots", .{ .bool = settings.show_flatpak_screenshots });
@@ -113,6 +115,10 @@ fn decode(value: std.json.Value) !Settings {
         if (icons != .string) return error.InvalidSettings;
         result.header_icons = if (std.mem.eql(u8, icons.string, "nerd_font")) .nerd_font else if (std.mem.eql(u8, icons.string, "ascii")) .ascii else if (std.mem.eql(u8, icons.string, "none") or std.mem.eql(u8, icons.string, "graphics") or std.mem.eql(u8, icons.string, "unicode")) .none else return error.InvalidSettings;
     }
+    if (value.object.get("Language")) |language| {
+        if (language != .string) return error.InvalidSettings;
+        result.language = Language.fromCode(language.string) orelse .{};
+    }
     if (value.object.get("Keybindings")) |bindings| result.keybindings = try keybindings.decode(bindings);
     return result;
 }
@@ -139,6 +145,8 @@ test "settings round trip preserves unknown keys and rejects invalid files" {
         try store.save(io, .{ .header_icons = style });
         try std.testing.expectEqual(style, (try store.load(io)).header_icons);
     }
+    try store.save(io, .{ .language = Language.fromCode("pt_BR").? });
+    try std.testing.expectEqualStrings("pt_BR", (try store.load(io)).language.slice());
     file = try temporary.dir.createFile(io, "tui-settings.json", .{ .truncate = true });
     try file.writeStreamingAll(io, "{\"AurEnabled\":\"invalid\"}");
     file.close(io);
@@ -160,6 +168,21 @@ test "header icons default for old files and reject unsupported values" {
         defer parsed.deinit();
         try std.testing.expectError(error.InvalidSettings, decode(parsed.value));
     }
+}
+
+test "language preference round trips and invalid values fall back to system" {
+    const allocator = std.testing.allocator;
+    const parsed = try std.json.parseFromSlice(std.json.Value, allocator, "{\"Language\":\"pt_BR\"}", .{});
+    defer parsed.deinit();
+    try std.testing.expectEqualStrings("pt_BR", (try decode(parsed.value)).language.slice());
+
+    const invalid = try std.json.parseFromSlice(std.json.Value, allocator, "{\"Language\":\"bad/code\"}", .{});
+    defer invalid.deinit();
+    try std.testing.expectEqual(@as(usize, 0), (try decode(invalid.value)).language.slice().len);
+
+    const wrong_type = try std.json.parseFromSlice(std.json.Value, allocator, "{\"Language\":true}", .{});
+    defer wrong_type.deinit();
+    try std.testing.expectError(error.InvalidSettings, decode(wrong_type.value));
 }
 
 test "screenshot preference defaults on and requires a boolean" {

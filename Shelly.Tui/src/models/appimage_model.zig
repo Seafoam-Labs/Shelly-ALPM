@@ -2,22 +2,26 @@
 const std = @import("std");
 const UpdateType = @import("appimage.zig").UpdateType;
 const AppImage = @import("appimage.zig").AppImage;
-const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
+const shelly_cli = @import("../services/shelly_cli.zig");
+const error_copy = @import("../i18n/error_copy.zig");
+const ShellyCli = shelly_cli.ShellyCli;
 const Allocator = std.mem.Allocator;
 const Paths = @import("../services/appimage_paths.zig").AppImagePaths;
 const operation_model = @import("operation_model.zig");
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 
 const LoadState = struct {
     result: ?std.json.Parsed([]AppImage) = null,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
 pub const State = struct {
     source_draft: ?*SourceDraft = null,
     source_open: bool = false,
-    source_button: vxfw.Button = .{ .label = "[Configure update source]", .onClick = commands.Mouse.configureSource },
+    source_button: vxfw.Button = .{ .label = "", .onClick = commands.Mouse.configureSource },
     install_form: ?*Form = null,
     install_closing: ?*Form = null,
     refresh_after_operation: bool = false,
@@ -31,9 +35,12 @@ pub const State = struct {
     list_active: bool = false,
     checked: bool = false,
     failure: ?anyerror = null,
+    failure_detail: []const u8 = "",
     load: ?*LoadState = null,
     load_thread: ?std.Thread = null,
     refresh_pending: bool = false,
+    link_regions: link_regions.LinkRegions = .{},
+    details_ctx: link_regions.DetailsContext = undefined,
 
     pub fn items(self: *const State) []const AppImage {
         return if (self.parsed) |parsed| parsed.value else &.{};
@@ -51,9 +58,13 @@ pub const State = struct {
         if (self.load_thread) |thread| thread.join();
         if (self.load) |load| {
             if (load.result) |result| result.deinit();
+            if (load.failure_detail) |detail| std.heap.page_allocator.free(detail);
             allocator.destroy(load);
         }
         if (self.parsed) |parsed| parsed.deinit();
+        if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
+        self.link_regions.allocator = allocator;
+        self.link_regions.deinit();
         self.* = .{};
     }
 
@@ -68,6 +79,8 @@ pub const State = struct {
         self.load_thread = try std.Thread.spawn(.{}, loadInstalled, .{load});
         self.load = load;
         self.failure = null;
+        if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
+        self.failure_detail = "";
     }
 
     pub fn poll(self: *State, allocator: Allocator) !bool {
@@ -79,6 +92,10 @@ pub const State = struct {
         defer allocator.destroy(load);
         self.checked = true;
         self.failure = load.failure;
+        if (load.failure_detail) |detail| {
+            if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
+            self.failure_detail = allocator.dupe(u8, detail) catch "";
+        }
         if (load.result) |result| {
             var cursor = @min(self.cursor, result.value.len -| 1);
             if (self.selected()) |previous| for (result.value, 0..) |app, index| {
@@ -92,6 +109,7 @@ pub const State = struct {
                 }
             };
             if (self.parsed) |parsed| parsed.deinit();
+            if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
             self.parsed = result;
             self.cursor = cursor;
             self.list_view.item_count = @intCast(result.value.len);
@@ -116,6 +134,7 @@ fn loadInstalled(load: *LoadState) void {
     const cli: ShellyCli = .{ .allocator = allocator, .io = threaded.io() };
     load.result = cli.get_installed_appimages() catch |err| {
         load.failure = err;
+        load.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
 }
@@ -195,6 +214,7 @@ const vxfw = vaxis.vxfw;
 const Model = @import("../model.zig").Model;
 const commands = @import("../commands.zig");
 const AppImageView = @import("../views/appimage_view.zig");
+const link_regions = @import("../views/components/link_regions.zig");
 
 pub fn ensureLoaded(self: *Model, ctx: *vxfw.EventContext) !void {
     try pollSourceSave(self);
@@ -292,21 +312,21 @@ fn buildRow(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
 }
 
 fn buildDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    const self: *const Model = @ptrCast(@alignCast(ptr));
-    if (index > 1 or self.appimage_state.selected() == null) return null;
+    const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
+    const app = self.appimage_state.selected() orelse return null;
+    if (index > 1) return null;
     if (index == 1) {
         var widget = @constCast(&self.appimage_state.source_button).widget();
         widget.drawFn = AppImageView.drawConfigureButton;
         return widget;
     }
-    return .{ .userdata = @constCast(self), .drawFn = drawDetails };
-}
-
-fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
-    const self: *Model = @ptrCast(@alignCast(ptr));
-    if (self.appimage_state.selected()) |app| return AppImageView.drawDetails(@constCast(app), ctx);
-    var text: vxfw.Text = .{ .text = "Select an AppImage to see details." };
-    return text.draw(ctx);
+    self.appimage_state.link_regions.allocator = self.gpa;
+    self.appimage_state.details_ctx = .{ .data = @constCast(app), .regions = &self.appimage_state.link_regions };
+    return .{
+        .userdata = &self.appimage_state.details_ctx,
+        .drawFn = AppImageView.drawDetailsLinked,
+        .eventHandler = link_regions.contextEvent,
+    };
 }
 
 pub fn focusPane(self: *Model, ctx: *vxfw.EventContext, target: commands.Mouse.FocusTarget) !void {
@@ -354,7 +374,7 @@ pub fn appImageView(self: *Model) AppImageView.View {
         state.details_scroll.scroll = .{};
         state.details_cursor = @as(u32, @intCast(state.cursor));
     }
-    return .{ .model = self, .result_list = @import("../views/result_list.zig").widget(self, .appimage), .state = state, .list_percent = self.list_percent.appimage, .help = if (self.help_open) &self.help_panel else null };
+    return .{ .model = self, .result_list = @import("../views/components/result_list.zig").widget(self, .appimage), .state = state, .list_percent = self.list_percent.appimage, .help = if (self.help_open) &self.help_panel else null };
 }
 
 fn syncSelection(state: *State) void {
@@ -369,10 +389,12 @@ fn syncSelection(state: *State) void {
 
 fn initializeWidgets(self: *Model) void {
     const state = &self.appimage_state;
+    state.link_regions.allocator = self.gpa;
     if (!state.widgets_initialized) {
         state.list_view = .{ .item_count = @intCast(state.items().len), .children = .{ .builder = .{ .userdata = self, .buildFn = buildRow } } };
         state.list_view.jumpToItem(@intCast(state.cursor));
-        const styles = @import("../views/styles.zig");
+        const styles = @import("../views/components/styles.zig");
+        state.source_button.label = translations._("[Configure update source]");
         state.source_button.userdata = self;
         state.source_button.style = styles.action_button;
         state.details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = self, .buildFn = buildDetails } } };
@@ -1159,6 +1181,7 @@ pub const SourceDraft = struct {
     prerelease: bool,
     selected: usize = 0,
     error_text: ?[]const u8 = null,
+    error_text_owned: bool = false,
     save_job: ?*SourceSaveJob = null,
     save_thread: ?std.Thread = null,
 
@@ -1172,6 +1195,9 @@ pub const SourceDraft = struct {
     fn deinit(self: *SourceDraft, allocator: Allocator) void {
         if (self.save_thread) |thread| thread.join();
         if (self.save_job) |job| job.deinit();
+        if (self.error_text_owned) {
+            if (self.error_text) |text| allocator.free(text);
+        }
         self.field.deinit();
         allocator.free(self.name);
         allocator.destroy(self);
@@ -1253,10 +1279,26 @@ pub fn captureSource(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) !
             } else if (draft.selected == 0 and (key.matches(vaxis.Key.left, .{}) or key.matches(vaxis.Key.right, .{}) or activate)) {
                 const value: usize = @backingInt(draft.update_type);
                 draft.update_type = @fromBackingInt(@intCast(if (key.matches(vaxis.Key.left, .{})) (value + 6) % 7 else (value + 1) % 7));
+                if (draft.error_text_owned) {
+                    if (draft.error_text) |old_text| self.gpa.free(old_text);
+                }
+                if (draft.error_text_owned) {
+                    if (draft.error_text) |old_text| self.gpa.free(old_text);
+                }
                 draft.error_text = null;
+                draft.error_text_owned = false;
+                draft.error_text_owned = false;
             } else if (draft.selected == 1) {
                 if (commands.matches(key, .confirm)) draft.selected = if (draft.hosted()) 2 else 3 else try draft.field.handleEvent(ctx, event);
+                if (draft.error_text_owned) {
+                    if (draft.error_text) |old_text| self.gpa.free(old_text);
+                }
+                if (draft.error_text_owned) {
+                    if (draft.error_text) |old_text| self.gpa.free(old_text);
+                }
                 draft.error_text = null;
+                draft.error_text_owned = false;
+                draft.error_text_owned = false;
             } else if (activate) switch (draft.selected) {
                 2 => draft.prerelease = !draft.prerelease,
                 3 => try startSourceSave(self, ctx),
@@ -1265,7 +1307,11 @@ pub fn captureSource(self: *Model, ctx: *vxfw.EventContext, event: vxfw.Event) !
         },
         .paste => |text| if (draft.selected == 1 and draft.save_job == null) {
             try draft.field.insertSliceAtCursor(text);
+            if (draft.error_text_owned) {
+                if (draft.error_text) |old_text| self.gpa.free(old_text);
+            }
             draft.error_text = null;
+            draft.error_text_owned = false;
         },
         .mouse => return false,
         else => return false,
@@ -1321,7 +1367,7 @@ test "update source form owns its draft, validates input and preserves failed sa
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
         const surface = try model.widget().draw(.{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 100, .height = 24 }, .cell_size = .{ .width = 10, .height = 20 } });
-        try @import("../views/pane_focus.zig").testClick(surface, &events, .results);
+        try @import("../views/components/pane_focus.zig").testClick(surface, &events, .results);
         try std.testing.expect(model.appimage_state.source_draft == null);
         try std.testing.expect(model.appimage_state.list_active);
         try std.testing.expect(!model.appimage_state.details_active);
@@ -1369,9 +1415,11 @@ const SourceSaveJob = struct {
     update_type: UpdateType,
     prerelease: bool,
     failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 
     fn deinit(self: *SourceSaveJob) void {
+        if (self.failure_detail) |detail| std.heap.page_allocator.free(detail);
         std.heap.page_allocator.free(self.source);
         std.heap.page_allocator.destroy(self);
     }
@@ -1380,18 +1428,18 @@ const SourceSaveJob = struct {
 fn sourceValidationError(source: []const u8, update_type: UpdateType) ?[]const u8 {
     if (update_type == .None) return null;
     const trimmed = std.mem.trim(u8, source, &std.ascii.whitespace);
-    for (trimmed) |byte| if (byte <= 0x20 or byte == 0x7f) return "The source cannot contain spaces or control characters.";
+    for (trimmed) |byte| if (byte <= 0x20 or byte == 0x7f) return translations._("The source cannot contain spaces or control characters.");
     switch (update_type) {
         .None => unreachable,
         .GitHub, .GitLab, .Codeberg => {
             if (trimmed.len == 0 or trimmed[0] == '/' or trimmed[trimmed.len - 1] == '/' or std.mem.count(u8, trimmed, "/") != 1)
-                return "Enter the repository as owner/repo.";
+                return translations._("Enter the repository as owner/repo.");
         },
         .StaticUrl, .Forgejo, .Zsync => {
             const url = if (update_type == .Zsync and std.ascii.startsWithIgnoreCase(trimmed, "zsync|")) trimmed[6..] else trimmed;
-            const uri = std.Uri.parse(url) catch return "Enter an HTTP or HTTPS source URL.";
+            const uri = std.Uri.parse(url) catch return translations._("Enter an HTTP or HTTPS source URL.");
             if ((!std.ascii.eqlIgnoreCase(uri.scheme, "https") and !std.ascii.eqlIgnoreCase(uri.scheme, "http")) or uri.host == null or uri.host.?.isEmpty())
-                return "Enter an HTTP or HTTPS source URL.";
+                return translations._("Enter an HTTP or HTTPS source URL.");
             if (update_type == .Forgejo) {
                 var path = switch (uri.path) {
                     .raw => |value| value,
@@ -1400,7 +1448,7 @@ fn sourceValidationError(source: []const u8, update_type: UpdateType) ?[]const u
                 path = std.mem.trimEnd(u8, path, "/");
                 if (std.mem.endsWith(u8, path, "/releases")) path = path[0 .. path.len - 9];
                 if (uri.user != null or uri.password != null or uri.query != null or uri.fragment != null or path.len == 0 or path[0] != '/' or std.mem.count(u8, path, "/") != 2 or std.mem.indexOf(u8, path, "//") != null)
-                    return "Enter a Forgejo repository URL: https://host/owner/repo.";
+                    return translations._("Enter a Forgejo repository URL: https://host/owner/repo.");
             }
         },
     }
@@ -1412,7 +1460,11 @@ fn startSourceSave(self: *Model, ctx: *vxfw.EventContext) !void {
     if (draft.save_job != null) return;
     const input = try draft.field.buf.dupe();
     defer self.gpa.free(input);
+    if (draft.error_text_owned) {
+        if (draft.error_text) |old_text| self.gpa.free(old_text);
+    }
     draft.error_text = sourceValidationError(input, draft.update_type);
+    draft.error_text_owned = false;
     if (draft.error_text != null) return;
     const job = try std.heap.page_allocator.create(SourceSaveJob);
     errdefer std.heap.page_allocator.destroy(job);
@@ -1431,6 +1483,7 @@ fn saveSourceWorker(job: *SourceSaveJob) void {
     const cli: ShellyCli = .{ .allocator = std.heap.page_allocator, .io = threaded.io() };
     cli.configure_appimage_updates(job.name, job.source, job.update_type, job.prerelease) catch |err| {
         job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
     };
 }
 
@@ -1443,10 +1496,20 @@ fn pollSourceSave(self: *Model) !void {
     draft.save_job = null;
     defer job.deinit();
     if (job.failure) |err| {
-        draft.error_text = switch (err) {
-            error.MissingCompletion => "Shelly did not confirm the save. Refresh before retrying.",
-            else => "Could not save the update source. Check the source and try again.",
-        };
+        if (draft.error_text_owned) {
+            if (draft.error_text) |old_text| self.gpa.free(old_text);
+        }
+        const problem = if (err == error.MissingCompletion)
+            translations._("Shelly did not confirm the update source save.")
+        else
+            translations._("The update source could not be saved.");
+        const detail = job.failure_detail;
+        defer if (detail) |text| std.heap.page_allocator.free(text);
+        draft.error_text = if (detail) |text|
+            error_copy.render(self.gpa, .{ .component = translations._("AppImage"), .problem = problem, .cause = text }, false) catch null
+        else
+            error_copy.render(self.gpa, error_copy.describe(translations._("AppImage"), problem, err), false) catch null;
+        draft.error_text_owned = draft.error_text != null;
         return;
     }
     self.appimage_state.source_draft = null;

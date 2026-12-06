@@ -79,6 +79,7 @@ jobs:
           cd Shelly.Tui
           zig build
           zig build test
+          zig run tools/check-translation-placeholders.zig -- po/*.po po/*.pot
 
       - name: Publish Shelly.Tui
         run: |
@@ -116,6 +117,17 @@ jobs:
               lang=$(basename "$po_file" .po)
               mkdir -p "publish/shelly-ui/locale/$lang/LC_MESSAGES"
               msgfmt "$po_file" -o "publish/shelly-ui/locale/$lang/LC_MESSAGES/shelly-notifications.mo"
+            fi
+          done
+
+      - name: Compile and bundle TUI translations
+        run: |
+          mkdir -p publish/shelly-ui/locale
+          for po_file in Shelly.Tui/po/*.po; do
+            if [ -f "$po_file" ]; then
+              lang=$(basename "$po_file" .po)
+              mkdir -p "publish/shelly-ui/locale/$lang/LC_MESSAGES"
+              msgfmt "$po_file" -o "publish/shelly-ui/locale/$lang/LC_MESSAGES/shelly-tui.mo"
             fi
           done
 
