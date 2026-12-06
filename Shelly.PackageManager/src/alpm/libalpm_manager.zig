@@ -57,6 +57,9 @@ pub const Manager = struct {
     is_initialized: bool = false,
     detected_cachyos: bool = false,
     hooks_disabled: bool = false,
+    /// Defers automatic service restarts collected by the post-upgrade scan
+    /// until the caller applies them via `restarts.applyAutomaticRestarts`.
+    defer_restarts: bool = false,
     root_hooks_only: bool = false,
     package_setup_failed: bool = false,
     active_hook: ?[]const u8 = null,
@@ -1134,6 +1137,7 @@ pub const Manager = struct {
         if (!check_restarts) return RestartReport.empty(self.allocator);
         return self.checkForRequiredRestarts(.{
             .policy = if (library_state_snapshot != null) self.config.restart_policy else contract.RestartPolicy.report,
+            .defer_apply = self.defer_restarts,
             .library_snapshot = if (library_state_snapshot) |*captured| captured else null,
         }) catch TransactionError.OutOfMemory;
     }
