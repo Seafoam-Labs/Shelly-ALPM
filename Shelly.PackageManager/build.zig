@@ -975,6 +975,7 @@ pub fn build(b: *std.Build) void {
             "PackageBuilder runs local declarations and reviewed helper functions inside package steps",
             "PackageBuilder accepts b2 checksums and honors noextract",
             "PackageBuilder stages and verifies local sources before build steps",
+            "PackageBuilder builds local:// sources shipped beside the PKGBUILD",
             "PackageBuilder runs verify after integrity checks and before extraction",
             "PackageBuilder verify failure preserves the committed src tree",
             "PackageBuilder supports noverify and PGP-skip verify policies",
