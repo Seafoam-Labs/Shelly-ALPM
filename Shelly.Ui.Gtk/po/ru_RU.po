@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shelly-ui 2.3.0.1\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"POT-Creation-Date: 2026-12-02 04:39+0100\n"
 "PO-Revision-Date: 2026-09-14 21:25+0400\n"
 "Last-Translator: Andrei Stepanov <adem4ik@gmail.com>\n"
 "Language-Team: Russian (Russia) <anton@azdanov.dev>\n"
@@ -191,6 +191,12 @@ msgstr "Путь установки"
 msgid "Launch Flags"
 msgstr "Флаги запуска"
 
+msgid "e.g. --no-sandbox %U"
+msgstr "например, --no-sandbox %U"
+
+msgid "Save Launch Flags"
+msgstr "Сохранить флаги запуска"
+
 msgid "Environment Variables"
 msgstr "Переменные среды"
 
@@ -285,61 +291,55 @@ msgid "The AUR has no browsable index. Type a package name to begin."
 msgstr "В AUR нет индекса для просмотра. Введите имя пакета, чтобы начать."
 
 msgid "Firmware"
-msgstr ""
+msgstr "Прошивки"
 
 msgid "Device firmware updates"
-msgstr ""
+msgstr "Обновления прошивок устройств"
 
 msgid "Refresh metadata and check devices again"
-msgstr ""
+msgstr "Обновить метаданные и заново проверить устройства"
 
 msgid "Check Again"
 msgstr "Проверить снова"
 
-#| msgid "Checking for updates…"
 msgid "Looking for devices…"
-msgstr ""
+msgstr "Поиск устройств…"
 
-#| msgid "Installing AppImage"
 msgid "Installing firmware…"
-msgstr ""
+msgstr "Установка прошивки…"
 
 msgid "Select a device to see its firmware releases"
-msgstr ""
+msgstr "Выберите устройство, чтобы увидеть выпуски его прошивки"
 
 msgid "Loading releases…"
-msgstr ""
+msgstr "Загрузка выпусков…"
 
 msgid "Current version"
-msgstr ""
+msgstr "Текущая версия"
 
 msgid "Minimum version"
-msgstr ""
+msgstr "Минимальная версия"
 
 msgid "Latest update"
-msgstr ""
+msgstr "Последнее обновление"
 
 msgid "Branch"
-msgstr ""
+msgstr "Ветка"
 
-#| msgid "No summary available"
 msgid "No releases available"
-msgstr ""
+msgstr "Нет доступных выпусков"
 
-#| msgid "No packages found"
 msgid "No devices found"
-msgstr ""
+msgstr "Устройства не найдены"
 
 msgid "Devices that support firmware updates will appear here."
-msgstr ""
+msgstr "Здесь появятся устройства, прошивку которых можно обновить."
 
-#| msgid "Could not load the release notes."
 msgid "Could not load firmware devices."
-msgstr ""
+msgstr "Не удалось загрузить список устройств с прошивками."
 
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr ""
+msgstr "Повторить"
 
 msgid "Install a local Flatpak"
 msgstr "Установить локальный Flatpak"
@@ -361,10 +361,10 @@ msgid "Install for"
 msgstr "Установить для"
 
 msgid "System-wide"
-msgstr ""
+msgstr "Для всей системы"
 
 msgid "Current user"
-msgstr ""
+msgstr "Для текущего пользователя"
 
 msgid "Install"
 msgstr "Установить"
@@ -555,25 +555,25 @@ msgid "Recommended"
 msgstr "Рекомендуемые"
 
 msgid "Clear selection"
-msgstr ""
+msgstr "Снять выделение"
 
 msgid "Deselect all recommended packages"
-msgstr ""
+msgstr "Снять выбор со всех рекомендуемых пакетов"
 
 msgid "Refresh the recommended packages list from the network"
 msgstr "Обновить список рекомендуемых пакетов из сети"
 
 msgid "Install all selected packages in one transaction"
-msgstr ""
+msgstr "Установить все выбранные пакеты одной транзакцией"
 
 msgid "Loading recommendations…"
-msgstr ""
+msgstr "Загрузка рекомендаций…"
 
 msgid "No recommendations found"
-msgstr ""
+msgstr "Рекомендаций нет"
 
 msgid "Check your internet connection and try again."
-msgstr ""
+msgstr "Проверьте подключение к интернету и повторите попытку."
 
 msgid "Shelly Search"
 msgstr "Поиск Shelly"
@@ -581,9 +581,8 @@ msgstr "Поиск Shelly"
 msgid "Search standard repositories, AUR and Flatpak"
 msgstr "Поиск в стандартных репозиториях, AUR и Flatpak"
 
-#| msgid "Select Your Sources"
 msgid "Search Sources"
-msgstr ""
+msgstr "Источники поиска"
 
 msgid "Source"
 msgstr "Источник"
@@ -620,14 +619,16 @@ msgid "Language"
 msgstr "Язык"
 
 msgid "Language for Shelly's menus and messages."
-msgstr ""
+msgstr "Язык меню и сообщений Shelly."
 
 msgid "Software sources"
-msgstr ""
+msgstr "Источники программ"
 
 msgid ""
 "Choose which kinds of software Shelly shows. You can change this at any time."
 msgstr ""
+"Выберите, какие виды программ показывает Shelly. Это можно изменить в любой "
+"момент."
 
 msgid "Enable AUR"
 msgstr "Включить AUR"
@@ -648,10 +649,10 @@ msgid "Portable self-contained application bundles"
 msgstr "Переносимые автономные пакеты приложений"
 
 msgid "Enable Firmware"
-msgstr ""
+msgstr "Включить прошивки"
 
 msgid "Update device firmware such as UEFI/BIOS and peripherals"
-msgstr ""
+msgstr "Обновление прошивок устройств: UEFI/BIOS и периферии"
 
 msgid "Enable Recommended"
 msgstr "Включить рекомендации"
@@ -660,45 +661,48 @@ msgid "Curated picks from Shelly"
 msgstr "Авторские подборки от Shelly"
 
 msgid "Updates & Tray"
-msgstr ""
+msgstr "Обновления и трей"
 
 msgid "Update notifications"
-msgstr ""
+msgstr "Уведомления об обновлениях"
 
 msgid ""
 "Shelly can check for updates in the background and let you know from the "
 "system tray."
 msgstr ""
+"Shelly может проверять обновления в фоне и сообщать о них через значок в "
+"системном трее."
 
 msgid "Enable Tray Icon"
 msgstr "Включить значок в трее"
 
 msgid "Show a tray icon that checks for updates in the background."
-msgstr ""
+msgstr "Показывать значок в трее, который проверяет обновления в фоне."
 
 msgid "Add Tray To Auto Start"
 msgstr "Добавить значок трея в автозапуск"
 
 msgid "Start the tray icon when you log in."
-msgstr ""
+msgstr "Запускать значок в трее при входе в систему."
 
 msgid "Tray Check Interval (Hours)"
 msgstr "Интервал проверки в трее (часы)"
 
 msgid "How often the tray looks for updates."
-msgstr ""
+msgstr "Как часто значок в трее проверяет обновления."
 
 msgid "Use weekly schedule"
 msgstr "Использовать недельное расписание"
 
 msgid "Check on chosen days at a set time instead of every few hours."
 msgstr ""
+"Проверять в выбранные дни в заданное время, а не каждые несколько часов."
 
 msgid "Weekly Schedule"
 msgstr "Недельное расписание"
 
 msgid "Days and time when Shelly checks for updates."
-msgstr ""
+msgstr "Дни и время, когда Shelly проверяет обновления."
 
 msgid "Sun"
 msgstr "Вс"
@@ -731,7 +735,7 @@ msgid "Run Tray as cron"
 msgstr "Запускать трей как cron"
 
 msgid "Check only at the scheduled time, not when the tray starts."
-msgstr ""
+msgstr "Проверять только по расписанию, а не при запуске трея."
 
 msgid "Tray update with UI"
 msgstr "Обновление трея вместе с интерфейсом"
@@ -739,21 +743,22 @@ msgstr "Обновление трея вместе с интерфейсом"
 msgid ""
 "Run updates started from the tray in the Shelly window instead of a terminal."
 msgstr ""
+"Выполнять обновления, запущенные из трея, в окне Shelly, а не в терминале."
 
 msgid "Update terminal"
-msgstr ""
+msgstr "Терминал для обновлений"
 
 msgid "Terminal that runs updates started from the tray."
-msgstr ""
+msgstr "Терминал, в котором выполняются обновления, запущенные из трея."
 
 msgid "Terminal command"
-msgstr ""
+msgstr "Команда терминала"
 
 msgid "Custom update terminal command"
-msgstr ""
+msgstr "Своя команда терминала для обновлений"
 
 msgid "Tray icon"
-msgstr ""
+msgstr "Значок в трее"
 
 msgid "Use Symbolic Tray Icon"
 msgstr "Использовать символический значок трея"
@@ -769,7 +774,7 @@ msgid "Tray Icon"
 msgstr "Значок трея"
 
 msgid "Use your own image for the tray icon."
-msgstr ""
+msgstr "Использовать своё изображение для значка в трее."
 
 msgid "Select File"
 msgstr "Выбрать файл"
@@ -781,25 +786,25 @@ msgid "Tray Updates Icon"
 msgstr "Значок обновлений в трее"
 
 msgid "Image the tray shows when updates are available."
-msgstr ""
+msgstr "Изображение, которое трей показывает при наличии обновлений."
 
 msgid "Look & Feel"
 msgstr "Внешний вид"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Оформление"
 
 msgid "Theme"
-msgstr ""
+msgstr "Тема"
 
 msgid "Use Shelly's colors or your desktop's colors."
-msgstr ""
+msgstr "Цвета Shelly или цвета вашего рабочего стола."
 
 msgid "Color variant"
-msgstr ""
+msgstr "Цветовой вариант"
 
 msgid "Light, dark, or follow your system."
-msgstr ""
+msgstr "Светлый, тёмный или как в системе."
 
 msgid "Icons Enabled"
 msgstr "Включить значки"
@@ -812,83 +817,88 @@ msgstr ""
 "на страницах с подробностями."
 
 msgid "Layout"
-msgstr ""
+msgstr "Компоновка"
 
 msgid "Default page"
 msgstr "Страница по умолчанию"
 
 msgid "The page Shelly opens on."
-msgstr ""
+msgstr "Страница, которая открывается при запуске Shelly."
 
 msgid "Navigation style"
 msgstr "Стиль навигации"
 
 msgid "Sidebar on the left, or tabs across the top."
-msgstr ""
+msgstr "Боковая панель слева или вкладки сверху."
 
 msgid "Use System Title Bar"
-msgstr ""
+msgstr "Системный заголовок окна"
 
 msgid ""
 "If enabled, the desktop draws the window title bar and its buttons instead "
 "of Shelly."
 msgstr ""
+"Если включено, заголовок окна и его кнопки рисует рабочий стол, а не Shelly."
 
 msgid "Applies after restarting Shelly."
-msgstr ""
+msgstr "Вступит в силу после перезапуска Shelly."
 
 msgid "Rounded Window Corners"
-msgstr ""
+msgstr "Скруглённые углы окон"
 
 msgid ""
 "If enabled, Shelly rounds the corners of the windows it draws. A desktop "
 "that draws the title bar sets its own corners."
 msgstr ""
+"Если включено, Shelly скругляет углы своих окон. Если заголовок рисует "
+"рабочий стол, углы задаёт он."
 
 msgid "Advanced"
 msgstr "Дополнительно"
 
 msgid "Installing and removing"
-msgstr ""
+msgstr "Установка и удаление"
 
 msgid "No Confirm"
 msgstr "Без подтверждения"
 
 msgid "Skip confirmation prompts when installing, updating, or removing."
-msgstr ""
+msgstr "Не спрашивать подтверждения при установке, обновлении и удалении."
 
 msgid "Remove Configuration on Uninstall"
-msgstr ""
+msgstr "Удалять настройки вместе с программой"
 
 msgid "Also delete an app's configuration files when you remove it."
-msgstr ""
+msgstr "При удалении программы удалять и её файлы настроек."
 
 msgid "Search and AUR"
-msgstr ""
+msgstr "Поиск и AUR"
 
 msgid "Enable Shelly Search"
 msgstr "Включить поиск Shelly"
 
 msgid "Add a page that searches every source at once."
-msgstr ""
+msgstr "Добавить страницу поиска сразу по всем источникам."
 
 msgid "Enable Atoll Powered AUR"
 msgstr "Включить AUR на базе Atoll"
 
 msgid "Browse the AUR through Seafoam Labs' Atoll service."
-msgstr ""
+msgstr "Просматривать AUR через сервис Atoll от Seafoam Labs."
 
 msgid "Always Recheck AppImage Updates on Upgrade All"
-msgstr ""
+msgstr "Всегда перепроверять обновления AppImage при «Обновить всё»"
 
 msgid "When off, Upgrade All runs only when the AppImage page shows updates."
 msgstr ""
+"Если выключено, «Обновить всё» обновляет AppImage, только когда на их "
+"странице есть обновления."
 
 msgid "AppImage Install Path"
 msgstr "Путь установки AppImage"
 
 msgid "Folder where new AppImages are saved."
-msgstr ""
+msgstr "Папка для новых AppImage."
 
 msgid "Select Directory"
 msgstr "Выбрать каталог"
@@ -903,10 +913,10 @@ msgid "Done"
 msgstr "Готово"
 
 msgid "1 · Download"
-msgstr ""
+msgstr "1 · Скачивание"
 
 msgid "2 · Install"
-msgstr ""
+msgstr "2 · Установка"
 
 msgid "Update"
 msgstr "Обновить"
@@ -921,7 +931,7 @@ msgid "Check all enabled sources again"
 msgstr "Проверить все включённые источники снова"
 
 msgid "Available updates"
-msgstr ""
+msgstr "Доступные обновления"
 
 msgid "Checking for updates…"
 msgstr "Проверяются обновления…"
@@ -933,7 +943,7 @@ msgid "Could not check for updates."
 msgstr "Не удалось проверить обновления."
 
 msgid "Upgrading may require administrator authorization."
-msgstr ""
+msgstr "Для обновления могут потребоваться права администратора."
 
 msgid "Upgrade"
 msgstr "Обновить"
@@ -983,6 +993,8 @@ msgid ""
 "Keeps the selected number of repository package versions and clears the "
 "entire Shelly cache, including AUR sources and build directories."
 msgstr ""
+"Оставляет выбранное число версий пакетов из репозиториев и полностью очищает "
+"кэш Shelly, включая исходники AUR и каталоги сборки."
 
 msgid "Keep"
 msgstr "Хранить"
@@ -991,6 +1003,8 @@ msgid ""
 "Number of repository package versions to keep; the Shelly cache is cleared "
 "completely"
 msgstr ""
+"Сколько версий пакетов из репозиториев оставить; кэш Shelly очищается "
+"полностью"
 
 msgid "Welcome to Shelly v3"
 msgstr "Добро пожаловать в Shelly v3"
@@ -1050,18 +1064,24 @@ msgid "Start Shelly"
 msgstr "Запустить Shelly"
 
 msgid "Enable Atoll?"
-msgstr ""
+msgstr "Включить Atoll?"
 
 msgid ""
 "Atoll contains build scripts that are known as PKGBUILDs. Those scripts are "
 "uploaded by users, and are not verified or vetted in any way. Only enable "
 "this feature if you are comfortable in verifying the build scripts."
 msgstr ""
+"Atoll содержит сборочные скрипты, известные как PKGBUILD. Эти скрипты "
+"загружаются пользователями и никак не проверяются и не верифицируются. "
+"Включайте эту функцию только если вы готовы самостоятельно проверять "
+"сборочные скрипты."
 
 msgid ""
 "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll "
 "Safety Guide</a>"
 msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/"
+"\">Руководство по безопасности Atoll</a>"
 
 msgid "System files"
 msgstr "Системные файлы"
@@ -1193,219 +1213,214 @@ msgid "Dismiss"
 msgstr "Отклонить"
 
 msgid "Reset Columns"
-msgstr ""
+msgstr "Сбросить столбцы"
 
 msgid "Internal error"
-msgstr ""
+msgstr "Внутренняя ошибка"
 
 msgid "Installed newer firmware version"
-msgstr ""
+msgstr "Установлена более новая версия прошивки"
 
 msgid "Installed same firmware version"
-msgstr ""
+msgstr "Эта версия прошивки уже установлена"
 
 msgid "Already set to be installed offline"
-msgstr ""
+msgstr "Уже запланировано к установке при перезагрузке"
 
 msgid "Failed to get authentication"
-msgstr ""
+msgstr "Не удалось пройти аутентификацию"
 
 msgid "Failed to read from device"
-msgstr ""
+msgstr "Не удалось прочитать данные с устройства"
 
 msgid "Failed to write to the device"
-msgstr ""
+msgstr "Не удалось записать данные на устройство"
 
-#| msgid "Install for"
 msgid "Invalid file format"
-msgstr ""
+msgstr "Неверный формат файла"
 
-#| msgid "No device access"
 msgid "No matching device exists"
-msgstr ""
+msgstr "Подходящее устройство не найдено"
 
 msgid "Nothing to do"
-msgstr ""
+msgstr "Нечего делать"
 
 msgid "Action was not possible"
-msgstr ""
+msgstr "Действие невозможно"
 
 msgid "Signature was invalid"
-msgstr ""
+msgstr "Неверная подпись"
 
-#| msgid "polkit is required"
 msgid "AC power was required"
-msgstr ""
+msgstr "Требуется питание от сети"
 
-#| msgid "Permissions"
 msgid "Permission was denied"
-msgstr ""
+msgstr "Доступ запрещён"
 
 msgid "User has configured their system in a broken way"
-msgstr ""
+msgstr "Система настроена неправильно"
 
 msgid "The system battery level is too low"
-msgstr ""
+msgstr "Слишком низкий заряд батареи"
 
 msgid "User needs to do an action to complete the update"
-msgstr ""
+msgstr "Для завершения обновления требуется действие пользователя"
 
 msgid "Failed to get authentication: credentials expired"
-msgstr ""
+msgstr "Не удалось пройти аутентификацию: срок действия учётных данных истёк"
 
 msgid "The firmware data is invalid"
-msgstr ""
+msgstr "Данные прошивки повреждены"
 
-#| msgid "Operation failed"
 msgid "The operation timed out"
-msgstr ""
+msgstr "Время ожидания операции истекло"
 
 msgid "The device is busy; try again in a moment"
-msgstr ""
+msgstr "Устройство занято; повторите попытку чуть позже"
 
 msgid "The device could not be reached"
-msgstr ""
+msgstr "Устройство недоступно"
 
-#| msgid "Unknown developer"
 msgid "Unknown error"
-msgstr ""
+msgstr "Неизвестная ошибка"
 
-#| msgid "Unknown"
 msgid "Unknown state"
-msgstr ""
+msgstr "Неизвестное состояние"
 
 msgid "Idle"
-msgstr ""
+msgstr "Бездействие"
 
-#| msgid "Loading packages"
 msgid "Loading a resource"
-msgstr ""
+msgstr "Загрузка ресурса"
 
 msgid "Decompressing firmware"
-msgstr ""
+msgstr "Распаковка прошивки"
 
 msgid "Restarting the device"
-msgstr ""
+msgstr "Перезапуск устройства"
 
 msgid "Writing to a device"
-msgstr ""
+msgstr "Запись на устройство"
 
 msgid "Verifying (reading) a device"
-msgstr ""
+msgstr "Проверка (чтение) устройства"
 
 msgid "Scheduling an offline update"
-msgstr ""
+msgstr "Планирование обновления при перезагрузке"
 
-#| msgid "Downloading"
 msgid "A file is downloading"
-msgstr ""
+msgstr "Идёт скачивание файла"
 
 msgid "Reading from a device"
-msgstr ""
+msgstr "Чтение с устройства"
 
 msgid "Erasing a device"
-msgstr ""
+msgstr "Стирание устройства"
 
 msgid "Waiting for authentication"
-msgstr ""
+msgstr "Ожидание аутентификации"
 
 msgid "The device is busy"
-msgstr ""
+msgstr "Устройство занято"
 
 msgid "The daemon is shutting down"
-msgstr ""
+msgstr "Служба завершает работу"
 
 msgid "Waiting for user action"
-msgstr ""
+msgstr "Ожидание действия пользователя"
 
-#| msgid "Required By"
 msgid "requires"
-msgstr ""
+msgstr "нужно"
 
 msgid "The device has a problem that prevents updates"
-msgstr ""
+msgstr "Неполадка устройства не даёт его обновить"
 
 msgid "System power is too low to perform the update"
-msgstr ""
+msgstr "Недостаточно питания системы для обновления"
 
 msgid "Device is unreachable, or out of wireless range"
-msgstr ""
+msgstr "Устройство недоступно или вне зоны беспроводной связи"
 
 msgid "Device battery power is too low"
-msgstr ""
+msgstr "Слишком низкий заряд батареи устройства"
 
 msgid "Device is waiting for the update to be applied"
-msgstr ""
+msgstr "Устройство ожидает применения обновления"
 
 msgid "Device requires AC power to be connected"
-msgstr ""
+msgstr "Устройству нужно питание от сети"
 
 msgid "Device cannot be used while the lid is closed"
-msgstr ""
+msgstr "Устройство нельзя использовать при закрытой крышке"
 
 msgid "Device is emulated"
-msgstr ""
+msgstr "Устройство эмулируется"
 
 msgid "The firmware license is missing"
-msgstr ""
+msgstr "Отсутствует лицензия на прошивку"
 
 msgid "Another process is blocking firmware updates"
-msgstr ""
+msgstr "Обновление прошивок блокирует другой процесс"
 
-#| msgid "Package is already installed"
 msgid "Device is already being updated"
-msgstr ""
+msgstr "Устройство уже обновляется"
 
-#| msgid "Devices"
 msgid "Device is in use"
-msgstr ""
+msgstr "Устройство используется"
 
 msgid "Device cannot be used while there are no displays plugged in"
-msgstr ""
+msgstr "Устройство нельзя использовать, пока не подключён ни один дисплей"
 
 msgid "A higher-priority connection to this device is in use"
-msgstr ""
+msgstr "К устройству уже подключено соединение с более высоким приоритетом"
 
 msgid "The device is signed with an insecure key"
-msgstr ""
+msgstr "Устройство подписано небезопасным ключом"
 
 msgid "Device firmware is locked"
-msgstr ""
+msgstr "Прошивка устройства заблокирована"
 
 msgid ""
 "The update will continue when the device USB cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Обновление продолжится, когда USB-кабель устройства будет отключён и снова "
+"подключён."
 
 msgid "Press unlock on the device to continue the update process."
 msgstr ""
+"Нажмите кнопку разблокировки на устройстве, чтобы продолжить обновление."
 
 msgid "The update will continue when the device USB cable has been unplugged."
-msgstr ""
+msgstr "Обновление продолжится, когда USB-кабель устройства будет отключён."
 
 msgid ""
 "The update will continue when the device USB cable has been re-inserted."
 msgstr ""
+"Обновление продолжится, когда USB-кабель устройства будет снова подключён."
 
 msgid ""
 "Do not turn off your computer or remove the AC adaptor until you are sure "
 "the update has completed."
 msgstr ""
+"Не выключайте компьютер и не отсоединяйте блок питания, пока не убедитесь, "
+"что обновление завершено."
 
 msgid "Unplug and replug the device, to continue the update process."
-msgstr ""
+msgstr "Отключите и снова подключите устройство, чтобы продолжить обновление."
 
 msgid ""
 "The update will continue when the device power cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Обновление продолжится, когда кабель питания устройства будет отключён и "
+"снова подключён."
 
-#| msgid "Systemd startup service added."
 msgid "Please restart the fwupd service."
-msgstr ""
+msgstr "Перезапустите службу fwupd."
 
 msgid "The device needs your attention to continue the update."
-msgstr ""
+msgstr "Чтобы продолжить обновление, устройство ждёт ваших действий."
 
 msgid "None"
 msgstr "Нет"
@@ -1426,7 +1441,7 @@ msgid "Forgejo"
 msgstr "Forgejo"
 
 msgid "Zsync"
-msgstr ""
+msgstr "Zsync"
 
 msgid "Update Available"
 msgstr "Доступно обновление"
@@ -1448,6 +1463,8 @@ msgid ""
 "Enter the http(s) URL of the .zsync control file, optionally as a zsync|"
 "<url> update information string."
 msgstr ""
+"Введите http(s)-адрес управляющего файла .zsync или строку сведений об "
+"обновлении вида zsync|<url>."
 
 msgid "Choose an AppImage file"
 msgstr "Выберите файл AppImage"
@@ -1461,9 +1478,8 @@ msgstr "Можно установить только файлы .AppImage"
 msgid "Installing AppImage"
 msgstr "Установка AppImage"
 
-#| msgid "Could not install AppImage support."
 msgid "Could not read the AppImage update setting."
-msgstr ""
+msgstr "Не удалось прочитать настройку обновления AppImage."
 
 msgid "No AppImages need to be upgraded"
 msgstr "Нет AppImage, требующих обновления"
@@ -1487,6 +1503,9 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Сохранение переменных среды AppImage"
 
+msgid "Saving AppImage launch flags"
+msgstr "Сохранение флагов запуска AppImage"
+
 msgid "Saving update configuration"
 msgstr "Сохранение конфигурации обновления"
 
@@ -1508,8 +1527,14 @@ msgstr "Не удалось выполнить запрошенную опера
 msgid "Discard environment changes?"
 msgstr "Отменить изменения переменных среды?"
 
+msgid "Discard launch flag changes?"
+msgstr "Отменить изменения флагов запуска?"
+
 msgid "Your environment changes have not been saved."
 msgstr "Ваши изменения переменных среды не были сохранены."
+
+msgid "Your launch flag changes have not been saved."
+msgstr "Ваши изменения флагов запуска не сохранены."
 
 msgid "Discard"
 msgstr "Отменить"
@@ -1599,281 +1624,283 @@ msgstr "В AUR нет индекса для просмотра — введит�
 msgid "Could not search the configured AUR service."
 msgstr "Не удалось выполнить поиск в настроенной службе AUR."
 
-#| msgid "Downloading"
 msgid "Downloading…"
-msgstr ""
+msgstr "Скачивание…"
 
-#| msgid "Devices"
 msgid "devices"
-msgstr ""
+msgstr "устр."
 
-#| msgid "Update Available"
 msgid "updates available"
-msgstr ""
+msgstr "с обновлениями"
 
 msgid "Firmware devices"
-msgstr ""
+msgstr "Устройства с прошивками"
 
 msgid "Battery too low: connect AC power before updating firmware"
 msgstr ""
+"Слишком низкий заряд батареи: подключите питание от сети перед обновлением "
+"прошивки"
 
 msgid "Firmware metadata is out of date. Use {s} to refresh."
-msgstr ""
+msgstr "Метаданные прошивок устарели. Обновите их кнопкой «{s}»."
 
 msgid "The firmware service stopped. Use Check Again to reconnect."
 msgstr ""
+"Служба прошивок остановилась. Нажмите «Проверить снова», чтобы "
+"переподключиться."
 
 msgid "Metadata refresh failed"
-msgstr ""
+msgstr "Не удалось обновить метаданные"
 
 msgid ""
 "Could not refresh the firmware catalog. Check your network connection and "
 "try again."
 msgstr ""
+"Не удалось обновить каталог прошивок. Проверьте подключение к сети и "
+"повторите попытку."
 
 msgid "View on LVFS"
-msgstr ""
+msgstr "Открыть на LVFS"
 
 msgid "Update {s} to version {s}?"
-msgstr ""
+msgstr "Обновить {s} до версии {s}?"
 
 msgid "Downgrade {s} to version {s}?"
-msgstr ""
+msgstr "Откатить {s} до версии {s}?"
 
 msgid "Reinstall {s} version {s}?"
-msgstr ""
+msgstr "Переустановить {s} версии {s}?"
 
 msgid "The device will remain usable for the duration of the update."
-msgstr ""
+msgstr "Устройством можно будет пользоваться во время обновления."
 
 msgid "The device will be unavailable during this action."
-msgstr ""
+msgstr "На время этого действия устройство будет недоступно."
 
-#| msgid "Download Size"
 msgid "Download size: {s}"
-msgstr ""
+msgstr "Размер скачивания: {s}"
 
 msgid "Estimated install time: {s} seconds"
-msgstr ""
+msgstr "Примерное время установки: {s} с"
 
-#| msgid "Update Available"
 msgid "Update device"
-msgstr ""
+msgstr "Обновить устройство"
 
-#| msgid "Downgraded"
 msgid "Downgrade device"
-msgstr ""
+msgstr "Откатить прошивку устройства"
 
-#| msgid "Reinstalled"
 msgid "Reinstall device"
-msgstr ""
+msgstr "Переустановить прошивку устройства"
 
-#| msgid "Install for"
 msgid "Install firmware"
-msgstr ""
+msgstr "Установить прошивку"
 
 msgid "Switch firmware branch?"
-msgstr ""
+msgstr "Сменить ветку прошивки?"
 
 msgid ""
 "This firmware is not supplied by {s}. Installing it may damage your hardware "
 "or void your warranty."
 msgstr ""
+"Эту прошивку поставляет не {s}. Её установка может повредить оборудование "
+"или лишить вас гарантии."
 
 msgid ""
 "This firmware comes from a different branch. Installing it may damage your "
 "hardware or void your warranty."
 msgstr ""
+"Эта прошивка из другой ветки. Её установка может повредить оборудование или "
+"лишить вас гарантии."
 
 msgid "Switch Branch"
-msgstr ""
+msgstr "Сменить ветку"
 
 msgid "You may lose all your data without recovery keys"
-msgstr ""
+msgstr "Без ключей восстановления вы можете потерять все данные"
 
 msgid ""
 "Updating this firmware may invalidate the secrets that unlock your encrypted "
 "drives. Make sure you have the recovery keys for all your encrypted drives "
 "before continuing."
 msgstr ""
+"Обновление этой прошивки может сделать недействительными секреты, которые "
+"разблокируют ваши зашифрованные диски. Прежде чем продолжить, убедитесь, что "
+"у вас есть ключи восстановления для всех зашифрованных дисков."
 
 msgid "I have recovery keys for all my encrypted drives"
-msgstr ""
+msgstr "У меня есть ключи восстановления для всех зашифрованных дисков"
 
 msgid "Continue"
-msgstr ""
+msgstr "Продолжить"
 
 msgid "Failed to install firmware"
-msgstr ""
+msgstr "Не удалось установить прошивку"
 
-#| msgid "Could not start the requested operation."
 msgid "Could not start the installation"
-msgstr ""
+msgstr "Не удалось начать установку"
 
-#| msgid "Could not search the configured AUR service."
 msgid "Could not reach the firmware service"
-msgstr ""
+msgstr "Не удалось подключиться к службе прошивок"
 
 msgid "The firmware source for this release is unavailable"
-msgstr ""
+msgstr "Источник прошивки для этого выпуска недоступен"
 
 msgid "This release has no download location"
-msgstr ""
+msgstr "Для этого выпуска не указан адрес скачивания"
 
 msgid "This release provides no checksums, so it cannot be verified"
-msgstr ""
+msgstr "У этого выпуска нет контрольных сумм, поэтому его нельзя проверить"
 
 msgid "The release checksum is invalid"
-msgstr ""
+msgstr "Неверная контрольная сумма выпуска"
 
 msgid "The downloaded firmware failed verification"
-msgstr ""
+msgstr "Скачанная прошивка не прошла проверку"
 
 msgid "The firmware download failed"
-msgstr ""
+msgstr "Не удалось скачать прошивку"
 
-#| msgid "Could not load the release notes."
 msgid "Could not access the firmware cache"
-msgstr ""
+msgstr "Нет доступа к кэшу прошивок"
 
-#| msgid "Updates included"
 msgid "Update complete"
-msgstr ""
+msgstr "Обновление завершено"
 
-#| msgid "Devices"
 msgid "Device request"
-msgstr ""
+msgstr "Запрос устройства"
 
 msgid "OK"
-msgstr ""
+msgstr "ОК"
 
 msgid "Restart to complete this update"
-msgstr ""
+msgstr "Перезагрузите компьютер, чтобы завершить обновление"
 
 msgid "Shutdown to complete this update"
-msgstr ""
+msgstr "Выключите компьютер, чтобы завершить обновление"
 
 msgid ""
 "You must restart your device to complete the update. Make sure your device "
 "is plugged in or fully charged. Save your files before you restart to avoid "
 "losing data."
 msgstr ""
+"Чтобы завершить обновление, нужно перезагрузить устройство. Убедитесь, что "
+"оно подключено к сети или полностью заряжено. Перед перезагрузкой сохраните "
+"файлы, чтобы не потерять данные."
 
 msgid ""
 "You must shut down your device to complete the update. Save your files "
 "before you shut down to avoid losing data."
 msgstr ""
+"Чтобы завершить обновление, нужно выключить устройство. Перед выключением "
+"сохраните файлы, чтобы не потерять данные."
 
 msgid "Automatic restart is not available on this system."
-msgstr ""
+msgstr "Автоматическая перезагрузка в этой системе недоступна."
 
 msgid "Automatic shutdown is not available on this system."
-msgstr ""
+msgstr "Автоматическое выключение в этой системе недоступно."
 
 msgid "Restart now"
-msgstr ""
+msgstr "Перезагрузить сейчас"
 
 msgid "Shut down now"
-msgstr ""
+msgstr "Выключить сейчас"
 
 msgid "Restart later"
-msgstr ""
+msgstr "Перезагрузить позже"
 
 msgid "Shut down later"
-msgstr ""
+msgstr "Выключить позже"
 
-#| msgid "Operation cancelled"
 msgid "Restart cancelled"
-msgstr ""
+msgstr "Перезагрузка отменена"
 
-#| msgid "Operation cancelled"
 msgid "Shutdown cancelled"
-msgstr ""
+msgstr "Выключение отменено"
 
 msgid ""
 "The restart was cancelled. Restart later to complete the firmware update."
 msgstr ""
+"Перезагрузка отменена. Перезагрузите компьютер позже, чтобы завершить "
+"обновление прошивки."
 
 msgid ""
 "The shutdown was cancelled. Shut down later to complete the firmware update."
 msgstr ""
+"Выключение отменено. Выключите компьютер позже, чтобы завершить обновление "
+"прошивки."
 
-#| msgid "Operation failed"
 msgid "Restart failed"
-msgstr ""
+msgstr "Не удалось перезагрузить"
 
-#| msgid "Operation failed"
 msgid "Shutdown failed"
-msgstr ""
+msgstr "Не удалось выключить"
 
 msgid "The system did not accept the request. You can try again later."
-msgstr ""
+msgstr "Система не приняла запрос. Можно повторить попытку позже."
 
 msgid "End of life"
-msgstr ""
+msgstr "Поддержка прекращена"
 
 msgid "Unsigned payload"
-msgstr ""
+msgstr "Неподписанные данные"
 
 msgid "Resolve the device problems before updating"
-msgstr ""
+msgstr "Перед обновлением устраните неполадки устройства"
 
-#| msgid "Installation in progress"
 msgid "An update is in progress"
-msgstr ""
+msgstr "Идёт обновление"
 
 msgid "Locked"
-msgstr ""
+msgstr "Заблокировано"
 
 msgid "Needs bootloader"
-msgstr ""
+msgstr "Требуется загрузчик"
 
 msgid "Needs restart"
-msgstr ""
+msgstr "Требуется перезагрузка"
 
 msgid "Needs shutdown"
-msgstr ""
+msgstr "Требуется выключение"
 
 msgid "Needs activation"
-msgstr ""
+msgstr "Требуется активация"
 
 msgid "Usable during the update"
-msgstr ""
+msgstr "Доступно во время обновления"
 
 msgid "Affects full-disk encryption"
-msgstr ""
+msgstr "Влияет на полнодисковое шифрование"
 
 msgid "Low priority"
-msgstr ""
+msgstr "Низкий приоритет"
 
 msgid "Medium priority"
-msgstr ""
+msgstr "Средний приоритет"
 
 msgid "High priority"
-msgstr ""
+msgstr "Высокий приоритет"
 
 msgid "Critical priority"
-msgstr ""
+msgstr "Критический приоритет"
 
-#| msgid "Downgraded"
 msgid "Downgrade"
-msgstr ""
+msgstr "Откатить"
 
 msgid "Blocked"
-msgstr ""
+msgstr "Заблокировано"
 
 msgid "This release requires approval before it can be installed"
-msgstr ""
+msgstr "Перед установкой этот выпуск нужно одобрить"
 
 msgid "This version is blocked on this device"
-msgstr ""
+msgstr "Эта версия заблокирована для этого устройства"
 
-#| msgid "Community fluxer"
 msgid "Community supported"
-msgstr ""
+msgstr "Поддерживается сообществом"
 
 msgid "Alternate branch"
-msgstr ""
+msgstr "Другая ветка"
 
 msgid "Choose a Flatpak file"
 msgstr "Выберите файл Flatpak"
@@ -2090,10 +2117,10 @@ msgid "Loading..."
 msgstr "Загрузка..."
 
 msgid "inferred"
-msgstr ""
+msgstr "предположительно"
 
 msgid "Installed From"
-msgstr ""
+msgstr "Установлен из"
 
 msgid "Build Date"
 msgstr "Дата сборки"
@@ -2102,7 +2129,7 @@ msgid "Install Reason"
 msgstr "Причина установки"
 
 msgid "Available From"
-msgstr ""
+msgstr "Доступен из"
 
 msgid "Provides"
 msgstr "Предоставляет"
@@ -2171,7 +2198,7 @@ msgid "Installing packages"
 msgstr "Установка пакетов"
 
 msgid "Select package for batch installation"
-msgstr ""
+msgstr "Выбрать пакет для пакетной установки"
 
 msgid "Could not search the selected sources"
 msgstr "Не удалось выполнить поиск в выбранных источниках"
@@ -2180,18 +2207,20 @@ msgid ""
 "Search the standard repositories, Atoll, and Flatpak all at once. Type a "
 "name to begin."
 msgstr ""
+"Поиск сразу в стандартных репозиториях, Atoll и Flatpak. Начните вводить "
+"название."
 
 msgid "Search standard repositories, Atoll and Flatpak"
-msgstr ""
+msgstr "Поиск в стандартных репозиториях, Atoll и Flatpak"
 
 msgid "Show results from Atoll"
-msgstr ""
+msgstr "Показывать результаты из Atoll"
 
 msgid "Installation in progress"
 msgstr "Установка в процессе"
 
 msgid "Search Sources (some sources hidden)"
-msgstr ""
+msgstr "Источники поиска (часть скрыта)"
 
 msgid "No sources selected"
 msgstr "Источники не выбраны"
@@ -2206,7 +2235,7 @@ msgid "Install the selected packages?"
 msgstr "Установить выбранные пакеты?"
 
 msgid "Enable Atoll"
-msgstr ""
+msgstr "Включить Atoll"
 
 msgid ""
 "Could not save settings to the configured file. Your latest changes were not "
@@ -2224,9 +2253,8 @@ msgstr "Установка поддержки Flatpak"
 msgid "Installing AppImage support"
 msgstr "Установка поддержки AppImage"
 
-#| msgid "Installing AppImage support"
 msgid "Installing Firmware support"
-msgstr ""
+msgstr "Установка поддержки прошивок"
 
 msgid "Could not start installing Flatpak support."
 msgstr "Не удалось запустить установку поддержки Flatpak."
@@ -2234,9 +2262,8 @@ msgstr "Не удалось запустить установку поддерж
 msgid "Could not start installing AppImage support."
 msgstr "Не удалось запустить установку поддержки AppImage."
 
-#| msgid "Could not start installing AppImage support."
 msgid "Could not start installing Firmware support."
-msgstr ""
+msgstr "Не удалось начать установку поддержки прошивок."
 
 msgid "Could not install Flatpak support."
 msgstr "Не удалось установить поддержку Flatpak."
@@ -2244,9 +2271,8 @@ msgstr "Не удалось установить поддержку Flatpak."
 msgid "Could not install AppImage support."
 msgstr "Не удалось установить поддержку AppImage."
 
-#| msgid "Could not install AppImage support."
 msgid "Could not install Firmware support."
-msgstr ""
+msgstr "Не удалось установить поддержку прошивок."
 
 msgid "Flatpak support enabled"
 msgstr "Поддержка Flatpak включена"
@@ -2254,9 +2280,8 @@ msgstr "Поддержка Flatpak включена"
 msgid "AppImage support enabled"
 msgstr "Поддержка AppImage включена"
 
-#| msgid "AppImage support enabled"
 msgid "Firmware support enabled"
-msgstr ""
+msgstr "Поддержка прошивок включена"
 
 msgid "No changelog entries found"
 msgstr "Записи журнала изменений не найдены"
@@ -2310,18 +2335,17 @@ msgstr "Служба автозапуска systemd удалена."
 msgid "AUR enabled"
 msgstr "AUR включён"
 
-#| msgid "System files"
 msgid "System colors"
-msgstr ""
+msgstr "Цвета системы"
 
 msgid "Follow system"
-msgstr ""
+msgstr "Как в системе"
 
 msgid "Dark"
-msgstr ""
+msgstr "Тёмный"
 
 msgid "Light"
-msgstr ""
+msgstr "Светлый"
 
 msgid "System Default"
 msgstr "Системный язык"
@@ -2369,10 +2393,10 @@ msgid "中文（简体）"
 msgstr "Китайский (упрощённый)"
 
 msgid "Default (auto-detect)"
-msgstr ""
+msgstr "По умолчанию (автоопределение)"
 
 msgid "Custom…"
-msgstr ""
+msgstr "Своя…"
 
 msgid "Packages"
 msgstr "Пакеты"
@@ -2408,7 +2432,7 @@ msgid "Cancelled"
 msgstr "Отменено"
 
 msgid "Overall progress"
-msgstr ""
+msgstr "Общий прогресс"
 
 msgid "Could not start the requested operation."
 msgstr "Не удалось начать запрошенную операцию."
@@ -2456,25 +2480,25 @@ msgid "Checking disk space"
 msgstr "Проверка свободного места на диске"
 
 msgid "Preparing transaction"
-msgstr ""
+msgstr "Подготовка транзакции"
 
 msgid "Downloading packages"
-msgstr ""
+msgstr "Скачивание пакетов"
 
 msgid "about"
-msgstr ""
+msgstr "ещё около"
 
 msgid "s left"
-msgstr ""
+msgstr "с"
 
 msgid "packages downloaded"
-msgstr ""
+msgstr "пакетов скачано"
 
 msgid "packages processed"
-msgstr ""
+msgstr "пакетов обработано"
 
 msgid "Completed"
-msgstr ""
+msgstr "Завершено"
 
 msgid "Transaction Completed"
 msgstr "Транзакция завершена"
@@ -2518,13 +2542,13 @@ msgid "System package update"
 msgstr "Обновление системного пакета"
 
 msgid "Atoll package update"
-msgstr ""
+msgstr "Обновление пакета из Atoll"
 
 msgid "AUR package update"
 msgstr "Обновление пакета AUR"
 
 msgid "Include this update"
-msgstr ""
+msgstr "Включить это обновление"
 
 msgid "Update this package"
 msgstr "Обновить этот пакет"
@@ -2536,13 +2560,13 @@ msgid "Updates included"
 msgstr "Обновления включены"
 
 msgid "No download required"
-msgstr ""
+msgstr "Скачивание не требуется"
 
 msgid "Total download:"
-msgstr ""
+msgstr "Всего скачать:"
 
 msgid "Upgrade Selected"
-msgstr ""
+msgstr "Обновить выбранные"
 
 msgid "Upgrading packages"
 msgstr "Обновление пакетов"
@@ -2551,7 +2575,7 @@ msgid "Refreshing package databases"
 msgstr "Обновление баз данных пакетов"
 
 msgid "Removing stale database lock"
-msgstr ""
+msgstr "Удаление устаревшей блокировки базы данных"
 
 msgid "Fixing permissions"
 msgstr "Исправление разрешений"
@@ -2575,26 +2599,23 @@ msgstr ""
 "Рекомендации показывают отобранные предложения пакетов на основе вашего "
 "установленного ПО. Данные о пакетах загружаются из внешних источников."
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak, AppImage and Firmware support"
-msgstr ""
+msgstr "Установка поддержки Flatpak, AppImage и прошивок"
 
 msgid "Installing Flatpak and AppImage support"
 msgstr "Установка поддержки Flatpak и AppImage"
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak and Firmware support"
-msgstr ""
+msgstr "Установка поддержки Flatpak и прошивок"
 
-#| msgid "Installing AppImage support"
 msgid "Installing AppImage and Firmware support"
-msgstr ""
+msgstr "Установка поддержки AppImage и прошивок"
 
 msgid "BROWSE"
-msgstr ""
+msgstr "ОБЗОР"
 
 msgid "SYSTEM"
-msgstr ""
+msgstr "СИСТЕМА"
 
 msgid "Expand sidebar"
 msgstr "Развернуть боковую панель"
