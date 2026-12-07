@@ -22,6 +22,62 @@ pub fn validName(key: []const u8) bool {
     return true;
 }
 
+/// Launch arguments are appended to the desktop `Exec=` line verbatim, so
+/// anything that ends the line (or terminates the string) would corrupt the
+/// desktop entry.
+pub fn validateArguments(args: []const u8) !void {
+    if (std.mem.indexOfAny(u8, args, "\x00\r\n") != null) return error.InvalidLaunchArguments;
+}
+
+fn isDesktopFieldCode(c: u8) bool {
+    return std.mem.indexOfScalar(u8, "fFuUdDnNickvm", c) != null;
+}
+
+/// Splits stored launch arguments into process arguments the way a desktop
+/// environment splits `Exec=`: whitespace-separated, with double quotes and
+/// backslash escapes. Standalone field codes such as `%U` only carry meaning
+/// during a desktop launch, so they are dropped.
+pub fn splitArguments(allocator: std.mem.Allocator, args: []const u8) ![][]const u8 {
+    try validateArguments(args);
+    var tokens: std.ArrayList([]const u8) = .empty;
+    errdefer {
+        for (tokens.items) |token| allocator.free(token);
+        tokens.deinit(allocator);
+    }
+    var current: std.ArrayList(u8) = .empty;
+    defer current.deinit(allocator);
+    const finish = struct {
+        fn call(alloc: std.mem.Allocator, out: *std.ArrayList([]const u8), text: *std.ArrayList(u8)) !void {
+            const drop = text.items.len == 2 and text.items[0] == '%' and isDesktopFieldCode(text.items[1]);
+            if (!drop and text.items.len > 0) try out.append(alloc, try alloc.dupe(u8, text.items));
+            text.clearRetainingCapacity();
+        }
+    }.call;
+    var index: usize = 0;
+    while (index < args.len) {
+        const c = args[index];
+        if (std.ascii.isWhitespace(c)) {
+            try finish(allocator, &tokens, &current);
+            index += 1;
+            continue;
+        }
+        if (c == '"') {
+            index += 1;
+            while (index < args.len and args[index] != '"') : (index += 1) {
+                if (args[index] == '\\' and index + 1 < args.len) index += 1;
+                try current.append(allocator, args[index]);
+            }
+            if (index < args.len) index += 1;
+            continue;
+        }
+        if (c == '\\' and index + 1 < args.len) index += 1;
+        try current.append(allocator, args[index]);
+        index += 1;
+    }
+    try finish(allocator, &tokens, &current);
+    return tokens.toOwnedSlice(allocator);
+}
+
 pub fn free(allocator: std.mem.Allocator, variables: []const Variable) void {
     for (variables) |variable| {
         allocator.free(variable.key);
@@ -191,8 +247,9 @@ fn writeLiteral(writer: *std.Io.Writer, value: []const u8) !void {
     try writer.writeByte('"');
 }
 
-pub fn composeExec(allocator: std.mem.Allocator, path: []const u8, source: ?[]const u8, variables: []const Variable) ![]u8 {
+pub fn composeExec(allocator: std.mem.Allocator, path: []const u8, source: ?[]const u8, variables: []const Variable, args: []const u8) ![]u8 {
     try validate(variables);
+    try validateArguments(args);
     const command = if (source) |text| try parseExec(text) else Exec{ .executable = "", .suffix = "" };
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
@@ -207,6 +264,9 @@ pub fn composeExec(allocator: std.mem.Allocator, path: []const u8, source: ?[]co
         }
     }
     try writeLiteral(&out.writer, path);
+    // User launch arguments sit between the executable and the arguments the
+    // bundle shipped with, so trailing desktop field codes such as `%U` stay last.
+    if (args.len > 0) try out.writer.print(" {s}", .{args});
     if (command.suffix.len > 0) try out.writer.print(" {s}", .{command.suffix});
     return out.toOwnedSlice();
 }
@@ -231,10 +291,38 @@ test "environment validation and JSON preserve literal values" {
 
 test "desktop composition preserves bundled arguments and overrides bundled environment" {
     const allocator = std.testing.allocator;
-    const command = try composeExec(allocator, "/apps/My App.AppImage", "env FOO=old BAR=keep AppRun --safe %U", &.{.{ .key = "FOO", .value = "new" }});
+    const command = try composeExec(allocator, "/apps/My App.AppImage", "env FOO=old BAR=keep AppRun --safe %U", &.{.{ .key = "FOO", .value = "new" }}, "");
     defer allocator.free(command);
     try std.testing.expectEqualStrings("env FOO=old BAR=keep \"FOO=new\" \"/apps/My App.AppImage\" --safe %U", command);
-    try std.testing.expectError(error.UnsupportedDesktopExec, composeExec(allocator, "/app", "env -S AppRun", &.{}));
+    try std.testing.expectError(error.UnsupportedDesktopExec, composeExec(allocator, "/app", "env -S AppRun", &.{}, ""));
+}
+
+test "desktop composition appends user launch arguments before bundled arguments" {
+    const allocator = std.testing.allocator;
+    const command = try composeExec(allocator, "/apps/editor.AppImage", "AppRun --bundled %U", &.{}, "--no-sandbox");
+    defer allocator.free(command);
+    try std.testing.expectEqualStrings("\"/apps/editor.AppImage\" --no-sandbox --bundled %U", command);
+    const bare = try composeExec(allocator, "/apps/editor.AppImage", null, &.{}, "--safe");
+    defer allocator.free(bare);
+    try std.testing.expectEqualStrings("\"/apps/editor.AppImage\" --safe", bare);
+    try std.testing.expectError(error.InvalidLaunchArguments, composeExec(allocator, "/app", null, &.{}, "--flag\nExec=evil"));
+}
+
+test "launch argument splitting honors quotes and drops standalone field codes" {
+    const allocator = std.testing.allocator;
+    const tokens = try splitArguments(allocator, "--no-sandbox \"--message hello world\" %U --file=\"a b\"");
+    defer {
+        for (tokens) |token| allocator.free(token);
+        allocator.free(tokens);
+    }
+    try std.testing.expectEqual(@as(usize, 3), tokens.len);
+    try std.testing.expectEqualStrings("--no-sandbox", tokens[0]);
+    try std.testing.expectEqualStrings("--message hello world", tokens[1]);
+    try std.testing.expectEqualStrings("--file=a b", tokens[2]);
+    const empty = try splitArguments(allocator, "   ");
+    defer allocator.free(empty);
+    try std.testing.expectEqual(@as(usize, 0), empty.len);
+    try std.testing.expectError(error.InvalidLaunchArguments, splitArguments(allocator, "--flag\n"));
 }
 
 test "environment overlay retains inherited values and overrides an existing value" {
@@ -249,12 +337,12 @@ test "environment overlay retains inherited values and overrides an existing val
 
 test "desktop composition parses quoted bundled assignments without losing arguments" {
     const allocator = std.testing.allocator;
-    const source = try composeExec(allocator, "/apps/old app", "AppRun --safe %U", &.{.{ .key = "SPECIAL", .value = "a \"q r\" \\ $HOME `text` %U" }});
+    const source = try composeExec(allocator, "/apps/old app", "AppRun --safe %U", &.{.{ .key = "SPECIAL", .value = "a \"q r\" \\ $HOME `text` %U" }}, "");
     defer allocator.free(source);
     const parsed = try parseExec(source);
     try std.testing.expectEqualStrings("\"/apps/old app\"", parsed.executable);
     try std.testing.expectEqualStrings("--safe %U", parsed.suffix);
-    const command = try composeExec(allocator, "/apps/new app", source, &.{});
+    const command = try composeExec(allocator, "/apps/new app", source, &.{}, "");
     defer allocator.free(command);
     try std.testing.expect(std.mem.endsWith(u8, command, "\"/apps/new app\" --safe %U"));
 }

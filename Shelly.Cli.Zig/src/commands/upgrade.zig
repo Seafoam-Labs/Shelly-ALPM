@@ -28,6 +28,7 @@ const disable_cache_clean_option = "--disable-cache-clean";
 const disable_appimage_update_check_option = "--disable-appimage-update-check";
 const disable_flatpak_update_check_option = "--disable-flatpak-update-check";
 const restart_services_option = "--restart-services";
+const skip_aur_option = "--skip-aur";
 
 const UpgradeError = error{
     BackendFailed,
@@ -60,15 +61,29 @@ const Backend = enum {
 };
 
 const Real = struct {
+    /// When present, `runStandard` stores the post-upgrade restart report here
+    /// instead of restarting immediately; `runSelected` applies it after every
+    /// selected backend finished, so a bounce of e.g. NetworkManager cannot
+    /// interrupt a later network-dependent phase (issue 2298).
+    restart_deferral: ?*?PackageManager.Manager.RestartReport = null,
+
     fn run(
-        _: Real,
+        self: Real,
         context: *runtime.RuntimeContext,
         operation_context: *PackageManager.OperationContext,
         backend: Backend,
         invocation: *const parser.Invocation,
     ) !void {
         return switch (backend) {
-            .standard => runStandard(context, operation_context, invocation),
+            // Only combined upgrades have later phases that could be broken by
+            // a mid-run restart; a standalone standard upgrade keeps its
+            // original output ordering and restarts immediately.
+            .standard => runStandard(
+                context,
+                operation_context,
+                invocation,
+                if (upgradesAll(invocation)) self.restart_deferral else null,
+            ),
             .aur => runAur(context, operation_context, invocation),
             .flatpak => runFlatpakStep(context, operation_context, invocation),
             .appimage => runAppImage(context, operation_context, invocation),
@@ -108,7 +123,8 @@ pub fn dispatch(
         if (elevated_exit) |exit_code| return exit_code;
     }
 
-    return try executeWithRunner(context, invocation, Real{});
+    var deferred_restarts: ?PackageManager.Manager.RestartReport = null;
+    return try executeWithRunner(context, invocation, Real{ .restart_deferral = &deferred_restarts });
 }
 
 const PreviewResult = struct {
@@ -249,6 +265,10 @@ fn buildAllUpgradePlan(
             try context.stdout.print("Could not check for {0f} upgrades. {1s}\n\nTechnical details: {2s}\n", .{ diagnostics.safe(backend.displayName()), diagnostics.cause(err), @errorName(err) });
             try context.stdout.flush();
             continue;
+        };
+        dropSkippedAurUpdates(context.allocator, invocation, &result) catch |err| {
+            result.deinit(context.allocator);
+            return err;
         };
         const count = list_updates.resultCount(&result);
         if (count == 0) {
@@ -543,16 +563,22 @@ fn runSelected(
     invocation: *const parser.Invocation,
 ) anyerror!void {
     if (!upgradesAll(invocation)) {
+        var applied = false;
+        errdefer if (!applied) applyDeferredRestarts(runner, context, operation_context) catch {};
         try runner.run(
             context,
             operation_context,
             backendForPath(invocation.command.path) orelse unreachable,
             invocation,
         );
+        try applyDeferredRestarts(runner, context, operation_context);
+        applied = true;
         return;
     }
 
     var failed = false;
+    var applied = false;
+    errdefer if (!applied) applyDeferredRestarts(runner, context, operation_context) catch {};
     const skip_appimage = disableAppImageUpdateCheck(context, invocation);
     const skip_flatpak = disableFlatpakUpdateCheck(context, invocation);
     for (all_backends) |backend| {
@@ -571,7 +597,31 @@ fn runSelected(
             try reportBackendFailure(context, operation_context, backend, err);
         };
     }
+    // Apply restarts after every backend finished, including when one failed:
+    // the files were already replaced, so stale services must still refresh.
+    try applyDeferredRestarts(runner, context, operation_context);
+    applied = true;
     if (failed) return UpgradeError.OneOrMoreBackendsFailed;
+}
+
+/// Applies the restart report deferred by `runStandard`, if the runner carries
+/// a deferral slot and the standard backend filled it. Reporting happens here
+/// so `[RESTARTED]` and `[RESTART_REQUIRED]` reflect the final outcome.
+fn applyDeferredRestarts(
+    runner: anytype,
+    context: *runtime.RuntimeContext,
+    operation_context: *PackageManager.OperationContext,
+) !void {
+    if (!@hasField(switch (@typeInfo(@TypeOf(runner))) {
+        .pointer => |info| info.child,
+        else => @TypeOf(runner),
+    }, "restart_deferral")) return;
+    const slot = @field(runner, "restart_deferral") orelse return;
+    var report = slot.* orelse return;
+    slot.* = null;
+    defer report.deinit();
+    try PackageManager.Manager.applyAutomaticRestarts(&report, context.allocator, context.io, .{});
+    try reportRestartOutcome(context, operation_context, &report);
 }
 
 const all_backends = [_]Backend{ .standard, .aur, .flatpak, .appimage };
@@ -585,6 +635,7 @@ fn runStandard(
     context: *runtime.RuntimeContext,
     operation_context: *PackageManager.OperationContext,
     invocation: *const parser.Invocation,
+    deferral: ?*?PackageManager.Manager.RestartReport,
 ) !void {
     news.showBeforeUpgrade(context, invocation.globals.ui_mode);
     const manager = try PackageManager.Manager.init(context.allocator, context.environ, .{ .config_path = context.config_path, .use_root = true, .operation_context = operation_context });
@@ -592,6 +643,10 @@ fn runStandard(
     manager.setOperationContext(operation_context);
     defer manager.setOperationContext(null);
     if (restartPolicyOverride(invocation)) |policy| manager.config.restart_policy = policy;
+    // Hold restarts until every selected backend finished. Restarting a unit
+    // like NetworkManager right after the ALPM commit would drop connectivity
+    // while the AUR, Flatpak or AppImage phase still needs it (issue 2298).
+    if (deferral != null) manager.defer_restarts = true;
 
     try manager.sync(true);
     const updates = try manager.get_updates_available();
@@ -628,8 +683,12 @@ fn runStandard(
     }
 
     var restart_report = try manager.sync_system_update(.{});
-    defer restart_report.deinit();
-    try reportRestartOutcome(context, operation_context, &restart_report);
+    if (deferral) |slot| {
+        slot.* = restart_report;
+    } else {
+        defer restart_report.deinit();
+        try reportRestartOutcome(context, operation_context, &restart_report);
+    }
     var cleaner = PackageManager.CacheManager.init(context.allocator, context.io, .{ .cache_directory = manager.config.cache_directory, .manager = manager });
     try runCacheClean(context, operation_context, invocation, &cleaner);
 }
@@ -691,6 +750,12 @@ fn runAur(
         emitStatus(operation_context, .aur, .success, "All AUR packages are up to date.");
         return;
     }
+    const package_names = try selectedAurNames(context.allocator, invocation, updates);
+    defer context.allocator.free(package_names);
+    if (package_names.len == 0) {
+        emitStatus(operation_context, .aur, .success, "Every AUR upgrade was skipped.");
+        return;
+    }
 
     try emitFormattedStatus(
         context,
@@ -698,12 +763,10 @@ fn runAur(
         .aur,
         .information,
         "{d} AUR packages need updates:",
-        .{updates.len},
+        .{package_names.len},
     );
-    const package_names = try context.allocator.alloc([]const u8, updates.len);
-    defer context.allocator.free(package_names);
-    for (updates, package_names) |update, *name| {
-        name.* = update.name;
+    for (updates) |update| {
+        if (skipsAurPackage(invocation, update.name)) continue;
         try emitFormattedStatus(
             context,
             operation_context,
@@ -1085,6 +1148,55 @@ fn failureMessage(invocation: *const parser.Invocation) []const u8 {
         .flatpak => "Could not complete the Flatpak upgrade.",
         .appimage => "Could not complete the AppImage upgrade.",
     };
+}
+
+fn skipsAurPackage(invocation: *const parser.Invocation, name: []const u8) bool {
+    for (invocation.options) |option| {
+        if (!std.mem.eql(u8, option.name, skip_aur_option)) continue;
+        if (std.mem.eql(u8, option.value orelse continue, name)) return true;
+    }
+    return false;
+}
+
+fn selectedAurNames(
+    allocator: std.mem.Allocator,
+    invocation: *const parser.Invocation,
+    updates: anytype,
+) ![]const []const u8 {
+    var names: std.ArrayList([]const u8) = .empty;
+    errdefer names.deinit(allocator);
+    for (updates) |update| {
+        if (!skipsAurPackage(invocation, update.name)) try names.append(allocator, update.name);
+    }
+    return names.toOwnedSlice(allocator);
+}
+
+fn dropSkippedAurUpdates(
+    allocator: std.mem.Allocator,
+    invocation: *const parser.Invocation,
+    result: *list_updates.Result,
+) !void {
+    if (std.meta.activeTag(result.*) != .aur) return;
+    const set = &result.aur;
+    var kept: usize = 0;
+    for (set.items) |update| {
+        if (!skipsAurPackage(invocation, update.name)) kept += 1;
+    }
+    if (kept == set.items.len) return;
+
+    if (set.arena == null) {
+        const arena = try allocator.create(std.heap.ArenaAllocator);
+        arena.* = .init(allocator);
+        set.arena = arena;
+    }
+    const filtered = try set.arena.?.allocator().alloc(list_updates.AurUpdate, kept);
+    var index: usize = 0;
+    for (set.items) |update| {
+        if (skipsAurPackage(invocation, update.name)) continue;
+        filtered[index] = update;
+        index += 1;
+    }
+    set.items = filtered;
 }
 
 fn optionEnabled(invocation: *const parser.Invocation, name: []const u8) bool {
@@ -1820,6 +1932,86 @@ test "combined upgrade plan renders enabled user updates and confirms once" {
     try std.testing.expect(std.mem.indexOf(u8, rendered, "Please answer 'y' or 'n'.") != null);
 }
 
+test "combined upgrade plan leaves out skipped AUR packages" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+
+    const Fixture = struct {
+        fn collect(
+            _: *@This(),
+            _: *runtime.RuntimeContext,
+            _: Backend,
+            _: *const parser.Invocation,
+        ) !list_updates.Result {
+            const update: list_updates.AurUpdate = .{
+                .name = "",
+                .version = "1.0",
+                .new_version = "1.1",
+                .download_size = 0,
+                .url = "",
+                .package_base = "",
+                .description = "fixture",
+            };
+            var kept = update;
+            kept.name = "kept-pkg";
+            var skipped = update;
+            skipped.name = "skipped-pkg";
+            const items = struct {
+                var value: [2]list_updates.AurUpdate = undefined;
+            };
+            items.value = .{ kept, skipped };
+            return .{ .aur = .{ .items = &items.value } };
+        }
+    };
+    var fixture: Fixture = .{};
+
+    const partial = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade",    "all",         "--no-repo", "--no-flatpak", "--no-appimage", "--no-confirm",
+        "--skip-aur", "skipped-pkg",
+    });
+    try std.testing.expect(partial == .dispatch);
+    const preview = try prepareAllUpgradePreviewWithCollector(&tc.context, &partial.dispatch, &fixture);
+    try std.testing.expect(preview.has_updates);
+    const rendered = tc.stdout.writer.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "AUR (1):") != null);
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "kept-pkg: 1.0 -> 1.1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "skipped-pkg") == null);
+
+    const none = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade",    "all",      "--no-repo",  "--no-flatpak", "--no-appimage", "--no-confirm",
+        "--skip-aur", "kept-pkg", "--skip-aur", "skipped-pkg",
+    });
+    try std.testing.expect(none == .dispatch);
+    const empty = try prepareAllUpgradePreviewWithCollector(&tc.context, &none.dispatch, &fixture);
+    try std.testing.expect(!empty.has_updates);
+}
+
+test "aur upgrade builds only the packages that are not skipped" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+    const Update = struct { name: []const u8 };
+    const updates = [_]Update{ .{ .name = "a" }, .{ .name = "b" }, .{ .name = "c" } };
+
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade", "aur", "--skip-aur", "a", "--skip-aur", "c",
+    });
+    try std.testing.expect(outcome == .dispatch);
+    const names = try selectedAurNames(std.testing.allocator, &outcome.dispatch, &updates);
+    defer std.testing.allocator.free(names);
+    try std.testing.expectEqual(@as(usize, 1), names.len);
+    try std.testing.expectEqualStrings("b", names[0]);
+
+    const unfiltered = try parser.parse(tc.arena.allocator(), &manifest, &.{ "upgrade", "aur" });
+    try std.testing.expect(unfiltered == .dispatch);
+    const all_names = try selectedAurNames(std.testing.allocator, &unfiltered.dispatch, &updates);
+    defer std.testing.allocator.free(all_names);
+    try std.testing.expectEqual(@as(usize, 3), all_names.len);
+}
+
 test "combined upgrade plan defaults to approval, supports decline, and no-confirm bypasses the prompt" {
     var tc: test_support.TestContext = .{};
     tc.init();
@@ -2379,6 +2571,61 @@ test "upgrade all continues after a failed backend and returns failure" {
         u8,
         tc.stdout.writer.buffered(),
         ":: The upgrade did not complete successfully.",
+    ) != null);
+}
+
+test "upgrade all defers service restarts until every backend finished" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{ "upgrade", "all", "--no-confirm" });
+    try std.testing.expect(outcome == .dispatch);
+
+    // Ownership moves to the report's deinit in applyDeferredRestarts.
+    const allocator = tc.context.allocator;
+    var skipped = try allocator.alloc(PackageManager.Manager.SkippedService, 1);
+    skipped[0] = .{ .service = try allocator.dupe(u8, "demo.service"), .reason = .session_critical };
+
+    var deferred: ?PackageManager.Manager.RestartReport = null;
+    const Calls = struct {
+        tc: *test_support.TestContext,
+        restart_deferral: ?*?PackageManager.Manager.RestartReport,
+        skipped: []PackageManager.Manager.SkippedService,
+        backends: std.ArrayList(Backend) = .empty,
+
+        fn run(
+            self: *@This(),
+            _: *runtime.RuntimeContext,
+            _: *PackageManager.OperationContext,
+            backend: Backend,
+            _: *const parser.Invocation,
+        ) !void {
+            try self.backends.append(std.testing.allocator, backend);
+            if (backend == .standard) {
+                // Stand in for runStandard stashing the scan result without
+                // touching systemctl. affected_services stays empty so the
+                // real apply cannot invoke systemctl during tests.
+                var report = PackageManager.Manager.RestartReport.empty(self.tc.context.allocator);
+                report.policy = .automatic;
+                report.skipped_services = self.skipped;
+                self.restart_deferral.?.* = report;
+            }
+            // No restart marker may surface before runSelected applied them.
+            try std.testing.expect(std.mem.indexOf(u8, self.tc.stdout.writer.buffered(), "[RESTART") == null);
+        }
+    };
+    var calls: Calls = .{ .tc = &tc, .restart_deferral = &deferred, .skipped = skipped };
+    defer calls.backends.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(u8, 0), try executeWithRunner(&tc.context, &outcome.dispatch, &calls));
+    try std.testing.expectEqualSlices(Backend, &all_backends, calls.backends.items);
+    // The report was consumed (and freed) by the deferred application.
+    try std.testing.expect(deferred == null);
+    try std.testing.expect(std.mem.indexOf(
+        u8,
+        tc.stdout.writer.buffered(),
+        "[RESTART_REQUIRED]service:demo.service|session-critical",
     ) != null);
 }
 

@@ -1,8 +1,12 @@
-const styles = @import("styles.zig");
+const styles = @import("components/styles.zig");
+const action_row = @import("components/action_row.zig");
 const std = @import("std");
-const Border = @import("border.zig");
+const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const operation = @import("../services/shelly_operation.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -21,6 +25,7 @@ pub const View = struct {
     target: ?operation.FlatpakTarget = null,
     action: operation.Action = .install,
     remove_unused_dependencies: bool = false,
+    skip_repository_sync: bool = false,
     state: enum { entering, running, succeeded, failed, declined },
     review: []const u8 = "",
     detail: []const u8 = "",
@@ -32,35 +37,47 @@ pub const View = struct {
             const targets = if (self.review.len > 0)
                 std.mem.trim(u8, self.review, "\r\n")
             else
-                try std.fmt.allocPrint(arena, "Remove: {f}", .{diagnostics.safe(self.name)});
-            return std.fmt.allocPrint(arena, "[{s}] Remove unused dependencies{s}\n{s}", .{
-                if (self.remove_unused_dependencies) "x" else " ",
-                if (self.remove_unused_dependencies) " (skips .pacsave backups)" else "",
-                targets,
+                try copy.format(arena, translations._("Remove: {s}"), &.{.{ .str = try diagnostics.sanitizeAlloc(arena, self.name) }});
+            return copy.format(arena, translations._("[{s0}] Remove unused dependencies{s1}\n{s2}"), &.{
+                .{ .str = if (self.remove_unused_dependencies) "x" else " " },
+                .{ .str = if (self.remove_unused_dependencies) translations._(" (skips .pacsave backups)") else "" },
+                .{ .str = targets },
             });
         }
+        if (self.action.isRepositoryMutation()) return copy.format(arena, translations._("[{s0}] Skip database refresh\n{s1}"), &.{
+            .{ .str = if (self.skip_repository_sync) "x" else " " },
+            .{ .str = std.mem.trim(u8, self.review, "\r\n") },
+        });
         if (self.review.len > 0) return std.mem.trim(u8, self.review, "\r\n");
         const target = if (self.target) |value|
-            try std.fmt.allocPrint(arena, "\nScope: {s}\nRemote: {f}\nBranch: {f}\nArchitecture: {f}", .{
-                @tagName(value.scope),                                                          diagnostics.safe(value.remote),
-                diagnostics.safe(if (value.branch.len > 0) value.branch else "remote default"), diagnostics.safe(if (value.arch.len > 0) value.arch else "remote default"),
+            try copy.format(arena, translations._("\nScope: {s0}\nRemote: {s1}\nBranch: {s2}\nArchitecture: {s3}"), &.{
+                .{ .str = @tagName(value.scope) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, value.remote) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.branch.len > 0) value.branch else translations._("remote default")) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.arch.len > 0) value.arch else translations._("remote default")) },
             })
         else
             "";
         const note: []const u8 = if (self.combined)
             if (self.include_aur)
-                if (self.include_flatpak) "System packages, AUR, and system/user Flatpaks. PKGBUILDs require review." else "System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require review."
-            else if (self.include_flatpak) "System packages and system/user Flatpaks. AUR excluded." else "Full system upgrade. AUR and Flatpak excluded."
+                if (self.include_flatpak) translations._("System packages, AUR, and system/user Flatpaks. PKGBUILDs require review.") else translations._("System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require review.")
+            else if (self.include_flatpak) translations._("System packages and system/user Flatpaks. AUR excluded.") else translations._("Full system upgrade. AUR and Flatpak excluded.")
+        else if (self.action == .repair_permissions)
+            translations._("Restore your ownership of Shelly’s configuration, cache, and data directories. This requires administrator authorization.")
+        else if (self.action == .purify)
+            translations._("Authenticate to prepare the cleanup plan. You can review the list before approving removal.")
+        else if (self.action == .repair_database)
+            translations._("Continue only if no package manager or update check is running. Removing a system database lock requires administrator authorization.")
         else if (self.action == .sync)
-            "Refreshes metadata from the configured system repositories."
+            translations._("Refreshes metadata from the configured system repositories.")
         else if (self.backend == .appimage and self.action == .upgrade)
-            "Updates all configured AppImages with available updates as your user. Application configuration is kept."
+            translations._("Updates all configured AppImages with available updates as your user. Application configuration is kept.")
         else if (self.backend == .flatpak)
-            if (self.action == .upgrade) "Updates system and user Flatpaks as the invoking user. System changes may require a Flatpak authorization agent." else if (self.action == .remove) "Configuration and unused dependencies will be kept." else "Uses the selected remote and scope. Shelly handles dependencies and review."
-        else if (self.action == .remove) "Unused dependencies and configuration will be kept." else if (self.action == .upgrade)
-            if (self.backend == .aur) "Upgrade AUR packages and required dependencies. PKGBUILDs require review." else "Full system upgrade. AUR and Flatpak excluded."
-        else if (self.backend == .aur) "PKGBUILDs require review before installation." else "";
-        const appimage = if (self.combined) (if (self.include_appimage) " AppImages included." else " AppImages excluded.") else "";
+            if (self.action == .upgrade) translations._("Updates system and user Flatpaks as the invoking user. System changes may require a Flatpak authorization agent.") else if (self.action == .remove) translations._("Configuration and unused dependencies will be kept.") else translations._("Uses the selected remote and scope. Shelly handles dependencies and review.")
+        else if (self.action == .remove) translations._("Unused dependencies and configuration will be kept.") else if (self.action == .upgrade)
+            if (self.backend == .aur) translations._("Upgrade AUR packages and required dependencies. PKGBUILDs require review.") else translations._("Full system upgrade. AUR and Flatpak excluded.")
+        else if (self.backend == .aur) translations._("PKGBUILDs require review before installation.") else "";
+        const appimage = if (self.combined) (if (self.include_appimage) translations._(" AppImages included.") else translations._(" AppImages excluded.")) else "";
         return std.fmt.allocPrint(arena, "{s} {f}?{s}\n\n{s}{s}", .{ self.action.verb(), diagnostics.safe(self.name), target, note, appimage });
     }
 
@@ -69,12 +86,36 @@ pub const View = struct {
         const outcome = switch (self.state) {
             .entering => unreachable,
             .running => "",
-            .succeeded => try std.fmt.allocPrint(arena, "{s} {f} successfully.{s}", .{ self.action.completed(), diagnostics.safe(self.name), if (self.refresh_pending) "\nRefreshing package state…" else "" }),
-            .declined => try std.fmt.allocPrint(arena, "Declined {s} for {f}.\nSome dependency changes may already have completed.", .{ @tagName(self.action), diagnostics.safe(self.name) }),
-            .failed => try std.fmt.allocPrint(arena, "Could not {s} {f}.\n\n{f}{s}", .{
-                @tagName(self.action),                                                                           diagnostics.safe(self.name),
-                diagnostics.safe(if (self.detail.len > 0) self.detail else "Shelly returned no error details."), if (self.combined) "\nSome sources may already have completed. Package state will be refreshed." else "",
+            .succeeded => try copy.format(arena, translations._("{s0}: {s1}.{s2}"), &.{
+                .{ .str = self.action.completed() },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                .{ .str = if (self.refresh_pending) translations._("\nRefreshing package state…") else "" },
             }),
+            .declined => try copy.format(arena, translations._("Declined {s0} for {s1}.\n{s2}"), &.{
+                .{ .str = @tagName(self.action) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                .{ .str = if (self.action == .purify) translations._("Cleanup was cancelled.") else translations._("Some dependency changes may already have completed.") },
+            }),
+            .failed => blk: {
+                const problem = try copy.format(arena, translations._("Could not {s0} {s1}."), &.{
+                    .{ .str = switch (self.action) {
+                        .repair_permissions, .repair_database => translations._("repair"),
+                        .repository_add => translations._("add repository"),
+                        .repository_remove => translations._("remove repository"),
+                        else => @tagName(self.action),
+                    } },
+                    .{ .str = try diagnostics.sanitizeAlloc(arena, self.name) },
+                });
+                const rendered = try error_copy.render(arena, .{
+                    .component = translations._("Operation"),
+                    .problem = problem,
+                    .technical = try diagnostics.sanitizeAlloc(arena, if (self.detail.len > 0) self.detail else translations._("Shelly returned no error details.")),
+                }, true);
+                break :blk if (self.combined)
+                    try std.fmt.allocPrint(arena, "{s}\n{s}", .{ rendered, translations._("Some sources may already have completed. Package state will be refreshed.") })
+                else
+                    rendered;
+            },
         };
         const progress = if (if (self.state == .running) self.progress.percent else null) |reported| blk: {
             const percent = @min(@max(reported, 0), 100);
@@ -102,7 +143,7 @@ pub const View = struct {
         if (status.len > 0 and !std.mem.eql(u8, status, last) and !std.mem.eql(u8, status, failure_detail))
             try lines.append(arena, try diagnostics.sanitizeAlloc(arena, status));
         if (lines.items.len == 0 and self.state == .running)
-            try lines.append(arena, if (self.progress.authenticating) "Waiting for authentication…" else "Waiting for progress…");
+            try lines.append(arena, if (self.progress.authenticating) translations._("Waiting for authentication…") else translations._("Waiting for progress…"));
         if (progress.len > 0) try lines.append(arena, progress);
         if (outcome.len > 0) try lines.append(arena, outcome);
         return std.mem.join(arena, "\n", lines.items);
@@ -172,22 +213,22 @@ pub const Panel = struct {
         const size = ctx.max.size();
         self.ready = size.width >= 24 and size.height >= 3;
         if (!self.ready) {
-            var text: vxfw.Text = .{ .text = "Enlarge the terminal to view the operation." };
+            var text: vxfw.Text = .{ .text = translations._("Enlarge the terminal to view the operation.") };
             return text.draw(ctx);
         }
         const title = if (view.progress.authenticating)
-            "Authentication"
+            translations._("Authentication")
         else if (view.state == .entering)
-            (if (view.elevated) "Authentication" else "Confirmation")
+            (if (view.action == .repair_database) translations._("Confirm lock removal") else if (view.action == .purify) translations._("Confirm cleanup") else if (view.elevated) translations._("Authentication") else translations._("Confirmation"))
         else
             try std.fmt.allocPrint(ctx.arena, "{s} {f} — {s}", .{
                 view.action.verb(), diagnostics.safe(view.name),
                 switch (view.state) {
-                    .entering => if (view.elevated) "Authentication" else "Confirmation",
-                    .running => "Running",
-                    .succeeded => "Complete",
-                    .failed => "Failed",
-                    .declined => "Declined",
+                    .entering => if (view.elevated) translations._("Authentication") else translations._("Confirmation"),
+                    .running => translations._("Running"),
+                    .succeeded => translations._("Complete"),
+                    .failed => translations._("Failed"),
+                    .declined => translations._("Declined"),
                 },
             });
         const labels = [_]Border.BorderLabel{.{ .text = title, .alignment = .top_left }};
@@ -205,13 +246,15 @@ pub const Panel = struct {
         const width = ctx.max.width orelse ctx.min.width;
         const body = try self.view.body(ctx.arena, width);
         var text: vxfw.Text = .{ .text = body, .softwrap = true };
-        if (self.view.state == .entering and self.view.action == .remove and (self.view.backend == .standard or self.view.backend == .aur)) {
+        if (self.view.state == .entering and (self.view.action.isRepositoryMutation() or
+            (self.view.action == .remove and (self.view.backend == .standard or self.view.backend == .aur))))
+        {
             if (self.view.owner) |owner| {
                 const split = std.mem.indexOfScalar(u8, body, '\n').?;
                 const label: vxfw.Text = .{ .text = body[0..split], .softwrap = true };
                 const children = try ctx.arena.alloc(vxfw.SubSurface, 2);
                 const checkbox_label = try ctx.arena.create(Checkbox);
-                checkbox_label.* = .{ .owner = owner, .label = label };
+                checkbox_label.* = .{ .owner = owner, .label = label, .repository = self.view.action.isRepositoryMutation() };
                 const checkbox = try Checkbox.draw(checkbox_label, ctx.withConstraints(.{}, .{ .width = width, .height = null }));
                 children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = checkbox };
                 text.text = body[split + 1 ..];
@@ -226,6 +269,7 @@ pub const Panel = struct {
     const Checkbox = struct {
         owner: *@import("../model.zig").Model,
         label: vxfw.Text,
+        repository: bool,
 
         fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
             const self: *Checkbox = @ptrCast(@alignCast(ptr));
@@ -239,8 +283,8 @@ pub const Panel = struct {
     fn checkboxClick(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
         const checkbox: *Checkbox = @ptrCast(@alignCast(ptr));
 
-        if (event == .mouse and commands.Mouse.primaryPress(event.mouse))
-            commands.Mouse.toggleUnusedDependencies(checkbox.owner, ctx);
+        if (event != .mouse or !commands.Mouse.primaryPress(event.mouse)) return;
+        if (checkbox.repository) commands.Mouse.toggleRepositorySync(checkbox.owner, ctx) else commands.Mouse.toggleUnusedDependencies(checkbox.owner, ctx);
     }
 
     fn drawContent(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -248,7 +292,8 @@ pub const Panel = struct {
         const view = self.view;
         const size = ctx.max.size();
         const entering = view.state == .entering;
-        const actions = if (view.owner) |owner| owner.settings_state.settings.expanded_mouse_support and view.state != .running and size.height >= (if (entering) @as(u16, 2) else 1) else false;
+        const cancel_auth = view.action == .purify and view.state == .running and view.progress.authenticating;
+        const actions = if (view.owner) |owner| owner.settings_state.settings.expanded_mouse_support and (view.state != .running or cancel_auth) and size.height >= (if (entering) @as(u16, 2) else 1) else false;
         const review_height = size.height - @as(u16, @intFromBool(actions));
         if (view.state != .entering) {
             // Upward keyboard or wheel navigation pauses following.
@@ -265,10 +310,12 @@ pub const Panel = struct {
         const children = try ctx.arena.alloc(vxfw.SubSurface, if (actions) (if (entering) 3 else 2) else 1);
         children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = output };
         if (actions and entering) {
-            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, "[Confirm]", .confirm) };
-            children[2] = .{ .origin = .{ .row = review_height, .col = 10 }, .surface = try drawActionButton(ctx, view.owner.?, "[Cancel]", .cancel) };
+            const confirm = translations._("[Confirm]");
+            const cancel = translations._("[Cancel]");
+            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, confirm, .confirm) };
+            children[2] = .{ .origin = .{ .row = review_height, .col = action_row.column(ctx, .{ confirm, cancel }, 1, 1) }, .surface = try drawActionButton(ctx, view.owner.?, cancel, .cancel) };
         } else if (actions) {
-            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, "[Close]", .close) };
+            children[1] = .{ .origin = .{ .row = review_height, .col = 0 }, .surface = try drawActionButton(ctx, view.owner.?, if (cancel_auth) translations._("[Cancel]") else translations._("[Close]"), if (cancel_auth) .cancel else .close) };
         }
         return .{ .size = size, .widget = .{ .userdata = self, .drawFn = drawContent }, .buffer = &.{}, .children = children };
     }
@@ -281,7 +328,7 @@ const ActionButton = struct {
 
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *ActionButton = @ptrCast(@alignCast(ptr));
-        var label: vxfw.Text = .{ .text = self.label, .softwrap = false, .style = @import("styles.zig").action };
+        var label: vxfw.Text = .{ .text = self.label, .softwrap = false, .style = @import("components/styles.zig").action };
         var surface = try label.draw(ctx);
         surface.widget = .{ .userdata = ptr, .drawFn = ActionButton.draw, .eventHandler = click };
         try styles.hoverLabel(ctx.arena, &surface);
@@ -299,7 +346,7 @@ const ActionButton = struct {
 pub fn drawActionButton(ctx: vxfw.DrawContext, owner: *@import("../model.zig").Model, label: []const u8, action: commands.Mouse.OperationAction) Allocator.Error!vxfw.Surface {
     const button = try ctx.arena.create(ActionButton);
     button.* = .{ .owner = owner, .label = label, .action = action };
-    return ActionButton.draw(button, ctx.withConstraints(.{}, .{ .width = @min(ctx.max.size().width, @as(u16, @intCast(label.len))), .height = 1 }));
+    return ActionButton.draw(button, ctx.withConstraints(.{}, .{ .width = @min(ctx.max.size().width, action_row.labelWidth(ctx, label)), .height = 1 }));
 }
 
 test "direct sudo authentication has no password field and sanitizes terminal output" {

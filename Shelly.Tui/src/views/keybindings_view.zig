@@ -4,21 +4,25 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
 const keybindings = @import("../services/keybindings.zig");
-const styles = @import("styles.zig");
+const translations = @import("../services/translations.zig");
+const action_row = @import("components/action_row.zig");
+const error_copy = @import("../i18n/error_copy.zig");
+const styles = @import("components/styles.zig");
 const Allocator = std.mem.Allocator;
 
 pub const row_count = keybindings.editable.len;
 
-const Section = struct { name: []const u8, ids: []const commands.Id };
+const Section = struct { name: [:0]const u8, ids: []const commands.Id };
 const sections = [_]Section{
-    .{ .name = "General", .ids = &.{ .quit, .help, .next_tab, .previous_tab, .refresh, .narrow_view, .widen_view } },
-    .{ .name = "Packages", .ids = &.{ .install, .remove, .refresh_list, .sync_packages, .sort_package_name, .sort_package_repository, .filter, .clear_selection } },
-    .{ .name = "Updates", .ids = &.{ .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage } },
-    .{ .name = "AUR catalog", .ids = &.{ .previous_catalog_page, .next_catalog_page } },
-    .{ .name = "Flatpak details", .ids = &.{ .categories, .previous_screenshot, .next_screenshot } },
-    .{ .name = "PKGBUILD", .ids = &.{ .preview, .toggle_wrap } },
-    .{ .name = "AppImages", .ids = &.{.configure_updates} },
-    .{ .name = "File picker", .ids = &.{.toggle_hidden} },
+    .{ .name = translations.N_("General"), .ids = &.{ .quit, .help, .next_tab, .previous_tab, .refresh, .narrow_view, .widen_view } },
+    .{ .name = translations.N_("Packages"), .ids = &.{ .install, .remove, .refresh_list, .sync_packages, .sort_package_name, .sort_package_repository, .filter, .categories, .clear_selection } },
+    .{ .name = translations.N_("Updates"), .ids = &.{ .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage } },
+    .{ .name = translations.N_("AUR catalog"), .ids = &.{ .previous_catalog_page, .next_catalog_page } },
+    .{ .name = translations.N_("Flatpak details"), .ids = &.{ .previous_screenshot, .next_screenshot } },
+    .{ .name = translations.N_("PKGBUILD"), .ids = &.{ .preview, .toggle_wrap } },
+    .{ .name = translations.N_("AppImages"), .ids = &.{.configure_updates} },
+    .{ .name = translations.N_("Utilities"), .ids = &.{.pacfile_compare} },
+    .{ .name = translations.N_("File picker"), .ids = &.{.toggle_hidden} },
 };
 
 fn commandIndex(id: commands.Id) usize {
@@ -93,10 +97,19 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
     const gap: u16 = 1;
     // Stack rows when columns would leave fewer than 12 cells for names.
     const stacked = width < key_width + gap + 12;
-    const footer: u16 = if (view.mouse_capture and size.height >= 2)
-        (if (view.can_save and width < 15 and size.height >= 3) 2 else 1)
+    var longest_name: u16 = 0;
+    for (keybindings.editable) |id| longest_name = @max(longest_name, action_row.labelWidth(ctx, title(id)));
+    const save_label = translations._("[Save]");
+    const cancel_label = translations._("[Cancel]");
+    const save_width = action_row.labelWidth(ctx, save_label);
+    const cancel_width = action_row.labelWidth(ctx, cancel_label);
+    const footer_actions_width = save_width + 1 + cancel_width;
+    const footer: u16 = if (!view.mouse_capture or size.height < 2)
+        0
+    else if (view.can_save and size.height >= 3 and width < footer_actions_width)
+        2
     else
-        0;
+        1;
     const status: u16 = if (size.height - footer >= 2 and (view.failure != null or view.busy)) 1 else 0;
     const available = size.height - status - footer;
     const row_height: usize = if (stacked and available >= 2) 2 else 1;
@@ -116,12 +129,12 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
     var sticky: usize = if (rows.items[first].command != null and available > row_height) 1 else 0;
     if (sticky > 0) first = (selected_row + row_height) -| (available - sticky);
     if (rows.items[first].command == null) sticky = 0;
-    if (sticky > 0) try line(line_ctx, &children, 0, col, sections[rows.items[first].section].name, styles.emphasis);
+    if (sticky > 0) try line(line_ctx, &children, 0, col, translations._(sections[rows.items[first].section].name), styles.emphasis);
     const visible = @min(rows.items.len - first, available - sticky);
     for (rows.items[first .. first + visible], 0..) |item, offset| {
         const row: u16 = @intCast(sticky + offset);
         const index = item.command orelse {
-            try line(line_ctx, &children, row, col, sections[item.section].name, styles.emphasis);
+            try line(line_ctx, &children, row, col, translations._(sections[item.section].name), styles.emphasis);
             continue;
         };
         const selected = index == view.selected and view.focused and !view.busy;
@@ -133,7 +146,7 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
         if (stacked) {
             try line(line_ctx, &children, row, col, if (item.continuation or row_height == 1) label else name, if (item.continuation or row_height == 1) binding_style else style);
         } else {
-            const name_width = @min(24, width - key_width - gap);
+            const name_width = @min(@max(24, longest_name), width - key_width - gap);
             try line(line_ctx.withConstraints(.{}, .{ .width = name_width, .height = 1 }), &children, row, col, name, style);
             try line(line_ctx.withConstraints(.{}, .{ .width = key_width, .height = 1 }), &children, row, col + name_width + gap, label, binding_style);
         }
@@ -142,15 +155,15 @@ fn drawBody(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface
                 try bindClick(ctx, &cell.surface, owner, .{ .binding = index });
         }
     }
-    if (status > 0) try line(line_ctx, &children, size.height - 1, col, if (view.failure) |err| errorText(err) else "Settings are locked while an operation is running.", styles.emphasis);
+    if (status > 0) try line(line_ctx, &children, size.height - 1, col, if (view.failure) |err| try errorText(ctx.arena, err) else translations._("Settings are locked while an operation is running."), styles.emphasis);
     if (footer > 0) if (view.owner) |owner| {
         const button_row = size.height - footer;
         if (status > 0) children.items[children.items.len - 1].origin.row = @intCast(available);
-        if (view.can_save and (footer == 2 or width >= 15)) {
-            try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, 6), .height = 1 }), &children, button_row, 0, "[Save]", styles.action);
+        if (view.can_save and (footer == 2 or width >= footer_actions_width)) {
+            try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, save_width), .height = 1 }), &children, button_row, 0, save_label, styles.action);
             try bindClick(ctx, &children.items[children.items.len - 1].surface, owner, .save);
         }
-        try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, 8), .height = 1 }), &children, size.height - 1, if (view.can_save and footer == 1 and width >= 15) 7 else 0, "[Cancel]", styles.action);
+        try line(line_ctx.withConstraints(.{}, .{ .width = @min(width, cancel_width), .height = 1 }), &children, size.height - 1, if (view.can_save and footer == 1 and width >= footer_actions_width) save_width + 1 else 0, cancel_label, styles.action);
         try bindClick(ctx, &children.items[children.items.len - 1].surface, owner, .cancel);
     };
     return .{ .size = size, .widget = widget, .buffer = &.{}, .children = children.items };
@@ -185,47 +198,54 @@ fn line(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u
     try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(row), .col = @intCast(col) }, .surface = try label.draw(ctx) });
 }
 
-fn errorText(err: anyerror) []const u8 {
-    return switch (err) {
-        error.ReservedBinding => "Reserved for navigation, confirmation, or text editing. Try another key.",
-        error.ConflictingBinding => "Already assigned to another action in this context. Try another key.",
-        error.TextInputConflict => "Use Ctrl, Alt, or a function key for actions active in text fields.",
-        error.InvalidKey => "Unsupported key. Use ASCII or function keys. Shift+letters is unsupported.",
-        else => @errorName(err),
+fn errorText(arena: Allocator, err: anyerror) Allocator.Error![]const u8 {
+    const cause: ?[]const u8 = switch (err) {
+        error.ReservedBinding => translations._("Reserved for navigation, confirmation, or text editing."),
+        error.ConflictingBinding => translations._("Already assigned to another action in this context."),
+        error.TextInputConflict => translations._("This key is active in text fields."),
+        error.InvalidKey => translations._("Unsupported key. Use ASCII or function keys."),
+        else => error_copy.causeFor(err),
     };
+    return error_copy.render(arena, .{
+        .component = translations._("Keybindings"),
+        .problem = translations._("The keybinding could not be saved."),
+        .cause = cause,
+        .technical = @errorName(err),
+    }, false);
 }
 
 fn title(id: commands.Id) []const u8 {
     return switch (id) {
-        .quit => "Quit",
-        .help => "Help",
-        .next_tab => "Next tab",
-        .previous_tab => "Previous tab",
-        .configure_updates => "Configure update source",
-        .install => "Install",
-        .remove => "Remove",
-        .preview => "PKGBUILD preview",
-        .refresh => "Refresh / Reload",
-        .refresh_list => "Refresh package list",
-        .filter => "All / Installed",
-        .upgrade_all => "Update all",
-        .upgrade_system => "Update system",
-        .upgrade_aur => "Update AUR",
-        .upgrade_flatpak => "Update Flatpak",
-        .upgrade_appimage => "Update AppImages",
-        .categories => "Flatpak categories",
-        .previous_catalog_page => "Previous AUR page",
-        .next_catalog_page => "Next AUR page",
-        .previous_screenshot => "Previous screenshot",
-        .next_screenshot => "Next screenshot",
-        .clear_selection => "Clear selections",
-        .sync_packages => "Sync package databases",
-        .sort_package_name => "Sort by package name",
-        .sort_package_repository => "Sort by repository",
-        .toggle_wrap => "Toggle source wrapping",
-        .narrow_view => "Narrow left panel",
-        .widen_view => "Widen left panel",
-        .toggle_hidden => "Show hidden files",
+        .quit => translations._("Quit"),
+        .help => translations._("Help"),
+        .next_tab => translations._("Next tab"),
+        .previous_tab => translations._("Previous tab"),
+        .configure_updates => translations._("Configure update source"),
+        .install => translations._("Install"),
+        .remove => translations._("Remove"),
+        .preview => translations._("PKGBUILD preview"),
+        .refresh => translations._("Refresh / Reload"),
+        .refresh_list => translations._("Refresh package list"),
+        .filter => translations._("All / Installed"),
+        .upgrade_all => translations._("Update all"),
+        .upgrade_system => translations._("Update system"),
+        .upgrade_aur => translations._("Update AUR"),
+        .upgrade_flatpak => translations._("Update Flatpak"),
+        .upgrade_appimage => translations._("Update AppImages"),
+        .categories => translations._("Categories"),
+        .previous_catalog_page => translations._("Previous AUR page"),
+        .next_catalog_page => translations._("Next AUR page"),
+        .previous_screenshot => translations._("Previous screenshot"),
+        .next_screenshot => translations._("Next screenshot"),
+        .clear_selection => translations._("Clear selections"),
+        .sync_packages => translations._("Sync package databases"),
+        .sort_package_name => translations._("Sort by package name"),
+        .sort_package_repository => translations._("Sort by repository"),
+        .pacfile_compare => translations._("Compare pacfile"),
+        .toggle_wrap => translations._("Toggle source wrapping"),
+        .narrow_view => translations._("Narrow left panel"),
+        .widen_view => translations._("Widen left panel"),
+        .toggle_hidden => translations._("Show hidden files"),
         else => unreachable,
     };
 }
@@ -267,7 +287,7 @@ test "narrow editors show complete bindings and keep command names alongside the
                 selected = selected or cell.style.reverse;
             }
             if (!selected) continue;
-            if (std.mem.indexOf(u8, text.items, "Help") != null) name_row = child.origin.row;
+            if (std.mem.indexOf(u8, text.items, translations._("Help")) != null) name_row = child.origin.row;
             if (std.mem.indexOf(u8, text.items, "Ctrl+Alt+Shift+F35") != null) binding_row = child.origin.row;
         }
         try std.testing.expect(name_row != null and binding_row != null);

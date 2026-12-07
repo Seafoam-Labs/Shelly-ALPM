@@ -2,6 +2,8 @@ const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 
 pub const View = struct {
     previous: ?*vxfw.Button = null,
@@ -20,7 +22,7 @@ pub const View = struct {
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         const controls = self.count > 1 and self.previous != null and self.next != null and size.width >= 16;
         const control_width: u16 = if (controls) 8 else 0;
-        var heading: vxfw.Text = .{ .text = try std.fmt.allocPrint(ctx.arena, "Screenshot {d}/{d}", .{ self.index + 1, self.count }), .softwrap = false, .overflow = .ellipsis, .style = .{ .bold = true } };
+        var heading: vxfw.Text = .{ .text = try std.fmt.allocPrint(ctx.arena, "{s} {d}/{d}", .{ translations._("Screenshot"), self.index + 1, self.count }), .softwrap = false, .overflow = .ellipsis, .style = .{ .bold = true } };
         try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = 0 }, .surface = try heading.draw(ctx.withConstraints(.{}, .{ .width = size.width - control_width, .height = 1 })) });
         if (controls) {
             try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = @intCast(size.width - 7) }, .surface = try buttonWidget(self.previous.?).draw(ctx.withConstraints(.{}, .{ .width = 3, .height = 1 })) });
@@ -52,7 +54,12 @@ pub const View = struct {
             const col = (size.width - cols) / 2;
             surface.buffer[@as(usize, row) * size.width + col].image = .{ .img_id = img.imageId(), .options = .{ .size = .{ .rows = rows, .cols = cols } } };
         } else {
-            var message: vxfw.Text = .{ .text = if (self.failure) |err| try std.fmt.allocPrint(ctx.arena, "Could not load screenshot: {s}", .{@errorName(err)}) else "Loading screenshot…" };
+            const message_text = if (self.failure) |err| try error_copy.render(ctx.arena, error_copy.describe(
+                translations._("Screenshot"),
+                translations._("The screenshot could not be loaded."),
+                err,
+            ), false) else translations._("Loading screenshot…");
+            var message: vxfw.Text = .{ .text = message_text };
             const extra = try ctx.arena.alloc(vxfw.SubSurface, 1 + caption_height);
             if (caption_height > 0) extra[0] = children[0];
             extra[caption_height] = .{ .origin = .{ .row = @intCast(caption_height), .col = 0 }, .surface = try message.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = size.height - caption_height })) };

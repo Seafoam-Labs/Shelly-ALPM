@@ -17,7 +17,46 @@ const runtime = @import("../runtime.zig");
 
 // Query responses may include informational frames before or after their data.
 // The caller owns the returned parse, independently of the process output.
+threadlocal var last_error_detail: ?[]u8 = null;
+
+pub fn takeErrorDetail() ?[]u8 {
+    const detail = last_error_detail;
+    last_error_detail = null;
+    return detail;
+}
+
+fn recordErrorDetail(text: []const u8) void {
+    if (last_error_detail) |old| std.heap.page_allocator.free(old);
+    last_error_detail = std.heap.page_allocator.dupe(u8, text) catch null;
+}
+
+fn clearErrorDetail() void {
+    if (last_error_detail) |old| std.heap.page_allocator.free(old);
+    last_error_detail = null;
+}
+
+fn extractErrorDetail(allocator: std.mem.Allocator, output: []const u8) ?[]u8 {
+    var frames = JsonPackFrame.frames(output);
+    while (frames.next()) |payload| {
+        const json = JsonPackFrame.decodeBase64(allocator, payload) catch continue;
+        defer allocator.free(json);
+        const parsed = std.json.parseFromSlice(std.json.Value, allocator, json, .{}) catch continue;
+        defer parsed.deinit();
+        if (parsed.value != .object) continue;
+        const kind = parsed.value.object.get("$kind") orelse continue;
+        if (kind != .string or !std.mem.eql(u8, kind.string, "alpm.error")) continue;
+        const message = parsed.value.object.get("ErrorMessage") orelse continue;
+        if (message != .string) continue;
+        return allocator.dupe(u8, std.mem.trim(u8, message.string, " \t\r\n")) catch null;
+    }
+    return null;
+}
+
 fn decodeQuery(comptime T: type, allocator: std.mem.Allocator, output: []const u8, native_search: bool) !std.json.Parsed(T) {
+    return decodeQueryDetailed(T, allocator, output, native_search, null);
+}
+
+fn decodeQueryDetailed(comptime T: type, allocator: std.mem.Allocator, output: []const u8, native_search: bool, detail_out: ?*?[]u8) !std.json.Parsed(T) {
     var data: ?std.json.Parsed(T) = null;
     errdefer if (data) |*parsed| parsed.deinit();
     var empty_search = false;
@@ -31,7 +70,16 @@ fn decodeQuery(comptime T: type, allocator: std.mem.Allocator, output: []const u
             defer frame.deinit();
             if (frame.value.object.get("$kind")) |kind| {
                 if (kind != .string) return error.UnexpectedFrame;
-                if (std.mem.eql(u8, kind.string, "alpm.error")) return error.CommandFailed;
+                if (std.mem.eql(u8, kind.string, "alpm.error")) {
+                    if (frame.value.object.get("ErrorMessage")) |message| {
+                        if (message == .string) {
+                            const text = std.mem.trim(u8, message.string, " \t\r\n");
+                            if (detail_out) |out| out.* = allocator.dupe(u8, text) catch null;
+                            recordErrorDetail(text);
+                        }
+                    }
+                    return error.CommandFailed;
+                }
                 if (!std.mem.eql(u8, kind.string, "alpm.info")) return error.UnsupportedFrame;
                 // Current native search emits no array for zero results. Keep this
                 // compatibility rule specific to its exact completion message.
@@ -72,6 +120,11 @@ pub const ShellyCli = struct {
     io: Io,
 
     fn run(self: ShellyCli, args: []const []const u8) !RunResult {
+        return self.runDetailed(args, null);
+    }
+
+    fn runDetailed(self: ShellyCli, args: []const []const u8, detail_out: ?*?[]u8) !RunResult {
+        clearErrorDetail();
         const shelly_bin = self.binary orelse runtime.shellyBin();
 
         var argv = try self.allocator.alloc([]const u8, args.len + 2 + @as(usize, if (self.aur_url != null) 2 else 0));
@@ -91,10 +144,61 @@ pub const ShellyCli = struct {
         errdefer self.allocator.free(result.stdout);
         errdefer self.allocator.free(result.stderr);
         if (result.term != .exited or result.term.exited != 0) {
+            const stderr_detail = std.mem.trim(u8, result.stderr, " \t\r\n");
+            if (detail_out) |out| {
+                out.* = if (stderr_detail.len > 0)
+                    self.allocator.dupe(u8, stderr_detail) catch null
+                else
+                    extractErrorDetail(self.allocator, result.stdout);
+            }
+            if (stderr_detail.len > 0) {
+                recordErrorDetail(stderr_detail);
+            } else if (extractErrorDetail(std.heap.page_allocator, result.stdout)) |detail| {
+                if (last_error_detail) |old| std.heap.page_allocator.free(old);
+                last_error_detail = detail;
+            }
             return error.CommandFailed;
         }
 
         return result;
+    }
+
+    fn runPlain(self: ShellyCli, args: []const []const u8) !RunResult {
+        clearErrorDetail();
+        const shelly_bin = self.binary orelse runtime.shellyBin();
+
+        var argv = try self.allocator.alloc([]const u8, args.len + 1);
+        defer self.allocator.free(argv);
+        argv[0] = shelly_bin;
+        @memcpy(argv[1..], args);
+
+        const result = try std.process.run(self.allocator, self.io, .{
+            .argv = argv,
+            .environ_map = self.environment orelse runtime.environ_map,
+        });
+        errdefer self.allocator.free(result.stdout);
+        errdefer self.allocator.free(result.stderr);
+        if (result.term != .exited or result.term.exited != 0) {
+            const stderr_detail = std.mem.trim(u8, result.stderr, " \t\r\n");
+            if (stderr_detail.len > 0) recordErrorDetail(stderr_detail);
+            return error.CommandFailed;
+        }
+
+        return result;
+    }
+
+    pub fn get_pacfiles(self: ShellyCli) !std.json.Parsed([][]const u8) {
+        const result = try self.runPlain(&.{ "utility", "--pacfiles", "--output", "--json" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return std.json.parseFromSlice([][]const u8, self.allocator, result.stdout, .{ .allocate = .alloc_always });
+    }
+
+    pub fn getRepositories(self: ShellyCli) !std.json.Parsed([][]const u8) {
+        const result = try self.run(&.{ "utility", "repository", "--list" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return decodeQuery([][]const u8, self.allocator, result.stdout, false);
     }
 
     fn runPreviewQuery(self: ShellyCli, args: []const []const u8) !RunResult {
@@ -204,16 +308,20 @@ pub const ShellyCli = struct {
     };
 
     pub fn fetchPkgbuild(self: ShellyCli, name: []const u8, mode: PkgbuildFetchMode) !std.json.Parsed([]PkgBuild) {
+        return self.fetchPkgbuildDetailed(name, mode, null);
+    }
+
+    pub fn fetchPkgbuildDetailed(self: ShellyCli, name: []const u8, mode: PkgbuildFetchMode, detail_out: ?*?[]u8) !std.json.Parsed([]PkgBuild) {
         const args: []const []const u8 = switch (mode) {
             .preview => &.{ "search", "aur", name, "--pkgbuild" },
             .atoll_preview => &.{ "search", "aur", name, "--pkgbuild", "--aur-url", "https://atoll.seafoam-labs.org" },
             .atoll_scan => &.{ "search", "aur", name, "--pkgbuild", "--scan-pkgbuild", "--aur-url", "https://atoll.seafoam-labs.org" },
         };
-        const result = try self.run(args);
+        const result = try self.runDetailed(args, detail_out);
         defer self.allocator.free(result.stderr);
         defer self.allocator.free(result.stdout);
 
-        return decodeQuery([]PkgBuild, self.allocator, result.stdout, false);
+        return decodeQueryDetailed([]PkgBuild, self.allocator, result.stdout, false, detail_out);
     }
 
     fn sourceUpdates(self: ShellyCli, comptime T: type, source: []const u8) !std.json.Parsed([]T) {
@@ -243,8 +351,14 @@ pub const ShellyCli = struct {
         if (aur_enabled) aur = try self.sourceUpdates(sync.CheckUpdatesAur, "aur");
         flatpak.join();
         appimage.join();
-        if (flatpak.failure) |err| return err;
-        if (appimage.failure) |err| return err;
+        if (flatpak.failure) |err| {
+            if (flatpak.failure_detail) |detail| recordErrorDetail(detail);
+            return err;
+        }
+        if (appimage.failure) |err| {
+            if (appimage.failure_detail) |detail| recordErrorDetail(detail);
+            return err;
+        }
         const result = ParsedCheckUpdates.fromSources(native, aur, flatpak.result, appimage.result);
         flatpak.result = null;
         appimage.result = null;
@@ -365,6 +479,25 @@ test "Flatpak probe decoding accepts empty remotes but rejects backend failure" 
     try std.testing.expectError(error.NoDataFrame, decodeQuery([]Remote, allocator, "", false));
 }
 
+test "stderr-less UI errors expose the backend message" {
+    const allocator = std.testing.allocator;
+    const output = try queryTestFrame(allocator, "{\"$kind\":\"alpm.error\",\"ErrorMessage\":\"Could not complete the package search.\\n\\nTechnical details: AurGitCheckoutFailed\\nPackage: cosmoscli-git\"}");
+    defer allocator.free(output);
+    const detail = extractErrorDetail(allocator, output).?;
+    defer allocator.free(detail);
+    try std.testing.expectEqualStrings("Could not complete the package search.\n\nTechnical details: AurGitCheckoutFailed\nPackage: cosmoscli-git", detail);
+}
+
+test "query error frames expose the backend error message" {
+    const allocator = std.testing.allocator;
+    const output = try queryTestFrame(allocator, "{\"$kind\":\"alpm.error\",\"ErrorMessage\":\"Could not prepare the AUR checkout.\\n\\nTechnical details: AurGitCheckoutFailed\\nPackage: cosmoscli-git\"}");
+    defer allocator.free(output);
+    var detail: ?[]u8 = null;
+    defer if (detail) |text| allocator.free(text);
+    try std.testing.expectError(error.CommandFailed, decodeQueryDetailed([]Package, allocator, output, false, &detail));
+    try std.testing.expectEqualStrings("Could not prepare the AUR checkout.\n\nTechnical details: AurGitCheckoutFailed\nPackage: cosmoscli-git", detail.?);
+}
+
 test "failed query captures child output and returns an error without terminal diagnostics" {
     var env: std.process.Environ.Map = .init(std.testing.allocator);
     defer env.deinit();
@@ -375,6 +508,16 @@ test "failed query captures child output and returns an error without terminal d
     defer std.testing.allocator.free(recovered.stderr);
     try std.testing.expectEqualStrings("recovered", recovered.stdout);
     try std.testing.expectEqualStrings("", recovered.stderr);
+}
+
+test "failed query records child stderr as error detail" {
+    var env: std.process.Environ.Map = .init(std.testing.allocator);
+    defer env.deinit();
+    const cli: ShellyCli = .{ .allocator = std.testing.allocator, .io = std.testing.io, .binary = "/bin/sh", .environment = &env };
+    var detail: ?[]u8 = null;
+    defer if (detail) |text| std.testing.allocator.free(text);
+    try std.testing.expectError(error.CommandFailed, cli.runDetailed(&.{ "-c", "printf 'Could not prepare the AUR checkout.\\n\\nTechnical details: AurGitCheckoutFailed\\nPackage: cosmoscli-git' >&2; exit 1" }, &detail));
+    try std.testing.expectEqualStrings("Could not prepare the AUR checkout.\n\nTechnical details: AurGitCheckoutFailed\nPackage: cosmoscli-git", detail.?);
 }
 
 test "appimage listing decodes representative metadata" {
@@ -551,6 +694,7 @@ fn UpdateQuery(comptime T: type, comptime source: []const u8) type {
         cli: ShellyCli,
         result: ?std.json.Parsed([]T) = null,
         failure: ?anyerror = null,
+        failure_detail: ?[]u8 = null,
         thread: ?std.Thread = null,
 
         fn start(self: *@This()) !void {
@@ -565,6 +709,7 @@ fn UpdateQuery(comptime T: type, comptime source: []const u8) type {
             cli.io = threaded.io();
             self.result = cli.sourceUpdates(T, source) catch |err| {
                 self.failure = err;
+                self.failure_detail = takeErrorDetail();
                 return;
             };
         }
@@ -592,4 +737,32 @@ test "installed status decoding retains names and ignores package metadata" {
     defer parsed.deinit();
     try std.testing.expectEqual(@as(usize, 1), parsed.value.len);
     try std.testing.expectEqualStrings("editor", parsed.value[0].Name);
+}
+
+test "pacfiles parsing accepts populated and empty responses" {
+    const allocator = std.testing.allocator;
+    const populated = try std.json.parseFromSlice([][]const u8, allocator, "[\"/etc/pacnew\",\"/etc/pacsave\"]", .{ .allocate = .alloc_always });
+    defer populated.deinit();
+    try std.testing.expectEqual(@as(usize, 2), populated.value.len);
+    try std.testing.expectEqualStrings("/etc/pacnew", populated.value[0]);
+    try std.testing.expectEqualStrings("/etc/pacsave", populated.value[1]);
+    const empty = try std.json.parseFromSlice([][]const u8, allocator, "[]", .{ .allocate = .alloc_always });
+    defer empty.deinit();
+    try std.testing.expectEqual(@as(usize, 0), empty.value.len);
+}
+
+test "pacfiles parsing rejects malformed responses" {
+    const allocator = std.testing.allocator;
+    try std.testing.expectError(error.UnexpectedEndOfInput, std.json.parseFromSlice([][]const u8, allocator, "[", .{ .allocate = .alloc_always }));
+    try std.testing.expectError(error.UnexpectedToken, std.json.parseFromSlice([][]const u8, allocator, "not json", .{ .allocate = .alloc_always }));
+}
+
+test "get_pacfiles runs the CLI without ui-mode frames" {
+    var env: std.process.Environ.Map = .init(std.testing.allocator);
+    defer env.deinit();
+    const cli: ShellyCli = .{ .allocator = std.testing.allocator, .io = std.testing.io, .binary = "/bin/sh", .environment = &env };
+    const result = try cli.runPlain(&.{ "-c", "printf '[\"/etc/pacnew\"]'" });
+    defer std.testing.allocator.free(result.stdout);
+    defer std.testing.allocator.free(result.stderr);
+    try std.testing.expectEqualStrings("[\"/etc/pacnew\"]", result.stdout);
 }

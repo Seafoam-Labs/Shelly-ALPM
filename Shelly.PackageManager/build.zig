@@ -42,7 +42,13 @@ pub fn build(b: *std.Build) void {
     const path_profile = b.option([]const u8, "path-profile", "Distribution path defaults: pacman or devario") orelse "pacman";
     const paths = b.dependency("shelly_paths", .{ .target = target, .optimize = optimize, .@"path-profile" = path_profile }).module("paths");
     const requested_libalpm = b.option(bool, "libalpm", "Include the libalpm backend alongside RLPM (tests auto-detect when omitted)");
-    const enable_libalpm = requested_libalpm orelse true;
+    // Devario ships the RLPM-only backend; libalpm is never available under its
+    // profile. Reject a contradictory explicit selection and force RLPM otherwise.
+    const devario_profile = std.mem.eql(u8, path_profile, "devario");
+    if (devario_profile and requested_libalpm == true) {
+        @panic("-Dlibalpm=true is incompatible with -Dpath-profile=devario: Devario uses the RLPM-only backend");
+    }
+    const enable_libalpm = if (devario_profile) false else (requested_libalpm orelse true);
     const rlpm_dependency = b.dependency("shelly_rlpm", .{ .target = target, .optimize = optimize, .@"path-profile" = path_profile });
     const diagnostics = b.dependency("shelly_diagnostics", .{ .target = target, .optimize = optimize }).module("diagnostics");
     const operation_context_mod = b.createModule(.{
@@ -191,7 +197,7 @@ pub fn build(b: *std.Build) void {
 
     // Keep production defaults stable while allowing tests on RLPM-only hosts.
     // Consumers must use this module throughout their test graph as well.
-    const test_libalpm = testLibalpmEnabled(b, requested_libalpm, target);
+    const test_libalpm = if (devario_profile) false else testLibalpmEnabled(b, requested_libalpm, target);
     const test_mod = b.addModule("PackageManagerTests", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
@@ -681,6 +687,7 @@ pub fn build(b: *std.Build) void {
             "get_single_installed_package matches an entry from get_installed_packages",
             "get_foreign_packages excludes packages provided by a sync database",
             "fetchCallback accepts prepared cache entries and rejects missing artifacts",
+            "registerRepository keeps explicit SigLevel Never under a required global policy (issue 2331)",
             "parses repositories, servers, siglevel and usage",
             "configuration includes",
             "hold package mutations rewrite HoldPkg and preserve shelly",
@@ -968,6 +975,7 @@ pub fn build(b: *std.Build) void {
             "PackageBuilder runs local declarations and reviewed helper functions inside package steps",
             "PackageBuilder accepts b2 checksums and honors noextract",
             "PackageBuilder stages and verifies local sources before build steps",
+            "PackageBuilder builds local:// sources shipped beside the PKGBUILD",
             "PackageBuilder runs verify after integrity checks and before extraction",
             "PackageBuilder verify failure preserves the committed src tree",
             "PackageBuilder supports noverify and PGP-skip verify policies",
@@ -1072,7 +1080,9 @@ pub fn build(b: *std.Build) void {
         .filters = &.{
             "environment ",
             "desktop composition",
+            "launch argument",
             "configureEnvironment",
+            "configureCommandLineArgs",
             "AppImage dispatcher forwards typed status and download progress",
             "AppImage classification is case insensitive and extension based",
             "AppImage desktop discovery skips files that only borrow the desktop extension",

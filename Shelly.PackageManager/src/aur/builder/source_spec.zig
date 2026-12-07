@@ -47,12 +47,15 @@ pub const ParsedSource = struct {
         const location_without_fragment = if (fragment_start) |index| raw_location[0..index] else raw_location;
         const has_git_prefix = std.ascii.startsWithIgnoreCase(git_location, "git+");
         const is_git = has_git_prefix or std.ascii.startsWithIgnoreCase(git_location, "git://");
+        const is_local_prefixed = !is_git and std.ascii.startsWithIgnoreCase(location_without_fragment, "local://");
         const kind: SourceKind = if (is_git)
             .git
         else if (std.ascii.startsWithIgnoreCase(location_without_fragment, "https://") or
             std.ascii.startsWithIgnoreCase(location_without_fragment, "http://") or
             std.ascii.startsWithIgnoreCase(location_without_fragment, "file://"))
             .http
+        else if (is_local_prefixed)
+            .local
         else if (std.mem.indexOf(u8, location_without_fragment, "://") != null)
             return error.UnsupportedSourceProtocol
         else
@@ -64,6 +67,8 @@ pub const ParsedSource = struct {
             git_location
         else if (kind == .http)
             location_without_fragment
+        else if (is_local_prefixed)
+            raw_location["local://".len..]
         else
             raw_location;
         if (effective_location.len == 0) return error.InvalidSource;
@@ -460,5 +465,24 @@ test "source parser classifies http and local sources and rejects unknown protoc
     try std.testing.expectEqualStrings("renamed", local.name);
     try std.testing.expectEqualStrings("local-file.patch", local.location);
 
+    var local_protocol = try ParsedSource.parse(std.testing.allocator, "local://extra.desktop");
+    defer local_protocol.deinit(std.testing.allocator);
+    try std.testing.expectEqual(SourceKind.local, local_protocol.kind);
+    try std.testing.expectEqualStrings("extra.desktop", local_protocol.name);
+    try std.testing.expectEqualStrings("extra.desktop", local_protocol.location);
+
+    var renamed_local_protocol = try ParsedSource.parse(std.testing.allocator, "mime.xml::local://mime-types.xml");
+    defer renamed_local_protocol.deinit(std.testing.allocator);
+    try std.testing.expectEqual(SourceKind.local, renamed_local_protocol.kind);
+    try std.testing.expectEqualStrings("mime.xml", renamed_local_protocol.name);
+    try std.testing.expectEqualStrings("mime-types.xml", renamed_local_protocol.location);
+
+    var nested_local_protocol = try ParsedSource.parse(std.testing.allocator, "local://files/mime.xml");
+    defer nested_local_protocol.deinit(std.testing.allocator);
+    try std.testing.expectEqual(SourceKind.local, nested_local_protocol.kind);
+    try std.testing.expectEqualStrings("mime.xml", nested_local_protocol.name);
+    try std.testing.expectEqualStrings("files/mime.xml", nested_local_protocol.location);
+
+    try std.testing.expectError(error.InvalidSource, ParsedSource.parse(std.testing.allocator, "local://"));
     try std.testing.expectError(error.UnsupportedSourceProtocol, ParsedSource.parse(std.testing.allocator, "ftp://example.invalid/x"));
 }

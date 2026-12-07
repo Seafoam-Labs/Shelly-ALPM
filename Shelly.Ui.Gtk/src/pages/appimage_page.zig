@@ -105,6 +105,9 @@ pub const AppImagePage = extern struct {
         prerelease_check: *gtk.CheckButton,
         install_path_entry: *gtk.Entry,
         launch_flags_entry: *gtk.Entry,
+        flags_save: *gtk.Button,
+        flags_loading: bool = false,
+        flags_dirty: bool = false,
         environment_view: *gtk.TextView,
         environment_error: *gtk.Label,
         environment_save: *gtk.Button,
@@ -211,6 +214,7 @@ pub const AppImagePage = extern struct {
         gtk.Widget.insertActionGroup(self.as(gtk.Widget), "search", group.as(gio.ActionGroup));
 
         _ = gtk.TextBuffer.signals.changed.connect(gtk.TextView.getBuffer(p.environment_view), *Self, &environment_changed, self, .{});
+        _ = gtk.Editable.signals.changed.connect(p.launch_flags_entry.as(gtk.Editable), *Self, &launch_flags_changed, self, .{});
         support.connectLifecycle(Self, self);
         _ = gtk.ListBox.signals.row_activated.connect(p.app_list, *Self, &onRowActivated, self, .{});
     }
@@ -578,7 +582,10 @@ pub const AppImagePage = extern struct {
 
         gtk.CheckButton.setActive(p.prerelease_check, @intFromBool(app.AllowPrerelease));
         gtk.Editable.setText(p.install_path_entry.as(gtk.Editable), if (app.Path) |path| c_string.cstr(&buf, path) else "");
+        p.flags_loading = true;
         gtk.Editable.setText(p.launch_flags_entry.as(gtk.Editable), if (app.CommandLineArgs) |args| c_string.cstr(&buf, args) else "");
+        p.flags_loading = false;
+        p.flags_dirty = false;
 
         var environment_text: std.Io.Writer.Allocating = .init(std.heap.c_allocator);
         defer environment_text.deinit();
@@ -871,11 +878,20 @@ pub const AppImagePage = extern struct {
         validate_environment(self);
     }
 
+    fn launch_flags_changed(_: *gtk.Editable, self: *Self) callconv(.c) void {
+        const p = self.priv();
+        if (p.flags_loading) return;
+        p.flags_dirty = true;
+        validate_environment(self);
+    }
+
     fn validate_environment(self: *Self) void {
         const p = self.priv();
-        gtk.Widget.setSensitive(p.sync_button.as(gtk.Widget), @intFromBool(!p.environment_dirty));
-        gtk.Widget.setSensitive(p.save_button.as(gtk.Widget), @intFromBool(!p.environment_dirty));
-        gtk.Widget.setSensitive(p.remove_button.as(gtk.Widget), @intFromBool(!p.environment_dirty));
+        const dirty = p.environment_dirty or p.flags_dirty;
+        gtk.Widget.setSensitive(p.sync_button.as(gtk.Widget), @intFromBool(!dirty));
+        gtk.Widget.setSensitive(p.save_button.as(gtk.Widget), @intFromBool(!dirty));
+        gtk.Widget.setSensitive(p.remove_button.as(gtk.Widget), @intFromBool(!dirty));
+        gtk.Widget.setSensitive(p.flags_save.as(gtk.Widget), @intFromBool(p.flags_dirty));
         const text = get_environment_text(self);
         defer glib.free(text.ptr);
         const json = @import("../models/appimage.zig").environmentJson(std.heap.c_allocator, text) catch {
@@ -917,9 +933,36 @@ pub const AppImagePage = extern struct {
         on_op_complete(ctx, success);
     }
 
+    fn save_launch_flags(self: *Self) callconv(.c) void {
+        const p = self.priv();
+        const index = p.selected_index orelse return;
+        const app = p.apps[index];
+        // gtk_editable_get_text returns memory owned by the editable, so it must not be freed.
+        const trimmed = std.mem.trim(u8, std.mem.span(gtk.Editable.getText(p.launch_flags_entry.as(gtk.Editable))), &std.ascii.whitespace);
+        const argv = ShellyCommands.configure_appimage_args(std.heap.c_allocator, app.Name, trimmed) catch return;
+        defer std.heap.c_allocator.free(argv[argv.len - 1]);
+        defer std.heap.c_allocator.free(argv);
+        const win = support.getWindow(ShellyWindow, self) orelse return;
+        gtk.Widget.setSensitive(p.flags_save.as(gtk.Widget), 0);
+        win.startTransaction(.{
+            .title = translations._("Saving AppImage launch flags"),
+            .argv = argv,
+            .packages = &.{app.Name},
+            .on_complete = &on_launch_flags_saved,
+            .ctx = self,
+            .privileged = false,
+        });
+    }
+
+    fn on_launch_flags_saved(ctx: *anyopaque, success: bool) void {
+        const self: *Self = @ptrCast(@alignCast(ctx));
+        if (success) self.priv().flags_dirty = false else validate_environment(self);
+        on_op_complete(ctx, success);
+    }
+
     fn save_config(self: *Self) callconv(.c) void {
         const p = self.priv();
-        if (p.environment_dirty) return;
+        if (p.environment_dirty or p.flags_dirty) return;
         const index = p.selected_index orelse return;
         const app = p.apps[index];
 
@@ -1021,8 +1064,17 @@ pub const AppImagePage = extern struct {
     }
 
     fn back_to_list(self: *Self) callconv(.c) void {
-        if (self.priv().environment_dirty) {
-            const dialog = ConfirmDialog.new(translations._("Discard environment changes?"), translations._("Your environment changes have not been saved."), &on_discard_environment, self);
+        const p = self.priv();
+        if (p.environment_dirty or p.flags_dirty) {
+            const dialog_title = if (p.environment_dirty)
+                translations._("Discard environment changes?")
+            else
+                translations._("Discard launch flag changes?");
+            const dialog_detail = if (p.environment_dirty)
+                translations._("Your environment changes have not been saved.")
+            else
+                translations._("Your launch flag changes have not been saved.");
+            const dialog = ConfirmDialog.new(dialog_title, dialog_detail, &on_discard_changes, self);
             dialog.setButtons(translations._("Discard"), translations._("Cancel"));
             if (support.getWindow(ShellyWindow, self)) |win| win.showLockout(dialog.as(gtk.Widget));
             return;
@@ -1030,17 +1082,19 @@ pub const AppImagePage = extern struct {
         show_list(self);
     }
 
-    fn on_discard_environment(ctx: ?*anyopaque, confirmed: bool) void {
+    fn on_discard_changes(ctx: ?*anyopaque, confirmed: bool) void {
         const self: *Self = @ptrCast(@alignCast(ctx.?));
         if (support.getWindow(ShellyWindow, self)) |win| win.hideLockout();
         if (confirmed) {
             self.priv().environment_dirty = false;
+            self.priv().flags_dirty = false;
             show_list(self);
         }
     }
 
     fn dispose(self: *Self) callconv(.c) void {
         self.priv().environment_dirty = false;
+        self.priv().flags_dirty = false;
         self.onUnmap();
         gobject.Object.virtual_methods.dispose.call(Class.parent, self.as(Parent));
     }
@@ -1064,6 +1118,7 @@ pub const AppImagePage = extern struct {
         .{ "AllowPrereleaseCheckButton", @offsetOf(Private, "prerelease_check") },
         .{ "InstallPathEntry", @offsetOf(Private, "install_path_entry") },
         .{ "LaunchFlagsEntry", @offsetOf(Private, "launch_flags_entry") },
+        .{ "SaveLaunchFlagsButton", @offsetOf(Private, "flags_save") },
         .{ "EnvironmentView", @offsetOf(Private, "environment_view") },
         .{ "EnvironmentError", @offsetOf(Private, "environment_error") },
         .{ "SaveEnvironmentButton", @offsetOf(Private, "environment_save") },
@@ -1093,6 +1148,7 @@ pub const AppImagePage = extern struct {
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "sync_appimage", @ptrCast(&sync_appimage));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "save_config", @ptrCast(&save_config));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "save_environment", @ptrCast(&save_environment));
+            gtk.Widget.Class.bindTemplateCallbackFull(wc, "save_launch_flags", @ptrCast(&save_launch_flags));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "remove_appimage", @ptrCast(&remove_appimage));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "back_to_list", @ptrCast(&back_to_list));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "search_changed", @ptrCast(&on_search_changed));

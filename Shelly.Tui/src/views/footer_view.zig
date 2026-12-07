@@ -1,8 +1,9 @@
-const styles = @import("styles.zig");
+const styles = @import("components/styles.zig");
 const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 
 const Shortcut = struct {
@@ -22,7 +23,7 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
             .narrow_view, .widen_view, .sort_package_name, .sort_package_repository => continue,
             else => {},
         }
-        if ((entry.id == .mark and context.mode != .answers and !context.removal_confirmation) or (context.mode == .search and (entry.id == .install or entry.id == .remove))) continue;
+        if ((entry.id == .mark and context.mode != .answers and !context.removal_confirmation and !context.repository_confirmation) or (context.mode == .search and (entry.id == .install or entry.id == .remove))) continue;
         if (entry.id == .next) continue;
         if (context.mode == .settings and (entry.id == .save_settings or entry.id == .refresh)) continue;
         // Keep alternative bindings in help instead of repeating actions.
@@ -32,9 +33,9 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
         else
             try commands.label(ctx.arena, entry.id);
         const short = if (entry.id == .previous) switch (context.mode) {
-            .search, .packages, .aur, .flatpak => "Browse",
-            .settings, .choice, .answers => "Select",
-            else => "Scroll",
+            .search, .packages, .aur, .flatpak => translations._("Browse"),
+            .settings, .choice, .answers => translations._("Select"),
+            else => translations._("Scroll"),
         } else entry.short;
         const description = try std.fmt.allocPrint(ctx.arena, " {s}  ", .{short});
         try shortcuts.append(ctx.arena, .{
@@ -45,10 +46,11 @@ pub fn draw(ctx: vxfw.DrawContext, context: commands.Context, status: ?[]const u
     }
     if (show_shortcuts and !context.quit_blocked and !context.settings_capture and !context.appimage_path) {
         const quit_key = try commands.label(ctx.arena, .quit);
+        const quit_description = translations._(" Quit");
         try shortcuts.append(ctx.arena, .{
             .key = quit_key,
-            .description = " Quit",
-            .width = ctx.stringWidth(quit_key) + ctx.stringWidth(" Quit"),
+            .description = quit_description,
+            .width = ctx.stringWidth(quit_key) + ctx.stringWidth(quit_description),
         });
     }
     const notice = std.mem.trimEnd(u8, status orelse "", " ");

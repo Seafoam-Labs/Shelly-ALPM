@@ -2,7 +2,7 @@
 # Maintainer: Caroline Snyder <hirpeng@gmail.com>
 pkgbase=shelly
 pkgname=('shelly' 'shelly-flatpak-backend')
-pkgver=3.4.2
+pkgver=3.4.3
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
@@ -28,9 +28,9 @@ source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALP
 
 sha256sums=('824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
-            'ad0faff77a0a0fa68944e96b2c27dc1312d4f30758b7cee4525b23cab6b0013f'
-            'f565c20b37066e5dd42e165f65b6002cb60308aa07ed62a8df06af10d7fddf8d'
-            '07bca40395c180578450c523ea052b036aa8197d8a871efcce55f937c101c323'
+            '06369918798920c1e4dc199c514bf4c6c57a7ff2479d7b11bbaa3bb3a1eaf6db'
+            'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
+            '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
             '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d')
 # GitHub replaces "+" with "-" in archive top-level directory names.
 _source_dir="Shelly-ALPM-${pkgver//+/-}"
@@ -106,6 +106,12 @@ build() {
     [ -f "$po_file" ] || continue
     lang=$(basename "$po_file" .po)
     msgfmt "$po_file" -o "shelly-notifications-${lang}.mo"
+  done
+
+  for po_file in Shelly.Tui/po/*.po; do
+    [ -f "$po_file" ] || continue
+    lang=$(basename "$po_file" .po)
+    msgfmt "$po_file" -o "shelly-tui-${lang}.mo"
   done
 }
 
@@ -217,6 +223,14 @@ package_shelly() {
         install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-notifications.mo"
       fi
     done
+
+  # Install TUI translations
+  for mo_file in shelly-tui-*.mo; do
+    if [ -f "$mo_file" ]; then
+      lang=$(echo "$mo_file" | sed 's/shelly-tui-\(.*\)\.mo/\1/')
+      install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-tui.mo"
+    fi
+  done
 
   # Install Flatpak integration script
   install -Dm755 "$srcdir/shelly-flatpak-integrate" \

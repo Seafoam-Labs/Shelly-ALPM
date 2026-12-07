@@ -1,8 +1,12 @@
-const styles = @import("styles.zig");
+const styles = @import("components/styles.zig");
+const action_row = @import("components/action_row.zig");
 const std = @import("std");
-const Border = @import("border.zig");
+const Border = @import("components/border.zig");
 const commands = @import("../commands.zig");
 const diagnostics = @import("diagnostics");
+const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
+const error_copy = @import("../i18n/error_copy.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const sync = @import("../models/sync.zig");
@@ -16,12 +20,12 @@ pub const UpdateButton = struct {
 
     pub fn init(owner: *@import("../model.zig").Model, action: commands.Updates) UpdateButton {
         const label = switch (action) {
-            .refresh => "[Refresh]",
-            .upgrade_all => "[Upgrade all]",
-            .upgrade_system => "[Upgrade system]",
-            .upgrade_aur => "[Upgrade AUR]",
-            .upgrade_flatpak => "[Upgrade Flatpak]",
-            .upgrade_appimage => "[Upgrade AppImage]",
+            .refresh => translations._("[Refresh]"),
+            .upgrade_all => translations._("[Upgrade all]"),
+            .upgrade_system => translations._("[Upgrade system]"),
+            .upgrade_aur => translations._("[Upgrade AUR]"),
+            .upgrade_flatpak => translations._("[Upgrade Flatpak]"),
+            .upgrade_appimage => translations._("[Upgrade AppImage]"),
         };
         return .{ .owner = owner, .action = action, .label = label };
     }
@@ -56,6 +60,8 @@ pub const View = struct {
     data: ?*const sync.CheckUpdates,
     loading: bool,
     failed: bool,
+    failure: ?anyerror = null,
+    failure_detail: []const u8 = "",
     checked: bool,
     flatpak_available: bool = false,
     flatpak_enabled: bool = true,
@@ -100,10 +106,17 @@ pub const View = struct {
     }
 
     pub fn statusText(self: View, arena: Allocator) Allocator.Error![]const u8 {
-        if (self.loading) return "Checking for updates…";
-        if (self.failed) return "Update check failed";
-        if (self.data) |data| return std.fmt.allocPrint(arena, "{d} updates — System: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{ data.count(), data.Packages.len, data.Aur.len, data.Flatpak.len, data.AppImage.len });
-        return "Updates have not been checked.";
+        if (self.loading) return translations._("Checking for updates…");
+        if (self.failed) return updatesFailureText(arena, self.failure, self.failure_detail);
+        if (self.data) |data| return std.fmt.allocPrint(arena, "{s} — {s}: {d}, AUR: {d}, Flatpak: {d}, AppImage: {d}", .{
+            try copy.countPlural(arena, "{d} update", "{d} updates", data.count(), &.{}),
+            translations._("System"),
+            data.Packages.len,
+            data.Aur.len,
+            data.Flatpak.len,
+            data.AppImage.len,
+        });
+        return translations._("Updates have not been checked.");
     }
 
     pub fn appendContent(self: View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -111,7 +124,7 @@ pub const View = struct {
         const body = try ctx.arena.create(View);
         body.* = self;
         const content: vxfw.Widget = .{ .userdata = body, .drawFn = drawBody };
-        const labels = [_]Border.BorderLabel{.{ .text = "Updates", .alignment = .top_left }};
+        const labels = [_]Border.BorderLabel{.{ .text = translations._("Updates"), .alignment = .top_left }};
         var border: Border = .{ .child = content, .labels = &labels, .style = styles.emphasis };
         const height = size.height -| 2;
         try children.append(ctx.arena, .{
@@ -129,15 +142,15 @@ pub const View = struct {
         const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = drawBody };
         if (size.width == 0 or size.height == 0) return .{ .size = size, .widget = widget, .buffer = &.{}, .children = &.{} };
         const message: ?[]const u8 = if (self.loading)
-            "Checking for updates…"
+            translations._("Checking for updates…")
         else if (self.failed)
-            "Could not check for updates."
+            try updatesFailureText(ctx.arena, self.failure, self.failure_detail)
         else if (self.data != null)
             null
         else if (!self.checked)
-            "Updates have not been checked."
+            translations._("Updates have not been checked.")
         else
-            "No update data received.";
+            translations._("No update data received.");
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         const content_height = size.height - try self.appendActions(ctx, &children);
         const action_count = children.items.len;
@@ -157,14 +170,14 @@ pub const View = struct {
         const table_col = (size.width - row_width) / 2;
         const empty = self.data.?.count() == 0;
         if (empty and top < content_height) {
-            var label: vxfw.Text = .{ .text = "No updates reported for checked sources.", .softwrap = true, .text_align = .center, .width_basis = .parent };
+            var label: vxfw.Text = .{ .text = translations._("No updates reported for checked sources."), .softwrap = true, .text_align = .center, .width_basis = .parent };
             try children.append(ctx.arena, .{
                 .origin = .{ .row = @intCast(top), .col = 0 },
                 .surface = try label.draw(ctx.withConstraints(.{}, .{ .width = size.width, .height = content_height - top })),
             });
         }
-        if (!empty and row_width >= table_min_width and top < content_height) {
-            const heading = try drawColumns(ctx.withConstraints(.{}, .{ .width = row_width, .height = 1 }), .{ .source = "Source", .name = "Package", .current = "Upgrade", .available = "" }, true);
+        if (!empty and row_width >= minimumWidth(ctx) and top < content_height) {
+            const heading = try drawColumns(ctx.withConstraints(.{}, .{ .width = row_width, .height = 1 }), .{ .source = translations._("Source"), .name = translations._("Package"), .current = translations._("Upgrade"), .available = "" }, true);
             try children.append(ctx.arena, .{ .origin = .{ .row = @intCast(top), .col = @intCast(table_col) }, .surface = heading });
             top += if (content_height >= 10) @as(u16, 2) else 1;
         }
@@ -205,39 +218,39 @@ pub const View = struct {
 
     fn appendActions(self: *const View, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!u16 {
         const size = ctx.max.size();
-        var action_row: u16 = 0;
+        var button_row: u16 = 0;
         if (self.owner) |owner| {
             if (owner.settings_state.settings.expanded_mouse_support and !self.loading and owner.overlay == null and owner.operation_state.install_job == null) {
                 var col: u16 = 0;
                 for ([_]commands.Updates{ .refresh, .upgrade_all, .upgrade_system, .upgrade_aur, .upgrade_flatpak, .upgrade_appimage }) |action| {
                     if (!self.allows(action)) continue;
                     const button = &owner.updates_state.buttons[@backingInt(action)];
-                    const width: u16 = @intCast(button.label.len);
+                    const width = action_row.labelWidth(ctx, button.label);
                     if (width > size.width) continue;
                     if (width > size.width -| col) {
-                        if (action_row + 1 >= size.height -| 1) break;
-                        action_row += 1;
+                        if (button_row + 1 >= size.height -| 1) break;
+                        button_row += 1;
                         col = 0;
                     }
-                    if (action_row >= size.height -| 1) break;
+                    if (button_row >= size.height -| 1) break;
                     try children.append(ctx.arena, .{
-                        .origin = .{ .row = action_row, .col = col },
+                        .origin = .{ .row = button_row, .col = col },
                         .surface = try UpdateButton.draw(button, ctx.withConstraints(.{}, .{ .width = width, .height = 1 })),
                     });
                     col += width + 1;
                 }
-                if (col > 0) action_row += 1;
+                if (col > 0) button_row += 1;
             }
         }
-        return action_row;
+        return button_row;
     }
 
     pub fn sourceSummary(self: View, arena: Allocator) Allocator.Error![]const u8 {
         const data = self.data orelse return "";
         const aur = if (self.aur_enabled) try std.fmt.allocPrint(arena, " · AUR {d}", .{data.Aur.len}) else "";
-        const flatpak = if (!self.flatpak_enabled) "" else if (self.flatpak_available) try std.fmt.allocPrint(arena, " · Flatpak {d}", .{data.Flatpak.len}) else " · Flatpak unavailable";
+        const flatpak = if (!self.flatpak_enabled) "" else if (self.flatpak_available) try std.fmt.allocPrint(arena, " · Flatpak {d}", .{data.Flatpak.len}) else translations._(" · Flatpak unavailable");
         const appimage = if (self.appimage_enabled) try std.fmt.allocPrint(arena, " · AppImage {d}", .{data.AppImage.len}) else "";
-        return std.fmt.allocPrint(arena, "System {d}{s}{s}{s}", .{ data.Packages.len, aur, flatpak, appimage });
+        return std.fmt.allocPrint(arena, "{s} {d}{s}{s}{s}", .{ translations._("System"), data.Packages.len, aur, flatpak, appimage });
     }
 };
 
@@ -270,7 +283,30 @@ fn groupStart(comptime drawItem: anytype) type {
     };
 }
 
-const table_min_width = 56;
+fn updatesFailureText(arena: Allocator, failure: ?anyerror, detail: []const u8) Allocator.Error![]const u8 {
+    const problem = translations._("The update check could not be completed.");
+    if (detail.len > 0) return error_copy.render(arena, .{ .component = translations._("Updates"), .problem = problem, .cause = detail }, false);
+    if (failure) |err| return error_copy.render(arena, error_copy.describe(translations._("Updates"), problem, err), false);
+    return error_copy.render(arena, .{ .component = translations._("Updates"), .problem = problem }, false);
+}
+
+const source_min_width: u16 = 14;
+const name_min_width: u16 = 28;
+const upgrade_min_width: u16 = 12;
+
+const Columns = struct { source: u16, name: u16, upgrade: u16 };
+
+fn columns(ctx: vxfw.DrawContext, width: u16) Columns {
+    const source = @max(source_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Source")))));
+    const name = @max(name_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Package")))));
+    return .{ .source = source, .name = name, .upgrade = width -| source -| name -| 2 };
+}
+
+fn minimumWidth(ctx: vxfw.DrawContext) u16 {
+    const base = columns(ctx, 0);
+    const upgrade = @max(upgrade_min_width, @as(u16, @intCast(ctx.stringWidth(translations._("Upgrade")))));
+    return base.source + base.name + 2 + upgrade;
+}
 
 fn tableWidth(ctx: vxfw.DrawContext, data: *const sync.CheckUpdates) Allocator.Error!u16 {
     var upgrade_width: usize = 0;
@@ -278,8 +314,9 @@ fn tableWidth(ctx: vxfw.DrawContext, data: *const sync.CheckUpdates) Allocator.E
     for (data.Aur) |pkg| try measureUpgrade(ctx, &upgrade_width, version(pkg.Version), version(pkg.NewVersion));
     for (data.Flatpak) |pkg| try measureUpgrade(ctx, &upgrade_width, version(pkg.Version), flatpakVersion(&pkg));
     for (data.AppImage) |pkg| try measureUpgrade(ctx, &upgrade_width, "—", version(pkg.Version));
-    const natural_width = 44 + @min(upgrade_width, 68);
-    return @intCast(@min(ctx.max.width.?, @max(table_min_width, natural_width)));
+    const base = columns(ctx, 0);
+    const natural_width = @as(usize, base.source) + @as(usize, base.name) + 2 + @min(upgrade_width, 68);
+    return @intCast(@min(@as(usize, ctx.max.width.?), @max(@as(usize, minimumWidth(ctx)), natural_width)));
 }
 
 fn measureUpgrade(ctx: vxfw.DrawContext, widest: *usize, current: []const u8, available: []const u8) Allocator.Error!void {
@@ -288,7 +325,7 @@ fn measureUpgrade(ctx: vxfw.DrawContext, widest: *usize, current: []const u8, av
 }
 
 fn flatpakVersion(pkg: *const sync.CheckUpdatesFlatpak) []const u8 {
-    return if (pkg.NewVersion.len > 0) pkg.NewVersion else if (pkg.LatestCommit.len > 0) pkg.LatestCommit[0..@min(12, pkg.LatestCommit.len)] else "Update available";
+    return if (pkg.NewVersion.len > 0) pkg.NewVersion else if (pkg.LatestCommit.len > 0) pkg.LatestCommit[0..@min(12, pkg.LatestCommit.len)] else translations._("Update available");
 }
 
 const Entry = struct {
@@ -311,10 +348,8 @@ const ColumnRow = struct {
 /// Both the headings and rows use terminal-cell constraints, rather than byte padding.
 fn drawColumns(ctx: vxfw.DrawContext, entry: Entry, heading: bool) Allocator.Error!vxfw.Surface {
     const width = ctx.max.width.?;
-    const source_width = 14;
-    const name_width = 28;
-    const upgrade_width = width - source_width - name_width - 2;
-    const widths = [_]u16{ source_width, name_width, upgrade_width };
+    const layout = columns(ctx, width);
+    const widths = [_]u16{ layout.source, layout.name, layout.upgrade };
     const upgrade = if (heading) entry.current else try std.fmt.allocPrint(ctx.arena, "{s} ---> {s}", .{ entry.current, entry.available });
     const values = [_][]const u8{ entry.source, entry.name, upgrade };
     const row_data = try ctx.arena.create(ColumnRow);
@@ -342,7 +377,7 @@ fn drawEntry(parent_ctx: vxfw.DrawContext, entry: Entry) Allocator.Error!vxfw.Su
     // ScrollView permits unbounded children. Keep this document at its viewport width.
     const width = parent_ctx.max.width orelse parent_ctx.min.width;
     const ctx = parent_ctx.withConstraints(.{}, .{ .width = width, .height = parent_ctx.max.height });
-    if (ctx.max.width.? >= table_min_width) return drawColumns(ctx, entry, false);
+    if (ctx.max.width.? >= minimumWidth(ctx)) return drawColumns(ctx, entry, false);
     const spans = [_]vxfw.RichText.TextSpan{
         .{ .text = try std.fmt.allocPrint(ctx.arena, "{f}", .{diagnostics.safe(entry.name)}), .style = .{ .bold = true } },
         .{ .text = try std.fmt.allocPrint(ctx.arena, "  [{f}]\n", .{diagnostics.safe(entry.source)}), .style = styles.secondary },
@@ -358,7 +393,7 @@ fn version(value: []const u8) []const u8 {
 
 fn drawNative(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const sync.CheckUpdatesPackage = @ptrCast(@alignCast(ptr));
-    return drawEntry(ctx, .{ .source = "System", .name = pkg.Name, .current = version(pkg.CurrentVersion), .available = version(pkg.NewVersion) });
+    return drawEntry(ctx, .{ .source = translations._("System"), .name = pkg.Name, .current = version(pkg.CurrentVersion), .available = version(pkg.NewVersion) });
 }
 
 fn drawAur(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -403,7 +438,7 @@ test "update rows keep compact source and package columns with inline upgrades" 
     };
     for ([_]u16{ 56, 80, 160 }) |width| {
         const ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = width, .height = null }, .cell_size = .{ .width = 10, .height = 20 } };
-        const heading = try drawColumns(ctx, .{ .source = "Source", .name = "Package", .current = "Upgrade", .available = "" }, true);
+        const heading = try drawColumns(ctx, .{ .source = translations._("Source"), .name = translations._("Package"), .current = translations._("Upgrade"), .available = "" }, true);
         try std.testing.expectEqualStrings("P", heading.buffer[15].char.grapheme);
         const upgrade_col = 44;
         try std.testing.expectEqualStrings("U", heading.buffer[upgrade_col].char.grapheme);
@@ -498,9 +533,9 @@ test "updates panel centers its table below counts and retains empty source stat
     data.Packages = &.{};
     const empty_text = try surfaceText(arena.allocator(), try View.drawBody(&view, ctx));
     try std.testing.expect(std.mem.indexOf(u8, empty_text, "Flatpak unavailable") != null);
-    try std.testing.expect(std.mem.indexOf(u8, empty_text, "No updates reported for checked sources.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, empty_text, translations._("No updates reported for checked sources.")) != null);
     view.failed = true;
     const failure_text = try surfaceText(arena.allocator(), try View.drawBody(&view, ctx));
-    try std.testing.expect(std.mem.indexOf(u8, failure_text, "Could not check for updates.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, failure_text, translations._("The update check could not be completed.")) != null);
     try std.testing.expect(std.mem.indexOf(u8, failure_text, "No updates reported") == null);
 }

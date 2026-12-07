@@ -1,13 +1,17 @@
-const styles = @import("styles.zig");
+const action_row = @import("components/action_row.zig");
+const error_copy = @import("../i18n/error_copy.zig");
+const styles = @import("components/styles.zig");
 const std = @import("std");
 const Allocator = std.mem.Allocator;
-const Border = @import("border.zig");
+const Border = @import("components/border.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const commands = @import("../commands.zig");
 const operation = @import("../services/shelly_operation.zig");
-const highlight = @import("source_highlight.zig");
+const highlight = @import("components/source_highlight.zig");
 const PkgBuild = @import("../models/pkgbuild.zig").PkgBuild;
+const translations = @import("../services/translations.zig");
+const copy = @import("../i18n/copy.zig");
 
 // Only unwrap the CLI's known diff presentation tags; source files remain literal.
 fn diffText(line: []const u8) []const u8 {
@@ -26,12 +30,12 @@ test "CLI diff color wrappers become literal diff text" {
 
 fn roleLabel(role: []const u8) []const u8 {
     const labels = .{
-        .{ "requested", "Requested packages" },
-        .{ "dependency", "Dependencies" },
-        .{ "runtime_dependency", "Runtime dependencies" },
-        .{ "build_dependency", "Build dependencies" },
-        .{ "check_dependency", "Check dependencies" },
-        .{ "optional_dependency", "Optional dependencies" },
+        .{ "requested", translations._("Requested packages") },
+        .{ "dependency", translations._("Dependencies") },
+        .{ "runtime_dependency", translations._("Runtime dependencies") },
+        .{ "build_dependency", translations._("Build dependencies") },
+        .{ "check_dependency", translations._("Check dependencies") },
+        .{ "optional_dependency", translations._("Optional dependencies") },
     };
     inline for (labels) |pair| if (std.mem.eql(u8, role, pair[0])) return pair[1];
     return role;
@@ -59,7 +63,7 @@ pub const Document = struct {
     fn finish(arena: *std.heap.ArenaAllocator, builder: *Builder) !Document {
         const alloc = arena.allocator();
         if (builder.incomplete) {
-            try builder.lines.insert(alloc, 0, "Some content could not be displayed. Review the full source before approving.");
+            try builder.lines.insert(alloc, 0, translations._("Some content could not be displayed. Review the full source before approving."));
             try builder.metadata.insert(alloc, 0, .{ .kind = .plain, .style = .{ .fg = .{ .index = 3 }, .bold = true } });
         }
         const lines = try builder.lines.toOwnedSlice(alloc);
@@ -76,6 +80,25 @@ pub const Document = struct {
             item.* = .{ .prefix = metadata.prefix, .spans = spans };
         }
         return .{ .arena = arena.*, .lines = lines, .rows = rows };
+    }
+
+    pub fn fromDiff(allocator: std.mem.Allocator, text: []const u8) !Document {
+        return fromText(allocator, text, .diff, translations._("The files are identical."));
+    }
+
+    pub fn fromFile(allocator: std.mem.Allocator, text: []const u8) !Document {
+        return fromText(allocator, text, .plain, translations._("This file is empty."));
+    }
+
+    fn fromText(allocator: std.mem.Allocator, text: []const u8, kind: highlight.Kind, empty_message: []const u8) !Document {
+        var arena = std.heap.ArenaAllocator.init(allocator);
+        errdefer arena.deinit();
+        var lines: Builder = .{};
+        var remaining: usize = 8 * 1024 * 1024;
+        if (text.len == 0) {
+            try prose(arena.allocator(), &lines, empty_message, &remaining);
+        } else try sourceStyled(arena.allocator(), &lines, text, &remaining, kind);
+        return finish(&arena, &lines);
     }
 
     pub fn init(allocator: std.mem.Allocator, builds: []const PkgBuild) !Document {
@@ -100,7 +123,7 @@ pub const Document = struct {
             if (build.PkgBuild) |content| {
                 try sourceStyled(alloc, &lines, content, &remaining, .shell);
             } else {
-                const message = try std.fmt.allocPrint(alloc, "PKGBUILD unavailable for {s}.", .{build.Name});
+                const message = try copy.format(alloc, translations._("PKGBUILD unavailable for {s}."), &.{.{ .str = build.Name }});
                 try source(alloc, &lines, message, &remaining);
             }
             if (build.Scan) |scan| {
@@ -134,7 +157,7 @@ pub const Document = struct {
                     }
                     if (diff_size > remaining) {
                         lines.incomplete = true;
-                        try source(alloc, &lines, "[diff omitted: display limit]", &remaining);
+                        try source(alloc, &lines, translations._("[diff omitted: display limit]"), &remaining);
                     } else {
                         const diff = try alloc.alloc([]const u8, review.diff_lines.len);
                         for (review.diff_lines, diff) |line, *plain| plain.* = diffText(line);
@@ -142,7 +165,7 @@ pub const Document = struct {
                     }
                 } else {
                     if (action == .upgrade and review.old_pkgbuild.len > 0)
-                        try section(alloc, &lines, "No diff supplied; showing the proposed PKGBUILD.", &remaining);
+                        try section(alloc, &lines, translations._("No diff supplied; showing the proposed PKGBUILD."), &remaining);
                     try sourceStyled(alloc, &lines, review.new_pkgbuild, &remaining, .shell);
                 }
                 for (review.source_files) |file| {
@@ -151,8 +174,13 @@ pub const Document = struct {
                 }
             },
             .yes_no => |request| {
-                try source(alloc, &lines, request.question_text, &remaining);
-                for (request.arguments) |argument| try source(alloc, &lines, argument, &remaining);
+                if (action == .purify) {
+                    try prose(alloc, &lines, request.question_text, &remaining);
+                    for (request.arguments) |target| try prose(alloc, &lines, target, &remaining);
+                } else {
+                    try source(alloc, &lines, request.question_text, &remaining);
+                    for (request.arguments) |argument| try source(alloc, &lines, argument, &remaining);
+                }
             },
             .transaction => |request| {
                 try prose(alloc, &lines, request.question_text, &remaining);
@@ -182,14 +210,14 @@ pub const Document = struct {
                     }
                 }
                 for (request.migrations) |migration| {
-                    const text = try std.fmt.allocPrint(alloc, "Migration: {s} → {s} ({s})", .{ migration.path, migration.destination, migration.origin });
+                    const text = try copy.format(alloc, translations._("Migration: {s0} → {s1} ({s2})"), &.{ .{ .str = migration.path }, .{ .str = migration.destination }, .{ .str = migration.origin } });
                     try prose(alloc, &lines, text, &remaining);
                 }
                 if (request.total_download_size) |size| {
-                    try prose(alloc, &lines, try std.fmt.allocPrint(alloc, "Download: {d} bytes", .{size}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Download: {d} bytes"), &.{.{ .int = size }}), &remaining);
                 }
                 if (request.net_installed_size) |size| {
-                    try prose(alloc, &lines, try std.fmt.allocPrint(alloc, "Installed size change: {d} bytes", .{size}), &remaining);
+                    try prose(alloc, &lines, try copy.format(alloc, translations._("Installed size change: {d} bytes"), &.{.{ .signed = size }}), &remaining);
                 }
             },
             inline .select_one, .select_many => |request| {
@@ -197,8 +225,8 @@ pub const Document = struct {
                 for (request.options) |option| {
                     try append(alloc, &lines, "", .{ .kind = .plain });
                     const text = try std.fmt.allocPrint(alloc, "{d}: {s}{s}{s}", .{
-                        option.index,                                    option.name,
-                        if (option.is_installed) " [installed]" else "", if (option.is_selected) " [selected]" else "",
+                        option.index,                                                    option.name,
+                        if (option.is_installed) translations._(" [installed]") else "", if (option.is_selected) translations._(" [selected]") else "",
                     });
                     try prose(alloc, &lines, text, &remaining);
                     if (option.description.len > 0)
@@ -230,21 +258,26 @@ pub const Document = struct {
         for (warnings) |finding| {
             if (std.ascii.eqlIgnoreCase(finding.Severity, "Critical")) critical += 1 else if (!std.ascii.eqlIgnoreCase(finding.Severity, "Info")) has_warning = true;
         }
-        const summary = if (warnings.len > 0)
-            if (critical > 0) try std.fmt.allocPrint(alloc, "Security scan: {d} finding{s}, {d} critical.", .{ warnings.len, if (warnings.len == 1) "" else "s", critical }) else try std.fmt.allocPrint(alloc, "Security scan: {d} finding{s}.", .{ warnings.len, if (warnings.len == 1) "" else "s" })
-        else if (reported) "Security scan: no findings reported by the CLI." else "Security scan: results not supplied by the CLI.";
+        const summary = if (warnings.len > 0) blk: {
+            const findings = try copy.countPlural(alloc, "{d} finding", "{d} findings", warnings.len, &.{});
+            if (critical > 0) {
+                const critical_findings = try copy.countPlural(alloc, "{d} critical finding", "{d} critical findings", critical, &.{});
+                break :blk try std.fmt.allocPrint(alloc, "{s}: {s}, {s}.", .{ translations._("Security scan"), findings, critical_findings });
+            }
+            break :blk try std.fmt.allocPrint(alloc, "{s}: {s}.", .{ translations._("Security scan"), findings });
+        } else if (reported) translations._("Security scan: no findings reported by the CLI.") else translations._("Security scan: results not supplied by the CLI.");
         const style: vaxis.Style = if (warnings.len > 0) findingStyle(if (critical > 0) "Critical" else if (has_warning) "Warning" else "Info") else if (reported) .{ .fg = .{ .index = 2 }, .bold = true } else styles.emphasis;
         try append(alloc, lines, try displayText(alloc, lines, summary, remaining), .{ .kind = .plain, .style = style });
         for (warnings) |finding| {
             try append(alloc, lines, "", .{ .kind = .plain });
             const title = try std.fmt.allocPrint(alloc, "[{s}] {s} — {s}", .{
-                if (finding.Severity.len > 0) finding.Severity else "Finding",
-                if (finding.Tool.len > 0) finding.Tool else "Scanner",
-                if (finding.Hook.len > 0) finding.Hook else "PKGBUILD",
+                if (finding.Severity.len > 0) finding.Severity else translations._("Finding"),
+                if (finding.Tool.len > 0) finding.Tool else translations._("Scanner"),
+                if (finding.Hook.len > 0) finding.Hook else translations._("PKGBUILD"),
             });
             try append(alloc, lines, try displayText(alloc, lines, title, remaining), .{ .kind = .plain, .style = findingStyle(finding.Severity) });
             if (finding.Message.len > 0) try prose(alloc, lines, finding.Message, remaining);
-            if (finding.MatchedLine.len > 0) try prose(alloc, lines, try std.fmt.allocPrint(alloc, "Matched: {s}", .{finding.MatchedLine}), remaining);
+            if (finding.MatchedLine.len > 0) try prose(alloc, lines, try std.fmt.allocPrint(alloc, "{s}: {s}", .{ translations._("Matched"), finding.MatchedLine }), remaining);
         }
         try append(alloc, lines, "", .{ .kind = .plain });
     }
@@ -267,7 +300,7 @@ pub const Document = struct {
     fn sourceStyled(alloc: std.mem.Allocator, lines: *Builder, text: []const u8, remaining: *usize, kind: highlight.Kind) !void {
         if (text.len > remaining.*) {
             lines.incomplete = true;
-            return append(alloc, lines, "[source omitted: display limit]", .{ .kind = .plain });
+            return append(alloc, lines, translations._("[source omitted: display limit]"), .{ .kind = .plain });
         }
         var iterator = std.mem.splitScalar(u8, text, '\n');
         var number: usize = 1;
@@ -285,12 +318,12 @@ pub const Document = struct {
     fn displayText(alloc: std.mem.Allocator, lines: *Builder, text: []const u8, remaining: *usize) ![]const u8 {
         if (text.len > remaining.*) {
             lines.incomplete = true;
-            return "[text omitted: display limit]";
+            return translations._("[text omitted: display limit]");
         }
         remaining.* -= text.len;
         if (!std.unicode.utf8ValidateSlice(text)) {
             lines.incomplete = true;
-            return "[line omitted: invalid UTF-8]";
+            return translations._("[line omitted: invalid UTF-8]");
         }
         var out: std.ArrayList(u8) = .empty;
         for (text) |byte| {
@@ -302,7 +335,7 @@ pub const Document = struct {
             } else try out.append(alloc, byte);
             if (out.items.len > 8192) {
                 lines.incomplete = true;
-                return "[line omitted: display limit]";
+                return translations._("[line omitted: display limit]");
             }
         }
         return out.toOwnedSlice(alloc);
@@ -311,13 +344,34 @@ pub const Document = struct {
 
 pub const Action = enum { close, retry, approve, decline, toggle_wrap };
 
+fn pkgbuildFailureText(arena: Allocator, err: anyerror, detail: ?[]const u8, name: []const u8) Allocator.Error![]const u8 {
+    if (detail) |text| {
+        const cause = if (std.mem.indexOf(u8, text, "Package:") != null or name.len == 0)
+            text
+        else
+            try std.fmt.allocPrint(arena, "{s}\n{s}: {s}", .{ text, translations._("Package"), name });
+        return error_copy.render(arena, .{
+            .component = translations._("PKGBUILD"),
+            .problem = translations._("The PKGBUILD preview could not be loaded."),
+            .cause = cause,
+        }, true);
+    }
+    return error_copy.render(arena, error_copy.describe(
+        translations._("PKGBUILD"),
+        translations._("The PKGBUILD preview could not be loaded."),
+        err,
+    ), true);
+}
+
 pub const View = struct {
     back: ?*vxfw.Button = null,
     name: []const u8,
+    title: ?[]const u8 = null,
     scroll: *vxfw.ScrollView,
     loading: bool,
     failure: ?anyerror,
     review: bool = false,
+    cleanup_review: bool = false,
     pkgbuild_review: bool = false,
     transaction_review: bool = false,
     wrap: bool = true,
@@ -329,6 +383,7 @@ pub const View = struct {
     answer_input: []const u8 = "",
     answer_error: []const u8 = "",
     scan_status: []const u8 = "",
+    failure_text: ?[]const u8 = null,
 
     pub fn handleKey(self: View, key: vaxis.Key) ?Action {
         if (!self.choices and commands.matches(key, .toggle_wrap)) return .toggle_wrap;
@@ -337,6 +392,7 @@ pub const View = struct {
                 if (commands.matches(key, .confirm)) return .approve;
                 return null;
             }
+            if (self.cleanup_review and (commands.matches(key, .cancel) or commands.matches(key, .cancel_capture))) return .decline;
             return switch (commands.review(key) orelse return null) {
                 .approve => .approve,
                 .decline => .decline,
@@ -375,7 +431,7 @@ pub const View = struct {
         const height = size.height;
         if (width < 12 or height < 5) {
             if (self.back) |back| return drawBack(back, ctx);
-            var small: vxfw.Text = .{ .text = "Enlarge the pane to view this content." };
+            var small: vxfw.Text = .{ .text = translations._("Enlarge the pane to view this content.") };
             return small.draw(ctx);
         }
         const inner_width = width - 2;
@@ -383,8 +439,13 @@ pub const View = struct {
         const note_text = if (self.loading) "" else if (self.answer_error.len > 0) self.answer_error else self.scan_status;
         const note_height: u16 = if (note_text.len > 0) 1 else 0;
         const body_start: u16 = @intFromBool(self.back != null);
-        const actions = if (self.choice_owner) |owner| owner.settings_state.settings.expanded_mouse_support and self.review and inner_width >= 10 and inner_height >= 3 else false;
-        const body_height = inner_height - body_start - note_height - @as(u16, @intFromBool(actions));
+        const approve_label = if (self.choices) translations._("[Confirm]") else translations._("[Approve]");
+        const decline_label = if (self.cleanup_review) translations._("[Cancel]") else translations._("[Decline]");
+        const actions_width = action_row.width(ctx, .{ approve_label, decline_label }, 1);
+        const actions = if (self.choice_owner) |owner| owner.settings_state.settings.expanded_mouse_support and self.review and inner_width >= action_row.labelWidth(ctx, approve_label) and inner_height >= 3 else false;
+        const stack_cleanup_actions = actions and self.cleanup_review and !self.choices and inner_width < actions_width;
+        const action_height: u16 = if (stack_cleanup_actions) 2 else @intFromBool(actions);
+        const body_height = inner_height -| (body_start + note_height + action_height);
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         if (self.back) |back| try children.append(ctx.arena, .{
             .origin = .{ .row = 0, .col = 0 },
@@ -392,11 +453,11 @@ pub const View = struct {
         });
         if (self.loading or self.failure != null) {
             var text: vxfw.Text = .{ .text = if (self.failure) |err|
-                try std.fmt.allocPrint(ctx.arena, "Could not load PKGBUILD preview ({s}).", .{@errorName(err)})
+                try pkgbuildFailureText(ctx.arena, err, self.failure_text, self.name)
             else if (self.scan_status.len > 0)
                 self.scan_status
             else
-                try std.fmt.allocPrint(ctx.arena, "Fetching PKGBUILD for {f}…", .{@import("diagnostics").safe(self.name)}) };
+                try copy.format(ctx.arena, translations._("Fetching PKGBUILD for {s}…"), &.{.{ .str = try @import("diagnostics").sanitizeAlloc(ctx.arena, self.name) }}) };
             try children.append(ctx.arena, .{
                 .origin = .{ .row = body_start, .col = 0 },
                 .surface = try text.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height })),
@@ -409,7 +470,7 @@ pub const View = struct {
                 .origin = .{ .row = @intCast(body_start + prompt_surface.size.height), .col = 0 },
                 .surface = try self.drawChoices(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height -| prompt_surface.size.height })),
             });
-        } else {
+        } else if (body_height > 0) {
             try children.append(ctx.arena, .{
                 .origin = .{ .row = body_start, .col = 0 },
                 .surface = try self.scroll.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = body_height })),
@@ -418,7 +479,7 @@ pub const View = struct {
         if (note_height > 0) {
             var note: vxfw.Text = .{ .text = note_text, .softwrap = false };
             try children.append(ctx.arena, .{
-                .origin = .{ .row = @intCast(body_start + body_height), .col = 0 },
+                .origin = .{ .row = @min(body_start + body_height, inner_height - action_height -| 1), .col = 0 },
                 .surface = try note.draw(ctx.withConstraints(.{}, .{ .width = inner_width, .height = note_height })),
             });
         }
@@ -426,12 +487,12 @@ pub const View = struct {
             const buttons = @import("operation_view.zig");
             const owner = self.choice_owner.?;
             try children.append(ctx.arena, .{
-                .origin = .{ .row = inner_height - 1, .col = 0 },
-                .surface = try buttons.drawActionButton(ctx, owner, if (self.choices) "[Confirm]" else "[Approve]", .approve),
+                .origin = .{ .row = inner_height - action_height, .col = 0 },
+                .surface = try buttons.drawActionButton(ctx, owner, approve_label, .approve),
             });
-            if (!self.choices and inner_width >= 19) try children.append(ctx.arena, .{
-                .origin = .{ .row = inner_height - 1, .col = 10 },
-                .surface = try buttons.drawActionButton(ctx, owner, "[Decline]", .decline),
+            if (!self.choices and (self.cleanup_review or inner_width >= actions_width)) try children.append(ctx.arena, .{
+                .origin = .{ .row = inner_height - 1, .col = if (stack_cleanup_actions) 0 else action_row.column(ctx, .{ approve_label, decline_label }, 1, 1) },
+                .surface = try buttons.drawActionButton(ctx, owner, decline_label, .decline),
             });
         }
         const content: vxfw.Surface = .{
@@ -443,7 +504,7 @@ pub const View = struct {
         const holder = try ctx.arena.create(FixedContent);
         holder.* = .{ .surface = content };
         const labels = [_]Border.BorderLabel{.{
-            .text = if (self.review) (if (self.pkgbuild_review) "PKGBUILD review" else if (self.transaction_review) "Transaction review" else if (self.optional_dependencies) "Optional dependencies" else if (self.choices) "Dependency selection" else "Operation review") else try std.fmt.allocPrint(ctx.arena, "PKGBUILD — {f}", .{@import("diagnostics").safe(self.name)}),
+            .text = if (self.review) (if (self.pkgbuild_review) translations._("PKGBUILD review") else if (self.transaction_review) translations._("Transaction review") else if (self.optional_dependencies) translations._("Optional dependencies") else if (self.choices) translations._("Dependency selection") else translations._("Operation review")) else self.title orelse try std.fmt.allocPrint(ctx.arena, "PKGBUILD — {f}", .{@import("diagnostics").safe(self.name)}),
             .alignment = .top_left,
         }};
         const border = try ctx.arena.create(Border);
@@ -566,6 +627,21 @@ fn drawLine(ptr: *anyopaque, ctx: vxfw.DrawContext) std.mem.Allocator.Error!vxfw
     const rich = try ctx.arena.create(vxfw.RichText);
     rich.* = .{ .text = item.spans, .softwrap = false, .overflow = .clip };
     return rich.draw(ctx);
+}
+
+test "detailed PKGBUILD failures keep backend cause and package detail" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const text = try pkgbuildFailureText(arena.allocator(), error.CommandFailed,
+        \\Could not complete the package search. Could not prepare the AUR checkout. Review the Git output and selected revision.
+        \\
+        \\Technical details: AurGitCheckoutFailed
+    , "cosmoscli-git");
+    try std.testing.expect(std.mem.startsWith(u8, text, "Error: [PKGBUILD] The PKGBUILD preview could not be loaded."));
+    try std.testing.expect(std.mem.indexOf(u8, text, "Cause: Could not complete the package search.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "AurGitCheckoutFailed") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "Package: cosmoscli-git") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "Next step") == null);
 }
 
 test "PKGBUILD document owns source and preserves URLs and related files" {
@@ -890,7 +966,7 @@ pub fn drawChoice(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.S
     const option: *const operation.Option = @ptrCast(@alignCast(ptr));
     const width = ctx.max.width orelse ctx.min.width;
     const spans = try ctx.arena.alloc(vxfw.RichText.TextSpan, 2);
-    spans[0] = .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {d}: {f}{s}", .{ if (option.is_selected) "x" else " ", option.index, @import("diagnostics").safe(option.name), if (option.is_installed) " [installed]" else "" }), .style = .{ .bold = true } };
+    spans[0] = .{ .text = try std.fmt.allocPrint(ctx.arena, "[{s}] {d}: {f}{s}", .{ if (option.is_selected) "x" else " ", option.index, @import("diagnostics").safe(option.name), if (option.is_installed) translations._(" [installed]") else "" }), .style = .{ .bold = true } };
     spans[1] = .{ .text = if (option.description.len > 0) try std.fmt.allocPrint(ctx.arena, "\n    {f}", .{@import("diagnostics").safe(option.description)}) else "", .style = styles.secondary };
     const rich = try ctx.arena.create(vxfw.RichText);
     rich.* = .{ .text = spans, .softwrap = true };
@@ -906,7 +982,7 @@ test "install review presents owned colored scan findings before source and keep
     var document = try Document.fromQuestionForAction(std.testing.allocator, message.value.question, .install);
     defer document.deinit();
     message.deinit(); // The review document owns every displayed field.
-    try std.testing.expectEqualStrings("Security scan: 2 findings, 1 critical.", document.lines[0]);
+    try std.testing.expectEqualStrings("Security scan: 2 findings, 1 critical finding.", document.lines[0]);
     try std.testing.expectEqual(@as(u8, 1), document.rows[0].spans[0].style.fg.index);
     const text = try std.mem.join(std.testing.allocator, "\n", document.lines);
     defer std.testing.allocator.free(text);
@@ -936,11 +1012,11 @@ test "review distinguishes no findings from unavailable scans without adding sca
     var question: operation.Question = .{ .pkgbuild = .{ .question_id = "1", .package_name = "demo", .old_pkgbuild = "", .new_pkgbuild = "pkgname=demo", .scan_reported = true } };
     var clean = try Document.fromQuestionForAction(std.testing.allocator, question, .install);
     defer clean.deinit();
-    try std.testing.expectEqualStrings("Security scan: no findings reported by the CLI.", clean.lines[0]);
+    try std.testing.expectEqualStrings(translations._("Security scan: no findings reported by the CLI."), clean.lines[0]);
     question.pkgbuild.scan_reported = false;
     var missing = try Document.fromQuestionForAction(std.testing.allocator, question, .install);
     defer missing.deinit();
-    try std.testing.expectEqualStrings("Security scan: results not supplied by the CLI.", missing.lines[0]);
+    try std.testing.expectEqualStrings(translations._("Security scan: results not supplied by the CLI."), missing.lines[0]);
     for ([_][]const u8{ "Info", "Unrecognized" }, [_]u8{ 6, 3 }) |severity, color| {
         const warnings = [_]operation.Warning{.{ .Severity = severity, .Message = "Preserve this finding" }};
         question.pkgbuild.warnings = &warnings;
@@ -952,4 +1028,28 @@ test "review distinguishes no findings from unavailable scans without adding sca
     defer preview.deinit();
     try std.testing.expectEqual(@as(usize, 1), preview.lines.len);
     try std.testing.expect(std.mem.startsWith(u8, preview.lines[0], "    1"));
+}
+
+test "narrow cleanup review exposes both mouse buttons" {
+    vxfw.DrawContext.init(.unicode);
+    const model = try @import("../model.zig").Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.settings_state.settings.expanded_mouse_support = true;
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var scroll: vxfw.ScrollView = .{ .children = .{ .slice = &.{} } };
+    const view: View = .{ .name = "cleanup", .scroll = &scroll, .loading = false, .failure = null, .review = true, .cleanup_review = true, .choice_owner = model };
+    const surface = try view.drawInPane(.{ .arena = allocator, .min = .{}, .max = .{ .width = 12, .height = 5 }, .cell_size = .{ .width = 10, .height = 20 } });
+    const content = surface.children[0].surface;
+    const buttons = content.children[content.children.len - 2 ..];
+    for (buttons, [_]u16{ 2, 3 }, [_][]const u8{ translations._("[Approve]"), translations._("[Cancel]") }) |button, hit_row, label| {
+        var hits: std.ArrayList(vxfw.HitResult) = .empty;
+        try surface.hitTest(allocator, &hits, .{ .row = hit_row, .col = 1 });
+        const hit = hits.getLast().widget;
+        try std.testing.expect(hit.eventHandler != null);
+        try std.testing.expectEqual(button.surface.widget.userdata, hit.userdata);
+        for (label, button.surface.buffer[0..label.len]) |character, cell|
+            try std.testing.expectEqualSlices(u8, &.{character}, cell.char.grapheme);
+    }
 }

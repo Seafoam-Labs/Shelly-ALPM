@@ -185,10 +185,20 @@ pub const RestartCheckOptions = struct {
     modules_root: []const u8 = "/usr/lib/modules",
     systemctl_path: []const u8 = "systemctl",
     policy: RestartPolicy = .automatic,
+    /// When true with an automatic policy, `check` only records the affected
+    /// services and never invokes systemctl. The caller applies the restarts
+    /// later with `applyAutomaticRestarts`, e.g. after other upgrade phases
+    /// that still need the network have completed.
+    defer_apply: bool = false,
     /// Libraries mapped before the transaction. When present, only libraries
     /// whose on-disk inode changed since capture are considered stale, so old
     /// deleted mappings do not cause restarts on unrelated transactions.
     library_snapshot: ?*const mapped_libraries.LibrarySnapshot = null,
+};
+
+/// Options for applying deferred service restarts to a `RestartReport`.
+pub const RestartApplyOptions = struct {
+    systemctl_path: []const u8 = "systemctl",
 };
 
 pub const InitOptions = struct {
@@ -246,7 +256,8 @@ pub fn applyInitPathOverrides(
     }
     if (options.root_hooks_only) {
         config.hook_directory.clearRetainingCapacity();
-        for (options.hook_directories orelse &@import("paths").hook_directories) |directory| {
+        const defaults = @import("paths").provisioningHookDirectories(options.backend == .rlpm);
+        for (options.hook_directories orelse defaults) |directory| {
             const relative = std.mem.trimStart(u8, directory, "/");
             const path = try std.fs.path.join(allocator, &.{ config.root_directory, relative });
             try config.hook_directory.append(allocator, try allocator.dupeSentinel(u8, path, 0));

@@ -5,6 +5,12 @@ const Shelly_Cli_Zig = @import("Shelly_Cli_Zig");
 const PackageManager = @import("PackageManager");
 
 pub fn main(init: std.process.Init) !void {
+    // libarchive converts archive entry names through the process locale.
+    // Without an initialized UTF-8 LC_CTYPE, valid names such as the Korean
+    // paths in ttf-nanum's zip resolve to NULL and become InvalidEntryPath.
+    if (std.c.setlocale(.CTYPE, "C.UTF-8") == null)
+        _ = std.c.setlocale(.CTYPE, "");
+
     const arena: std.mem.Allocator = init.arena.allocator();
     const io = init.io;
     const process_arguments = try init.minimal.args.toSlice(arena);

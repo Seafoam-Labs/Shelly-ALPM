@@ -227,8 +227,12 @@ pub fn collectVersionUpdates(
     return updates.toOwnedSlice(allocator);
 }
 
+const vcs_metadata_update_warning = "The package operation completed, but VCS version metadata could not be updated for the requested package. Future update checks may be incomplete.";
+
 pub const Manager = struct {
     const Self = @This();
+
+    const VcsChange = enum { upsert, remove };
 
     allocator: std.mem.Allocator,
     environ: std.process.Environ,
@@ -236,6 +240,11 @@ pub const Manager = struct {
     aur_client: rpc.Client,
     dispatcher: events.Dispatcher,
     vcs_store: vcs.Store,
+    /// Packages this instance intentionally changed, applied on top of the
+    /// freshest on-disk store when saving. Read-only checks leave this empty
+    /// so they never rewrite (and revert) a concurrent writer's entries.
+    vcs_changes: std.StringHashMap(VcsChange),
+    vcs_store_dirty: bool = false,
     pkgbase_cache: std.StringHashMap([]u8),
     bin_variant_cache: std.StringHashMap(?[]u8),
     currently_installing_dependencies: std.StringHashMap(void),
@@ -334,6 +343,7 @@ pub const Manager = struct {
             .aur_client = try rpc.Client.init(allocator, alpm.io(), aur_rpc_url),
             .dispatcher = events.Dispatcher.init(allocator),
             .vcs_store = vcs.Store.init(allocator),
+            .vcs_changes = std.StringHashMap(VcsChange).init(allocator),
             .pkgbase_cache = std.StringHashMap([]u8).init(allocator),
             .bin_variant_cache = std.StringHashMap(?[]u8).init(allocator),
             .currently_installing_dependencies = std.StringHashMap(void).init(allocator),
@@ -368,7 +378,9 @@ pub const Manager = struct {
     pub fn deinit(self: *Self) void {
         if (self.preparation_diagnostic) |*diagnostic| diagnostic.deinit();
         const allocator = self.allocator;
-        self.saveVcsStore() catch {};
+        if (self.vcs_store_dirty) self.saveVcsStore() catch {};
+        self.clearVcsChanges();
+        self.vcs_changes.deinit();
         self.vcs_store.deinit();
         var package_bases = self.pkgbase_cache.iterator();
         while (package_bases.next()) |entry| {
@@ -686,12 +698,15 @@ pub const Manager = struct {
                         entry.commit_sha = owned_sha;
                     }
                     try self.vcs_store.set(candidate.package_name, entries);
+                    try self.markVcsUpsert(candidate.package_name);
                     vcs_store_changed = true;
                     continue;
                 }
             }
-            if (try backfillMissingVcsBaselines(&self.vcs_store, candidate))
+            if (try backfillMissingVcsBaselines(&self.vcs_store, candidate)) {
+                try self.markVcsUpsert(candidate.package_name);
                 vcs_store_changed = true;
+            }
             if (!candidate.needs_update) continue;
             const local = installed.items[candidate.installed_index];
             const metadata = findPackage(response.results, local.name);
@@ -1210,7 +1225,7 @@ pub const Manager = struct {
             self.raisePackageProgress(.aur_install_done, package_name, current, plans.items.len, "");
             for (requested_names) |requested_name|
                 self.updateVcsStoreForPackage(requested_name, prepared.pkgbuild_path) catch |err|
-                    self.raiseBestEffortFailure(requested_name, "The package operation completed, but VCS version metadata could not be updated for the requested package. Future update checks may be incomplete.", err);
+                    self.raiseBestEffortFailure(requested_name, vcs_metadata_update_warning, err);
             self.installSelectedOptionalDependencies(package_name, selected_optional) catch |err| {
                 if (err == error.Cancelled or err == error.OutOfMemory) return err;
                 try self.checkCancelled();
@@ -1524,6 +1539,7 @@ pub const Manager = struct {
         try self.removeRepoPackages(package_names, flags, !remove_optional_dependencies, .required);
         for (package_names) |package_name| {
             self.vcs_store.remove(package_name);
+            try self.markVcsRemove(package_name);
             const package_base = try self.resolveCachedPkgbase(package_name);
             defer self.allocator.free(package_base);
             const cache_path = try self.cachePath(package_base);
@@ -1586,6 +1602,8 @@ pub const Manager = struct {
         defer self.allocator.free(install_paths);
         try self.alpm.install_local_packages(install_paths, .{ .needed = self.needed });
         self.raisePackageProgress(.aur_install_done, package_name, 1, 1, "");
+        self.updateVcsStoreForPackageCommit(package_name, prepared.target_commit) catch |err|
+            self.raiseBestEffortFailure(package_name, vcs_metadata_update_warning, err);
         self.removeBuildOnlyDependencies(package_name, @ptrCast(build_only), 1, 1);
         self.raisePackageProgress(.aur_package_completed, package_name, 1, 1, "");
     }
@@ -3177,7 +3195,10 @@ pub const Manager = struct {
 
     fn updateVcsStoreForPackage(self: *Self, package_name: []const u8, _: []const u8) !void {
         if (!isVcsPackage(package_name)) return;
-        const entries = try self.getVcsSourceEntries(package_name) orelse return;
+        const entries = try self.getVcsSourceEntries(package_name) orelse {
+            self.raiseBestEffortFailure(package_name, vcs_metadata_update_warning, error.VcsSourceEntriesUnavailable);
+            return;
+        };
         defer vcs.deinitEntries(self.allocator, entries);
         for (entries) |*entry| {
             if (try self.getRemoteCommitSha(entry.url, entry.branch)) |sha| {
@@ -3186,6 +3207,32 @@ pub const Manager = struct {
             }
         }
         try self.vcs_store.set(package_name, entries);
+        try self.markVcsUpsert(package_name);
+        try self.saveVcsStore();
+    }
+
+    /// Records the commit a pinned install was actually built from, so the
+    /// devel check compares upstream HEAD against what is installed rather
+    /// than against HEAD (which would hide that a pinned build is behind).
+    fn updateVcsStoreForPackageCommit(self: *Self, package_name: []const u8, built_commit: []const u8) !void {
+        if (!isVcsPackage(package_name)) return;
+        const entries = try self.getVcsSourceEntries(package_name) orelse {
+            self.raiseBestEffortFailure(package_name, vcs_metadata_update_warning, error.VcsSourceEntriesUnavailable);
+            return;
+        };
+        defer vcs.deinitEntries(self.allocator, entries);
+        for (entries) |*entry| {
+            const sha: ?[]u8 = if (built_commit.len != 0)
+                try self.allocator.dupe(u8, built_commit)
+            else
+                try self.getRemoteCommitSha(entry.url, entry.branch);
+            if (sha) |value| {
+                self.allocator.free(entry.commit_sha);
+                entry.commit_sha = value;
+            }
+        }
+        try self.vcs_store.set(package_name, entries);
+        try self.markVcsUpsert(package_name);
         try self.saveVcsStore();
     }
 
@@ -3265,10 +3312,82 @@ pub const Manager = struct {
         return std.fs.path.join(self.allocator, &.{ self.cache_root, package_base });
     }
 
+    const VcsLock = struct {
+        file: std.Io.File,
+        io: std.Io,
+
+        fn release(self: *VcsLock) void {
+            self.file.unlock(self.io);
+            self.file.close(self.io);
+            self.* = undefined;
+        }
+    };
+
+    fn markVcsChange(self: *Self, package_name: []const u8, change: VcsChange) !void {
+        if (self.vcs_changes.getPtr(package_name)) |existing| {
+            existing.* = change;
+        } else {
+            const key = try self.allocator.dupe(u8, package_name);
+            errdefer self.allocator.free(key);
+            try self.vcs_changes.put(key, change);
+        }
+        self.vcs_store_dirty = true;
+    }
+
+    fn markVcsUpsert(self: *Self, package_name: []const u8) !void {
+        try self.markVcsChange(package_name, .upsert);
+    }
+
+    fn markVcsRemove(self: *Self, package_name: []const u8) !void {
+        try self.markVcsChange(package_name, .remove);
+    }
+
+    fn clearVcsChanges(self: *Self) void {
+        var keys = self.vcs_changes.keyIterator();
+        while (keys.next()) |key| self.allocator.free(key.*);
+        self.vcs_changes.clearRetainingCapacity();
+        self.vcs_store_dirty = false;
+    }
+
+    /// Exclusive `flock` on a sidecar of `vcs.json`. The store is replaced via
+    /// rename, so locking the store inode would not exclude later lockers; the
+    /// sidecar is never replaced. Read-only access is enough for `LOCK_EX` and
+    /// lets root and the invoking user share the same lock file.
+    fn acquireVcsLock(self: *Self) !VcsLock {
+        if (std.fs.path.dirname(self.vcs_store_path)) |parent|
+            try caller_io.makePath(self.allocator, self.io(), self.environ, parent);
+        const lock_path = try std.fmt.allocPrint(self.allocator, "{s}.lock", .{self.vcs_store_path});
+        defer self.allocator.free(lock_path);
+        const file = try std.Io.Dir.cwd().createFile(self.io(), lock_path, .{ .read = true, .truncate = false });
+        errdefer file.close(self.io());
+        try file.lock(self.io(), .exclusive);
+        return .{ .file = file, .io = self.io() };
+    }
+
+    /// Persist only the packages this instance intentionally changed, applied
+    /// on top of the freshest on-disk store under an exclusive lock. Read-only
+    /// managers (update checks) are not dirty and never write, so they cannot
+    /// revert a concurrent upgrade's entries.
     fn saveVcsStore(self: *Self) !void {
-        const payload = try self.vcs_store.serialize();
+        if (!self.vcs_store_dirty) return;
+        var guard = try self.acquireVcsLock();
+        defer guard.release();
+
+        var merged = vcs.Store.init(self.allocator);
+        defer merged.deinit();
+        merged.loadFile(self.io(), self.vcs_store_path) catch {};
+
+        var changes = self.vcs_changes.iterator();
+        while (changes.next()) |entry| {
+            switch (entry.value_ptr.*) {
+                .upsert => try merged.set(entry.key_ptr.*, self.vcs_store.get(entry.key_ptr.*)),
+                .remove => merged.remove(entry.key_ptr.*),
+            }
+        }
+        const payload = try merged.serialize();
         defer self.allocator.free(payload);
         try caller_io.writeFile(self.allocator, self.io(), self.environ, self.vcs_store_path, payload);
+        self.clearVcsChanges();
     }
 
     fn runAsInvokingUser(
@@ -4813,6 +4932,215 @@ test "AUR availability excludes removed VCS updates and permits offline removal"
     try std.testing.expect(!manager.alpm.is_package_installed("removed-git"));
     try std.testing.expectEqual(@as(usize, 1), service.calls);
     try std.testing.expectError(error.FileNotFound, std.Io.Dir.cwd().access(io, checkout, .{}));
+}
+
+fn fixtureVcsStorePath(allocator: std.mem.Allocator, root: []const u8) ![]u8 {
+    return std.fs.path.join(allocator, &.{ root, "Shelly", "vcs.json" });
+}
+
+fn readFixtureVcsSha(allocator: std.mem.Allocator, io: std.Io, root: []const u8, name: []const u8) ![]u8 {
+    const path = try fixtureVcsStorePath(allocator, root);
+    defer allocator.free(path);
+    var store = vcs.Store.init(allocator);
+    defer store.deinit();
+    try store.loadFile(io, path);
+    const entries = store.get(name);
+    if (entries.len == 0) return error.MissingVcsEntry;
+    return try allocator.dupe(u8, entries[0].commit_sha);
+}
+
+fn setFixtureVcsSha(manager: *Manager, name: []const u8, source: []const u8, sha: []const u8) !void {
+    var entry = (try vcs.parseSource(manager.allocator, source, null)).?;
+    defer entry.deinit(manager.allocator);
+    manager.allocator.free(entry.commit_sha);
+    entry.commit_sha = try manager.allocator.dupe(u8, sha);
+    try manager.vcs_store.set(name, &.{entry});
+    try manager.markVcsUpsert(name);
+    try manager.saveVcsStore();
+}
+
+test "AUR read-only VCS check cannot revert a concurrent upgrade" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var paths = try createAurManagerFixturePaths(allocator, io);
+    defer paths.deinit(allocator);
+    try seedNeededInstalledPackage(allocator, io, paths.root, "demo-git", "1-1");
+    try createAurFixtureRepository(allocator, io, paths.remote_root, "demo-git", null);
+    const remote = try endpoints.gitRemoteUrl(allocator, paths.remote_root, "demo-git");
+    defer allocator.free(remote);
+    const source = try std.fmt.allocPrint(allocator, "git+file://{s}", .{remote});
+    defer allocator.free(source);
+    var rev = try builder.run(allocator, io, &.{ "git", "rev-parse", "HEAD" }, remote, null);
+    defer rev.deinit(allocator);
+    const head = try allocator.dupe(u8, std.mem.trim(u8, rev.stdout, " \t\r\n"));
+    defer allocator.free(head);
+    const old_sha = "0000000000000000000000000000000000000000";
+
+    // Seed the store at the old revision, as a previous build left it.
+    {
+        var seeder = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+        defer seeder.deinit();
+        try setFixtureVcsSha(seeder, "demo-git", source, old_sha);
+    }
+
+    // The checker loads the stale snapshot before the upgrade persists.
+    var checker = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+    checker.alpm.disable_transaction_hooks();
+    var context = operation_api.OperationContext.init(allocator, io);
+    defer context.deinit();
+    context.setQuestionHandler(.{ .function = struct {
+        fn accept(_: ?*anyopaque, _: operation_api.Question) operation_api.QuestionResponse {
+            return .accepted;
+        }
+    }.accept });
+    checker.setOperationContext(&context);
+    var service = rpc.TestService{ .packages = &.{.{ .Name = "demo-git", .PackageBase = "demo-git" }} };
+    service.install(&checker.aur_client);
+
+    // The upgrade records the new revision while the checker is still alive.
+    {
+        var upgrader = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+        defer upgrader.deinit();
+        try setFixtureVcsSha(upgrader, "demo-git", source, head);
+    }
+
+    const updates = try checker.getPackagesNeedingUpdate(true);
+    defer {
+        for (updates) |*update| update.deinit(allocator);
+        allocator.free(updates);
+    }
+    try std.testing.expect(!checker.vcs_store_dirty);
+    checker.setOperationContext(null);
+    checker.deinit();
+
+    const stored = try readFixtureVcsSha(allocator, io, paths.root, "demo-git");
+    defer allocator.free(stored);
+    try std.testing.expectEqualStrings(head, stored);
+}
+
+test "AUR merge save preserves concurrent changes to untouched packages" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var paths = try createAurManagerFixturePaths(allocator, io);
+    defer paths.deinit(allocator);
+    const old_one = "1111111111111111111111111111111111111111";
+    const old_two = "2222222222222222222222222222222222222222";
+    const new_one = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const new_two = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    {
+        var seeder = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+        defer seeder.deinit();
+        try setFixtureVcsSha(seeder, "one-git", "git+file:///tmp/one", old_one);
+        try setFixtureVcsSha(seeder, "two-git", "git+file:///tmp/two", old_two);
+    }
+    var first = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+    defer first.deinit();
+    var second = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+    defer second.deinit();
+    try setFixtureVcsSha(first, "one-git", "git+file:///tmp/one", new_one);
+    try setFixtureVcsSha(second, "two-git", "git+file:///tmp/two", new_two);
+
+    const stored_one = try readFixtureVcsSha(allocator, io, paths.root, "one-git");
+    defer allocator.free(stored_one);
+    const stored_two = try readFixtureVcsSha(allocator, io, paths.root, "two-git");
+    defer allocator.free(stored_two);
+    try std.testing.expectEqualStrings(new_one, stored_one);
+    try std.testing.expectEqualStrings(new_two, stored_two);
+}
+
+test "AUR pinned VCS install records the built commit rather than HEAD" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var paths = try createAurManagerFixturePaths(allocator, io);
+    defer paths.deinit(allocator);
+    try createAurFixtureRepository(allocator, io, paths.remote_root, "pinned-git", null);
+    const remote = try endpoints.gitRemoteUrl(allocator, paths.remote_root, "pinned-git");
+    defer allocator.free(remote);
+    var rev = try builder.run(allocator, io, &.{ "git", "rev-parse", "HEAD" }, remote, null);
+    defer rev.deinit(allocator);
+    const head = try allocator.dupe(u8, std.mem.trim(u8, rev.stdout, " \t\r\n"));
+    defer allocator.free(head);
+    const built = "cccccccccccccccccccccccccccccccccccccccc";
+
+    const checkout = try std.fs.path.join(allocator, &.{ paths.cache_root, "pinned-git" });
+    defer allocator.free(checkout);
+    try std.Io.Dir.cwd().createDirPath(io, checkout);
+    const pkgbuild_path = try std.fs.path.join(allocator, &.{ checkout, "PKGBUILD" });
+    defer allocator.free(pkgbuild_path);
+    const pkgbuild = try std.fmt.allocPrint(
+        allocator,
+        "pkgname=pinned-git\npkgver=1\npkgrel=1\narch=('any')\nsource=('git+file://{s}')\npackage() {{ :; }}\n",
+        .{remote},
+    );
+    defer allocator.free(pkgbuild);
+    try writeFixtureFile(io, pkgbuild_path, pkgbuild, false);
+
+    var manager = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+    defer manager.deinit();
+    _ = try manager.cachePkgbase("pinned-git", "pinned-git");
+    try manager.updateVcsStoreForPackageCommit("pinned-git", built);
+
+    try std.testing.expectEqualStrings(built, manager.vcs_store.get("pinned-git")[0].commit_sha);
+    const stored = try readFixtureVcsSha(allocator, io, paths.root, "pinned-git");
+    defer allocator.free(stored);
+    try std.testing.expectEqualStrings(built, stored);
+    try std.testing.expect(!std.mem.eql(u8, stored, head));
+}
+
+test "AUR manager that never modified the VCS store does not rewrite it on deinit" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var paths = try createAurManagerFixturePaths(allocator, io);
+    defer paths.deinit(allocator);
+    const sha = "dddddddddddddddddddddddddddddddddddddddd";
+    {
+        var seeder = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+        defer seeder.deinit();
+        try setFixtureVcsSha(seeder, "quiet-git", "git+file:///tmp/quiet", sha);
+    }
+    const path = try fixtureVcsStorePath(allocator, paths.root);
+    defer allocator.free(path);
+    const before = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(65536));
+    defer allocator.free(before);
+    {
+        var reader = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+        try std.testing.expect(!reader.vcs_store_dirty);
+        reader.deinit();
+    }
+    const after = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(65536));
+    defer allocator.free(after);
+    try std.testing.expectEqualStrings(before, after);
+}
+
+test "AUR VCS metadata derivation failure surfaces a best-effort warning" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var paths = try createAurManagerFixturePaths(allocator, io);
+    defer paths.deinit(allocator);
+    const checkout = try std.fs.path.join(allocator, &.{ paths.cache_root, "warn-git" });
+    defer allocator.free(checkout);
+    try std.Io.Dir.cwd().createDirPath(io, checkout);
+    const pkgbuild_path = try std.fs.path.join(allocator, &.{ checkout, "PKGBUILD" });
+    defer allocator.free(pkgbuild_path);
+    // A -git named package whose PKGBUILD exposes no derivable VCS source.
+    try writeFixtureFile(io, pkgbuild_path, "pkgname=warn-git\npkgver=1\npkgrel=1\narch=('any')\npackage() { :; }\n", false);
+
+    var manager = try initFixtureAurManager(allocator, &paths, paths.remote_root);
+    defer manager.deinit();
+    _ = try manager.cachePkgbase("warn-git", "warn-git");
+    const Capture = struct {
+        warnings: usize = 0,
+        fn info(data: ?*anyopaque, args: events.InformationalArgs) void {
+            const self: *@This() = @ptrCast(@alignCast(data.?));
+            if (std.mem.indexOf(u8, args.message, "VCS version metadata could not be updated") != null) self.warnings += 1;
+        }
+    };
+    var capture: Capture = .{};
+    _ = try manager.dispatcher.addInformationalHandler(.{ .function = Capture.info, .data = &capture });
+
+    try manager.updateVcsStoreForPackage("warn-git", "");
+    try std.testing.expectEqual(@as(usize, 1), capture.warnings);
+    try std.testing.expectEqual(@as(usize, 0), manager.vcs_store.get("warn-git").len);
 }
 
 test "AUR dependency lookup misses allow fallback and matching split outputs without failure events" {
