@@ -3,6 +3,9 @@ const std = @import("std");
 const vxfw = @import("vaxis").vxfw;
 const commands = @import("../../commands.zig");
 const app = @import("../../model.zig");
+const copy = @import("../../i18n/copy.zig");
+const translations = @import("../../services/translations.zig");
+const action_row = @import("action_row.zig");
 const Allocator = std.mem.Allocator;
 
 pub fn append(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), row: u16, owner: ?*app.Model, count: usize, removable: bool) Allocator.Error!u16 {
@@ -26,10 +29,17 @@ const Header = struct {
         const self: *Header = @ptrCast(@alignCast(ptr));
         const size = ctx.max.size();
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
-        const caption = try std.fmt.allocPrint(ctx.arena, "{d} selected", .{self.count});
+        const caption = try copy.countPlural(ctx.arena, "{d} selected package", "{d} selected packages", self.count, &.{});
         var label: vxfw.Text = .{ .text = caption, .softwrap = false };
-        const actions_width: u16 = if (self.removable) 18 else 9;
-        const separate = size.width < caption.len + 1 + actions_width;
+        const install_label = translations._("[Install]");
+        const remove_label = translations._("[Remove]");
+        var actions_width: u16 = 0;
+        for ([_]commands.PackageAction{ .install, .remove }) |action| {
+            if (action == .remove and !self.removable) continue;
+            if (actions_width > 0) actions_width += 1;
+            actions_width += action_row.labelWidth(ctx, if (action == .install) install_label else remove_label);
+        }
+        const separate = size.width < @as(u16, @intCast(ctx.stringWidth(caption))) + 1 + actions_width;
         var row: u16 = 0;
         var col: u16 = 0;
         if (!separate or size.height >= 3) {
@@ -40,7 +50,7 @@ const Header = struct {
             if (action == .remove and !self.removable) continue;
             const button = try ctx.arena.create(Button);
             button.* = .{ .header = self, .action = action };
-            const width: u16 = @intCast(button.label().len);
+            const width = action_row.labelWidth(ctx, button.label());
             if (@as(u32, col) + width > size.width) {
                 row += 1;
                 col = 0;
@@ -58,7 +68,7 @@ const Button = struct {
     action: commands.PackageAction,
 
     fn label(self: Button) []const u8 {
-        return if (self.action == .install) "[Install]" else "[Remove]";
+        return if (self.action == .install) translations._("[Install]") else translations._("[Remove]");
     }
 
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
@@ -109,10 +119,10 @@ test "marked header clicks open the batch prompt for each package source" {
             const ctx: vxfw.DrawContext = .{ .arena = alloc, .min = .{}, .max = .{ .width = 32, .height = 6 }, .cell_size = .{ .width = 10, .height = 20 } };
             var children: std.ArrayList(vxfw.SubSurface) = .empty;
             try std.testing.expectEqual(0, try append(ctx, &children, 4, model, 0, false));
-            try std.testing.expectEqual(1, try append(ctx, &children, 4, model, 1, true));
+            try std.testing.expectEqual(2, try append(ctx, &children, 4, model, 1, true));
             const surface = children.items[0].surface;
             var hits: std.ArrayList(vxfw.HitResult) = .empty;
-            try surface.hitTest(alloc, &hits, .{ .row = 0, .col = if (action == .install) 15 else 25 });
+            try surface.hitTest(alloc, &hits, .{ .row = 1, .col = if (action == .install) 2 else 12 });
             const hit = hits.getLast();
             var events: vxfw.EventContext = .{ .io = std.testing.io, .alloc = alloc, .cmds = .empty };
             try hit.widget.handleEvent(&events, .{ .mouse = .{ .row = @intCast(hit.local.row), .col = @intCast(hit.local.col), .button = .left, .type = .press, .mods = .{} } });

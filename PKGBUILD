@@ -2,7 +2,7 @@
 # Maintainer: Caroline Snyder <hirpeng@gmail.com>
 pkgbase=shelly
 pkgname=('shelly' 'shelly-flatpak-backend')
-pkgver=3.4.2
+pkgver=3.4.3
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
@@ -26,7 +26,7 @@ source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALP
         'shelly-flatpak-integrate'
         'com.shellyorg.shelly.policy')
 
-sha256sums=('824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c'
+sha256sums=('525932a633cb296f5d24ca47cef22f2587a2a7dcd1d5c50c2567ab5e67177117'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
             '06369918798920c1e4dc199c514bf4c6c57a7ff2479d7b11bbaa3bb3a1eaf6db'
             'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'
@@ -106,6 +106,12 @@ build() {
     [ -f "$po_file" ] || continue
     lang=$(basename "$po_file" .po)
     msgfmt "$po_file" -o "shelly-notifications-${lang}.mo"
+  done
+
+  for po_file in Shelly.Tui/po/*.po; do
+    [ -f "$po_file" ] || continue
+    lang=$(basename "$po_file" .po)
+    msgfmt "$po_file" -o "shelly-tui-${lang}.mo"
   done
 }
 
@@ -217,6 +223,14 @@ package_shelly() {
         install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-notifications.mo"
       fi
     done
+
+  # Install TUI translations
+  for mo_file in shelly-tui-*.mo; do
+    if [ -f "$mo_file" ]; then
+      lang=$(echo "$mo_file" | sed 's/shelly-tui-\(.*\)\.mo/\1/')
+      install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-tui.mo"
+    fi
+  done
 
   # Install Flatpak integration script
   install -Dm755 "$srcdir/shelly-flatpak-integrate" \

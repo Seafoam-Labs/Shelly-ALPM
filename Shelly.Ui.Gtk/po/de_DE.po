@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shelly-ui 2.2.4.1\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
-"PO-Revision-Date: 2026-11-27 22:35+0100\n"
+"POT-Creation-Date: 2026-12-02 04:39+0100\n"
+"PO-Revision-Date: 2026-12-07 00:32+0100\n"
 "Last-Translator: helge1o1o1@gmail.com\n"
 "Language-Team: Deutschland (Deutsch) helge1o1o1@gmail.com\n"
 "Language: de\n"
@@ -187,6 +187,12 @@ msgstr "Installationspfad"
 
 msgid "Launch Flags"
 msgstr "Startparameter"
+
+msgid "e.g. --no-sandbox %U"
+msgstr "e.g. --no-sandbox %U"
+
+msgid "Save Launch Flags"
+msgstr "Startparameter speichern"
 
 msgid "Environment Variables"
 msgstr "Umgebungsvariablen"
@@ -1514,6 +1520,9 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Speichern der AppImage-Umgebung"
 
+msgid "Saving AppImage launch flags"
+msgstr "AppImage-Startparameter speichern"
+
 msgid "Saving update configuration"
 msgstr "Update-Konfiguration speichern"
 
@@ -1535,8 +1544,14 @@ msgstr "Der angeforderte Vorgang konnte nicht abgeschlossen werden."
 msgid "Discard environment changes?"
 msgstr "Umgebungsänderungen verwerfen?"
 
+msgid "Discard launch flag changes?"
+msgstr "Änderungen an den Start-Flags verwerfen?"
+
 msgid "Your environment changes have not been saved."
 msgstr "Deine Umgebungsänderungen wurden nicht gespeichert."
+
+msgid "Your launch flag changes have not been saved."
+msgstr "Deine Änderungen an den Launch-Flags wurden nicht gespeichert."
 
 msgid "Discard"
 msgstr "Verwerfen"

@@ -4129,6 +4129,37 @@ test "PackageBuilder stages and verifies local sources before build steps" {
     try fixture.temporary.dir.access(io, "pkg/demo/usr/share/demo/helper.sh", .{});
 }
 
+test "PackageBuilder builds local:// sources shipped beside the PKGBUILD" {
+    const allocator = testing.allocator;
+    const io = testing.io;
+    var fixture = try Fixture.create(allocator,
+        \\pkgname=local-protocol-demo
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=('any')
+        \\source=('local://archivo.txt' 'renamed.txt::local://archivo.txt')
+        \\sha256sums=('SKIP' 'SKIP')
+        \\build() {
+        \\  test "$(cat "$srcdir/archivo.txt")" = testfile
+        \\  test "$(cat "$srcdir/renamed.txt")" = testfile
+        \\}
+        \\package() {
+        \\  install -Dm644 "$srcdir/archivo.txt" "$pkgdir/usr/share/local-protocol-demo/archivo.txt"
+        \\}
+    , null, null);
+    defer fixture.destroy();
+    try fixture.temporary.dir.writeFile(io, .{ .sub_path = "archivo.txt", .data = "testfile\n" });
+    fixture.builder.options.sources_prepared = false;
+    try fixture.temporary.dir.deleteTree(io, "src");
+
+    const artifacts = try fixture.builder.BuildPackage();
+    defer builder_mod.deinitArtifacts(allocator, artifacts);
+    try testing.expectEqual(@as(usize, 1), artifacts.len);
+    try fixture.temporary.dir.access(io, "src/archivo.txt", .{});
+    try fixture.temporary.dir.access(io, "src/renamed.txt", .{});
+    try fixture.temporary.dir.access(io, "pkg/local-protocol-demo/usr/share/local-protocol-demo/archivo.txt", .{});
+}
+
 test "PackageBuilder runs verify after integrity checks and before extraction" {
     const allocator = testing.allocator;
     const io = testing.io;

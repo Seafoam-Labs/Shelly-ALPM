@@ -1,7 +1,7 @@
 # Maintainer: Zoey Bauer <zoey.erin.bauer@gmail.com>
 
 pkgname=shelly-tui
-pkgver=3.4.2
+pkgver=3.4.3
 pkgrel=1
 pkgdesc='Terminal interface for the Shelly CLI'
 arch=('x86_64')
@@ -16,6 +16,7 @@ depends=(
   'sudo'
 )
 makedepends=(
+  'gettext'
   'git'
   'zig=0.17.1'
 )
@@ -29,7 +30,7 @@ sha256sums=('SKIP')
 pkgver() {
   cd "${srcdir}/${pkgname}"
 
-  printf '3.4.2.r%s.g%s' \
+  printf '3.4.3r%s.g%s' \
     "$(git rev-list --count HEAD)" \
     "$(git rev-parse --short=7 HEAD)"
 }
@@ -43,6 +44,13 @@ build() {
     -Dshelly-bin=/usr/bin/shelly \
     -Dcpu=baseline \
     -Doptimize=safe)
+
+  local po lang
+  for po in Shelly.Tui/po/*.po; do
+    [[ -f ${po} ]] || continue
+    lang=$(basename "${po}" .po)
+    msgfmt "${po}" -o "${srcdir}/shelly-tui-${lang}.mo"
+  done
 }
 
 check() {
@@ -58,4 +66,12 @@ package() {
     "${pkgdir}/usr/bin/shelly-tui"
   install -Dm644 LICENSE \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  local mo
+  for mo in "${srcdir}"/shelly-tui-*.mo; do
+    [[ -f ${mo} ]] || continue
+    lang=$(basename "${mo}" .mo)
+    lang=${lang#shelly-tui-}
+    install -Dm644 "${mo}" "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/shelly-tui.mo"
+  done
 }
