@@ -7,7 +7,7 @@
 #
 #   build.zig.zon   .version = "X.Y.Z"
 #   PKGBUILD*       pkgver=X.Y.Z, pkgrel reset to 1, and the VCS pkgver()
-#                   baseline (printf 'X.Y.Zr%s.g%s') used by the -git/-cli
+#                   baseline (printf 'X.Y.Z.r%s.g%s') used by the -git/-cli
 #                   variants
 #
 # Skipped by default (versioned independently; pass --all to include):
@@ -221,8 +221,9 @@ if [[ ${#pkgbuild_files[@]} -gt 0 ]]; then
         if [[ ${keep_pkgrel} -eq 0 && -n "${old_rel}" && "${old_rel}" != "1" ]]; then
             notes+=("pkgrel ${old_rel} -> 1")
         fi
-        if [[ -n "${baseline}" && "${baseline}" != "${new_version}" ]]; then
-            notes+=("pkgver() baseline ${baseline} -> ${new_version}")
+        # A baseline missing its dot counts as changed.
+        if [[ -n "${baseline}" && "${baseline}" != "${new_version}." ]]; then
+            notes+=("pkgver() baseline ${baseline%.} -> ${new_version}.")
         fi
 
         if [[ ${#notes[@]} -eq 0 ]]; then
@@ -236,7 +237,8 @@ if [[ ${#pkgbuild_files[@]} -gt 0 ]]; then
                 sed -i -E 's|^pkgrel=.*|pkgrel=1|' "${file}"
             fi
             if [[ -n "${baseline}" ]]; then
-                sed -i -E "s|^([[:space:]]*printf ')[^']*(r%s\.g%s')|\1${new_version}\2|" "${file}"
+                # 'X.Y.Zr…' sorts older than X.Y.Z, so keep the dot.
+                sed -i -E "s|^([[:space:]]*printf ')[^']*(r%s\.g%s')|\1${new_version}.\2|" "${file}"
             fi
         fi
         printf '  bump  %-44s %s\n' "${rel}" "$(IFS=', '; echo "${notes[*]}")"
