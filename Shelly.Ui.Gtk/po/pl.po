@@ -2371,6 +2371,9 @@ msgstr "Obsługa AUR włączona"
 msgid "System colors"
 msgstr ""
 
+msgid "System GTK"
+msgstr "Systemowy GTK"
+
 msgid "Follow system"
 msgstr "Zgodnie z ustawieniami systemu"
 

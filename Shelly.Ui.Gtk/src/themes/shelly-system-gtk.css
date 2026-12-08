@@ -1,0 +1,47 @@
+/* System GTK: the desktop theme draws the widgets. Shelly's own classes
+   take the theme's standard colors. */
+
+@import url("resource:///com/shellyorg/shelly/themes/shelly-layout.css");
+
+@define-color shelly_bg @theme_bg_color;
+@define-color shelly_fg @theme_fg_color;
+@define-color shelly_view_bg @theme_base_color;
+@define-color shelly_card_bg alpha(@theme_fg_color, 0.05);
+@define-color shelly_border @borders;
+@define-color shelly_hairline alpha(@theme_fg_color, 0.1);
+@define-color shelly_hover_bg alpha(@theme_fg_color, 0.07);
+@define-color shelly_tint_bg alpha(@theme_fg_color, 0.08);
+@define-color shelly_secondary_fg alpha(@theme_fg_color, 0.7);
+@define-color shelly_muted_fg alpha(@theme_fg_color, 0.55);
+@define-color shelly_accent @theme_selected_bg_color;
+@define-color shelly_accent_tint_bg alpha(@theme_selected_bg_color, 0.15);
+@define-color shelly_selected_bg alpha(@theme_selected_bg_color, 0.25);
+@define-color shelly_selected_fg @theme_fg_color;
+@define-color shelly_success @success_color;
+@define-color shelly_success_tint_bg alpha(@success_color, 0.15);
+@define-color shelly_warning @warning_color;
+@define-color shelly_error @error_color;
+@define-color shelly_destructive_bg alpha(@error_color, 0.15);
+
+.shelly-brand-dot {
+  background: @shelly_accent;
+  border-radius: 50%;
+}
+.shelly-brand-label {
+  font-weight: 600;
+}
+.shelly-root .page-heading {
+  color: @shelly_fg;
+}
+.shelly-root .page-subtitle,
+.shelly-root .settings-group-description,
+.shelly-root .settings-row-subtitle {
+  color: @shelly_secondary_fg;
+}
+.shelly-root .pkg-card,
+.shelly-root .settings-card,
+.shelly-root .toolbar-card,
+.shelly-root .table-card {
+  background: @shelly_card_bg;
+  border-radius: 12px;
+}

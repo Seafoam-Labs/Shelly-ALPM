@@ -2130,6 +2130,9 @@ msgstr "AUR engedélyezve"
 msgid "System colors"
 msgstr "Rendszerszínek"
 
+msgid "System GTK"
+msgstr ""
+
 msgid "Follow system"
 msgstr "Rendszer beállításainak követése"
 

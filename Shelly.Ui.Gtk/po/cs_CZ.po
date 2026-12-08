@@ -2358,6 +2358,9 @@ msgstr "Podpora AUR povolena"
 msgid "System colors"
 msgstr "Systémové barvy"
 
+msgid "System GTK"
+msgstr ""
+
 msgid "Follow system"
 msgstr "Podle systému"
 
