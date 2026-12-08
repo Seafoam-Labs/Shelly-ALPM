@@ -1,5 +1,7 @@
 /* Shared by both palettes. Use @shelly_* roles, not literal colors. */
 
+@import url("resource:///com/shellyorg/shelly/themes/shelly-layout.css");
+
 @define-color theme_bg_color @shelly_bg;
 @define-color theme_fg_color @shelly_fg;
 @define-color theme_base_color @shelly_view_bg;
@@ -143,27 +145,19 @@
 /* Sidebar / topbar */
 .shelly-root .nav-rail {
   background: @shelly_sidebar_bg;
-  padding: 6px 12px 18px;
   border-right: 1px solid @shelly_hairline;
 }
 .shelly-root .nav-topbar {
   background: @shelly_bg;
-  padding: 6px 12px;
   border-bottom: 1px solid @shelly_hairline;
 }
 .shelly-root .nav-group {
   color: @shelly_muted_fg;
   border-bottom: 1px solid @shelly_hairline;
-  padding-bottom: 6px;
 }
 
 /* Page headers */
-.shelly-root .page-head {
-  padding: 24px 30px 16px;
-}
 .shelly-root .page-heading {
-  font-size: 28px;
-  font-weight: 500;
   letter-spacing: -0.6px;
   color: @shelly_fg;
 }
@@ -204,13 +198,9 @@
 }
 .shelly-root .page-subtitle {
   color: @shelly_secondary_fg;
-  margin-top: 6px;
 }
 
 /* Cards */
-.shelly-root .page-body {
-  margin: 0 30px 24px;
-}
 /* Views carry the base sheet's neutral view background; let the Pearl
    window surface show through instead. */
 .shelly-root list,
@@ -242,19 +232,12 @@
   background: @shelly_card_bg;
   border-radius: 16px;
 }
-.shelly-root .toolbar-card {
-  margin: 14px 30px 22px;
-  padding: 14px 16px;
-}
 .shelly-root .toolbar-card entry,
 .shelly-root .toolbar-card dropdown > button {
   min-height: 34px;
 }
 .shelly-root .toolbar-card dropdown > button {
   border-radius: 999px;
-}
-.shelly-root .table-card {
-  margin: 0 30px 24px;
 }
 /* the flatpak overlays carry the stock .background class. */
 .shelly-root .flatpak-card {
@@ -273,20 +256,13 @@
   background: transparent;
 }
 .shelly-root .flatpak-nav > row {
-  padding: 7px 10px;
   border: none;
   border-radius: 12px;
 }
 .shelly-root .flatpak-nav > row:hover:not(:selected) {
   background: @shelly_hover_bg;
 }
-.shelly-root .table-card columnview > header > button:first-child,
-.shelly-root .table-card columnview > listview > row > cell:first-child {
-  padding-left: 16px;
-}
 .shelly-root menubutton.options-menu > button {
-  min-width: 20px;
-  padding: 0 4px;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -294,10 +270,6 @@
 .shelly-root menubutton.options-menu > button:hover,
 .shelly-root menubutton.options-menu > button:checked {
   background: @shelly_tint_bg;
-}
-.shelly-root menubutton.icon-button > button {
-  min-width: 34px;
-  padding: 0;
 }
 .shelly-root .card,
 .shelly-root .pkg-card,
@@ -308,63 +280,29 @@
   border: none;
   box-shadow: none;
 }
-.shelly-root .pkg-card {
-  padding: 16px 18px;
-}
 .shelly-root .pkg-card:hover {
   background: @shelly_card_hover_bg;
 }
 .shelly-root .settings-card {
-  padding: 0;
   background: @shelly_card_bg;
-}
-.shelly-root .settings-form-row {
-  padding: 14px 20px;
-  margin-bottom: 0;
 }
 .shelly-root .settings-form-row:not(:first-child) {
   border-top: 1px solid @shelly_hairline;
 }
 /* settings sections: a heading, an optional line of help, then a card. */
-.shelly-root .settings-page-body {
-  /* Room for the floating save button under the last row. */
-  padding: 8px 4px 88px;
-}
-/* End the scrollbar track above the floating save button (20px margin plus
-   40px height), so a click near its bottom cannot land on save. */
-.shelly-root .settings-overlay scrolledwindow > scrollbar.vertical {
-  margin-bottom: 68px;
-}
-/* Narrow enough to sit in the margin beside the 640px column. Matches the
-   theme's button selectors so its padding and shadow are not overridden. */
+/* Matches the theme's button selectors so its shadow is not overridden. */
 .shelly-root button.suggested-action.settings-save {
-  min-width: 0;
-  padding: 0 20px;
-  min-height: 40px;
   border-radius: 20px;
   box-shadow: inset 0 0 0 1px @shelly_accent_ring, 0 4px 14px alpha(black, 0.3);
 }
-.shelly-root .settings-group-title {
-  font-size: 14px;
-  font-weight: 600;
-  margin: 0 4px;
-}
 .shelly-root .settings-group-description {
   color: @shelly_secondary_fg;
-  font-size: 12px;
-  margin: 0 4px 4px;
-}
-.shelly-root .settings-row-title {
-  font-size: 14px;
 }
 .shelly-root .settings-row-subtitle {
   color: @shelly_secondary_fg;
-  font-size: 12px;
 }
 /* software sources wear the same icons as their pages in the navigation. */
 .shelly-root .settings-row-icon {
-  min-width: 36px;
-  min-height: 36px;
   border-radius: 12px;
   background: alpha(@shelly_accent, 0.14);
   color: @shelly_accent;
@@ -523,14 +461,8 @@
 }
 
 /* Navigation */
-.shelly-root .nav-chevron {
-  padding: 0 12px;
-}
 .shelly-root .nav-btn {
   border-radius: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  margin: 2px 0;
   background: transparent;
   border: none;
   box-shadow: inset 0 0 0 1px @button_border_color;
@@ -555,13 +487,9 @@
 }
 /* Project links: bare icons under the nav; only hover shows a tile. */
 .shelly-root .project-links-footer {
-  padding-top: 14px;
   border-top: 1px solid @shelly_hairline;
 }
 .shelly-root .project-links > button.link {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
   border-radius: 12px;
   background: transparent;
   box-shadow: none;
@@ -584,14 +512,10 @@
 /* Settings version in the bottom-left corner; opens the changelog. An
    accent pill so it reads as clickable. */
 .shelly-root button.version-link {
-  min-height: 24px;
-  padding: 1px 10px;
   border: 1px solid alpha(@shelly_accent, 0.45);
   border-radius: 999px;
   background: alpha(@shelly_accent, 0.08);
   box-shadow: none;
-  font-size: 12px;
-  font-weight: 600;
   color: @shelly_accent;
 }
 .shelly-root button.version-link label {
@@ -613,12 +537,8 @@
   background: @shelly_header_bg;
   border: 1px solid @shelly_border;
   border-radius: 999px;
-  padding: 0;
 }
 .shelly-root .nav-segment > button.nav-btn {
-  margin: 0;
-  min-height: 34px;
-  padding: 0 16px;
   border-radius: 0;
   box-shadow: none;
 }
@@ -858,8 +778,6 @@
   background: @shelly_tint_bg;
   border: none;
   color: @shelly_secondary_fg;
-  padding: 6px 14px;
-  min-height: 30px;
 }
 .shelly-root .chip:hover {
   box-shadow: inset 0 0 0 1px @button_border_hover_color;
@@ -873,15 +791,8 @@
   background: @shelly_card_bg;
   border-radius: 16px;
 }
-.shelly-root .updates-card-title {
-  padding: 16px 20px 4px;
-}
 .shelly-root .updates-card-sub {
-  padding: 0 20px 8px;
   color: @shelly_secondary_fg;
-}
-.shelly-root .action-bar {
-  padding: 14px 20px;
 }
 .shelly-root .action-bar-note {
   color: @shelly_secondary_fg;
@@ -890,14 +801,8 @@
 .shelly-root .overall-card {
   background: @shelly_card_bg;
   border-radius: 16px;
-  padding: 20px 22px 18px;
-  margin: 0 16px 14px;
-}
-.shelly-root .overall-title {
-  font-size: 16px;
 }
 .shelly-root .overall-pct {
-  font-size: 28px;
   letter-spacing: -0.5px;
   color: @shelly_accent;
 }
@@ -945,9 +850,6 @@
 .shelly-root .overall-card.overall-err progressbar progress { background: @shelly_error; }
 .shelly-root .overall-card.overall-warn progressbar progress { background: @shelly_warning; }
 
-.shelly-root .urow {
-  padding: 8px 20px;
-}
 .shelly-root .urow:not(:last-child) {
   border-bottom: 1px solid @shelly_hairline;
 }
@@ -959,10 +861,6 @@
 .shelly-root .urow-sub,
 .shelly-root .urow-percent {
   color: @shelly_secondary_fg;
-}
-.shelly-root .pkg-status.mini {
-  font-size: 11px;
-  padding: 3px 10px;
 }
 
 /* tabs match the stackswitcher pills. */
@@ -1014,10 +912,6 @@
 .shelly-root .code-card textview {
   background: transparent;
 }
-.shelly-root frame textview,
-.shelly-root .code-card textview {
-  padding: 12px 14px;
-}
 
 /* tooltips are separate surfaces outside .shelly-root. */
 tooltip {
@@ -1052,15 +946,6 @@ tooltip {
   color: @shelly_accent_fg;
 }
 
-/* unscoped so theme.roleColor works on widgets outside a window. */
-.status-success { color: @shelly_success; }
-.status-warning { color: @shelly_warning; }
-.status-error { color: @shelly_error; }
-.role-text { color: @shelly_fg; }
-.role-muted { color: @shelly_muted_fg; }
-.role-accent { color: @shelly_accent; }
-/* the view background, read as a color for terminal text tags. */
-.role-surface { color: @shelly_view_bg; }
 /* the label color pin above beats GTK's status classes. */
 .shelly-root label.success { color: @shelly_success; }
 .shelly-root label.warning { color: @shelly_warning; }

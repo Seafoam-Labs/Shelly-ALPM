@@ -1,0 +1,169 @@
+/* Spacing and sizes shared by every theme mode. No surfaces here. */
+
+.shelly-root .nav-rail {
+  padding: 6px 12px 18px;
+}
+.shelly-root .nav-topbar {
+  padding: 6px 12px;
+}
+.shelly-root .nav-group {
+  padding-bottom: 6px;
+}
+
+.shelly-root .page-head {
+  padding: 24px 30px 16px;
+}
+.shelly-root .page-heading {
+  font-size: 28px;
+  font-weight: 500;
+}
+.shelly-root .page-subtitle {
+  margin-top: 6px;
+}
+.shelly-root .page-body {
+  margin: 0 30px 24px;
+}
+
+.shelly-root .toolbar-card {
+  margin: 14px 30px 22px;
+  padding: 14px 16px;
+}
+.shelly-root .table-card {
+  margin: 0 30px 24px;
+}
+.shelly-root .flatpak-nav > row {
+  padding: 7px 10px;
+}
+.shelly-root .table-card columnview > header > button:first-child,
+.shelly-root .table-card columnview > listview > row > cell:first-child {
+  padding-left: 16px;
+}
+.shelly-root menubutton.options-menu > button {
+  min-width: 20px;
+  padding: 0 4px;
+}
+.shelly-root menubutton.icon-button > button {
+  min-width: 34px;
+  padding: 0;
+}
+.shelly-root .pkg-card {
+  padding: 16px 18px;
+}
+
+.shelly-root .settings-card {
+  padding: 0;
+}
+.shelly-root .settings-form-row {
+  padding: 14px 20px;
+  margin-bottom: 0;
+}
+.shelly-root .settings-page-body {
+  /* Room for the floating save button under the last row. */
+  padding: 8px 4px 88px;
+}
+/* End the scrollbar track above the floating save button (20px margin plus
+   40px height), so a click near its bottom cannot land on save. */
+.shelly-root .settings-overlay scrolledwindow > scrollbar.vertical {
+  margin-bottom: 68px;
+}
+/* Narrow enough to sit in the margin beside the 640px column. */
+.shelly-root button.suggested-action.settings-save {
+  min-width: 0;
+  padding: 0 20px;
+  min-height: 40px;
+}
+.shelly-root .settings-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 4px;
+}
+.shelly-root .settings-group-description {
+  font-size: 12px;
+  margin: 0 4px 4px;
+}
+.shelly-root .settings-row-title {
+  font-size: 14px;
+}
+.shelly-root .settings-row-subtitle {
+  font-size: 12px;
+}
+.shelly-root .settings-row-icon {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.shelly-root .nav-chevron {
+  padding: 0 12px;
+}
+.shelly-root .nav-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  margin: 2px 0;
+}
+.shelly-root .project-links-footer {
+  padding-top: 14px;
+}
+.shelly-root .project-links > button.link {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.shelly-root button.version-link {
+  min-height: 24px;
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.shelly-root .nav-segment {
+  padding: 0;
+}
+.shelly-root .nav-segment > button.nav-btn {
+  margin: 0;
+  min-height: 34px;
+  padding: 0 16px;
+}
+
+.shelly-root .chip {
+  padding: 6px 14px;
+  min-height: 30px;
+}
+.shelly-root .updates-card-title {
+  padding: 16px 20px 4px;
+}
+.shelly-root .updates-card-sub {
+  padding: 0 20px 8px;
+}
+.shelly-root .action-bar {
+  padding: 14px 20px;
+}
+.shelly-root .overall-card {
+  padding: 20px 22px 18px;
+  margin: 0 16px 14px;
+}
+.shelly-root .overall-title {
+  font-size: 16px;
+}
+.shelly-root .overall-pct {
+  font-size: 28px;
+}
+.shelly-root .urow {
+  padding: 8px 20px;
+}
+.shelly-root .pkg-status.mini {
+  font-size: 11px;
+  padding: 3px 10px;
+}
+.shelly-root frame textview,
+.shelly-root .code-card textview {
+  padding: 12px 14px;
+}
+
+/* unscoped so theme.roleColor works on widgets outside a window. */
+.status-success { color: @shelly_success; }
+.status-warning { color: @shelly_warning; }
+.status-error { color: @shelly_error; }
+.role-text { color: @shelly_fg; }
+.role-muted { color: @shelly_muted_fg; }
+.role-accent { color: @shelly_accent; }
+/* the view background, read as a color for terminal text tags. */
+.role-surface { color: @shelly_view_bg; }
