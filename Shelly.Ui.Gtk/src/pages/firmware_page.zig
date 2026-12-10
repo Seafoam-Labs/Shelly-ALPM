@@ -556,13 +556,12 @@ pub const FirmwarePage = extern struct {
             const object = gobject.ext.cast(DeviceObject, item) orelse continue;
             if (object.hasUpgrade()) upgrades += 1;
         }
-        var buf: [128]u8 = undefined;
-        const text = std.fmt.bufPrintSentinel(&buf, "{d} {s} · {d} {s}", .{
-            count,
-            translations._("devices"),
-            upgrades,
-            translations._("updates available"),
-        }, 0) catch translations._("Firmware devices");
+        var devices_buf: [96]u8 = undefined;
+        var upgrades_buf: [96]u8 = undefined;
+        var buf: [200]u8 = undefined;
+        const devices_text = fillCount(&devices_buf, translations.ngettextCount("{d} device", "{d} devices", count), count);
+        const upgrades_text = fillCount(&upgrades_buf, translations.ngettextCount("{d} update available", "{d} updates available", upgrades), upgrades);
+        const text = std.fmt.bufPrintSentinel(&buf, "{s} · {s}", .{ devices_text, upgrades_text }, 0) catch translations._("Firmware devices");
         gtk.Label.setLabel(p.summary_label, text);
     }
 
@@ -1369,6 +1368,12 @@ pub const FirmwarePage = extern struct {
     /// so translators can reorder placeholders. Only {s} is handled; format
     /// numbers before passing them in. Templates are our own strings, never
     /// daemon data.
+    /// Substitute the count into a plural template ("{d} devices").
+    fn fillCount(buf: []u8, template: []const u8, n: usize) []const u8 {
+        const at = std.mem.indexOf(u8, template, "{d}") orelse return template;
+        return std.fmt.bufPrint(buf, "{s}{d}{s}", .{ template[0..at], n, template[at + "{d}".len ..] }) catch template;
+    }
+
     fn fillTemplate(alloc: std.mem.Allocator, template: []const u8, args: []const []const u8) std.mem.Allocator.Error![]const u8 {
         var out: std.ArrayListUnmanaged(u8) = .empty;
         var rest = template;
@@ -2416,6 +2421,13 @@ test "firmware sorter puts upgrades first and keeps daemon order" {
     try testing.expect(compare(true, 1, true, 2) < 0);
     try testing.expect(compare(false, 2, false, 1) > 0);
     try testing.expectEqual(@as(c_int, 0), compare(true, 3, true, 3));
+}
+
+test "firmware summary fills the count into plural templates" {
+    var buf: [32]u8 = undefined;
+    try testing.expectEqualStrings("14 devices", FirmwarePage.fillCount(&buf, "{d} devices", 14));
+    try testing.expectEqualStrings("Устройств: 5", FirmwarePage.fillCount(&buf, "Устройств: {d}", 5));
+    try testing.expectEqualStrings("devices", FirmwarePage.fillCount(&buf, "devices", 3));
 }
 
 test "firmware selection restore finds devices by id" {

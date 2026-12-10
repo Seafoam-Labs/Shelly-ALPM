@@ -1627,11 +1627,17 @@ msgstr "Не удалось выполнить поиск в настроенн�
 msgid "Downloading…"
 msgstr "Скачивание…"
 
-msgid "devices"
-msgstr "устр."
+msgid "{d} device"
+msgid_plural "{d} devices"
+msgstr[0] "{d} устройство"
+msgstr[1] "{d} устройства"
+msgstr[2] "{d} устройств"
 
-msgid "updates available"
-msgstr "с обновлениями"
+msgid "{d} update available"
+msgid_plural "{d} updates available"
+msgstr[0] "{d} с обновлением"
+msgstr[1] "{d} с обновлениями"
+msgstr[2] "{d} с обновлениями"
 
 msgid "Firmware devices"
 msgstr "Устройства с прошивками"
@@ -1867,7 +1873,7 @@ msgid "Needs activation"
 msgstr "Требуется активация"
 
 msgid "Usable during the update"
-msgstr "Доступно во время обновления"
+msgstr "Можно пользоваться во время обновления"
 
 msgid "Affects full-disk encryption"
 msgstr "Влияет на полнодисковое шифрование"
