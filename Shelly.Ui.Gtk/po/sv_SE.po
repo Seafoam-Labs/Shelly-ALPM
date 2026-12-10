@@ -6,15 +6,15 @@ msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
 "POT-Creation-Date: 2026-11-25 23:30-0500\n"
-"PO-Revision-Date: 2026-11-14 01:29-0300\n"
+"PO-Revision-Date: 2026-12-10 21:05+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Weblate 2026.7\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 msgid "No installable addons available"
 msgstr "Inga installerbara tillägg tillgängliga"
@@ -284,65 +284,65 @@ msgid "The AUR has no browsable index. Type a package name to begin."
 msgstr "AUR har inget bläddringsbart index. Skriv ett paketnamn för att börja."
 
 msgid "Firmware"
-msgstr ""
+msgstr "Fast programvara"
 
 #| msgid "Available updates"
 msgid "Device firmware updates"
-msgstr ""
+msgstr "Uppdateringar av enhetens fasta programvara"
 
 msgid "Refresh metadata and check devices again"
-msgstr ""
+msgstr "Uppdatera metadata och kontrollera enheterna igen"
 
 msgid "Check Again"
 msgstr "Kontrollera igen"
 
 #| msgid "Checking for updates…"
 msgid "Looking for devices…"
-msgstr ""
+msgstr "Söker efter enheter…"
 
 #| msgid "Installing AppImage"
 msgid "Installing firmware…"
-msgstr ""
+msgstr "Installerar fast programvara…"
 
 msgid "Select a device to see its firmware releases"
-msgstr ""
+msgstr "Välj en enhet för att se dess fastprogramvara utgåvor"
 
 #| msgid "Loading recommendations…"
 msgid "Loading releases…"
-msgstr ""
+msgstr "Laddar utgåvor…"
 
 #| msgid "Current user"
 msgid "Current version"
-msgstr ""
+msgstr "Nuvarande version"
 
 msgid "Minimum version"
-msgstr ""
+msgstr "Minimiversion"
 
 #| msgid "Available updates"
 msgid "Latest update"
-msgstr ""
+msgstr "Senaste uppdatering"
 
 msgid "Branch"
-msgstr ""
+msgstr "Gren"
 
 #| msgid "No summary available"
 msgid "No releases available"
-msgstr ""
+msgstr "Inga utgåvor tillgängliga"
 
 #| msgid "No packages found"
 msgid "No devices found"
-msgstr ""
+msgstr "Inga enheter hittades"
 
 msgid "Devices that support firmware updates will appear here."
-msgstr ""
+msgstr "Enheter som stöder uppdateringar av fast programvara visas här."
 
 #| msgid "Could not load the release notes."
 msgid "Could not load firmware devices."
-msgstr ""
+msgstr "Kunde inte ladda fastprogramvara enheter."
 
 #| msgid "Check Again"
 msgid "Try Again"
-msgstr ""
+msgstr "Försök igen"
 
 msgid "Install a local Flatpak"
 msgstr "Installera en lokal Flatpak"
@@ -586,7 +586,7 @@ msgstr "Sök i vanliga förråd, AUR och Flatpak"
 
 #| msgid "Select Your Sources"
 msgid "Search Sources"
-msgstr ""
+msgstr "Sökkällor"
 
 msgid "Source"
 msgstr "Källa"
@@ -623,14 +623,16 @@ msgid "Language"
 msgstr "Språk"
 
 msgid "Language for Shelly's menus and messages."
-msgstr ""
+msgstr "Språk för Shellys menyer och meddelanden."
 
 msgid "Software sources"
-msgstr ""
+msgstr "Programvarukällor"
 
 msgid ""
 "Choose which kinds of software Shelly shows. You can change this at any time."
 msgstr ""
+"Välj vilka typer av programvara Shelly visar. Du kan ändra detta när som "
+"helst."
 
 msgid "Enable AUR"
 msgstr "Aktivera AUR"
@@ -651,10 +653,11 @@ msgid "Portable self-contained application bundles"
 msgstr "Portabla, fristående programpaket"
 
 msgid "Enable Firmware"
-msgstr ""
+msgstr "Aktivera fast programvara"
 
 msgid "Update device firmware such as UEFI/BIOS and peripherals"
 msgstr ""
+"Uppdatera enhetens fasta programvara, såsom UEFI/BIOS och kringutrustning"
 
 msgid "Enable Recommended"
 msgstr "Aktivera rekommenderade paket"
@@ -663,45 +666,50 @@ msgid "Curated picks from Shelly"
 msgstr "Utvalda paket från Shelly"
 
 msgid "Updates & Tray"
-msgstr ""
+msgstr "Uppdateringar & systemfält"
 
 msgid "Update notifications"
-msgstr ""
+msgstr "Uppdateringsnotiser"
 
 msgid ""
 "Shelly can check for updates in the background and let you know from the "
 "system tray."
 msgstr ""
+"Shelly kan söka efter uppdateringar i bakgrunden och meddela dig via "
+"systemfältet."
 
 msgid "Enable Tray Icon"
 msgstr "Aktivera systemfältsikon"
 
 msgid "Show a tray icon that checks for updates in the background."
 msgstr ""
+"Visa en ikon i systemfältet som söker efter uppdateringar i bakgrunden."
 
 msgid "Add Tray To Auto Start"
 msgstr "Starta systemfältsikonen automatiskt"
 
 msgid "Start the tray icon when you log in."
-msgstr ""
+msgstr "Starta ikon i systemfältet när du loggar in."
 
 msgid "Tray Check Interval (Hours)"
 msgstr "Kontrollintervall för systemfältsikonen (timmar)"
 
 msgid "How often the tray looks for updates."
-msgstr ""
+msgstr "Hur ofta programmet i systemfältet söker efter uppdateringar."
 
 msgid "Use weekly schedule"
 msgstr "Använd veckoschema"
 
 msgid "Check on chosen days at a set time instead of every few hours."
 msgstr ""
+"Kontrollera vid en bestämd tidpunkt på utvalda dagar, istället för med några "
+"timmars mellanrum."
 
 msgid "Weekly Schedule"
 msgstr "Veckoschema"
 
 msgid "Days and time when Shelly checks for updates."
-msgstr ""
+msgstr "Dagar och tider då Shelly söker efter uppdateringar."
 
 msgid "Sun"
 msgstr "Sön"
@@ -735,6 +743,8 @@ msgstr "Kör systemfältsikonen via cron"
 
 msgid "Check only at the scheduled time, not when the tray starts."
 msgstr ""
+"Kontrollera endast vid den schemalagda tidpunkten, inte när systemfältet "
+"startar."
 
 msgid "Tray update with UI"
 msgstr "Uppdatera systemfältsikonen med användargränssnitt"
@@ -742,12 +752,14 @@ msgstr "Uppdatera systemfältsikonen med användargränssnitt"
 msgid ""
 "Run updates started from the tray in the Shelly window instead of a terminal."
 msgstr ""
+"Kör uppdateringar som startas från systemfältet i Shelly-fönstret, istället "
+"för från en terminal."
 
 msgid "Update terminal"
 msgstr "Uppdateringsterminal"
 
 msgid "Terminal that runs updates started from the tray."
-msgstr ""
+msgstr "Terminal som kör uppdateringar, startad från systemfältet."
 
 msgid "Terminal command"
 msgstr "Terminalkommando"
@@ -756,7 +768,7 @@ msgid "Custom update terminal command"
 msgstr "Anpassat terminalkommando för uppdatering"
 
 msgid "Tray icon"
-msgstr ""
+msgstr "Ikon i systemfältet"
 
 msgid "Use Symbolic Tray Icon"
 msgstr "Använd symbolisk systemfältsikon"
@@ -772,7 +784,7 @@ msgid "Tray Icon"
 msgstr "Systemfältsikon"
 
 msgid "Use your own image for the tray icon."
-msgstr ""
+msgstr "Använd en egen bild för ikon i systemfältet."
 
 msgid "Select File"
 msgstr "Välj fil"
@@ -784,25 +796,25 @@ msgid "Tray Updates Icon"
 msgstr "Systemfältsikon för uppdateringar"
 
 msgid "Image the tray shows when updates are available."
-msgstr ""
+msgstr "Ikon i systemfältet som visas när uppdateringar finns tillgängliga."
 
 msgid "Look & Feel"
 msgstr "Utseende"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Utseende"
 
 msgid "Theme"
 msgstr "Tema"
 
 msgid "Use Shelly's colors or your desktop's colors."
-msgstr ""
+msgstr "Använd Shellys färger eller skrivbordets färger."
 
 msgid "Color variant"
 msgstr "Färgvariant"
 
 msgid "Light, dark, or follow your system."
-msgstr ""
+msgstr "Ljust, mörkt eller följ systemet."
 
 msgid "Icons Enabled"
 msgstr "Aktivera ikoner"
@@ -815,72 +827,78 @@ msgstr ""
 "detaljsidorna."
 
 msgid "Layout"
-msgstr ""
+msgstr "Layout"
 
 msgid "Default page"
 msgstr "Standardsida"
 
 msgid "The page Shelly opens on."
-msgstr ""
+msgstr "Sidan som Shelly öppnar på."
 
 msgid "Navigation style"
 msgstr "Navigeringsstil"
 
 msgid "Sidebar on the left, or tabs across the top."
-msgstr ""
+msgstr "Sidofält till vänster eller flikar längs ovankanten."
 
 #| msgid "System files"
 msgid "Use System Title Bar"
-msgstr ""
+msgstr "Använd systemets titelfält"
 
 msgid ""
 "If enabled, the desktop draws the window title bar and its buttons instead "
 "of Shelly."
 msgstr ""
+"Om aktiverat ritar skrivbordet fönstrets titelrad och dess knappar istället "
+"för Shelly."
 
 msgid "Applies after restarting Shelly."
-msgstr ""
+msgstr "Gäller efter omstart av Shelly."
 
 msgid "Rounded Window Corners"
-msgstr ""
+msgstr "Rundade fönsterhörn"
 
 msgid ""
 "If enabled, Shelly rounds the corners of the windows it draws. A desktop "
 "that draws the title bar sets its own corners."
 msgstr ""
+"Om det är aktiverat rundar Shelly av hörnen på de fönster som ritas upp. Ett "
+"skrivbord som ritar titellisten anger sina egna hörn."
 
 msgid "Advanced"
 msgstr "Avancerat"
 
 msgid "Installing and removing"
-msgstr ""
+msgstr "Installera och ta bort"
 
 msgid "No Confirm"
 msgstr "Ingen bekräftelse"
 
 msgid "Skip confirmation prompts when installing, updating, or removing."
 msgstr ""
+"Hoppa över bekräftelsefrågor vid installation, uppdatering eller borttagning."
 
 msgid "Remove Configuration on Uninstall"
-msgstr ""
+msgstr "Ta bort konfiguration vid avinstallation"
 
 msgid "Also delete an app's configuration files when you remove it."
 msgstr ""
+"Ta även bort ett programs konfigurationsfiler när du tar bort programmet."
 
 msgid "Search and AUR"
-msgstr ""
+msgstr "Sök och AUR"
 
 msgid "Enable Shelly Search"
 msgstr "Aktivera Shelly-sökning"
 
 msgid "Add a page that searches every source at once."
-msgstr ""
+msgstr "Lägg till en sida som söker igenom alla källor på en gång."
 
 msgid "Enable Atoll Powered AUR"
 msgstr "Aktivera AUR med Atoll"
 
 msgid "Browse the AUR through Seafoam Labs' Atoll service."
-msgstr ""
+msgstr "Bläddra i AUR via Seafoam Labs Atoll-tjänst."
 
 msgid "Always Recheck AppImage Updates on Upgrade All"
 msgstr "Kontrollera alltid AppImage-uppdateringar vid Uppgradera alla"
@@ -894,7 +912,7 @@ msgid "AppImage Install Path"
 msgstr "Installationssökväg för AppImage"
 
 msgid "Folder where new AppImages are saved."
-msgstr ""
+msgstr "Mapp där nya AppImages sparas."
 
 msgid "Select Directory"
 msgstr "Välj katalog"
@@ -1208,219 +1226,228 @@ msgid "Dismiss"
 msgstr "Avfärda"
 
 msgid "Reset Columns"
-msgstr ""
+msgstr "Återställ kolumner"
 
 msgid "Internal error"
-msgstr ""
+msgstr "Internt fel"
 
 msgid "Installed newer firmware version"
-msgstr ""
+msgstr "Installerade en nyare version av fast programvara"
 
 msgid "Installed same firmware version"
-msgstr ""
+msgstr "Installerade samma version av fast programvara"
 
 msgid "Already set to be installed offline"
-msgstr ""
+msgstr "Redan inställd på att installeras offline"
 
 msgid "Failed to get authentication"
-msgstr ""
+msgstr "Misslyckades med att hämta autentisering"
 
 msgid "Failed to read from device"
-msgstr ""
+msgstr "Misslyckades med att läsa från enhet"
 
 msgid "Failed to write to the device"
-msgstr ""
+msgstr "Misslyckades med att skriva till enhet"
 
 #| msgid "Install for"
 msgid "Invalid file format"
-msgstr ""
+msgstr "Ogiltigt filformat"
 
 #| msgid "No device access"
 msgid "No matching device exists"
-msgstr ""
+msgstr "Ingen matchande enhet finns"
 
 msgid "Nothing to do"
-msgstr ""
+msgstr "Inget att göra"
 
 msgid "Action was not possible"
-msgstr ""
+msgstr "Åtgärden var inte möjlig"
 
 msgid "Signature was invalid"
-msgstr ""
+msgstr "Signaturen var ogiltig"
 
 #| msgid "polkit is required"
 msgid "AC power was required"
-msgstr ""
+msgstr "AC ström krävdes"
 
 #| msgid "Permissions"
 msgid "Permission was denied"
-msgstr ""
+msgstr "Tillstånd nekades"
 
 msgid "User has configured their system in a broken way"
-msgstr ""
+msgstr "Användaren har konfigurerat sitt system på ett felaktigt sätt"
 
 msgid "The system battery level is too low"
-msgstr ""
+msgstr "Systemets batterinivå är för låg"
 
 msgid "User needs to do an action to complete the update"
-msgstr ""
+msgstr "Användaren behöver utföra en åtgärd för att slutföra uppdateringen"
 
 msgid "Failed to get authentication: credentials expired"
 msgstr ""
+"Misslyckades med att hämta autentisering: inloggningsuppgifterna har upphört "
+"att gälla"
 
 msgid "The firmware data is invalid"
-msgstr ""
+msgstr "Fast programvara data är ogiltig"
 
 #| msgid "Operation failed"
 msgid "The operation timed out"
-msgstr ""
+msgstr "Åtgärden tog för lång tid"
 
 msgid "The device is busy; try again in a moment"
-msgstr ""
+msgstr "Enheten är upptagen; försök igen om en stund"
 
 msgid "The device could not be reached"
-msgstr ""
+msgstr "Enheten kunde inte nås"
 
 #| msgid "Unknown developer"
 msgid "Unknown error"
-msgstr ""
+msgstr "Okänt fel"
 
 #| msgid "Unknown"
 msgid "Unknown state"
-msgstr ""
+msgstr "Okänd status"
 
 msgid "Idle"
-msgstr ""
+msgstr "Overksam"
 
 #| msgid "Loading packages"
 msgid "Loading a resource"
-msgstr ""
+msgstr "Laddar en resurs"
 
 msgid "Decompressing firmware"
-msgstr ""
+msgstr "Packar upp fast programvara"
 
 msgid "Restarting the device"
-msgstr ""
+msgstr "Startar om enheten"
 
 msgid "Writing to a device"
-msgstr ""
+msgstr "Skriver till en enhet"
 
 msgid "Verifying (reading) a device"
-msgstr ""
+msgstr "Verifierar (läser) en enhet"
 
 msgid "Scheduling an offline update"
-msgstr ""
+msgstr "Schemalägger en offlineuppdatering"
 
 #| msgid "Downloading"
 msgid "A file is downloading"
-msgstr ""
+msgstr "En fil laddas ner"
 
 msgid "Reading from a device"
-msgstr ""
+msgstr "Läser från en enhet"
 
 msgid "Erasing a device"
-msgstr ""
+msgstr "Raderar en enhet"
 
 msgid "Waiting for authentication"
-msgstr ""
+msgstr "Väntar på autentisering"
 
 msgid "The device is busy"
-msgstr ""
+msgstr "Enheten är upptagen"
 
 msgid "The daemon is shutting down"
-msgstr ""
+msgstr "Demonen stängs av"
 
 msgid "Waiting for user action"
-msgstr ""
+msgstr "Väntar på användaråtgärd"
 
 #| msgid "Required By"
 msgid "requires"
-msgstr ""
+msgstr "kräver"
 
 msgid "The device has a problem that prevents updates"
-msgstr ""
+msgstr "Enheten har ett problem som förhindrar uppdateringar"
 
 msgid "System power is too low to perform the update"
-msgstr ""
+msgstr "Systemets strömnivå är för låg för att utföra uppdateringen"
 
 msgid "Device is unreachable, or out of wireless range"
-msgstr ""
+msgstr "Enheten kan inte nås eller är utom trådlös räckvidd"
 
 msgid "Device battery power is too low"
-msgstr ""
+msgstr "Enhetens batterinivå är för låg"
 
 msgid "Device is waiting for the update to be applied"
-msgstr ""
+msgstr "Enheten väntar på att uppdateringen ska tillämpas"
 
 msgid "Device requires AC power to be connected"
-msgstr ""
+msgstr "Enheten kräver nätström att vara ansluten"
 
 msgid "Device cannot be used while the lid is closed"
-msgstr ""
+msgstr "Enheten kan inte användas när locket är stängt"
 
 msgid "Device is emulated"
-msgstr ""
+msgstr "Enheten är emulerad"
 
 msgid "The firmware license is missing"
-msgstr ""
+msgstr "Licens för fast programvara saknas"
 
 msgid "Another process is blocking firmware updates"
-msgstr ""
+msgstr "En annan process blockerar uppdateringar av den fasta programvaran"
 
 #| msgid "Package is already installed"
 msgid "Device is already being updated"
-msgstr ""
+msgstr "Enheten uppdateras redan"
 
 #| msgid "Devices"
 msgid "Device is in use"
-msgstr ""
+msgstr "Enheten används"
 
 msgid "Device cannot be used while there are no displays plugged in"
-msgstr ""
+msgstr "Enheten kan inte användas när inga bildskärmar är anslutna"
 
 msgid "A higher-priority connection to this device is in use"
-msgstr ""
+msgstr "En anslutning med högre prioritet till den här enheten används"
 
 msgid "The device is signed with an insecure key"
-msgstr ""
+msgstr "Enheten är signerad med en osäker nyckel"
 
 msgid "Device firmware is locked"
-msgstr ""
+msgstr "Enhetens fasta programvara är låst"
 
 msgid ""
 "The update will continue when the device USB cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Uppdateringen fortsätter när enhetens USB-kabel har kopplats ur och sedan "
+"satts i igen."
 
 msgid "Press unlock on the device to continue the update process."
-msgstr ""
+msgstr "Tryck på lås upp på enheten för att fortsätta uppdateringsprocessen."
 
 msgid "The update will continue when the device USB cable has been unplugged."
-msgstr ""
+msgstr "Uppdateringen fortsätter när enhetens USB-kabel har kopplats ur."
 
 msgid ""
 "The update will continue when the device USB cable has been re-inserted."
-msgstr ""
+msgstr "Uppdateringen fortsätter när enhetens USB-kabel har satts i igen."
 
 msgid ""
 "Do not turn off your computer or remove the AC adaptor until you are sure "
 "the update has completed."
 msgstr ""
+"Stäng inte av datorn och koppla inte bort nätadaptern förrän du är säker på "
+"att uppdateringen har slutförts."
 
 msgid "Unplug and replug the device, to continue the update process."
 msgstr ""
+"Koppla ur och anslut enheten igen för att fortsätta uppdateringsprocessen."
 
 msgid ""
 "The update will continue when the device power cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Uppdateringen fortsätter när enhetens strömkabel har dragits ur och sedan "
+"satts i igen."
 
 #| msgid "Systemd startup service added."
 msgid "Please restart the fwupd service."
-msgstr ""
+msgstr "Starta om fwupd-tjänsten."
 
 msgid "The device needs your attention to continue the update."
-msgstr ""
+msgstr "Enheten kräver din uppmärksamhet för att fortsätta uppdateringen."
 
 msgid "None"
 msgstr "Inga"
@@ -1618,282 +1645,306 @@ msgstr "Det gick inte att söka i den konfigurerade AUR-tjänsten."
 
 #| msgid "Downloading"
 msgid "Downloading…"
-msgstr ""
+msgstr "Laddar ner…"
 
 #| msgid "Devices"
 msgid "devices"
-msgstr ""
+msgstr "enheter"
 
 #| msgid "Update Available"
 msgid "updates available"
-msgstr ""
+msgstr "uppdateringar tillgängliga"
 
 msgid "Firmware devices"
-msgstr ""
+msgstr "Fastprogramvara enheter."
 
 msgid "Battery too low: connect AC power before updating firmware"
 msgstr ""
+"Batterinivån är för låg: anslut till nätström innan du uppdaterar den fasta "
+"programvaran"
 
 msgid "Firmware metadata is out of date. Use {s} to refresh."
-msgstr ""
+msgstr "Fast programvara metadata är föråldrad. Använd {s} för att uppdatera."
 
 msgid "The firmware service stopped. Use Check Again to reconnect."
 msgstr ""
+"Tjänsten för fast programvara har stoppats. Använd ”Kontrollera igen” för "
+"att återansluta."
 
 msgid "Metadata refresh failed"
-msgstr ""
+msgstr "Uppdatering av metadata misslyckades"
 
 #| msgid "Check your internet connection and try again."
 msgid ""
 "Could not refresh the firmware catalog. Check your network connection and "
 "try again."
 msgstr ""
+"Det gick inte att uppdatera katalogen över fast programvara. Kontrollera "
+"nätverksanslutningen och försök igen."
 
 msgid "View on LVFS"
-msgstr ""
+msgstr "Visa på LVFS"
 
 msgid "Update {s} to version {s}?"
-msgstr ""
+msgstr "Uppdatera {s} till version {s}?"
 
 msgid "Downgrade {s} to version {s}?"
-msgstr ""
+msgstr "Nedgradera {s} till version {s}?"
 
 msgid "Reinstall {s} version {s}?"
-msgstr ""
+msgstr "Installera om {s} version {s}?"
 
 msgid "The device will remain usable for the duration of the update."
-msgstr ""
+msgstr "Enheten kommer att förbli användbar under uppdateringen."
 
 msgid "The device will be unavailable during this action."
-msgstr ""
+msgstr "Enheten kommer att vara otillgänglig under denna åtgärd."
 
 #| msgid "Download Size"
 msgid "Download size: {s}"
-msgstr ""
+msgstr "Nedladdningsstorlek: {s}"
 
 msgid "Estimated install time: {s} seconds"
-msgstr ""
+msgstr "Beräknad installationstid: {s} sekunder"
 
 #| msgid "Update Available"
 msgid "Update device"
-msgstr ""
+msgstr "Uppdatera enhet"
 
 #| msgid "Downgraded"
 msgid "Downgrade device"
-msgstr ""
+msgstr "Nedgradera enhet"
 
 #| msgid "Reinstalled"
 msgid "Reinstall device"
-msgstr ""
+msgstr "Installera om enhet"
 
 #| msgid "Install for"
 msgid "Install firmware"
-msgstr ""
+msgstr "Installera fast programvara"
 
 msgid "Switch firmware branch?"
-msgstr ""
+msgstr "Ändra fastprogramvara gren?"
 
 msgid ""
 "This firmware is not supplied by {s}. Installing it may damage your hardware "
 "or void your warranty."
 msgstr ""
+"Denna fasta programvara tillhandahålls inte av {s}. Installation kan skada "
+"din hårdvara eller göra garantin ogiltig."
 
 msgid ""
 "This firmware comes from a different branch. Installing it may damage your "
 "hardware or void your warranty."
 msgstr ""
+"Denna fast programvara kommer från en annan gren. Att installera den kan "
+"skada din hårdvara eller göra garantin ogiltig."
 
 msgid "Switch Branch"
-msgstr ""
+msgstr "Ändra gren"
 
 msgid "You may lose all your data without recovery keys"
-msgstr ""
+msgstr "Du kan förlora all din data utan återställningsnycklar"
 
 msgid ""
 "Updating this firmware may invalidate the secrets that unlock your encrypted "
 "drives. Make sure you have the recovery keys for all your encrypted drives "
 "before continuing."
 msgstr ""
+"Uppdatering av denna fasta programvara kan göra de hemligheter som låser upp "
+"dina krypterade enheter ogiltiga. Se till att du har återställningsnycklarna "
+"för alla dina krypterade enheter innan du fortsätter."
 
 msgid "I have recovery keys for all my encrypted drives"
-msgstr ""
+msgstr "Jag har återställningsnycklar för alla mina krypterade enheter"
 
 msgid "Continue"
-msgstr ""
+msgstr "Fortsätt"
 
 msgid "Failed to install firmware"
-msgstr ""
+msgstr "Misslyckades med att installera fast programvara"
 
 #| msgid "Could not start the requested operation."
 msgid "Could not start the installation"
-msgstr ""
+msgstr "Kunde inte starta installation"
 
 #| msgid "Could not search the configured AUR service."
 msgid "Could not reach the firmware service"
-msgstr ""
+msgstr "Kunde inte nå fast programvara tjänsten"
 
 msgid "The firmware source for this release is unavailable"
 msgstr ""
+"Källkoden för den här versionen av den fasta programvaran är inte tillgänglig"
 
 msgid "This release has no download location"
-msgstr ""
+msgstr "Denna utgåva har ingen nedladdningsplats"
 
 msgid "This release provides no checksums, so it cannot be verified"
 msgstr ""
+"Denna utgåva tillhandahåller inga kontrollsummor, så den kan inte verifieras."
 
 msgid "The release checksum is invalid"
-msgstr ""
+msgstr "Kontrollsumman för utgåvan är ogiltig"
 
 msgid "The downloaded firmware failed verification"
-msgstr ""
+msgstr "Den nedladdade fast programvara verifieringen misslyckades"
 
 msgid "The firmware download failed"
-msgstr ""
+msgstr "Nedladdningen av den fasta programvaran misslyckades"
 
 #| msgid "Could not load the release notes."
 msgid "Could not access the firmware cache"
-msgstr ""
+msgstr "Kunde inte komma åt fast programvara-cachen"
 
 #| msgid "Updates included"
 msgid "Update complete"
-msgstr ""
+msgstr "Uppdateringen är klar"
 
 #| msgid "Devices"
 msgid "Device request"
-msgstr ""
+msgstr "Enhetsbegäran"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #| msgid "Include this update"
 msgid "Restart to complete this update"
-msgstr ""
+msgstr "Starta om för att slutföra den här uppdateringen"
 
 #| msgid "Include this update"
 msgid "Shutdown to complete this update"
-msgstr ""
+msgstr "Stäng av för att slutföra denna uppdatering"
 
 msgid ""
 "You must restart your device to complete the update. Make sure your device "
 "is plugged in or fully charged. Save your files before you restart to avoid "
 "losing data."
 msgstr ""
+"Du måste starta om din enhet för att slutföra uppdateringen. Se till att "
+"enheten är ansluten till en strömkälla eller fulladdad. Spara dina filer "
+"innan du startar om för att undvika dataförlust."
 
 msgid ""
 "You must shut down your device to complete the update. Save your files "
 "before you shut down to avoid losing data."
 msgstr ""
+"Du måste stänga av enheten för att slutföra uppdateringen. Spara dina filer "
+"innan du stänger av för att undvika dataförlust."
 
 msgid "Automatic restart is not available on this system."
-msgstr ""
+msgstr "Automatisk omstart är inte tillgänglig på det här systemet."
 
 msgid "Automatic shutdown is not available on this system."
-msgstr ""
+msgstr "Automatisk avstängning är inte tillgänglig på det här systemet."
 
 msgid "Restart now"
-msgstr ""
+msgstr "Starta om nu"
 
 msgid "Shut down now"
-msgstr ""
+msgstr "Stäng av nu"
 
 msgid "Restart later"
-msgstr ""
+msgstr "Starta om senare"
 
 msgid "Shut down later"
-msgstr ""
+msgstr "Stäng av senare"
 
 #| msgid "Operation cancelled"
 msgid "Restart cancelled"
-msgstr ""
+msgstr "Omstart avbruten"
 
 #| msgid "Operation cancelled"
 msgid "Shutdown cancelled"
-msgstr ""
+msgstr "Avstängningen avbruten"
 
 msgid ""
 "The restart was cancelled. Restart later to complete the firmware update."
 msgstr ""
+"Omstarten avbröts. Starta om senare för att slutföra uppdateringen av den "
+"fasta programvaran."
 
 msgid ""
 "The shutdown was cancelled. Shut down later to complete the firmware update."
 msgstr ""
+"Avstängningen avbröts. Utför nedstängningen vid ett senare tillfälle för att "
+"slutföra uppdateringen av den fasta programvaran."
 
 #| msgid "Operation failed"
 msgid "Restart failed"
-msgstr ""
+msgstr "Omstart misslyckades"
 
 #| msgid "Operation failed"
 msgid "Shutdown failed"
-msgstr ""
+msgstr "Avstängningen misslyckades"
 
 msgid "The system did not accept the request. You can try again later."
-msgstr ""
+msgstr "Systemet accepterade inte begäran. Du kan försöka igen senare."
 
 msgid "End of life"
-msgstr ""
+msgstr "End of life"
 
 msgid "Unsigned payload"
-msgstr ""
+msgstr "Osignerad nyttolast"
 
 msgid "Resolve the device problems before updating"
-msgstr ""
+msgstr "Åtgärda enhetsproblemen innan uppdatering"
 
 #| msgid "Installation in progress"
 msgid "An update is in progress"
-msgstr ""
+msgstr "En uppdatering pågår"
 
 msgid "Locked"
-msgstr ""
+msgstr "Låst"
 
 msgid "Needs bootloader"
-msgstr ""
+msgstr "Kräver uppstartsladdare"
 
 msgid "Needs restart"
-msgstr ""
+msgstr "Kräver omstart"
 
 msgid "Needs shutdown"
-msgstr ""
+msgstr "Kräver avstängning"
 
 msgid "Needs activation"
-msgstr ""
+msgstr "Kräver aktivering"
 
 msgid "Usable during the update"
-msgstr ""
+msgstr "Kan användas under uppdateringen"
 
 msgid "Affects full-disk encryption"
-msgstr ""
+msgstr "Påverkar heldisk-kryptering"
 
 msgid "Low priority"
-msgstr ""
+msgstr "Låg prioritet"
 
 msgid "Medium priority"
-msgstr ""
+msgstr "Medelhög prioritet"
 
 msgid "High priority"
-msgstr ""
+msgstr "Hög prioritet"
 
 msgid "Critical priority"
-msgstr ""
+msgstr "Kritisk prioritet"
 
 #| msgid "Downgraded"
 msgid "Downgrade"
-msgstr ""
+msgstr "Nedgradera"
 
 msgid "Blocked"
-msgstr ""
+msgstr "Blockerad"
 
 msgid "This release requires approval before it can be installed"
-msgstr ""
+msgstr "Denna utgåva kräver godkännande innan den kan installeras"
 
 msgid "This version is blocked on this device"
-msgstr ""
+msgstr "Denna version är blockerad på den här enheten"
 
 #| msgid "Community fluxer"
 msgid "Community supported"
-msgstr ""
+msgstr "Gemenskapsstöd"
 
 msgid "Alternate branch"
-msgstr ""
+msgstr "Alternativ gren"
 
 msgid "Choose a Flatpak file"
 msgstr "Välj en Flatpak-fil"
@@ -2110,11 +2161,11 @@ msgid "Loading..."
 msgstr "Läser in…"
 
 msgid "inferred"
-msgstr ""
+msgstr "härledd"
 
 #| msgid "Installed"
 msgid "Installed From"
-msgstr ""
+msgstr "Installerad från"
 
 msgid "Build Date"
 msgstr "Byggdatum"
@@ -2124,7 +2175,7 @@ msgstr "Installationsorsak"
 
 #| msgid "Available Addons"
 msgid "Available From"
-msgstr ""
+msgstr "Tillgänglig från"
 
 msgid "Provides"
 msgstr "Tillhandahåller"
@@ -2215,7 +2266,7 @@ msgid "Installation in progress"
 msgstr "Installation pågår"
 
 msgid "Search Sources (some sources hidden)"
-msgstr ""
+msgstr "Sökkällor (vissa källor dolda)"
 
 msgid "No sources selected"
 msgstr "Inga källor valda"
@@ -2250,7 +2301,7 @@ msgstr "Installerar AppImage-stöd"
 
 #| msgid "Installing AppImage support"
 msgid "Installing Firmware support"
-msgstr ""
+msgstr "Installerar stöd för fast programvara"
 
 msgid "Could not start installing Flatpak support."
 msgstr "Det gick inte att starta installationen av Flatpak-stöd."
@@ -2260,7 +2311,7 @@ msgstr "Det gick inte att starta installationen av AppImage-stöd."
 
 #| msgid "Could not start installing AppImage support."
 msgid "Could not start installing Firmware support."
-msgstr ""
+msgstr "Det gick inte att påbörja installationen av stöd för fast programvara."
 
 msgid "Could not install Flatpak support."
 msgstr "Det gick inte att installera Flatpak-stöd."
@@ -2270,7 +2321,7 @@ msgstr "Det gick inte att installera AppImage-stöd."
 
 #| msgid "Could not install AppImage support."
 msgid "Could not install Firmware support."
-msgstr ""
+msgstr "Det gick inte att installera stöd för fast programvara."
 
 msgid "Flatpak support enabled"
 msgstr "Flatpak-stöd aktiverat"
@@ -2280,7 +2331,7 @@ msgstr "AppImage-stöd aktiverat"
 
 #| msgid "AppImage support enabled"
 msgid "Firmware support enabled"
-msgstr ""
+msgstr "Stöd för fast programvara aktiverat"
 
 msgid "No changelog entries found"
 msgstr "Inga ändringsloggposter hittades"
@@ -2336,7 +2387,7 @@ msgstr "AUR aktiverat"
 
 #| msgid "System files"
 msgid "System colors"
-msgstr ""
+msgstr "Systemfärger"
 
 msgid "Follow system"
 msgstr "Följ systemet"
@@ -2489,7 +2540,7 @@ msgid "about"
 msgstr "ungefär"
 
 msgid "s left"
-msgstr " s kvar"
+msgstr "s kvar"
 
 msgid "packages downloaded"
 msgstr "paket hämtade"
@@ -2601,18 +2652,18 @@ msgstr ""
 
 #| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak, AppImage and Firmware support"
-msgstr ""
+msgstr "Installera Flatpak, AppImage och stöd för fast programvara"
 
 msgid "Installing Flatpak and AppImage support"
-msgstr "Installerar Flatpak- och AppImage-stöd"
+msgstr "Installerar Flatpak och AppImage-stöd"
 
 #| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak and Firmware support"
-msgstr ""
+msgstr "Installera Flatpak och stöd för fast programvara"
 
 #| msgid "Installing AppImage support"
 msgid "Installing AppImage and Firmware support"
-msgstr ""
+msgstr "Installera AppImage och stöd för fast programvara"
 
 msgid "BROWSE"
 msgstr "BLÄDDRA"
