@@ -1110,23 +1110,49 @@ msgstr ""
 msgid "Install Anyway"
 msgstr ""
 
+msgid "Preserve {path}: {source} → {destination} ({origin})"
+msgstr ""
+
+msgid "unowned"
+msgstr ""
+
+msgid "Proceed with package installation?"
+msgstr ""
+
+msgid "Proceed with package removal?"
+msgstr ""
+
+msgid "Proceed with AUR package installation?"
+msgstr ""
+
+msgid "Proceed with the system upgrade and requested packages?"
+msgstr ""
+
 msgid "Unknown"
 msgstr ""
 
-msgid "package(s)"
-msgstr ""
+msgid "{count} package to remove — {size} freed"
+msgid_plural "{count} packages to remove — {size} freed"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "to"
-msgstr ""
+msgid ""
+"{count} package to update — {download} to download, {net} net change in "
+"installed size"
+msgid_plural ""
+"{count} packages to update — {download} to download, {net} net change in "
+"installed size"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "removed size"
-msgstr ""
-
-msgid "download"
-msgstr ""
-
-msgid "net"
-msgstr ""
+msgid ""
+"{count} package to install — {download} to download, {net} net change in "
+"installed size"
+msgid_plural ""
+"{count} packages to install — {download} to download, {net} net change in "
+"installed size"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Scanning PKGBUILD…"
 msgstr ""
