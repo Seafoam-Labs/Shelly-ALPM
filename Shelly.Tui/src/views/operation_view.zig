@@ -50,8 +50,9 @@ pub const View = struct {
         });
         if (self.review.len > 0) return std.mem.trim(u8, self.review, "\r\n");
         const target = if (self.target) |value|
-            try copy.format(arena, translations._("\nScope: {s0}\nRemote: {s1}\nBranch: {s2}\nArchitecture: {s3}"), &.{
+            try copy.format(arena, translations._("\nScope: {s0}\nInstallation: {s1}\nRemote: {s2}\nBranch: {s3}\nArchitecture: {s4}"), &.{
                 .{ .str = @tagName(value.scope) },
+                .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.installation_id.len > 0) value.installation_id else "default") },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, value.remote) },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.branch.len > 0) value.branch else translations._("remote default")) },
                 .{ .str = try diagnostics.sanitizeAlloc(arena, if (value.arch.len > 0) value.arch else translations._("remote default")) },
