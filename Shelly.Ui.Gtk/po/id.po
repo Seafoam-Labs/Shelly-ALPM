@@ -1618,11 +1618,13 @@ msgstr "Tidak dapat mencari pada layanan AUR yang dikonfigurasi."
 msgid "Downloading…"
 msgstr "Mengunduh…"
 
-msgid "devices"
-msgstr "perangkat"
+msgid "{d} device"
+msgid_plural "{d} devices"
+msgstr[0] "{d} perangkat"
 
-msgid "updates available"
-msgstr "pembaruan tersedia"
+msgid "{d} update available"
+msgid_plural "{d} updates available"
+msgstr[0] "{d} pembaruan tersedia"
 
 msgid "Firmware devices"
 msgstr "Perangkat firmware"

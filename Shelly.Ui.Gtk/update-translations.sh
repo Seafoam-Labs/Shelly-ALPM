@@ -95,6 +95,8 @@ xgettext \
 xgettext \
     --language=C \
     --keyword=_ \
+    --keyword=ngettext:1,2 \
+    --keyword=ngettextCount:1,2 \
     --from-code=UTF-8 \
     --force-po \
     --no-location \
