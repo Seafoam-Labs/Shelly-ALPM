@@ -170,7 +170,7 @@ Once these steps are validated, please submit a pull request.
   
 ## Getting Help
 
-If you have questions or need help, please open an issue on the GitHub repository or join or community https://fluxer.gg/hAxUFvJP
+If you have questions or need help, please open an issue on the GitHub repository or join or community https://fluxer.gg/seafoam-labs
 
 ### Native backend changes
 
