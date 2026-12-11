@@ -191,6 +191,8 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
         const icon_theme = gtk.IconTheme.getForDisplay(display);
         gtk.IconTheme.addResourcePath(icon_theme, "/com/shellyorg/shelly/icons");
     }
+    // X11 window lists read the icon from _NET_WM_ICON, which GTK only sets when a window has an icon name.
+    gtk.Window.setDefaultIconName("shelly");
 
     _ = runtime.setupConfig(std.heap.c_allocator) catch |err| {
         std.log.warn("Could not open the settings service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
