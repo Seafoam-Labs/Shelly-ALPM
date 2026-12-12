@@ -8,10 +8,12 @@ pub const NavMode = enum(u8) {
     topbar = 1,
 };
 
-/// GTK theme colors. `system` takes the desktop's GTK 4 colors.
+/// GTK theme colors. `system` takes the desktop's GTK 4 colors;
+/// `system_gtk` lets the desktop GTK theme draw the widgets.
 pub const ThemeMode = enum(u8) {
     shelly = 0,
     system = 1,
+    system_gtk = 2,
 };
 
 /// Color variant for the built-in theme; `follow_system` tracks the desktop's

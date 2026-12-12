@@ -13,6 +13,9 @@
 //! If neither embedded base can be found the pin is dropped and the previous
 //! layering behavior applies, logged as a warning.
 //!
+//! System GTK skips all of this: the desktop theme draws the widgets and only
+//! `shelly-system-gtk.css` loads, for layout and Shelly's own classes.
+//!
 //! Each palette imports `shelly-components.css`. `@define-color` is
 //! provider-global, so the provider reloads when the variant changes.
 //!
@@ -36,6 +39,7 @@ pub const ThemeVariant = config_model.ThemeVariant;
 
 const dark_resource = "/com/shellyorg/shelly/themes/shelly-dark.css";
 const light_resource = "/com/shellyorg/shelly/themes/shelly-light.css";
+const system_gtk_resource = "/com/shellyorg/shelly/themes/shelly-system-gtk.css";
 
 /// A base theme stylesheet embedded in the running libgtk resource bundle.
 /// These travel with the GTK build, so they are always version-matched to
@@ -147,12 +151,18 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
         const result = buildDesktopPalette();
         desktop_css = result.css;
         break :blk result.dark orelse systemColorsScheme().dark;
-    } else resolveDark(variant);
+    } else if (mode == .system_gtk) systemPrefersDark() else resolveDark(variant);
     resolved_dark = dark;
 
     resolveBaseTheme();
-    applyThemePin();
-    if (base != null) {
+    if (mode == .system_gtk) {
+        restoreThemeName();
+        if (base_added) {
+            gtk.StyleContext.removeProviderForDisplay(display, base_provider.?.as(gtk.StyleProvider));
+            base_added = false;
+        }
+    } else if (base != null) {
+        applyThemePin();
         const base_prov = ensureBaseProvider();
         loadBaseSheet(base_prov, dark);
         if (!base_added) {
@@ -165,7 +175,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
         }
     }
     const prov = ensureProvider();
-    loadSheet(prov, dark);
+    if (mode == .system_gtk) gtk.CssProvider.loadFromResource(prov, system_gtk_resource) else loadSheet(prov, dark);
     if (!provider_added) {
         gtk.StyleContext.addProviderForDisplay(display, prov.as(gtk.StyleProvider), themed_priority);
         provider_added = true;
@@ -176,7 +186,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
     applyTitlebar(win);
     setDarkHint(dark);
     ensureWatchers();
-    if (mode == .system) ensureDesktopWatchers();
+    if (mode != .shelly) ensureDesktopWatchers();
     notifyChanged();
 }
 
@@ -637,8 +647,12 @@ fn scheduleDesktopRefresh() void {
 /// reloads only the desktop colors unless dark or light flips.
 fn onDesktopRefresh(_: ?*anyopaque) callconv(.c) c_int {
     desktop_refresh_source = 0;
-    if (current_mode != .system) return 0;
+    if (current_mode == .shelly) return 0;
     const win = watched_window orelse return 0;
+    if (current_mode == .system_gtk) {
+        applyWith(win, current_mode, current_variant);
+        return 0;
+    }
     const display = gdk.Display.getDefault() orelse return 0;
     const result = buildDesktopPalette();
     defer if (result.css) |css| std.heap.c_allocator.free(css);
@@ -747,6 +761,12 @@ fn applyThemePin() void {
     const pin = pin_name orelse return;
     if (themeNameIs(pin)) return;
     setThemeName(pin);
+}
+
+fn restoreThemeName() void {
+    const name: [*:0]const u8 = if (desktop_theme_name) |n| n.ptr else if (base) |b| b.pin.ptr else return;
+    if (themeNameIs(name)) return;
+    setThemeName(name);
 }
 
 fn loadSheet(prov: *gtk.CssProvider, dark: bool) void {
@@ -941,11 +961,12 @@ fn onPreferDarkNotify(_: *gobject.Object, _: *gobject.ParamSpec, _: *c_int) call
 /// other channels (e.g. xsettings broadcasts) may still deliver updates
 /// while the built-in theme is active; re-assert the pin for those.
 fn onThemeNameNotify(_: *gobject.Object, _: *gobject.ParamSpec, _: *c_int) callconv(.c) void {
+    if (current_mode == .system_gtk) return;
     applyThemePin();
 }
 
 fn refreshFollowSystem() void {
-    if (current_mode == .system) {
+    if (current_mode != .shelly) {
         scheduleDesktopRefresh();
         return;
     }

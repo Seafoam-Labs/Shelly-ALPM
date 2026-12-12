@@ -2338,6 +2338,9 @@ msgstr "AUR включён"
 msgid "System colors"
 msgstr "Цвета системы"
 
+msgid "System GTK"
+msgstr ""
+
 msgid "Follow system"
 msgstr "Как в системе"
 
