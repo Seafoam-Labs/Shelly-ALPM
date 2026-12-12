@@ -68,6 +68,8 @@ pub const InitOptions = struct {
     /// files at either path still mean "no override".
     shellybuild_configuration_paths: ?ShellyBuildConfigurationPaths = null,
     operation_context: ?*operation_api.OperationContext = null,
+    /// Package names to ignore during the upgrade without modifying pacman.conf.
+    ignore_packages: ?[]const []const u8 = null,
 };
 
 pub const ShellyBuildConfigurationPaths = struct {
@@ -260,6 +262,7 @@ pub const Manager = struct {
     use_chroot: bool,
     use_isolated: bool = false,
     needed: bool = false,
+    ignore_packages: []const []const u8,
     no_check: bool,
     sign: bool,
     sign_key: ?[]const u8,
@@ -282,8 +285,19 @@ pub const Manager = struct {
             if (options.build_command == null) return error.IsolatedBuildCommandRequired;
         }
         const temporary_root = if (options.use_temp_path) options.temp_path else null;
-        const alpm = try AlpmManager.init(allocator, environ, .{ .config_path = options.config_path, .use_root = options.root, .temp_root_path = temporary_root });
+        const alpm = try AlpmManager.init(allocator, environ, .{
+            .config_path = options.config_path,
+            .use_root = options.root,
+            .temp_root_path = temporary_root,
+            .ignore_packages = options.ignore_packages,
+        });
         errdefer alpm.deinit();
+        const ignore_names = options.ignore_packages orelse &.{};
+        const config_allocator = alpm.config.arena.allocator();
+        const owned_ignore_names = try config_allocator.alloc([]const u8, ignore_names.len);
+        for (ignore_names, owned_ignore_names) |name, *owned_name| {
+            owned_name.* = try config_allocator.dupe(u8, name);
+        }
         const shellybuild_config = if (options.use_chroot or options.makepkg_command != null)
             try ShellyBuildConfiguration.initFromBuffers(allocator, null, null)
         else if (options.shellybuild_configuration_paths) |paths|
@@ -359,6 +373,7 @@ pub const Manager = struct {
             .use_chroot = options.use_chroot,
             .use_isolated = options.use_isolated,
             .needed = options.needed,
+            .ignore_packages = owned_ignore_names,
             .no_check = !(options.check orelse if (options.use_chroot or options.makepkg_command != null)
                 false
             else
@@ -618,6 +633,9 @@ pub const Manager = struct {
         defer installed.deinit(self.allocator);
         for (foreign) |package| {
             const name = package.name() orelse continue;
+            if (self.alpm.show_hidden_packages and containsConst(self.ignore_packages, name)) {
+                continue;
+            }
             try names.append(self.allocator, name);
             try installed.append(self.allocator, .{
                 .name = name,
@@ -1498,8 +1516,12 @@ pub const Manager = struct {
             for (plan.selected_optional orelse &.{}) |raw| {
                 const parsed = dependency_resolver.parseOptionalDependency(raw);
                 if (self.isDeclinedPackage(parsed.name)) continue;
+                if (containsConst(self.ignore_packages, parsed.name)) continue;
                 const name_z = try allocator.dupeSentinel(u8, parsed.name, 0);
                 const repository_name = self.alpm.find_remote_satisfier_for_dependency(name_z) catch null;
+                if (repository_name) |name| {
+                    if (containsConst(self.ignore_packages, name)) continue;
+                }
                 try appendTransactionPackage(&packages, allocator, .{
                     .name = repository_name orelse parsed.name,
                     .repository = if (repository_name != null) "Repository" else "AUR",
@@ -1637,8 +1659,12 @@ pub const Manager = struct {
     ) !void {
         var resolution = try dependency_resolver.resolve(self.allocator, info, self.no_check, self.dependencyBackend());
         defer resolution.deinit(self.allocator);
-        for (resolution.repo_packages) |dependency|
+        for (resolution.repo_packages) |dependency| {
+            if (containsConst(self.ignore_packages, dependency.name)) {
+                return error.IgnoredDependency;
+            }
             try collection.addRepo(dependency.name, dependency.role);
+        }
         for (resolution.aur_packages) |dependency| {
             var preferred = try self.preferBinaryVariant(dependency.dependency);
             defer preferred.deinit(self.allocator);
@@ -1667,12 +1693,15 @@ pub const Manager = struct {
             var prepared_live = true;
             defer if (prepared_live) prepared.deinit(self.allocator);
             if (visited.contains(prepared.package_base)) continue;
-            try visited.put(try self.allocator.dupe(u8, prepared.package_base), {});
             if (preferred.operator.len != 0) {
                 const child_version = try prepared.info.get_full_version(self.allocator);
                 defer self.allocator.free(child_version);
                 if (!(try version.satisfies(self.allocator, child_version, preferred.operator, preferred.version))) continue;
             }
+            if (containsConst(self.ignore_packages, prepared.package_name)) {
+                return error.IgnoredDependency;
+            }
+            try visited.put(try self.allocator.dupe(u8, prepared.package_base), {});
             try self.requirePkgbuildApproval(&prepared);
             try self.resolvePreparedDependencies(&prepared, &.{preferred.name});
             var dependency_info = dependencyPlanningInfo(&prepared);
@@ -1817,6 +1846,7 @@ pub const Manager = struct {
             const parsed = dependency_resolver.parseOptionalDependency(raw);
             if (!dependency_resolver.isValidPackageName(parsed.name)) continue;
             if (self.isDeclinedPackage(parsed.name)) continue;
+            if (containsConst(self.ignore_packages, parsed.name)) continue;
             const name_z = try self.allocator.dupeSentinel(u8, parsed.name, 0);
             defer self.allocator.free(name_z);
             try options.append(self.allocator, .{
@@ -1855,9 +1885,11 @@ pub const Manager = struct {
             try self.checkCancelled();
             const parsed = dependency_resolver.parseOptionalDependency(raw);
             if (self.isDeclinedPackage(parsed.name)) continue;
+            if (containsConst(self.ignore_packages, parsed.name)) continue;
             const name_z = try self.allocator.dupeSentinel(u8, parsed.name, 0);
             defer self.allocator.free(name_z);
             if (self.alpm.find_remote_satisfier_for_dependency(name_z)) |satisfier| {
+                if (containsConst(self.ignore_packages, satisfier)) continue;
                 if (!containsConst(repo_names.items, satisfier)) try repo_names.append(self.allocator, satisfier);
             } else |err| switch (err) {
                 error.Cancelled, error.OutOfMemory => return err,
@@ -3796,6 +3828,7 @@ fn preparationFailureReason(err: anyerror) []const u8 {
     return switch (err) {
         error.ReviewedPkgbuildChanged, error.ReviewedCheckoutChanged => buildFailureReason(err),
         error.IsolatedAurDependencyUnsupported => diagnostics.cause(err),
+        error.IgnoredDependency => "A required dependency is excluded by --ignore.",
         error.UnresolvedPkgbuildVariable => "Could not prepare the requested package because a PKGBUILD field contains an unresolved expression. Review the selected path and provide metadata Shelly can resolve.",
         error.MissingPackageName => "Could not prepare the requested package because its PKGBUILD does not declare a package name. Review pkgname in the PKGBUILD.",
         error.UnsupportedPackageArchitecture => "Could not build the requested package because its PKGBUILD does not support this system’s architecture. Select a package that supports this architecture.",
@@ -4858,6 +4891,13 @@ test "AUR availability missing dependencies fail while published providers still
     try std.testing.expectEqual(@as(usize, 0), dependencies.aur.items.len);
     service.packages = &.{.{ .Name = "implementation", .PackageBase = "implementation" }};
     service.providers = service.packages;
+    manager.ignore_packages = &.{"implementation"};
+    try std.testing.expectError(
+        error.IgnoredDependency,
+        manager.collectDependencyInfoRecursive(&info, &dependencies, &visited),
+    );
+    try std.testing.expectEqual(@as(usize, 0), dependencies.aur.items.len);
+    manager.ignore_packages = &.{};
     try manager.collectDependencyInfoRecursive(&info, &dependencies, &visited);
     try std.testing.expectEqual(@as(usize, 1), dependencies.aur.items.len);
     try std.testing.expectEqualStrings("implementation", dependencies.aur.items[0].prepared.package_name);
