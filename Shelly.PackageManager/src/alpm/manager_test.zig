@@ -4151,10 +4151,11 @@ test "registerRepository keeps explicit SigLevel Never under a required global p
 
     try testing.expectEqual(@as(usize, 2), mgr.sync_dbs.items.len);
 
-    // An explicit Never parses to 0 and must not inherit the global policy.
+    // An explicit Never must not inherit the global checks; pacman's merge keeps only unset flags.
     const unsigned_db = mgr.sync_dbs.items[0];
     try testing.expectEqualStrings("unsigned-repository", unsigned_db.name() orelse return error.TestFailed);
-    try testing.expectEqual(@as(i32, 0), unsigned_db.sigLevel());
+    const checks: i32 = @intCast(rawLibalpm.ALPM_SIG_PACKAGE | rawLibalpm.ALPM_SIG_DATABASE);
+    try testing.expectEqual(@as(i32, 0), unsigned_db.sigLevel() & checks);
 
     // Repositories without a SigLevel directive still inherit the global policy.
     const inheriting_db = mgr.sync_dbs.items[1];
