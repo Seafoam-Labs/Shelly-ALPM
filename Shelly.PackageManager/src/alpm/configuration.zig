@@ -47,6 +47,7 @@ pub const Configuration = struct {
         servers: std.ArrayList([]const u8) = .empty,
         cache_servers: std.ArrayList([]const u8) = .empty,
         sig_level: u32 = sig(.{ .use_default = true }),
+        sig_mask: u32 = 0,
         usage: u32 = 0,
     };
 
@@ -371,7 +372,10 @@ pub const Configuration = struct {
             if (trimmed.len == 0) continue;
             try repository.servers.append(arena_allocator, try arena_allocator.dupe(u8, trimmed));
         }
-        if (sig_level.len != 0) repository.sig_level = parse_signature_level(sig_level);
+        if (sig_level.len != 0) {
+            apply_signature_level(sig_level, &repository.sig_level, &repository.sig_mask);
+            repository.sig_level = merge_signature_level(config.signature_level, repository.sig_level, repository.sig_mask);
+        }
         if (usage.len != 0) repository.usage = parse_usage(usage);
 
         try config.repositories.append(arena_allocator, repository);
@@ -815,6 +819,18 @@ pub const Configuration = struct {
 
     pub fn parse_signature_level(value: []const u8) u32 {
         var level: u32 = 0;
+        var mask: u32 = 0;
+        apply_signature_level(value, &level, &mask);
+        return level;
+    }
+
+    /// pacman's process_siglevel: `mask` records the bits a line sets, so
+    /// merge_signature_level can fill the rest from SigLevel.
+    pub fn apply_signature_level(value: []const u8, level_ptr: *u32, mask_ptr: *u32) void {
+        var level = level_ptr.*;
+        var mask = mask_ptr.*;
+        defer level_ptr.* = level;
+        defer mask_ptr.* = mask;
         var it = std.mem.tokenizeScalar(u8, value, ' ');
         while (it.next()) |token| {
             var name = token;
@@ -828,31 +844,47 @@ pub const Configuration = struct {
                 package = false;
             }
 
+            const package_trust = sig(.{ .package_marginal_ok = true }) | sig(.{ .package_unknown_ok = true });
+            const database_trust = sig(.{ .database_marginal_ok = true }) | sig(.{ .database_unknown_ok = true });
             if (equalIgnoreCase(name, "never")) {
-                if (package) level &= ~sig(.{ .package = true });
-                if (database) level &= ~sig(.{ .database = true });
+                if (package) unsetBits(&level, &mask, sig(.{ .package = true }));
+                if (database) unsetBits(&level, &mask, sig(.{ .database = true }));
             } else if (equalIgnoreCase(name, "optional")) {
-                if (package) level |= sig(.{ .package = true }) | sig(.{ .package_optional = true });
-                if (database) level |= sig(.{ .database = true }) | sig(.{ .database_optional = true });
+                if (package) setBits(&level, &mask, sig(.{ .package = true }) | sig(.{ .package_optional = true }));
+                if (database) setBits(&level, &mask, sig(.{ .database = true }) | sig(.{ .database_optional = true }));
             } else if (equalIgnoreCase(name, "required")) {
                 if (package) {
-                    level |= sig(.{ .package = true });
-                    level &= ~sig(.{ .package_optional = true });
+                    setBits(&level, &mask, sig(.{ .package = true }));
+                    unsetBits(&level, &mask, sig(.{ .package_optional = true }));
                 }
                 if (database) {
-                    level |= sig(.{ .database = true });
-                    level &= ~sig(.{ .database_optional = true });
+                    setBits(&level, &mask, sig(.{ .database = true }));
+                    unsetBits(&level, &mask, sig(.{ .database_optional = true }));
                 }
             } else if (equalIgnoreCase(name, "trustedonly")) {
-                if (package) level &= ~(sig(.{ .package_marginal_ok = true }) | sig(.{ .package_unknown_ok = true }));
-                if (database) level &= ~(sig(.{ .database_marginal_ok = true }) | sig(.{ .database_unknown_ok = true }));
+                if (package) unsetBits(&level, &mask, package_trust);
+                if (database) unsetBits(&level, &mask, database_trust);
             } else if (equalIgnoreCase(name, "trustall")) {
-                if (package) level |= sig(.{ .package_marginal_ok = true }) | sig(.{ .package_unknown_ok = true });
-                if (database) level |= sig(.{ .database_marginal_ok = true }) | sig(.{ .database_unknown_ok = true });
+                if (package) setBits(&level, &mask, package_trust);
+                if (database) setBits(&level, &mask, database_trust);
             }
             level &= ~sig(.{ .use_default = true });
         }
-        return level;
+    }
+
+    /// pacman's merge_siglevel.
+    pub fn merge_signature_level(base: u32, over: u32, mask: u32) u32 {
+        return if (mask != 0) (over & mask) | (base & ~mask) else over;
+    }
+
+    fn setBits(level: *u32, mask: *u32, bits: u32) void {
+        level.* |= bits;
+        mask.* |= bits;
+    }
+
+    fn unsetBits(level: *u32, mask: *u32, bits: u32) void {
+        level.* &= ~bits;
+        mask.* |= bits;
     }
 
     pub fn parse_usage(value: []const u8) u32 {
@@ -889,6 +921,9 @@ pub const Configuration = struct {
         depth: usize = 0,
         configured_hooks: std.ArrayList([:0]const u8) = .empty,
         replace_hooks: bool = false,
+        signature_mask: u32 = 0,
+        local_file_signature: ?[2]u32 = null,
+        remote_file_signature: ?[2]u32 = null,
 
         fn parse_file(self: *Parser, path: []const u8) ParseError!void {
             if (self.depth >= max_include_depth) return;
@@ -1021,11 +1056,17 @@ pub const Configuration = struct {
             } else if (equalIgnoreCase(key, "checkspace")) {
                 c.check_space = true;
             } else if (equalIgnoreCase(key, "siglevel")) {
-                c.signature_level = parse_signature_level(value);
+                apply_signature_level(value, &c.signature_level, &self.signature_mask);
             } else if (equalIgnoreCase(key, "localfilesiglevel")) {
-                c.local_file_signature_level = parse_signature_level(value);
+                const current = self.local_file_signature orelse .{ 0, 0 };
+                var level, var mask = current;
+                apply_signature_level(value, &level, &mask);
+                self.local_file_signature = .{ level, mask };
             } else if (equalIgnoreCase(key, "remotefilesiglevel")) {
-                c.remote_file_signature_level = parse_signature_level(value);
+                const current = self.remote_file_signature orelse .{ 0, 0 };
+                var level, var mask = current;
+                apply_signature_level(value, &level, &mask);
+                self.remote_file_signature = .{ level, mask };
             }
         }
 
@@ -1036,7 +1077,7 @@ pub const Configuration = struct {
             } else if (equalIgnoreCase(key, "cacheserver")) {
                 try repo.cache_servers.append(self.arena_allocater, try self.dupe(value));
             } else if (equalIgnoreCase(key, "siglevel")) {
-                repo.sig_level = parse_signature_level(value);
+                apply_signature_level(value, &repo.sig_level, &repo.sig_mask);
             } else if (equalIgnoreCase(key, "usage")) {
                 repo.usage = parse_usage(value);
             }
@@ -1048,6 +1089,17 @@ pub const Configuration = struct {
             if (self.current_repository) |repo| {
                 try self.config.repositories.append(self.arena_allocater, repo);
                 self.current_repository = null;
+            }
+
+            // Like pacman, merge after parsing so line order does not matter.
+            const c = self.config;
+            if (self.local_file_signature) |local| c.local_file_signature_level = merge_signature_level(c.signature_level, local[0], local[1]);
+            c.remote_file_signature_level = if (self.remote_file_signature) |remote|
+                merge_signature_level(c.signature_level, remote[0], remote[1])
+            else
+                c.signature_level;
+            for (c.repositories.items) |*repo| {
+                if (repo.sig_mask != 0) repo.sig_level = merge_signature_level(c.signature_level, repo.sig_level, repo.sig_mask);
             }
         }
 
@@ -1895,4 +1947,38 @@ test "restart policy defaults to automatic and accepts report" {
         error.InvalidRestartPolicy,
         Configuration.parse_string(std.testing.allocator, std.testing.io, "[options]\nRestartPolicy = prompt\n"),
     );
+}
+
+test "signature levels merge over SigLevel like pacman" {
+    const package_trust = sig(.{ .package_marginal_ok = true }) | sig(.{ .package_unknown_ok = true });
+    {
+        var config = try Configuration.parse_string(testing.allocator, testing.io, "[options]\nSigLevel = Optional TrustAll\n");
+        defer config.deinitialize();
+        try testing.expectEqual(config.signature_level, config.remote_file_signature_level);
+    }
+    {
+        var config = try Configuration.parse_string(testing.allocator, testing.io, "[options]\nRemoteFileSigLevel = TrustAll\nSigLevel = Required\n");
+        defer config.deinitialize();
+        const database_trust = sig(.{ .database_marginal_ok = true }) | sig(.{ .database_unknown_ok = true });
+        try testing.expectEqual(config.signature_level | package_trust | database_trust, config.remote_file_signature_level);
+    }
+    {
+        var config = try Configuration.parse_string(testing.allocator, testing.io, "[options]\nSigLevel = TrustAll\n");
+        defer config.deinitialize();
+        try testing.expect(config.signature_level & sig(.{ .package = true }) != 0);
+    }
+    {
+        var config = try Configuration.parse_string(
+            testing.allocator,
+            testing.io,
+            "[options]\nSigLevel = Required DatabaseRequired\n[strict]\nSigLevel = PackageRequired\n[open]\nSigLevel = Never\n[plain]\n",
+        );
+        defer config.deinitialize();
+        const strict = Configuration.find_repository(&config, "strict") orelse return error.TestFailed;
+        const open = Configuration.find_repository(&config, "open") orelse return error.TestFailed;
+        const plain = Configuration.find_repository(&config, "plain") orelse return error.TestFailed;
+        try testing.expect(strict.sig_level & sig(.{ .database = true }) != 0);
+        try testing.expectEqual(@as(u32, 0), open.sig_level & (sig(.{ .package = true }) | sig(.{ .database = true })));
+        try testing.expectEqual(sig(.{ .use_default = true }), plain.sig_level);
+    }
 }
