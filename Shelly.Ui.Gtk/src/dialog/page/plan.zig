@@ -64,15 +64,19 @@ pub const PlanDialog = extern struct {
         p.ctx = ctx;
 
         var title_buf: [256]u8 = undefined;
-        const title = std.fmt.bufPrintSentinel(&title_buf, "{s}", .{question.question_text}, 0) catch "";
+        const title = translated_prompt(question.question_text) orelse
+            (std.fmt.bufPrintSentinel(&title_buf, "{s}", .{question.question_text}, 0) catch "");
         gtk.Label.setLabel(p.title_label, title);
 
         set_summary(p, question);
         add_plan_rows(p, question.packages);
         for (question.migrations) |migration| {
-            const text = std.fmt.allocPrintSentinel(std.heap.c_allocator, "Preserve {s}: {s} → {s} ({s})", .{
-                migration.path, migration.source orelse "unowned", migration.destination, migration.origin,
-            }, 0) catch continue;
+            const text = fill(std.heap.c_allocator, translations._("Preserve {path}: {source} → {destination} ({origin})"), &.{
+                .{ "{path}", migration.path },
+                .{ "{source}", migration.source orelse translations._("unowned") },
+                .{ "{destination}", migration.destination },
+                .{ "{origin}", migration.origin },
+            }) catch continue;
             defer std.heap.c_allocator.free(text);
             const label = gtk.Label.new(text);
             gtk.Label.setXalign(label, 0);
@@ -82,41 +86,76 @@ pub const PlanDialog = extern struct {
         return self;
     }
 
+    /// The backends send the transaction prompt in English. Map the known
+    /// prompts to catalog strings; anything else is shown as received.
+    fn translated_prompt(prompt: []const u8) ?[:0]const u8 {
+        if (std.mem.eql(u8, prompt, "Proceed with package installation?"))
+            return translations._("Proceed with package installation?");
+        if (std.mem.eql(u8, prompt, "Proceed with package removal?"))
+            return translations._("Proceed with package removal?");
+        if (std.mem.eql(u8, prompt, "Proceed with AUR package installation?"))
+            return translations._("Proceed with AUR package installation?");
+        if (std.mem.eql(u8, prompt, "Proceed with the system upgrade and requested packages?"))
+            return translations._("Proceed with the system upgrade and requested packages?");
+        return null;
+    }
+
+    const Placeholder = struct { []const u8, []const u8 };
+
+    /// Replaces each named placeholder in a translated template.
+    fn fill(allocator: std.mem.Allocator, template: []const u8, values: []const Placeholder) ![:0]u8 {
+        var current = try allocator.dupe(u8, template);
+        defer allocator.free(current);
+        for (values) |value| {
+            const next = try std.mem.replaceOwned(u8, allocator, current, value[0], value[1]);
+            allocator.free(current);
+            current = next;
+        }
+        return allocator.dupeSentinel(u8, current, 0);
+    }
+
     fn set_summary(p: *Private, q: TransactionQuestion) void {
+        var count_buf: [24]u8 = undefined;
         var dl_buf: [32]u8 = undefined;
         var net_buf: [32]u8 = undefined;
-        var buf: [256]u8 = undefined;
+        const count_text = std.fmt.bufPrint(&count_buf, "{d}", .{q.packages.len}) catch "?";
+        const n = q.packages.len;
 
         if (std.mem.eql(u8, q.action, "remove")) {
             const removed = if (q.total_installed_size) |size|
                 SizeConverter.convert_null_term(&dl_buf, @intCast(size))
             else
                 translations._("Unknown");
-            const text = std.fmt.bufPrintSentinel(&buf, "{d} {s} {s} {s} — {s} {s}", .{
-                q.packages.len,
-                translations._("package(s)"),
-                translations._("to"),
-                q.action,
-                removed,
-                translations._("removed size"),
-            }, 0) catch "";
-            gtk.Label.setLabel(p.summary_label, text);
+            const template = translations.n_(
+                "{count} package to remove — {size} freed",
+                "{count} packages to remove — {size} freed",
+                n,
+            );
+            set_filled(p, template, &.{ .{ "{count}", count_text }, .{ "{size}", removed } });
             return;
         }
 
         const dl = SizeConverter.convert_null_term(&dl_buf, @intCast(q.total_download_size orelse 0));
         const net = SizeConverter.convert_null_term(&net_buf, q.net_installed_size orelse 0);
 
-        const text = std.fmt.bufPrintSentinel(&buf, "{d} {s} {s} {s} — {s} {s}, {s} {s}", .{
-            q.packages.len,
-            translations._("package(s)"),
-            translations._("to"),
-            q.action,
-            dl,
-            translations._("download"),
-            net,
-            translations._("net"),
-        }, 0) catch "";
+        const template = if (std.mem.eql(u8, q.action, "update"))
+            translations.n_(
+                "{count} package to update — {download} to download, {net} net change in installed size",
+                "{count} packages to update — {download} to download, {net} net change in installed size",
+                n,
+            )
+        else
+            translations.n_(
+                "{count} package to install — {download} to download, {net} net change in installed size",
+                "{count} packages to install — {download} to download, {net} net change in installed size",
+                n,
+            );
+        set_filled(p, template, &.{ .{ "{count}", count_text }, .{ "{download}", dl }, .{ "{net}", net } });
+    }
+
+    fn set_filled(p: *Private, template: []const u8, values: []const Placeholder) void {
+        const text = fill(std.heap.c_allocator, template, values) catch return;
+        defer std.heap.c_allocator.free(text);
         gtk.Label.setLabel(p.summary_label, text);
     }
 

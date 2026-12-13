@@ -57,7 +57,8 @@ for tool in find xgettext msgcat msguniq msgmerge msgattrib msgfmt; do
 done
 
 # GNU gettext has no Zig parser; the C parser recognizes the
-# translations._("literal") calls used by this project.
+# translations._("literal") and translations.n_("one", "many", n) calls
+# used by this project.
 mapfile -d '' -t UI_FILES < <(
     find "$SRC_DIR/ui" "$SRC_DIR/dialog/ui" -type f -name '*.ui' -print0 | sort -z
 )
@@ -95,6 +96,7 @@ xgettext \
 xgettext \
     --language=C \
     --keyword=_ \
+    --keyword=n_:1,2 \
     --from-code=UTF-8 \
     --force-po \
     --no-location \

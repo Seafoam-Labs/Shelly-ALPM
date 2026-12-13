@@ -10,6 +10,7 @@ extern fn bindtextdomain(domainname: [*:0]const u8, dirname: [*:0]const u8) ?[*:
 extern fn bind_textdomain_codeset(domainname: [*:0]const u8, codeset: [*:0]const u8) ?[*:0]const u8;
 extern fn textdomain(domainname: [*:0]const u8) ?[*:0]const u8;
 extern fn dgettext(domainname: [*:0]const u8, msgid: [*:0]const u8) [*:0]const u8;
+extern fn dngettext(domainname: [*:0]const u8, msgid: [*:0]const u8, msgid_plural: [*:0]const u8, n: c_ulong) [*:0]const u8;
 
 pub fn init() bool {
     return initWithLocale(null);
@@ -32,4 +33,9 @@ pub fn initWithLocale(override_locale: ?[:0]const u8) bool {
 
 pub fn _(msgid: [:0]const u8) [:0]const u8 {
     return std.mem.span(dgettext(domain, msgid.ptr));
+}
+
+/// Plural-aware lookup: picks the form that matches `n` in the user's language.
+pub fn n_(msgid: [:0]const u8, msgid_plural: [:0]const u8, n: usize) [:0]const u8 {
+    return std.mem.span(dngettext(domain, msgid.ptr, msgid_plural.ptr, @intCast(n)));
 }
