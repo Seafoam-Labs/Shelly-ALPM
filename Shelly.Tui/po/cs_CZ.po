@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
 "POT-Creation-Date: 2026-12-04 15:26-0300\n"
-"PO-Revision-Date: 2026-12-13 15:40+0100\n"
+"PO-Revision-Date: 2026-12-13 17:26+0100\n"
 "Last-Translator: Vědomil Vildomec <61845673+SoongVilda@users.noreply.github.com>\n"
 "Language-Team: Czech\n"
 "Language: cs_CZ\n"
@@ -161,11 +161,17 @@ msgstr ""
 "V seznamu odinstalovat vybrané nainstalované balíčky, případně ten "
 "zvýrazněný"
 
+msgid "Previous package (also k); at the first row, return to search"
+msgstr "Předchozí balíček (také k); na prvním řádku návrat k hledání"
+
 msgid "Next package (also j)"
 msgstr "Další balíček (také j)"
 
 msgid "Details"
 msgstr "Podrobnosti"
+
+msgid "Focus package details (also l); h returns to the list"
+msgstr "Přejít k podrobnostem o balíčku (také l); klávesou h zpět do seznamu"
 
 msgid "Search"
 msgstr "Hledat"
