@@ -9,7 +9,7 @@ const a11y = @import("a11y.zig");
 const Link = struct { icon: [:0]const u8, label: [:0]const u8, uri: [:0]const u8 };
 const links = [_]Link{
     .{ .icon = "github-symbolic", .label = "GitHub", .uri = "https://github.com/Seafoam-Labs/Shelly-ALPM" },
-    .{ .icon = "community-symbolic", .label = "Community fluxer", .uri = "https://fluxer.gg/vOjrMXcE" },
+    .{ .icon = "community-symbolic", .label = "Community fluxer", .uri = "https://fluxer.gg/seafoam-labs" },
     .{ .icon = "heart-symbolic", .label = "Sponsor", .uri = "https://www.patreon.com/cw/SeafoamLabs" },
 };
 
