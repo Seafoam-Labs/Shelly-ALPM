@@ -509,9 +509,9 @@ pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Err
             if (context.installable) try add(arena, &list, .install, translations.N_("Install"), translations.N_("Install/reinstall selection, or the highlighted package (list focus)"));
             if (context.removable) try add(arena, &list, .remove, translations.N_("Remove"), translations.N_("Remove installed selections, or the highlighted installed package (list focus)"));
             if (context.mode == .packages) {
-                try add(arena, &list, .previous, translations.N_("Previous"), "Previous package (also k); at the first row, return to search");
+                try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Previous package (also k); at the first row, return to search"));
                 try add(arena, &list, .next, translations.N_("Next"), translations.N_("Next package (also j)"));
-                try add(arena, &list, .details, translations.N_("Details"), "Focus package details (also l); h returns to the list");
+                try add(arena, &list, .details, translations.N_("Details"), translations.N_("Focus package details (also l); h returns to the list"));
                 try add(arena, &list, .search, translations.N_("Search"), translations.N_("Return to editing the search field"));
                 try add(arena, &list, .mark, translations.N_("Select"), translations.N_("Toggle selection (alternative to Enter)"));
             }
