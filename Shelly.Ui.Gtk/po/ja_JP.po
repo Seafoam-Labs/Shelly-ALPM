@@ -1599,12 +1599,14 @@ msgid "Downloading…"
 msgstr ""
 
 #| msgid "Devices"
-msgid "devices"
-msgstr ""
+msgid "{d} device"
+msgid_plural "{d} devices"
+msgstr[0] ""
 
 #| msgid "Update Available"
-msgid "updates available"
-msgstr ""
+msgid "{d} update available"
+msgid_plural "{d} updates available"
+msgstr[0] ""
 
 msgid "Firmware devices"
 msgstr ""
