@@ -1395,6 +1395,43 @@
                                             <property name="valign">center</property>
                                             <child>
                                               <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Operation log text size</property>
+                                                <property name="halign">start</property>
+                                                <property name="xalign">0</property>
+                                                <property name="wrap">true</property>
+                                                <style>
+                                                  <class name="settings-row-title"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkDropDown" id="operation_log_font_size_drop">
+                                            <property name="halign">end</property>
+                                            <property name="valign">center</property>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Operation log text size</property>
+                                            </accessibility>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">16</property>
+                                        <style>
+                                          <class name="settings-form-row"/>
+                                        </style>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="orientation">vertical</property>
+                                            <property name="spacing">2</property>
+                                            <property name="hexpand">true</property>
+                                            <property name="valign">center</property>
+                                            <child>
+                                              <object class="GtkLabel">
                                                 <property name="label" translatable="yes">Icons Enabled</property>
                                                 <property name="halign">start</property>
                                                 <property name="xalign">0</property>
@@ -2141,6 +2178,7 @@
       <widget name="nav_mode_drop"/>
       <widget name="theme_mode_drop"/>
       <widget name="theme_variant_drop"/>
+      <widget name="operation_log_font_size_drop"/>
     </widgets>
   </object>
 </interface>
