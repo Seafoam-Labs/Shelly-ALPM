@@ -716,7 +716,19 @@ fn loadBaseSheet(prov: *gtk.CssProvider, dark: bool) void {
             return;
         }
     }
+    setBaseScheme(prov, dark);
     gtk.CssProvider.loadFromResource(prov, chosen.resource);
+}
+
+/// GTK only follows the desktop scheme in its own theme provider; this one
+/// would otherwise always match the base sheet's light half.
+fn setBaseScheme(prov: *gtk.CssProvider, dark: bool) void {
+    if (gtk.getMajorVersion() == 4 and gtk.getMinorVersion() < 20) return;
+    var value = std.mem.zeroes(gobject.Value);
+    _ = value.init(gobject.typeFromName("GtkInterfaceColorScheme"));
+    defer value.unset();
+    value.setEnum(@backingInt(if (dark) gtk.InterfaceColorScheme.dark else gtk.InterfaceColorScheme.light));
+    prov.as(gobject.Object).setProperty("prefers-color-scheme", &value);
 }
 
 fn themeNameIs(name: [*:0]const u8) bool {
