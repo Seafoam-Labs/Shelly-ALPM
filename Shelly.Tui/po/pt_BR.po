@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
 "POT-Creation-Date: 2026-12-04 15:26-0300\n"
-"PO-Revision-Date: 2026-12-01 11:49-0300\n"
+"PO-Revision-Date: 2026-12-13 17:26+0100\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
 "Language: pt_BR\n"
@@ -162,11 +162,17 @@ msgstr ""
 "Remover as seleções instaladas ou o pacote instalado destacado (foco na "
 "lista)"
 
+msgid "Previous package (also k); at the first row, return to search"
+msgstr "Pacote anterior (também k); na primeira linha, voltar à busca"
+
 msgid "Next package (also j)"
 msgstr "Próximo pacote (também j)"
 
 msgid "Details"
 msgstr "Detalhes"
+
+msgid "Focus package details (also l); h returns to the list"
+msgstr "Focar os detalhes do pacote (também l); h volta à lista"
 
 msgid "Search"
 msgstr "Buscar"
