@@ -156,10 +156,16 @@ msgid ""
 "focus)"
 msgstr ""
 
+msgid "Previous package (also k); at the first row, return to search"
+msgstr ""
+
 msgid "Next package (also j)"
 msgstr ""
 
 msgid "Details"
+msgstr ""
+
+msgid "Focus package details (also l); h returns to the list"
 msgstr ""
 
 msgid "Search"

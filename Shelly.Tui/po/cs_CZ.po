@@ -1,0 +1,2458 @@
+# Shelly TUI Czech translation.
+# Copyright (C) 2026 Seafoam Labs.
+# This file is distributed under the same license as the Shelly-ALPM / Shelly: TUI package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-12-04 15:26-0300\n"
+"PO-Revision-Date: 2026-12-13 17:26+0100\n"
+"Last-Translator: Vědomil Vildomec <61845673+SoongVilda@users.noreply.github.com>\n"
+"Language-Team: Czech\n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Language-Name: Čeština\n"
+
+msgid "View file"
+msgstr "Zobrazit soubor"
+
+msgid "Browse files"
+msgstr "Procházet soubory"
+
+msgid "Previous"
+msgstr "Předchozí"
+
+msgid "Previous update-source control"
+msgstr "Přejít na předchozí prvek nastavení zdroje aktualizací"
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Next update-source control"
+msgstr "Přejít na další prvek nastavení zdroje aktualizací"
+
+msgid "Select"
+msgstr "Vybrat"
+
+msgid "Change the selected update-source control"
+msgstr "Změnit vybranou volbu zdroje aktualizací"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Discard the update-source draft"
+msgstr "Zahodit změny zdroje aktualizací"
+
+msgid "Hide hidden"
+msgstr "Jen viditelné"
+
+msgid "Show hidden"
+msgstr "Zobrazit skryté"
+
+msgid "Toggle hidden files and folders in the AppImage browser"
+msgstr "Zobrazit nebo skrýt skryté soubory a složky v prohlížeči AppImage"
+
+msgid "Open/Install"
+msgstr "Otevřít / instalovat"
+
+msgid "Open a folder or review AppImage installation"
+msgstr "Otevřít složku nebo zkontrolovat instalaci AppImage"
+
+msgid "Return to installed AppImages"
+msgstr "Zpět k nainstalovaným aplikacím AppImage"
+
+msgid "Narrow panel"
+msgstr "Zúžit panel"
+
+msgid "Reduce left panel width (package pages and Settings)"
+msgstr "Zúžit levý panel na stránkách s balíčky a v nastavení"
+
+msgid "Widen panel"
+msgstr "Rozšířit panel"
+
+msgid "Increase left panel width (package pages and Settings)"
+msgstr "Rozšířit levý panel na stránkách s balíčky a v nastavení"
+
+msgid "Categories"
+msgstr "Kategorie"
+
+msgid "Choose a category. All categories clears the filter"
+msgstr "Vybrat kategorii. Volbou „Všechny kategorie“ filtr zrušíte"
+
+msgid "Previous image"
+msgstr "Předchozí snímek"
+
+msgid "Show the previous Flatpak screenshot"
+msgstr "Zobrazit předchozí snímek obrazovky aplikace Flatpak"
+
+msgid "Next image"
+msgstr "Další snímek"
+
+msgid "Show the next Flatpak screenshot"
+msgstr "Zobrazit další snímek obrazovky aplikace Flatpak"
+
+msgid "Retry image"
+msgstr "Načíst znovu"
+
+msgid "Retry loading the Flatpak screenshot"
+msgstr "Zkusit znovu načíst snímek obrazovky aplikace Flatpak"
+
+msgid "Refresh"
+msgstr "Obnovit"
+
+msgid "Reload available and installed packages"
+msgstr "Znovu načíst dostupné a nainstalované balíčky"
+
+msgid "Sync"
+msgstr "Synchronizovat"
+
+msgid "Synchronize package databases and reload the list"
+msgstr "Synchronizovat databáze balíčků a znovu načíst seznam"
+
+msgid "Sort by name"
+msgstr "Řadit podle názvu"
+
+msgid "Sort by package name or reverse the name order"
+msgstr "Seřadit balíčky podle názvu nebo obrátit pořadí"
+
+msgid "Sort by repository"
+msgstr "Řadit podle repozitáře"
+
+msgid "Sort by repository or reverse the repository order"
+msgstr "Seřadit balíčky podle repozitáře nebo obrátit pořadí"
+
+msgid "Clear"
+msgstr "Zrušit výběr"
+
+msgid "Clear all package selections, including entries hidden by filters"
+msgstr "Zrušit výběr všech balíčků včetně těch, které skrývají filtry"
+
+msgid "Browse"
+msgstr "Procházet"
+
+msgid "Move from search into the package list"
+msgstr "Přejít z vyhledávacího pole do seznamu balíčků"
+
+msgid "Move from search into the package list (also Esc)"
+msgstr "Přejít z vyhledávacího pole do seznamu balíčků (také Esc)"
+
+msgid "Toggle selection of the highlighted package"
+msgstr "Vybrat zvýrazněný balíček nebo jeho výběr zrušit"
+
+msgid "Install"
+msgstr "Instalovat"
+
+msgid "Install/reinstall selection, or the highlighted package (list focus)"
+msgstr ""
+"Instalovat nebo přeinstalovat vybrané balíčky, případně zvýrazněný balíček "
+"(v seznamu)"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid ""
+"Remove installed selections, or the highlighted installed package (list "
+"focus)"
+msgstr ""
+"V seznamu odinstalovat vybrané nainstalované balíčky, případně ten "
+"zvýrazněný"
+
+msgid "Previous package (also k); at the first row, return to search"
+msgstr "Předchozí balíček (také k); na prvním řádku návrat k hledání"
+
+msgid "Next package (also j)"
+msgstr "Další balíček (také j)"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "Focus package details (also l); h returns to the list"
+msgstr "Přejít k podrobnostem o balíčku (také l); klávesou h zpět do seznamu"
+
+msgid "Search"
+msgstr "Hledat"
+
+msgid "Return to editing the search field"
+msgstr "Vrátit se k úpravě hledaného výrazu"
+
+msgid "Toggle selection (alternative to Enter)"
+msgstr "Vybrat nebo zrušit výběr (místo klávesy Enter)"
+
+msgid "All"
+msgstr "Vše"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Toggle all / installed packages; selection survives filtering"
+msgstr ""
+"Přepnout mezi všemi a nainstalovanými balíčky. Filtrování výběr nezruší"
+
+msgid "View PKGBUILD"
+msgstr "Zobrazit PKGBUILD"
+
+msgid "Activate the PKGBUILD preview button"
+msgstr "Aktivovat tlačítko náhledu souboru PKGBUILD"
+
+msgid "Scroll up"
+msgstr "Posunout nahoru"
+
+msgid "Scroll package details up (also k)"
+msgstr "Posunout podrobnosti o balíčku nahoru (také k)"
+
+msgid "Scroll down"
+msgstr "Posunout dolů"
+
+msgid "Scroll package details down (also j)"
+msgstr "Posunout podrobnosti o balíčku dolů (také j)"
+
+msgid "Install/reinstall selection, or the displayed package"
+msgstr ""
+"Instalovat nebo přeinstalovat vybrané balíčky, případně zobrazený balíček"
+
+msgid "Remove installed selections, or the displayed installed package"
+msgstr "Odinstalovat vybrané nainstalované balíčky, případně ten zobrazený"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Preview the PKGBUILD and supplied related files"
+msgstr "Zobrazit náhled souboru PKGBUILD a přiložených souvisejících souborů"
+
+msgid "Packages"
+msgstr "Balíčky"
+
+msgid "Return to the selected package"
+msgstr "Vrátit se k vybranému balíčku"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Close details and return to browsing"
+msgstr "Zavřít podrobnosti a vrátit se k procházení"
+
+msgid "Toggle selection of the highlighted AUR package"
+msgstr "Vybrat zvýrazněný balíček z AUR nebo jeho výběr zrušit"
+
+msgid "Submit the AUR search; Enter on an unchanged query opens details"
+msgstr "Vyhledat v AUR. Pokud se dotaz nezměnil, Enter otevře podrobnosti"
+
+msgid "Open details of the highlighted entry"
+msgstr "Otevřít podrobnosti o zvýrazněné položce"
+
+msgid "Clear all AUR selections, including other search results"
+msgstr ""
+"Zrušit výběr všech balíčků z AUR včetně těch v ostatních výsledcích hledání"
+
+msgid "Install/reinstall selected AUR packages, or the highlighted package"
+msgstr ""
+"Instalovat nebo přeinstalovat vybrané balíčky z AUR, případně zvýrazněný "
+"balíček"
+
+msgid "Remove installed AUR selections, or the highlighted installed package"
+msgstr ""
+"Odinstalovat vybrané nainstalované balíčky z AUR, případně ten zvýrazněný"
+
+msgid "Preview source in the details pane"
+msgstr "Zobrazit náhled zdrojového kódu v panelu podrobností"
+
+msgid "Focus AUR package details"
+msgstr "Přejít k podrobnostem o balíčku z AUR"
+
+msgid "Return to editing the AUR query"
+msgstr "Vrátit se k úpravě dotazu pro AUR"
+
+msgid "Focus Flatpak details"
+msgstr "Přejít k podrobnostem o balíčku Flatpak"
+
+msgid "Return to editing the filter"
+msgstr "Vrátit se k úpravě filtru"
+
+msgid "Choose a remote and installation scope"
+msgstr "Vybrat vzdálený repozitář a rozsah instalace"
+
+msgid "Remove the highlighted Flatpak"
+msgstr "Odinstalovat zvýrazněný balíček Flatpak"
+
+msgid "Previous page"
+msgstr "Předchozí stránka"
+
+msgid "Load the previous AUR catalog page"
+msgstr "Načíst předchozí stránku katalogu AUR"
+
+msgid "Next page"
+msgstr "Další stránka"
+
+msgid "Load the next AUR catalog page"
+msgstr "Načíst další stránku katalogu AUR"
+
+msgid "Previous result"
+msgstr "Předchozí výsledek"
+
+msgid "Next result"
+msgstr "Další výsledek"
+
+msgid "Toggle browsing / installed packages"
+msgstr "Přepnout mezi procházením katalogu a nainstalovanými balíčky"
+
+msgid "Refresh the current package list"
+msgstr "Obnovit aktuální seznam balíčků"
+
+msgid "Continue"
+msgstr "Pokračovat"
+
+msgid "Advance through the repository fields or review the addition"
+msgstr "Přejít na další pole repozitáře nebo zkontrolovat údaje před přidáním"
+
+msgid "Back to the repository list"
+msgstr "Zpět na seznam repozitářů"
+
+msgid "Repositories"
+msgstr "Repozitáře"
+
+msgid "Focus the repository list"
+msgstr "Přejít do seznamu repozitářů"
+
+msgid "Select the previous Utility"
+msgstr "Vybrat předchozí nástroj"
+
+msgid "Select the next Utility"
+msgstr "Vybrat další nástroj"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Add a repository"
+msgstr "Přidat repozitář"
+
+msgid "Review removal of the selected repository"
+msgstr "Zkontrolovat odebrání vybraného repozitáře"
+
+msgid "Reload configured repositories"
+msgstr "Znovu načíst nastavené repozitáře"
+
+msgid "Actions"
+msgstr "Akce"
+
+msgid "Focus the Utilities actions"
+msgstr "Přejít k akcím nástrojů"
+
+msgid "Return to pacfile results"
+msgstr "Vrátit se k nalezeným konfiguračním souborům"
+
+msgid "Scroll the diff up"
+msgstr "Posunout výpis rozdílů nahoru"
+
+msgid "Scroll the diff down"
+msgstr "Posunout výpis rozdílů dolů"
+
+msgid "Unwrap"
+msgstr "Nezalamovat"
+
+msgid "Wrap"
+msgstr "Zalamovat"
+
+msgid "Toggle diff wrapping"
+msgstr "Zapnout nebo vypnout zalamování řádků ve výpisu rozdílů"
+
+msgid "Rescan"
+msgstr "Znovu vyhledat"
+
+msgid "Refresh the pacfile list"
+msgstr "Obnovit seznam konfiguračních souborů"
+
+msgid "Diff"
+msgstr "Rozdíly"
+
+msgid "Compare the selected pacfile with the active configuration"
+msgstr "Porovnat vybraný soubor s aktuální konfigurací"
+
+msgid "Move up in the active pane"
+msgstr "Posunout se v aktivním panelu nahoru"
+
+msgid "Move down in the active pane"
+msgstr "Posunout se v aktivním panelu dolů"
+
+msgid "Switch between actions and results"
+msgstr "Přepnout mezi akcemi a výsledky"
+
+msgid "Page up"
+msgstr "O stránku výš"
+
+msgid "Move up by a page"
+msgstr "Posunout se o stránku nahoru"
+
+msgid "Page down"
+msgstr "O stránku níž"
+
+msgid "Move down by a page"
+msgstr "Posunout se o stránku dolů"
+
+msgid "Update all"
+msgstr "Aktualizovat vše"
+
+msgid "Upgrade all enabled package sources"
+msgstr "Aktualizovat balíčky ze všech povolených zdrojů"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "Upgrade native system packages"
+msgstr "Aktualizovat nativní systémové balíčky"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Upgrade AUR packages with PKGBUILD review"
+msgstr "Aktualizovat balíčky z AUR s kontrolou souborů PKGBUILD"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Upgrade system and user Flatpaks"
+msgstr "Aktualizovat systémové i uživatelské balíčky Flatpak"
+
+msgid "AppImages"
+msgstr "Aplikace AppImage"
+
+msgid "Upgrade all configured AppImages with available updates"
+msgstr ""
+"Aktualizovat všechny nastavené aplikace AppImage, pro které je dostupná "
+"aktualizace"
+
+msgid "Check for updates again"
+msgstr "Znovu vyhledat aktualizace"
+
+msgid "Up"
+msgstr "Nahoru"
+
+msgid "Scroll updates up"
+msgstr "Posunout seznam aktualizací nahoru"
+
+msgid "Down"
+msgstr "Dolů"
+
+msgid "Scroll updates down"
+msgstr "Posunout seznam aktualizací dolů"
+
+msgid "Scroll updates up half a page"
+msgstr "Posunout seznam aktualizací o půl stránky nahoru"
+
+msgid "Scroll updates down half a page"
+msgstr "Posunout seznam aktualizací o půl stránky dolů"
+
+msgid "Configure"
+msgstr "Nastavit"
+
+msgid "Configure the selected AppImage update source"
+msgstr "Nastavit zdroj aktualizací vybrané aplikace AppImage"
+
+msgid "Configure updates"
+msgstr "Nastavit aktualizace"
+
+msgid "Edit the selected AppImage update source"
+msgstr "Upravit zdroj aktualizací vybrané aplikace AppImage"
+
+msgid "Install an AppImage from a local path"
+msgstr "Instalovat AppImage z místního souboru"
+
+msgid "Remove the selected AppImage"
+msgstr "Odebrat vybranou aplikaci AppImage"
+
+msgid "Previous AppImage or scroll up"
+msgstr "Předchozí aplikace AppImage nebo posun nahoru"
+
+msgid "Next AppImage or scroll down"
+msgstr "Další aplikace AppImage nebo posun dolů"
+
+msgid "Move between the list and details"
+msgstr "Přepnout mezi seznamem a podrobnostmi"
+
+msgid "Reload installed AppImages"
+msgstr "Znovu načíst nainstalované aplikace AppImage"
+
+msgid "Cancel key capture without changing the binding"
+msgstr "Zrušit zadávání nové klávesy beze změny zkratky"
+
+msgid "Previous header style"
+msgstr "Předchozí styl záhlaví"
+
+msgid "Next header style"
+msgstr "Další styl záhlaví"
+
+msgid "Use this header style in the pending settings"
+msgstr "Použít tento styl záhlaví v dosud neuloženém nastavení"
+
+msgid "Close the dropdown without changing the style"
+msgstr "Zavřít rozbalovací nabídku beze změny stylu"
+
+msgid "Previous setting or command"
+msgstr "Předchozí nastavení nebo příkaz"
+
+msgid "Next setting or command"
+msgstr "Další nastavení nebo příkaz"
+
+msgid "Edit"
+msgstr "Upravit"
+
+msgid "Focus the expanded editor (also l); Left or h returns to settings"
+msgstr ""
+"Přejít do rozbaleného editoru (také l). Šipkou vlevo nebo klávesou h se "
+"vrátíte do nastavení"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Discard"
+msgstr "Zahodit"
+
+msgid "Toggle"
+msgstr "Přepnout"
+
+msgid "Capture a replacement key"
+msgstr "Zaznamenat novou klávesu"
+
+msgid "Activate the selected preference or action"
+msgstr "Aktivovat vybranou předvolbu nebo akci"
+
+msgid "Activate the selected setting or action (alternative)"
+msgstr "Aktivovat vybrané nastavení nebo akci (jiná zkratka)"
+
+msgid "Default"
+msgstr "Výchozí"
+
+msgid "Restore the selected command's default binding without saving"
+msgstr "Obnovit výchozí zkratku vybraného příkazu bez uložení"
+
+msgid "Return to preferences, keeping pending edits"
+msgstr "Vrátit se k předvolbám a zachovat neuložené změny"
+
+msgid "Save and apply pending settings"
+msgstr "Uložit a použít změny nastavení"
+
+msgid "Reload"
+msgstr "Načíst znovu"
+
+msgid "Discard pending edits and reload saved preferences"
+msgstr "Zahodit změny a znovu načíst uložené předvolby"
+
+msgid "Toggle refresh"
+msgstr "Přepnout obnovu"
+
+msgid "Toggle skipping the package database refresh"
+msgstr "Určit, zda se má přeskočit obnova databází balíčků"
+
+msgid "Toggle removal of unused dependencies"
+msgstr "Zapnout nebo vypnout odinstalaci nepoužívaných závislostí"
+
+msgid "Run"
+msgstr "Spustit"
+
+msgid "Confirm and run the operation"
+msgstr "Potvrdit a spustit operaci"
+
+msgid "Dismiss confirmation without starting the operation"
+msgstr "Zavřít potvrzovací dialog bez spuštění operace"
+
+msgid "Cancel auth"
+msgstr "Zrušit ověřování"
+
+msgid "Interrupt sudo authentication; typed credentials are sent without echo"
+msgstr ""
+"Přerušit ověřování pomocí sudo. Zadávané přihlašovací údaje se nezobrazují"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Dismiss the operation result"
+msgstr "Zavřít výsledek operace"
+
+msgid "Approve"
+msgstr "Schválit"
+
+msgid "Approve the current transaction or PKGBUILD review"
+msgstr "Schválit aktuální transakci nebo kontrolovaný soubor PKGBUILD"
+
+msgid "Decline"
+msgstr "Odmítnout"
+
+msgid "Decline the current review"
+msgstr "Odmítnout právě kontrolovanou položku"
+
+msgid "Decline the current review (alternative)"
+msgstr "Odmítnout právě kontrolovanou položku (jiná zkratka)"
+
+msgid "Toggle source wrapping (enabled by default)"
+msgstr ""
+"Přepnout zalamování řádků zdrojového kódu (ve výchozím nastavení zapnuto)"
+
+msgid "Left"
+msgstr "Vlevo"
+
+msgid "Scroll source horizontally left"
+msgstr "Posunout zdrojový kód doleva"
+
+msgid "Right"
+msgstr "Vpravo"
+
+msgid "Scroll source horizontally right"
+msgstr "Posunout zdrojový kód doprava"
+
+msgid "Retry"
+msgstr "Zkusit znovu"
+
+msgid "Fetch the PKGBUILD preview again"
+msgstr "Znovu načíst náhled souboru PKGBUILD"
+
+msgid "Return to package details"
+msgstr "Vrátit se k podrobnostem o balíčku"
+
+msgid "Highlight the previous dependency"
+msgstr "Zvýraznit předchozí závislost"
+
+msgid "Highlight the next dependency"
+msgstr "Zvýraznit další závislost"
+
+msgid "Check or uncheck an optional dependency"
+msgstr "Zaškrtnout volitelnou závislost nebo zrušit její zaškrtnutí"
+
+msgid "Submit"
+msgstr "Odeslat"
+
+msgid "Submit checked dependencies; leave all unchecked to install none"
+msgstr ""
+"Odeslat zaškrtnuté závislosti. Pokud žádnou nechcete instalovat, nechte "
+"všechna políčka prázdná"
+
+msgid "Submit the highlighted provider"
+msgstr "Odeslat zvýrazněného poskytovatele"
+
+msgid "Previous choice"
+msgstr "Předchozí možnost"
+
+msgid "Next choice"
+msgstr "Další možnost"
+
+msgid "Confirm"
+msgstr "Potvrdit"
+
+msgid "Apply the highlighted category"
+msgstr "Použít zvýrazněnou kategorii"
+
+msgid "Confirm the chosen remote and scope"
+msgstr "Potvrdit vybraný vzdálený repozitář a rozsah instalace"
+
+msgid "Return without confirming"
+msgstr "Vrátit se bez potvrzení"
+
+msgid "Scroll up by a page"
+msgstr "Posunout se o stránku nahoru"
+
+msgid "Scroll down by a page"
+msgstr "Posunout se o stránku dolů"
+
+msgid "Scroll review/output up"
+msgstr "Posunout kontrolované údaje nebo výstup nahoru"
+
+msgid "Scroll review/output down"
+msgstr "Posunout kontrolované údaje nebo výstup dolů"
+
+msgid "{d} package"
+msgid_plural "{d} packages"
+msgstr[0] "{d} balíček"
+msgstr[1] "{d} balíčky"
+msgstr[2] "{d} balíčků"
+
+msgid "Shelly's command line returned an error."
+msgstr "Nástroj příkazového řádku Shelly vrátil chybu."
+
+msgid "A required file or program was not found."
+msgstr "Požadovaný soubor nebo program nebyl nalezen."
+
+msgid "Shelly does not have permission to access it."
+msgstr "Shelly nemá potřebná přístupová oprávnění."
+
+msgid "The settings file contains invalid or unsupported values."
+msgstr "Soubor nastavení obsahuje neplatné nebo nepodporované hodnoty."
+
+msgid "The settings file could not be initialized."
+msgstr "Nepodařilo se připravit soubor nastavení."
+
+msgid "A keybinding is reserved and cannot be changed."
+msgstr "Klávesová zkratka je vyhrazená a nelze ji změnit."
+
+msgid "The TUI ran out of memory."
+msgstr "Terminálovému rozhraní došla paměť."
+
+msgid "The system link opener is not available."
+msgstr "Systémový nástroj pro otevírání odkazů není dostupný."
+
+msgid "A required program could not be started."
+msgstr "Nepodařilo se spustit požadovaný program."
+
+msgid "Error: [{s0}] {s1}"
+msgstr "Chyba: [{s0}] {s1}"
+
+msgid "Cause: {s}"
+msgstr "Příčina: {s}"
+
+msgid "Shelly reported: {s}"
+msgstr "Hlášení Shelly: {s}"
+
+msgid "[Configure update source]"
+msgstr "[Nastavit zdroj aktualizací]"
+
+msgid "The source cannot contain spaces or control characters."
+msgstr "Zdroj nesmí obsahovat mezery ani řídicí znaky."
+
+msgid "Enter the repository as owner/repo."
+msgstr "Zadejte repozitář ve tvaru vlastník/repozitář."
+
+msgid "Enter an HTTP or HTTPS source URL."
+msgstr "Zadejte adresu URL zdroje s protokolem HTTP nebo HTTPS."
+
+msgid "Enter a Forgejo repository URL: https://host/owner/repo."
+msgstr "Zadejte adresu URL repozitáře Forgejo: https://host/owner/repo."
+
+msgid "Shelly did not confirm the update source save."
+msgstr "Aplikace Shelly nepotvrdila uložení zdroje aktualizací."
+
+msgid "The update source could not be saved."
+msgstr "Nepodařilo se uložit zdroj aktualizací."
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "[PKGBUILD]"
+msgstr "[PKGBUILD]"
+
+msgid "All categories ▾"
+msgstr "Všechny kategorie ▾"
+
+msgid "The Flatpak backend is unavailable. Refresh Flatpak before installing."
+msgstr ""
+"Podpora pro Flatpak není dostupná. Před instalací obnovte seznam balíčků "
+"Flatpak."
+
+msgid "No configured remote is available for this catalog entry."
+msgstr ""
+"Pro tuto položku katalogu není dostupný žádný z nastavených vzdálených "
+"repozitářů."
+
+msgid "PKGBUILD changed."
+msgstr "Soubor PKGBUILD se změnil."
+
+msgid "Security scan failed."
+msgstr "Bezpečnostní kontrola selhala."
+
+msgid "Security scan: no findings reported by the CLI."
+msgstr ""
+"Bezpečnostní kontrola: nástroj příkazového řádku neohlásil žádné nálezy."
+
+msgid "Security scan completed."
+msgstr "Bezpečnostní kontrola dokončena."
+
+msgid "Scanning cached PKGBUILD…"
+msgstr "Kontroluje se soubor PKGBUILD z mezipaměti…"
+
+msgid ""
+"Could not start the security scan. Close and reopen the preview to retry."
+msgstr ""
+"Nepodařilo se spustit bezpečnostní kontrolu. Zavřete náhled a znovu ho "
+"otevřete."
+
+msgid "No installed packages selected for removal."
+msgstr "K odinstalaci nejsou vybrány žádné nainstalované balíčky."
+
+msgid "No packages selected."
+msgstr "Nejsou vybrány žádné balíčky."
+
+msgid "Reinstall"
+msgstr "Přeinstalovat"
+
+msgid "{d} uninstalled selection excluded"
+msgid_plural "{d} uninstalled selections excluded"
+msgstr[0] "Vynechán {d} vybraný balíček, který není nainstalovaný"
+msgstr[1] "Vynechány {d} vybrané balíčky, které nejsou nainstalované"
+msgstr[2] "Vynecháno {d} vybraných balíčků, které nejsou nainstalované"
+
+msgid "Unused dependencies and configuration will be kept.\n"
+msgstr "Nepoužívané závislosti a konfigurace zůstanou zachovány.\n"
+
+msgid "No provider is available to select."
+msgstr "Není k dispozici žádný poskytovatel."
+
+msgid "Could not send the answer. The operation may have ended."
+msgstr "Nepodařilo se odeslat odpověď. Operace už možná skončila."
+
+msgid "unused Flatpak dependencies"
+msgstr "nepoužívané závislosti balíčků Flatpak"
+
+msgid "standard packages"
+msgstr "systémové balíčky"
+
+msgid ""
+"Lock removal was blocked. Retry after the background database check "
+"finishes."
+msgstr ""
+"Odstranění zámku bylo zablokováno. Zkuste to znovu, až na pozadí skončí "
+"kontrola databáze."
+
+msgid "Shelly directory ownership"
+msgstr "vlastnictví adresářů Shelly"
+
+msgid "database locks"
+msgstr "zámky databází"
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Signing key: {s2}\n"
+"Confirm only if this fingerprint matches the repository's official instructions. Shelly will import and locally sign this key if needed. This grants trust in the package keyring."
+msgstr ""
+"Přidat repozitář {s0}?\n"
+"Server: {s1}\n"
+"Podpisový klíč: {s2}\n"
+"Potvrďte pouze v případě, že se tento otisk shoduje s otiskem v oficiálním návodu repozitáře. V případě potřeby Shelly klíč naimportuje a místně podepíše. Tím bude klíč ve svazku klíčů pro ověřování balíčků označen jako důvěryhodný."
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Configure only: no signing key will be imported or trusted."
+msgstr ""
+"Přidat repozitář {s0}?\n"
+"Server: {s1}\n"
+"Pouze nastavení: žádný podpisový klíč se neimportuje ani neoznačí jako důvěryhodný."
+
+msgid ""
+"Remove repository {s}?\n"
+"\n"
+"Shelly edits the main configuration file. If this repository is defined in an included file, it may remain configured."
+msgstr ""
+"Odebrat repozitář {s}?\n"
+"\n"
+"Shelly upraví hlavní konfigurační soubor. Pokud je repozitář definován v souboru, který hlavní konfigurace načítá, může zůstat nastavený."
+
+msgid "Could not interrupt sudo authentication."
+msgstr "Nepodařilo se přerušit ověřování pomocí sudo."
+
+msgid ""
+"Could not send authentication input safely. No credentials were logged."
+msgstr ""
+"Nepodařilo se bezpečně odeslat ověřovací údaje. Žádné přihlašovací údaje se "
+"nezapsaly do protokolu."
+
+msgid "Operation"
+msgstr "Operace"
+
+msgid "The operation review could not be displayed."
+msgstr "Nepodařilo se zobrazit přehled operace ke kontrole."
+
+msgid "package databases"
+msgstr "databáze balíčků"
+
+msgid ""
+"Could not load TUI settings; using system-only defaults. Open Settings for "
+"details."
+msgstr ""
+"Nepodařilo se načíst nastavení terminálového rozhraní. Použije se výchozí "
+"nastavení pouze se systémovými balíčky. Podrobnosti najdete v nastavení."
+
+msgid "Could not read the shared AUR source. Reload Settings to retry."
+msgstr ""
+"Nepodařilo se načíst sdílený zdroj AUR. Zkuste znovu načíst nastavení."
+
+msgid ""
+"Settings file changes could not be applied. Previous settings remain active;"
+" check Settings for details."
+msgstr ""
+"Změny v souboru nastavení se nepodařilo použít. Nadále platí předchozí "
+"nastavení. Podrobnosti najdete v nastavení."
+
+msgid ""
+"Settings file changed. Changes will apply after the operation; for pending "
+"Settings edits, Reload uses the file and Save keeps your edits."
+msgstr ""
+"Soubor nastavení se změnil. Změny se projeví po dokončení operace. Máte-li "
+"neuložené úpravy, volbou „Načíst znovu“ použijete obsah souboru a volbou "
+"„Uložit“ zachováte své úpravy."
+
+msgid ""
+"Could not write all keybindings to the settings file. Check Settings for "
+"details."
+msgstr ""
+"Do souboru nastavení se nepodařilo zapsat všechny klávesové zkratky. "
+"Podrobnosti najdete v nastavení."
+
+msgid "Settings could not be initialized"
+msgstr "Nepodařilo se připravit nastavení"
+
+msgid "Text only"
+msgstr "Pouze text"
+
+msgid "Flatpak applications and runtimes (system + user)"
+msgstr ""
+"aplikace a běhová prostředí Flatpak (systémové i uživatelské instalace)"
+
+msgid "all enabled package sources"
+msgstr "balíčky ze všech povolených zdrojů"
+
+msgid "AUR packages"
+msgstr "balíčky z AUR"
+
+msgid "system packages"
+msgstr "systémové balíčky"
+
+msgid "The active configuration is missing and the pacfile is empty."
+msgstr "Aktuální konfigurace chybí a soubor ke zpracování je prázdný."
+
+msgid "List pacfiles"
+msgstr "Vypsat konfigurační soubory"
+
+msgid "Clean standard packages"
+msgstr "Vyčistit instalaci balíčků"
+
+msgid "Clean unused Flatpaks"
+msgstr "Vyčistit závislosti Flatpaku"
+
+msgid "Repair directory permissions"
+msgstr "Opravit oprávnění adresářů"
+
+msgid "Clear stale database locks"
+msgstr "Odstranit zbylé zámky databází"
+
+msgid "Repository"
+msgstr "Repozitář"
+
+msgid "Looking for pending configuration files…"
+msgstr "Hledají se konfigurační soubory ke zpracování…"
+
+msgid "Could not list pending configuration files. Try again."
+msgstr ""
+"Nepodařilo se vypsat konfigurační soubory ke zpracování. Zkuste to znovu."
+
+msgid "No pending configuration files."
+msgstr "Žádné konfigurační soubory ke zpracování."
+
+msgid "Waiting to scan for pacfiles…"
+msgstr "Čeká se na zahájení hledání konfiguračních souborů…"
+
+msgid "Previous preview is still finishing…"
+msgstr "Ještě se čeká na dokončení předchozího náhledu…"
+
+msgid "Pacfile diff (active → pending)"
+msgstr "Rozdíly v konfiguraci (aktuální → ke zpracování)"
+
+msgid "Pacfile contents"
+msgstr "Obsah konfiguračního souboru"
+
+msgid "Could not read the selected pacfile."
+msgstr "Nepodařilo se přečíst vybraný konfigurační soubor."
+
+msgid "A file disappeared or the diff command is unavailable."
+msgstr "Některý ze souborů zmizel nebo není dostupný příkaz diff."
+
+msgid ""
+"Could not compare the files. Check file access and ensure diff is installed."
+msgstr ""
+"Nepodařilo se porovnat soubory. Zkontrolujte přístup k souborům a ověřte, že"
+" je nainstalován nástroj diff."
+
+msgid "Comparing configuration files…"
+msgstr "Porovnávají se konfigurační soubory…"
+
+msgid "Reading pacfile…"
+msgstr "Čte se konfigurační soubor…"
+
+msgid "Checking repository configuration…"
+msgstr "Kontroluje se nastavení repozitářů…"
+
+msgid "Loading repositories…"
+msgstr "Načítají se repozitáře…"
+
+msgid "Could not reload repositories."
+msgstr "Nepodařilo se znovu načíst repozitáře."
+
+msgid ""
+"Repository is still configured. Check the included configuration files."
+msgstr ""
+"Repozitář je stále nastavený. Zkontrolujte soubory načítané z hlavního "
+"konfiguračního souboru."
+
+msgid "The added repository is missing from the configuration."
+msgstr "Přidaný repozitář v konfiguraci chybí."
+
+msgid "Could not reload the repository list to verify the change."
+msgstr "Nepodařilo se znovu načíst seznam repozitářů a ověřit změnu."
+
+msgid "Repository is configured."
+msgstr "Repozitář je nastavený."
+
+msgid "Repository is no longer configured."
+msgstr "Repozitář už není nastavený."
+
+msgid "Could not load repositories."
+msgstr "Nepodařilo se načíst repozitáře."
+
+msgid "No repositories are configured."
+msgstr "Nejsou nastaveny žádné repozitáře."
+
+msgid ""
+"Enter a repository name using letters, numbers, dots, underscores, or "
+"hyphens."
+msgstr ""
+"V názvu repozitáře používejte jen písmena, číslice, tečky, podtržítka a "
+"spojovníky."
+
+msgid "Enter an HTTPS, HTTP, or file URL."
+msgstr "Zadejte adresu URL se schématem https, http nebo file."
+
+msgid "Server URLs must be a single line without spaces or comments."
+msgstr "Adresa URL serveru musí být na jednom řádku bez mezer a komentářů."
+
+msgid ""
+"Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it "
+"blank."
+msgstr ""
+"Zadejte celý otisk podpisového klíče (40 nebo 64 šestnáctkových číslic) nebo"
+" nechte pole prázdné."
+
+msgid "Updates"
+msgstr "Aktualizace"
+
+msgid "Settings"
+msgstr "Nastavení"
+
+msgid "Utilities"
+msgstr "Nástroje"
+
+msgid "Operation in progress. Wait for it to finish before quitting.  "
+msgstr ""
+"Probíhá operace. Před ukončením aplikace počkejte, až operace skončí.  "
+
+msgid "Restart Shelly TUI to apply the language change."
+msgstr "Změna jazyka se projeví po restartu Shelly TUI."
+
+msgid "Could not open the link: install xdg-utils or gio."
+msgstr "Nepodařilo se otevřít odkaz. Nainstalujte xdg-utils nebo gio."
+
+msgid "Could not open the link."
+msgstr "Nepodařilo se otevřít odkaz."
+
+msgid "Could not open the link: unsupported address."
+msgstr "Nepodařilo se otevřít odkaz. Adresa není podporována."
+
+msgid "Installed AppImages"
+msgstr "Nainstalované aplikace AppImage"
+
+msgid "Settings — source preferences are saved for future sessions"
+msgstr "Nastavení — předvolby zdrojů se uloží i pro příští spuštění"
+
+msgid "Upgrade"
+msgstr "Aktualizovat"
+
+msgid "Clean"
+msgstr "Vyčistit"
+
+msgid "Repair"
+msgstr "Opravit"
+
+msgid "Clear stale"
+msgstr "Odstranit zbylé"
+
+msgid "Add repository"
+msgstr "Přidat repozitář"
+
+msgid "Remove repository"
+msgstr "Odebrat repozitář"
+
+msgid "Installation complete"
+msgstr "Instalace dokončena"
+
+msgid "Removal complete"
+msgstr "Odebrání dokončeno"
+
+msgid "Upgrade complete"
+msgstr "Aktualizace dokončena"
+
+msgid "Synchronization complete"
+msgstr "Synchronizace dokončena"
+
+msgid "Cleanup complete"
+msgstr "Čištění dokončeno"
+
+msgid "Repair complete"
+msgstr "Oprava dokončena"
+
+msgid "Check complete"
+msgstr "Kontrola dokončena"
+
+msgid "Repository added"
+msgstr "Repozitář přidán"
+
+msgid "Repository removed"
+msgstr "Repozitář odebrán"
+
+msgid "Applying cleanup…"
+msgstr "Probíhá čištění…"
+
+msgid "Cancelling cleanup…"
+msgstr "Ruší se čištění…"
+
+msgid "Installing…"
+msgstr "Instalace…"
+
+msgid ""
+"Removal currently supports system, AUR, Flatpak and AppImage packages only."
+msgstr ""
+"Zatím lze odebírat pouze systémové balíčky, balíčky z AUR, balíčky Flatpak a"
+" aplikace AppImage."
+
+msgid "Operations require an operation handle."
+msgstr "Každá operace vyžaduje identifikátor operace."
+
+msgid "The operation was cancelled before startup."
+msgstr "Operace byla zrušena před spuštěním."
+
+msgid "Could not prepare the authorization environment."
+msgstr "Nepodařilo se připravit prostředí pro ověření oprávnění."
+
+msgid "Could not prepare the requested package operation."
+msgstr "Nepodařilo se připravit požadovanou operaci s balíčky."
+
+msgid "Another operation is using the authorization session."
+msgstr "Relaci pro ověření oprávnění používá jiná operace."
+
+msgid "Could not locate the authorization launcher."
+msgstr "Nepodařilo se najít program pro spuštění ověření oprávnění."
+
+msgid "Could not start the isolated authorization session."
+msgstr "Nepodařilo se spustit izolovanou relaci pro ověření oprávnění."
+
+msgid "Could not start the requested package operation."
+msgstr "Nepodařilo se spustit požadovanou operaci s balíčky."
+
+msgid ""
+"Could not collect the operation result for the requested package. Its final "
+"status could not be confirmed."
+msgstr ""
+"Nepodařilo se získat výsledek operace s požadovaným balíčkem. Konečný stav "
+"nelze potvrdit."
+
+msgid "The operation was cancelled. Refresh package state before retrying."
+msgstr "Operace byla zrušena. Než ji zkusíte znovu, obnovte stav balíčků."
+
+msgid ""
+"Could not read operation output; the final status could not be confirmed."
+msgstr "Nepodařilo se přečíst výstup operace. Konečný stav nelze potvrdit."
+
+msgid ""
+"Operation output contained an invalid, incomplete, or unsupported message. "
+"Check package state before retrying."
+msgstr ""
+"Výstup operace obsahoval neplatnou, neúplnou nebo nepodporovanou zprávu. Než"
+" operaci zkusíte znovu, zkontrolujte stav balíčků."
+
+msgid ""
+"The command exited without confirming completion. Check package state before"
+" retrying."
+msgstr ""
+"Příkaz skončil bez potvrzení dokončení operace. Než to zkusíte znovu, "
+"zkontrolujte stav balíčků."
+
+msgid ""
+"The requested package operation failed. Shelly returned no error details."
+msgstr ""
+"Požadovaná operace s balíčky selhala. Aplikace Shelly nevrátila žádné "
+"podrobnosti o chybě."
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Version"
+msgstr "Verze"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "No description."
+msgstr "Bez popisu."
+
+msgid "Update type"
+msgstr "Způsob aktualizace"
+
+msgid "Update URL"
+msgstr "Adresa URL aktualizací"
+
+msgid "Prereleases"
+msgstr "Předběžná vydání"
+
+msgid "Yes"
+msgstr "Ano"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Install path"
+msgstr "Umístění instalace"
+
+msgid "Size on disk"
+msgstr "Velikost na disku"
+
+msgid "The installed AppImage list could not be loaded."
+msgstr "Nepodařilo se načíst seznam nainstalovaných aplikací AppImage."
+
+msgid "Loading AppImages…"
+msgstr "Načítají se aplikace AppImage…"
+
+msgid "No installed AppImages."
+msgstr "Žádné nainstalované aplikace AppImage."
+
+msgid "Configure update source"
+msgstr "Nastavit zdroj aktualizací"
+
+msgid "AppImage details"
+msgstr "Podrobnosti o aplikaci AppImage"
+
+msgid "Select an AppImage to see details."
+msgstr "Podrobnosti zobrazíte výběrem aplikace AppImage."
+
+msgid "Permission denied. Choose a readable file or folder."
+msgstr ""
+"Přístup odepřen. Vyberte soubor nebo složku, které máte oprávnění číst."
+
+msgid "This location no longer exists. Check the path and try again."
+msgstr "Toto umístění už neexistuje. Zkontrolujte cestu a zkuste to znovu."
+
+msgid "Part of this path is not a folder. Check the path."
+msgstr "Některá část cesty není složka. Zkontrolujte cestu."
+
+msgid "Choose an AppImage file to install."
+msgstr "Vyberte soubor AppImage k instalaci."
+
+msgid "Choose a file ending in .AppImage."
+msgstr "Vyberte soubor s příponou .AppImage."
+
+msgid "Enter a path or select an AppImage."
+msgstr "Zadejte cestu nebo vyberte soubor AppImage."
+
+msgid "This path contains invalid characters. Correct it and try again."
+msgstr "Cesta obsahuje neplatné znaky. Opravte ji a zkuste to znovu."
+
+msgid "This path is too long. Try a shorter path."
+msgstr "Cesta je příliš dlouhá. Zkuste kratší cestu."
+
+msgid "This path contains a link loop. Choose another path."
+msgstr "Cesta obsahuje smyčku symbolických odkazů. Vyberte jinou cestu."
+
+msgid "Not enough resources to open this location. Try again later."
+msgstr ""
+"K otevření tohoto umístění není dostatek prostředků. Zkuste to později."
+
+msgid "Could not read this location. Check the path and try again."
+msgstr ""
+"Nepodařilo se načíst obsah tohoto umístění. Zkontrolujte cestu a zkuste to "
+"znovu."
+
+msgid "Install AppImage"
+msgstr "Instalovat AppImage"
+
+msgid "Loading…"
+msgstr "Načítání…"
+
+msgid "No matching AppImages or folders."
+msgstr "Nebyly nalezeny žádné odpovídající soubory AppImage ani složky."
+
+msgid "Suggestions limited; type a longer path."
+msgstr "Zobrazuje se jen část návrhů. Zadejte delší cestu."
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Source: disabled"
+msgstr "Zdroj: vypnuto"
+
+msgid "Source:"
+msgstr "Zdroj:"
+
+msgid "Example: owner/repo (not a full URL)"
+msgstr "Příklad: vlastník/repozitář (nikoli celá adresa URL)"
+
+msgid "Example: https://example.org/Application.AppImage (direct download)"
+msgstr "Příklad: https://example.org/Application.AppImage (přímé stažení)"
+
+msgid "Example: https://forge.example.org/owner/repo"
+msgstr "Příklad: https://forge.example.org/owner/repo"
+
+msgid "Example: https://example.org/Application.AppImage.zsync"
+msgstr "Příklad: https://example.org/Application.AppImage.zsync"
+
+msgid "[x] Allow prereleases"
+msgstr "[x] Povolit předběžná vydání"
+
+msgid "[ ] Allow prereleases"
+msgstr "[ ] Povolit předběžná vydání"
+
+msgid "Saving…"
+msgstr "Ukládá se…"
+
+msgid "[Save]"
+msgstr "[Uložit]"
+
+msgid "[Cancel]"
+msgstr "[Zrušit]"
+
+msgid "Help"
+msgstr "Nápověda"
+
+msgid "Page"
+msgstr "Stránka"
+
+msgid "AUR details"
+msgstr "Podrobnosti o balíčku z AUR"
+
+msgid "Waiting for search results…"
+msgstr "Čeká se na výsledky hledání…"
+
+msgid "Select a result to see details."
+msgstr "Podrobnosti zobrazíte výběrem výsledku."
+
+msgid "Loading installed AUR packages…"
+msgstr "Načítají se nainstalované balíčky z AUR…"
+
+msgid "The installed AUR package list could not be loaded."
+msgstr "Nepodařilo se načíst seznam nainstalovaných balíčků z AUR."
+
+msgid "Loading AUR packages…"
+msgstr "Načítají se balíčky z AUR…"
+
+msgid "The AUR catalog page could not be loaded."
+msgstr "Nepodařilo se načíst stránku katalogu AUR."
+
+msgid "Searching AUR for '{s}'…"
+msgstr "V AUR se hledá „{s}“…"
+
+msgid "The AUR search could not be completed."
+msgstr "Nepodařilo se dokončit hledání v AUR."
+
+msgid "No installed AUR packages match the filter."
+msgstr "Filtru neodpovídají žádné nainstalované balíčky z AUR."
+
+msgid "No AUR packages to display."
+msgstr "Žádné balíčky z AUR k zobrazení."
+
+msgid "Search the AUR to browse packages."
+msgstr "Chcete-li procházet balíčky z AUR, zadejte hledaný výraz."
+
+msgid "No AUR packages matched."
+msgstr "V AUR nebyly nalezeny žádné odpovídající balíčky."
+
+msgid "Installed AUR query failed"
+msgstr "Dotaz na nainstalované balíčky z AUR selhal"
+
+msgid "Could not load AUR packages. Refresh to retry."
+msgstr "Nepodařilo se načíst balíčky z AUR. Zkuste seznam obnovit."
+
+msgid "{d} installed AUR package"
+msgid_plural "{d} installed AUR packages"
+msgstr[0] "{d} nainstalovaný balíček z AUR"
+msgstr[1] "{d} nainstalované balíčky z AUR"
+msgstr[2] "{d} nainstalovaných balíčků z AUR"
+
+msgid "{d0} AUR result for '{s1}'"
+msgid_plural "{d0} AUR results for '{s1}'"
+msgstr[0] "{d0} výsledek pro „{s1}“ v AUR"
+msgstr[1] "{d0} výsledky pro „{s1}“ v AUR"
+msgstr[2] "{d0} výsledků pro „{s1}“ v AUR"
+
+msgid "Selected"
+msgstr "Vybráno"
+
+msgid "Package"
+msgstr "Balíček"
+
+msgid "Package base"
+msgstr "Základ balíčku"
+
+msgid "Votes"
+msgstr "Hlasy"
+
+msgid "Popularity"
+msgstr "Oblíbenost"
+
+msgid "Maintainer"
+msgstr "Správce balíčku"
+
+msgid "Out of date"
+msgstr "Zastaralý"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Licenses: "
+msgstr "Licence: "
+
+msgid "Dependencies"
+msgstr "Závislosti"
+
+msgid "Make deps"
+msgstr "Závislosti pro sestavení"
+
+msgid "Submitted"
+msgstr "První nahrání"
+
+msgid "Modified"
+msgstr "Poslední změna"
+
+msgid "Atoll page"
+msgstr "Stránka ve službě Atoll"
+
+msgid "AUR page"
+msgstr "Stránka v AUR"
+
+msgid "Licenses"
+msgstr "Licence"
+
+msgid "{d} selected package"
+msgid_plural "{d} selected packages"
+msgstr[0] "{d} vybraný balíček"
+msgstr[1] "{d} vybrané balíčky"
+msgstr[2] "{d} vybraných balíčků"
+
+msgid "[Install]"
+msgstr "[Instalovat]"
+
+msgid "[Remove]"
+msgstr "[Odebrat]"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Unknown"
+msgstr "Neznámé"
+
+msgid "Scope"
+msgstr "Rozsah"
+
+msgid "Kind"
+msgstr "Druh"
+
+msgid "Architecture"
+msgstr "Architektura"
+
+msgid "Branch"
+msgstr "Větev"
+
+msgid "Remote"
+msgstr "Vzdálený repozitář"
+
+msgid "Ref"
+msgstr "Ref"
+
+msgid "Full ref"
+msgstr "Úplný ref"
+
+msgid "Installed size"
+msgstr "Velikost po instalaci"
+
+msgid "Developer"
+msgstr "Vývojář"
+
+msgid "License"
+msgstr "Licence"
+
+msgid "Verified"
+msgstr "Ověřeno"
+
+msgid "Remotes"
+msgstr "Vzdálené repozitáře"
+
+msgid "Catalog metadata — permissions are not queried."
+msgstr "Metadata z katalogu — oprávnění se nezjišťují."
+
+msgid "Checking Flatpak backend…"
+msgstr "Kontroluje se podpora pro Flatpak…"
+
+msgid "The Flatpak backend could not be checked."
+msgstr "Nepodařilo se ověřit podporu pro Flatpak."
+
+msgid "Loading Flatpaks…"
+msgstr "Načítají se balíčky Flatpak…"
+
+msgid "The Flatpak catalog could not be refreshed."
+msgstr "Nepodařilo se obnovit katalog Flatpaku."
+
+msgid "{d} installed Flatpak"
+msgid_plural "{d} installed Flatpaks"
+msgstr[0] "{d} nainstalovaný balíček Flatpak"
+msgstr[1] "{d} nainstalované balíčky Flatpak"
+msgstr[2] "{d} nainstalovaných balíčků Flatpak"
+
+msgid "{d} catalog app"
+msgid_plural "{d} catalog apps"
+msgstr[0] "{d} aplikace v katalogu"
+msgstr[1] "{d} aplikace v katalogu"
+msgstr[2] "{d} aplikací v katalogu"
+
+msgid "All categories"
+msgstr "Všechny kategorie"
+
+msgid "Installed Flatpaks"
+msgstr "Nainstalované balíčky Flatpak"
+
+msgid "Flatpak applications"
+msgstr "Aplikace Flatpak"
+
+msgid "Flatpak details"
+msgstr "Podrobnosti o balíčku Flatpak"
+
+msgid ""
+"Flatpak is enabled, but its backend could not be used. Install the Shelly "
+"Flatpak backend to use this source."
+msgstr ""
+"Flatpak je povolený, ale podpora pro Flatpak není dostupná. Chcete-li tento "
+"zdroj používat, nainstalujte příslušný modul Shelly."
+
+msgid "Flatpak list not loaded yet."
+msgstr "Seznam balíčků Flatpak zatím není načtený."
+
+msgid ""
+"No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
+msgstr ""
+"Žádný balíček Flatpak neodpovídá zadání. Obsah katalogů závisí na "
+"nastavených vzdálených repozitářích a metadatech v mezipaměti."
+
+msgid ""
+"Choose a remote and installation scope.\n"
+"\n"
+msgstr ""
+"Vyberte vzdálený repozitář a rozsah instalace.\n"
+"\n"
+
+msgid "Install {s0} — {s1}"
+msgstr "Instalovat {s0} — {s1}"
+
+msgid "Install {s} — Remote"
+msgstr "Instalovat {s} — vzdálený repozitář"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Summary"
+msgstr "Souhrn"
+
+msgid "Homepage"
+msgstr "Domovská stránka"
+
+msgid "Bug tracker"
+msgstr "Hlášení chyb"
+
+msgid "Donation"
+msgstr "Přispět"
+
+msgid "Translate"
+msgstr "Přeložit"
+
+msgid "Source code"
+msgstr "Zdrojový kód"
+
+msgid "FAQ"
+msgstr "Časté dotazy"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Contribute"
+msgstr "Zapojit se"
+
+msgid "Media"
+msgstr "Média"
+
+msgid "Scroll"
+msgstr "Posun"
+
+msgid " Quit"
+msgstr " Ukončit"
+
+msgid "Packages browsing"
+msgstr "Procházení balíčků"
+
+msgid "Packages list"
+msgstr "Seznam balíčků"
+
+msgid "Package details"
+msgstr "Podrobnosti o balíčku"
+
+msgid "AUR browsing"
+msgstr "Procházení AUR"
+
+msgid "Flatpak browsing"
+msgstr "Procházení balíčků Flatpak"
+
+msgid "AppImage browsing"
+msgstr "Procházení aplikací AppImage"
+
+msgid "Authentication"
+msgstr "Ověření totožnosti"
+
+msgid "Confirmation"
+msgstr "Potvrzení"
+
+msgid "Operation progress"
+msgstr "Průběh operace"
+
+msgid "Operation result"
+msgstr "Výsledek operace"
+
+msgid "Operation review"
+msgstr "Kontrola operace"
+
+msgid "PKGBUILD preview"
+msgstr "Náhled souboru PKGBUILD"
+
+msgid "Operation choices"
+msgstr "Volby operace"
+
+msgid "Remote and scope"
+msgstr "Vzdálený repozitář a rozsah"
+
+msgid "Adding a repository"
+msgstr "Přidání repozitáře"
+
+msgid ""
+"Use a mirror for your distro and architecture. Follow the repository's guide"
+" for the full fingerprint and any required keyring package. Leave the "
+"fingerprint blank to keep existing trust."
+msgstr ""
+"Použijte zrcadlo pro svou distribuci a architekturu. Úplný otisk klíče a "
+"případný požadovaný balíček se svazkem klíčů najdete v návodu k repozitáři. "
+"Chcete-li zachovat dosavadní nastavení důvěryhodnosti, nechte pole otisku "
+"prázdné."
+
+msgid "After adding"
+msgstr "Po přidání"
+
+msgid ""
+"Installs and updates still use your signature policy. If refresh fails, the "
+"entry may be saved. Fix the error and refresh again."
+msgstr ""
+"Pro instalace a aktualizace nadále platí vaše pravidla ověřování podpisů. I "
+"při neúspěšné obnově se položka může uložit. Opravte chybu a zkuste obnovu "
+"znovu."
+
+msgid ""
+"Shelly edits its active config: /etc/shelly.conf by default on Devario or "
+"/etc/pacman.conf with the pacman profile."
+msgstr ""
+"Shelly upravuje aktivní konfigurační soubor. V systému Devario je to ve "
+"výchozím nastavení /etc/shelly.conf, s profilem pacman pak /etc/pacman.conf."
+
+msgid "Vim navigation"
+msgstr "Ovládání jako ve Vimu"
+
+msgid "Esc: Leave search and focus the package list"
+msgstr "Esc: Opustit vyhledávací pole a přejít do seznamu balíčků"
+
+msgid "j / k: Next / previous package, or scroll details down / up"
+msgstr "j / k: Další / předchozí balíček nebo posun podrobností dolů / nahoru"
+
+msgid "l: Open details from the package list"
+msgstr "l: Otevřít podrobnosti ze seznamu balíčků"
+
+msgid "h: Return from details to the package list"
+msgstr "h: Vrátit se z podrobností do seznamu balíčků"
+
+msgid "Return to search"
+msgstr "Vrátit se k vyhledávání"
+
+msgid "While editing search, h/j/k/l remain ordinary text."
+msgstr "Při zadávání hledaného výrazu se h/j/k/l píší jako běžná písmena."
+
+msgid "The operation continues while help is open."
+msgstr "Operace pokračuje i při otevřené nápovědě."
+
+msgid "While editing search, letters and Left/Right edit the text."
+msgstr ""
+"Ve vyhledávacím poli slouží písmena a šipky vlevo a vpravo k úpravě textu."
+
+msgid ""
+"Enter starts sudo authentication in a private terminal. No password is "
+"collected before starting."
+msgstr ""
+"Klávesou Enter spustíte ověřování pomocí sudo v soukromém terminálu. Před "
+"spuštěním se heslo nezjišťuje."
+
+msgid ""
+"Follow sudo's password or fingerprint prompt. Password input is not echoed. "
+"{s0} or {s1} interrupts authentication; Backspace and Ctrl+u edit input."
+msgstr ""
+"Podle výzvy sudo zadejte heslo nebo přiložte prst ke čtečce. Heslo se při "
+"psaní nezobrazuje. Ověřování přerušíte pomocí {s0} nebo {s1}. Vstup upravíte"
+" pomocí Backspace a Ctrl+u."
+
+msgid "Application"
+msgstr "Aplikace"
+
+msgid "Open/close help; return to the previous focus"
+msgstr "Otevřít nebo zavřít nápovědu a vrátit se na předchozí místo"
+
+msgid "Next enabled page (while browsing)"
+msgstr "Další povolená stránka (při procházení)"
+
+msgid "Previous enabled page (while browsing)"
+msgstr "Předchozí povolená stránka (při procházení)"
+
+msgid "Quit the application"
+msgstr "Ukončit aplikaci"
+
+msgid "Quitting is disabled until the package operation finishes."
+msgstr "Aplikaci nelze ukončit, dokud neskončí operace s balíčky."
+
+msgid "Alt+1…Alt+{d}: Select an enabled page (while browsing)"
+msgstr "Alt+1…Alt+{d}: Vybrat povolenou stránku (při procházení)"
+
+msgid "Screenshot"
+msgstr "Snímek obrazovky"
+
+msgid "The screenshot could not be loaded."
+msgstr "Nepodařilo se načíst snímek obrazovky."
+
+msgid "Loading screenshot…"
+msgstr "Načítá se snímek obrazovky…"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "AUR catalog"
+msgstr "Katalog AUR"
+
+msgid "File picker"
+msgstr "Výběr souboru"
+
+msgid "Settings are locked while an operation is running."
+msgstr "Během operace nelze měnit nastavení."
+
+msgid "Reserved for navigation, confirmation, or text editing."
+msgstr "Vyhrazeno pro navigaci, potvrzování nebo úpravu textu."
+
+msgid "Already assigned to another action in this context."
+msgstr "V tomto kontextu už je klávesa přiřazena jiné akci."
+
+msgid "This key is active in text fields."
+msgstr "Tato klávesa se používá v textových polích."
+
+msgid "Unsupported key. Use ASCII or function keys."
+msgstr "Nepodporovaná klávesa. Použijte znak ASCII nebo funkční klávesu."
+
+msgid "Keybindings"
+msgstr "Klávesové zkratky"
+
+msgid "The keybinding could not be saved."
+msgstr "Nepodařilo se uložit klávesovou zkratku."
+
+msgid "Quit"
+msgstr "Ukončit"
+
+msgid "Next tab"
+msgstr "Další karta"
+
+msgid "Previous tab"
+msgstr "Předchozí karta"
+
+msgid "Refresh / Reload"
+msgstr "Obnovit / Načíst znovu"
+
+msgid "Refresh package list"
+msgstr "Obnovit seznam balíčků"
+
+msgid "All / Installed"
+msgstr "Vše / Nainstalováno"
+
+msgid "Update system"
+msgstr "Aktualizovat systém"
+
+msgid "Update AUR"
+msgstr "Aktualizovat AUR"
+
+msgid "Update Flatpak"
+msgstr "Aktualizovat Flatpak"
+
+msgid "Update AppImages"
+msgstr "Aktualizovat aplikace AppImage"
+
+msgid "Previous AUR page"
+msgstr "Předchozí stránka AUR"
+
+msgid "Next AUR page"
+msgstr "Další stránka AUR"
+
+msgid "Previous screenshot"
+msgstr "Předchozí snímek obrazovky"
+
+msgid "Next screenshot"
+msgstr "Další snímek obrazovky"
+
+msgid "Clear selections"
+msgstr "Zrušit výběr"
+
+msgid "Sync package databases"
+msgstr "Synchronizovat databáze balíčků"
+
+msgid "Sort by package name"
+msgstr "Řadit podle názvu balíčku"
+
+msgid "Compare pacfile"
+msgstr "Porovnat konfigurační soubor"
+
+msgid "Toggle source wrapping"
+msgstr "Přepnout zalamování zdrojového kódu"
+
+msgid "Narrow left panel"
+msgstr "Zúžit levý panel"
+
+msgid "Widen left panel"
+msgstr "Rozšířit levý panel"
+
+msgid "Show hidden files"
+msgstr "Zobrazit skryté soubory"
+
+msgid "Remove: {s}"
+msgstr "Odinstalovat: {s}"
+
+msgid ""
+"[{s0}] Remove unused dependencies{s1}\n"
+"{s2}"
+msgstr ""
+"[{s0}] Odinstalovat nepoužívané závislosti{s1}\n"
+"{s2}"
+
+msgid " (skips .pacsave backups)"
+msgstr " (nevytvoří se zálohy .pacsave)"
+
+msgid ""
+"[{s0}] Skip database refresh\n"
+"{s1}"
+msgstr ""
+"[{s0}] Přeskočit obnovu databází\n"
+"{s1}"
+
+msgid ""
+"\n"
+"Scope: {s0}\n"
+"Remote: {s1}\n"
+"Branch: {s2}\n"
+"Architecture: {s3}"
+msgstr ""
+"\n"
+"Rozsah: {s0}\n"
+"Vzdálený repozitář: {s1}\n"
+"Větev: {s2}\n"
+"Architektura: {s3}"
+
+msgid "remote default"
+msgstr "výchozí hodnota vzdáleného repozitáře"
+
+msgid ""
+"System packages, AUR, and system/user Flatpaks. PKGBUILDs require review."
+msgstr ""
+"Systémové balíčky, balíčky z AUR a systémové i uživatelské balíčky Flatpak. "
+"Soubory PKGBUILD je nutné zkontrolovat."
+
+msgid ""
+"System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require "
+"review."
+msgstr ""
+"Systémové balíčky a balíčky z AUR. Flatpak je vypnutý nebo nedostupný. "
+"Soubory PKGBUILD je nutné zkontrolovat."
+
+msgid "System packages and system/user Flatpaks. AUR excluded."
+msgstr ""
+"Systémové balíčky a systémové i uživatelské balíčky Flatpak. Balíčky z AUR "
+"se vynechají."
+
+msgid "Full system upgrade. AUR and Flatpak excluded."
+msgstr "Úplná aktualizace systému bez balíčků z AUR a balíčků Flatpak."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories. This requires administrator authorization."
+msgstr ""
+"Obnoví vaše vlastnictví adresářů s konfigurací, mezipamětí a daty Shelly. Je"
+" nutné oprávnění správce."
+
+msgid ""
+"Authenticate to prepare the cleanup plan. You can review the list before "
+"approving removal."
+msgstr ""
+"Pro přípravu plánu čištění ověřte svou totožnost. Před schválením odebrání "
+"si budete moci seznam zkontrolovat."
+
+msgid ""
+"Continue only if no package manager or update check is running. Removing a "
+"system database lock requires administrator authorization."
+msgstr ""
+"Pokračujte pouze v případě, že není spuštěn žádný správce balíčků ani "
+"neprobíhá kontrola aktualizací. K odstranění zámku systémové databáze je "
+"nutné oprávnění správce."
+
+msgid "Refreshes metadata from the configured system repositories."
+msgstr "Obnoví metadata z nastavených systémových repozitářů."
+
+msgid ""
+"Updates all configured AppImages with available updates as your user. "
+"Application configuration is kept."
+msgstr ""
+"Pod vaším účtem aktualizuje všechny nastavené aplikace AppImage, pro které "
+"je dostupná aktualizace. Nastavení aplikací zůstane zachováno."
+
+msgid ""
+"Updates system and user Flatpaks as the invoking user. System changes may "
+"require a Flatpak authorization agent."
+msgstr ""
+"Pod účtem uživatele, který operaci spustil, aktualizuje systémové i "
+"uživatelské balíčky Flatpak. Změny v systému mohou vyžadovat autorizačního "
+"agenta Flatpaku."
+
+msgid "Configuration and unused dependencies will be kept."
+msgstr "Konfigurace a nepoužívané závislosti zůstanou zachovány."
+
+msgid ""
+"Uses the selected remote and scope. Shelly handles dependencies and review."
+msgstr ""
+"Použije se vybraný vzdálený repozitář a rozsah instalace. O závislosti a "
+"kontrolu se postará Shelly."
+
+msgid "Unused dependencies and configuration will be kept."
+msgstr "Nepoužívané závislosti a konfigurace zůstanou zachovány."
+
+msgid ""
+"Upgrade AUR packages and required dependencies. PKGBUILDs require review."
+msgstr ""
+"Aktualizovat balíčky z AUR a požadované závislosti. Soubory PKGBUILD je "
+"nutné zkontrolovat."
+
+msgid "PKGBUILDs require review before installation."
+msgstr "Před instalací je nutné zkontrolovat soubory PKGBUILD."
+
+msgid " AppImages included."
+msgstr " Aplikace AppImage se také aktualizují."
+
+msgid " AppImages excluded."
+msgstr " Aplikace AppImage se vynechají."
+
+msgid "{s0}: {s1}.{s2}"
+msgstr "{s0}: {s1}.{s2}"
+
+msgid ""
+"\n"
+"Refreshing package state…"
+msgstr ""
+"\n"
+"Obnovuje se stav balíčků…"
+
+msgid ""
+"Declined {s0} for {s1}.\n"
+"{s2}"
+msgstr ""
+"Operace „{s0}“ odmítnuta: {s1}.\n"
+"{s2}"
+
+msgid "Cleanup was cancelled."
+msgstr "Čištění bylo zrušeno."
+
+msgid "Some dependency changes may already have completed."
+msgstr "Některé změny závislostí už mohly proběhnout."
+
+msgid "Could not {s0} {s1}."
+msgstr "Operace „{s0}“ selhala: {s1}."
+
+msgid "repair"
+msgstr "oprava"
+
+msgid "add repository"
+msgstr "přidání repozitáře"
+
+msgid "remove repository"
+msgstr "odebrání repozitáře"
+
+msgid "Shelly returned no error details."
+msgstr "Aplikace Shelly nevrátila žádné podrobnosti o chybě."
+
+msgid ""
+"Some sources may already have completed. Package state will be refreshed."
+msgstr "U některých zdrojů už mohla operace skončit. Stav balíčků se obnoví."
+
+msgid "Waiting for authentication…"
+msgstr "Čekání na ověření totožnosti…"
+
+msgid "Waiting for progress…"
+msgstr "Čekání na údaje o průběhu…"
+
+msgid "Enlarge the terminal to view the operation."
+msgstr "Operaci zobrazíte zvětšením okna terminálu."
+
+msgid "Confirm lock removal"
+msgstr "Potvrdit odstranění zámku"
+
+msgid "Confirm cleanup"
+msgstr "Potvrdit čištění"
+
+msgid "Running"
+msgstr "Probíhá"
+
+msgid "Complete"
+msgstr "Dokončeno"
+
+msgid "Failed"
+msgstr "Selhalo"
+
+msgid "Declined"
+msgstr "Odmítnuto"
+
+msgid "[Confirm]"
+msgstr "[Potvrdit]"
+
+msgid "[Close]"
+msgstr "[Zavřít]"
+
+msgid "Loading packages…"
+msgstr "Načítání balíčků…"
+
+msgid "No packages match."
+msgstr "Žádný balíček neodpovídá zadání."
+
+msgid "Select a package to see details."
+msgstr "Podrobnosti zobrazíte výběrem balíčku."
+
+msgid "The package list could not be loaded."
+msgstr "Nepodařilo se načíst seznam balíčků."
+
+msgid "{d} installed package"
+msgid_plural "{d} installed packages"
+msgstr[0] "{d} nainstalovaný balíček"
+msgstr[1] "{d} nainstalované balíčky"
+msgstr[2] "{d} nainstalovaných balíčků"
+
+msgid "{d} available package"
+msgid_plural "{d} available packages"
+msgstr[0] "{d} dostupný balíček"
+msgstr[1] "{d} dostupné balíčky"
+msgstr[2] "{d} dostupných balíčků"
+
+msgid "{d} installed match"
+msgid_plural "{d} installed matches"
+msgstr[0] "Nalezen {d} nainstalovaný balíček"
+msgstr[1] "Nalezeny {d} nainstalované balíčky"
+msgstr[2] "Nalezeno {d} nainstalovaných balíčků"
+
+msgid "{d0} of {d1} package"
+msgid_plural "{d0} of {d1} packages"
+msgstr[0] "{d0} z {d1} balíčku"
+msgstr[1] "{d0} z {d1} balíčků"
+msgstr[2] "{d0} z {d1} balíčků"
+
+msgid "{s} (inferred)"
+msgstr "{s} (odvozeno)"
+
+msgid "Installed from"
+msgstr "Zdroj instalace"
+
+msgid "Groups: "
+msgstr "Skupiny: "
+
+msgid "Download size"
+msgstr "Velikost ke stažení"
+
+msgid "Build date"
+msgstr "Datum sestavení"
+
+msgid "Optional dependencies"
+msgstr "Volitelné závislosti"
+
+msgid "Provides"
+msgstr "Poskytuje"
+
+msgid "Conflicts"
+msgstr "Konflikty"
+
+msgid "Replaces"
+msgstr "Nahrazuje"
+
+msgid "Groups"
+msgstr "Skupiny"
+
+msgid "Disk usage"
+msgstr "Místo na disku"
+
+msgid "Optional"
+msgstr "Volitelné"
+
+msgid "Requested packages"
+msgstr "Požadované balíčky"
+
+msgid "Runtime dependencies"
+msgstr "Závislosti pro běh"
+
+msgid "Build dependencies"
+msgstr "Závislosti pro sestavení"
+
+msgid "Check dependencies"
+msgstr "Závislosti pro testování"
+
+msgid ""
+"Some content could not be displayed. Review the full source before "
+"approving."
+msgstr ""
+"Část obsahu se nepodařilo zobrazit. Před schválením zkontrolujte celý "
+"zdrojový kód."
+
+msgid "The files are identical."
+msgstr "Soubory jsou shodné."
+
+msgid "This file is empty."
+msgstr "Tento soubor je prázdný."
+
+msgid "PKGBUILD unavailable for {s}."
+msgstr "Soubor PKGBUILD pro {s} není dostupný."
+
+msgid "[diff omitted: display limit]"
+msgstr "[výpis rozdílů vynechán: překročen limit zobrazení]"
+
+msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr ""
+"Výpis rozdílů není k dispozici. Zobrazuje se navrhovaný soubor PKGBUILD."
+
+msgid "Migration: {s0} → {s1} ({s2})"
+msgstr "Migrace: {s0} → {s1} ({s2})"
+
+msgid "Download: {d} bytes"
+msgstr "Ke stažení: {d} B"
+
+msgid "Installed size change: {d} bytes"
+msgstr "Změna velikosti po instalaci: {d} B"
+
+msgid " [installed]"
+msgstr " [nainstalováno]"
+
+msgid " [selected]"
+msgstr " [vybráno]"
+
+msgid "{d} finding"
+msgid_plural "{d} findings"
+msgstr[0] "{d} nález"
+msgstr[1] "{d} nálezy"
+msgstr[2] "{d} nálezů"
+
+msgid "{d} critical finding"
+msgid_plural "{d} critical findings"
+msgstr[0] "{d} kritický nález"
+msgstr[1] "{d} kritické nálezy"
+msgstr[2] "{d} kritických nálezů"
+
+msgid "Security scan"
+msgstr "Bezpečnostní kontrola"
+
+msgid "Security scan: results not supplied by the CLI."
+msgstr "Bezpečnostní kontrola: nástroj příkazového řádku neposkytl výsledky."
+
+msgid "Finding"
+msgstr "Nález"
+
+msgid "Scanner"
+msgstr "Kontrolní nástroj"
+
+msgid "Matched"
+msgstr "Odpovídající řádek"
+
+msgid "[source omitted: display limit]"
+msgstr "[zdrojový kód vynechán: překročen limit zobrazení]"
+
+msgid "[text omitted: display limit]"
+msgstr "[text vynechán: překročen limit zobrazení]"
+
+msgid "[line omitted: invalid UTF-8]"
+msgstr "[řádek vynechán: neplatné kódování UTF-8]"
+
+msgid "[line omitted: display limit]"
+msgstr "[řádek vynechán: překročen limit zobrazení]"
+
+msgid "The PKGBUILD preview could not be loaded."
+msgstr "Nepodařilo se načíst náhled souboru PKGBUILD."
+
+msgid "Enlarge the pane to view this content."
+msgstr "Obsah zobrazíte zvětšením panelu."
+
+msgid "[Approve]"
+msgstr "[Schválit]"
+
+msgid "[Decline]"
+msgstr "[Odmítnout]"
+
+msgid "Fetching PKGBUILD for {s}…"
+msgstr "Načítá se soubor PKGBUILD pro {s}…"
+
+msgid "PKGBUILD review"
+msgstr "Kontrola souboru PKGBUILD"
+
+msgid "Transaction review"
+msgstr "Kontrola transakce"
+
+msgid "Dependency selection"
+msgstr "Výběr závislostí"
+
+msgid "Unsaved changes"
+msgstr "Neuložené změny"
+
+msgid "Settings saved"
+msgstr "Nastavení uloženo"
+
+msgid "Checking…"
+msgstr "Kontroluje se…"
+
+msgid "Not checked"
+msgstr "Neověřeno"
+
+msgid "Available"
+msgstr "Dostupný"
+
+msgid "Unavailable or check failed"
+msgstr "Nedostupný nebo kontrola selhala"
+
+msgid "Package sources"
+msgstr "Zdroje balíčků"
+
+msgid "Appearance and accessibility"
+msgstr "Vzhled a přístupnost"
+
+msgid "Keyboard"
+msgstr "Klávesnice"
+
+msgid "Icons"
+msgstr "Ikony"
+
+msgid "Language"
+msgstr "Jazyk"
+
+msgid "Config: "
+msgstr "Konfigurace: "
+
+msgid " · Press a replacement key"
+msgstr " · Stiskněte novou klávesu"
+
+msgid "System default"
+msgstr "Výchozí jazyk systému"
+
+msgid "[Save changes]"
+msgstr "[Uložit změny]"
+
+msgid "[Discard changes]"
+msgstr "[Zahodit změny]"
+
+msgid "[Configure keybindings]"
+msgstr "[Nastavit klávesové zkratky]"
+
+msgid "Enable AUR"
+msgstr "Povolit AUR"
+
+msgid "Enable Flatpak"
+msgstr "Povolit Flatpak"
+
+msgid "Enable AppImage"
+msgstr "Povolit AppImage"
+
+msgid "Use Atoll-backed AUR"
+msgstr "Procházet AUR přes Atoll"
+
+msgid "Show Flatpak screenshots"
+msgstr "Zobrazit snímky (Flatpak)"
+
+msgid "Expanded Mouse Support"
+msgstr "Rozšířená podpora myši"
+
+msgid "Show footer shortcuts"
+msgstr "Zobrazit zkratky v zápatí"
+
+msgid "Show page and file names without icons."
+msgstr "Zobrazovat názvy stránek a souborů bez ikon."
+
+msgid "Nerd Font icons require a compatible font in your terminal."
+msgstr "Ikony Nerd Font vyžadují kompatibilní písmo v terminálu."
+
+msgid "Use ASCII symbols in page headers and the AppImage browser."
+msgstr "Používat v záhlavích stránek a v prohlížeči AppImage symboly ASCII."
+
+msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgstr "Vyberte jazyk rozhraní. Po změně restartujte Shelly TUI."
+
+msgid "Show AUR searches, installed packages, and updates."
+msgstr ""
+"Zobrazovat výsledky hledání v AUR, nainstalované balíčky z AUR a jejich "
+"aktualizace."
+
+msgid "Show Flatpak applications and updates. Backend: {s}."
+msgstr ""
+"Zobrazovat aplikace Flatpak a jejich aktualizace. Podpůrný modul: {s}."
+
+msgid "Show installed AppImages and their metadata."
+msgstr "Zobrazovat nainstalované aplikace AppImage a jejich metadata."
+
+msgid "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."
+msgstr ""
+"Používat sdílené zrcadlo AUR v Shelly a při náhledu kontrolovat bezpečnost "
+"souborů PKGBUILD ze služby Atoll."
+
+msgid ""
+"Choose text-only, Nerd Font, or ASCII icons for page headers and the "
+"AppImage browser."
+msgstr ""
+"Pro záhlaví stránek a prohlížeč AppImage vyberte samotný text, ikony Nerd "
+"Font nebo symboly ASCII."
+
+msgid ""
+"Show mouse buttons for package actions, updates, previews, and operation "
+"dialogs."
+msgstr ""
+"U akcí s balíčky, aktualizací, náhledů a v dialozích operací zobrazovat "
+"tlačítka pro ovládání myší."
+
+msgid "Show keyboard shortcuts at the bottom of each page."
+msgstr "Zobrazovat klávesové zkratky v dolní části každé stránky."
+
+msgid "Show images in Flatpak details when the terminal supports them."
+msgstr ""
+"Zobrazovat obrázky v podrobnostech o balíčcích Flatpak, pokud to terminál "
+"podporuje."
+
+msgid ""
+"Configure shortcuts without changing navigation or authentication input."
+msgstr ""
+"Nastavit zkratky beze změny ovládání navigace a zadávání ověřovacích údajů."
+
+msgid "Save and apply all pending preferences and keybinding edits."
+msgstr "Uložit a použít všechny změny předvoleb a klávesových zkratek."
+
+msgid "Discard pending edits and return to the currently active settings."
+msgstr "Zahodit neuložené změny a vrátit se k aktuálnímu nastavení."
+
+msgid "The TUI settings could not be loaded or saved."
+msgstr "Nepodařilo se načíst nebo uložit nastavení terminálového rozhraní."
+
+msgid "[Refresh]"
+msgstr "[Obnovit]"
+
+msgid "[Upgrade all]"
+msgstr "[Aktualizovat vše]"
+
+msgid "[Upgrade system]"
+msgstr "[Aktualizovat systém]"
+
+msgid "[Upgrade AUR]"
+msgstr "[Aktualizovat AUR]"
+
+msgid "[Upgrade Flatpak]"
+msgstr "[Aktualizovat Flatpak]"
+
+msgid "[Upgrade AppImage]"
+msgstr "[Aktualizovat AppImage]"
+
+msgid "Checking for updates…"
+msgstr "Kontroluje se dostupnost aktualizací…"
+
+msgid "{d} update"
+msgid_plural "{d} updates"
+msgstr[0] "{d} aktualizace"
+msgstr[1] "{d} aktualizace"
+msgstr[2] "{d} aktualizací"
+
+msgid "Updates have not been checked."
+msgstr "Aktualizace se zatím nevyhledávaly."
+
+msgid "No update data received."
+msgstr "Nebyly přijaty žádné údaje o aktualizacích."
+
+msgid "No updates reported for checked sources."
+msgstr "V kontrolovaných zdrojích nebyly hlášeny žádné aktualizace."
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid " · Flatpak unavailable"
+msgstr " · Flatpak není dostupný"
+
+msgid "The update check could not be completed."
+msgstr "Nepodařilo se dokončit kontrolu aktualizací."
+
+msgid "Update available"
+msgstr "Dostupná aktualizace"
+
+msgid "Configuration files"
+msgstr "Konfigurační soubory"
+
+msgid "Cleanup"
+msgstr "Čištění"
+
+msgid ""
+"Review orphaned packages and corrupted cache entries before removing them. "
+"Administrator authorization is required to build the cleanup plan."
+msgstr ""
+"Zkontrolujte osiřelé balíčky k odinstalaci a poškozené archivy balíčků k "
+"odstranění z mezipaměti. K přípravě plánu čištění je nutné oprávnění "
+"správce."
+
+msgid ""
+"Review unused Flatpak dependencies in system and user installations before "
+"removing them."
+msgstr ""
+"Před odinstalací zkontrolujte nepoužívané závislosti balíčků Flatpak v "
+"systémové i uživatelské instalaci."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories."
+msgstr ""
+"Obnoví vaše vlastnictví adresářů s konfigurací, mezipamětí a daty Shelly."
+
+msgid ""
+"Remove leftover db.lck files from the configured system database and "
+"Shelly’s update-check cache."
+msgstr ""
+"Odstraní zbylé soubory db.lck z adresáře nastavené systémové databáze a z "
+"mezipaměti kontrol aktualizací Shelly."
+
+msgid "Preview .pacnew, .pacsave, and .pacorig files left by package changes."
+msgstr ""
+"Zobrazí náhled souborů .pacnew, .pacsave a .pacorig, které zůstaly po "
+"změnách balíčků."
+
+msgid "[Retry]"
+msgstr "[Zkusit znovu]"
+
+msgid "[Preview]"
+msgstr "[Náhled]"
+
+msgid "[Diff]"
+msgstr "[Rozdíly]"
+
+msgid "[Review]"
+msgstr "[Zkontrolovat]"
+
+msgid "Manage repositories. Some require separate keyring setup; see Help."
+msgstr ""
+"Spravujte repozitáře. Některé vyžadují samostatné nastavení svazku klíčů. "
+"Viz nápověda."
+
+msgid "[Add]"
+msgstr "[Přidat]"
+
+msgid "Repository name"
+msgstr "Název repozitáře"
+
+msgid "Repository mirror URL"
+msgstr "Adresa URL zrcadla repozitáře"
+
+msgid "Key fingerprint (optional)"
+msgstr "Otisk klíče (volitelný)"
