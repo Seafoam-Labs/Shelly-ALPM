@@ -20,7 +20,6 @@
 @define-color shelly_control_hover_bg #ffffff;
 @define-color shelly_track_bg #ece6f0;
 @define-color shelly_track_hover_bg #e0d8e8;
-@define-color shelly_knob_bg #fdfbff;
 @define-color shelly_insensitive_bg #ece6f0;
 
 /* Text */
@@ -59,10 +58,6 @@
 @define-color shelly_selected_ring_hover alpha(@shelly_selected_fg, 0.15);
 @define-color shelly_selected_soft_bg alpha(@shelly_selected_bg, 0.9);
 @define-color shelly_selected_soft_hover_bg @shelly_selected_bg;
-@define-color shelly_scroll_slider alpha(@shelly_accent, 0.5);
-@define-color shelly_scroll_slider_hover alpha(@shelly_accent, 0.75);
-@define-color shelly_scroll_slider_active alpha(@shelly_accent, 0.9);
-@define-color shelly_overlay_slider alpha(@shelly_accent, 0.4);
 @define-color shelly_destructive_bg alpha(@shelly_error, 0.12);
 @define-color shelly_success_tint_bg alpha(@shelly_success, 0.12);
 @define-color shelly_accent_tint_bg alpha(@shelly_accent, 0.10);

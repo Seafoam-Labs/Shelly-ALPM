@@ -445,7 +445,6 @@ pub fn build(
         try w.role("shelly_control_hover_bg", "mix(@shelly_card_bg, @shelly_fg, 0.11)");
         try w.role("shelly_track_bg", "mix(@shelly_bg, @shelly_fg, 0.10)");
         try w.role("shelly_track_hover_bg", "mix(@shelly_bg, @shelly_fg, 0.16)");
-        try w.role("shelly_knob_bg", if (is_dark) "@shelly_bg" else "@shelly_view_bg");
         try w.role("shelly_insensitive_bg", "mix(@shelly_bg, @shelly_fg, 0.05)");
         try w.role("shelly_secondary_fg", "mix(@shelly_fg, @shelly_bg, 0.25)");
         try w.role("shelly_column_header_fg", "@shelly_secondary_fg");

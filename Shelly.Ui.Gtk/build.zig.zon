@@ -36,6 +36,10 @@
         .shelly_http = .{
             .path = "../Shelly.Http",
         },
+        .libpearl = .{
+            .url = "git+https://github.com/treshaun/libpearl#c115c22ee4a9a245de08bef8618a0c5ee6e7fe98",
+            .hash = "libpearl-0.1.2-K8rPf5D-FgAdhwzRwoBVfStSeb9P0RxhBwWk3hdQqo7P",
+        },
         .gobject = .{
             .url = "https://github.com/ghostty-org/zig-gobject/releases/download/0.11.0-zig-0.17.0-2026-10-02-38-1/ghostty-gobject-0.11.0-zig-0.17.0-2026-10-02-38-1.tar.gz",
             .hash = "gobject-0.3.2-Skun7LuIogBbEh-6WrLeEzMaRCnOMB3eOf__RaPYSMCZ",

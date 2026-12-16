@@ -427,6 +427,7 @@ pub const ShellyWindow = extern struct {
 
         const items = gtk.Box.new(.horizontal, 0);
         gtk.Widget.addCssClass(items.as(gtk.Widget), "nav-segment");
+        gtk.Widget.addCssClass(items.as(gtk.Widget), "linked");
         gtk.Box.append(bar, items.as(gtk.Widget));
 
         if (features.builtWithRecommend) add_nav_button(self, items, stack, false, "recommend", RecommendPage.icon_name, translations._(RecommendPage.title));

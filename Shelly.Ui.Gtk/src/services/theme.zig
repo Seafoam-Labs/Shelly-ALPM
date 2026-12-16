@@ -26,6 +26,7 @@ const gdk = bindings.gdk;
 const gio = bindings.gio;
 const glib = bindings.glib;
 const gobject = bindings.gobject;
+const pearl = bindings.pearl;
 const runtime = @import("runtime.zig");
 const translations = @import("../helpers/translations.zig");
 const config_model = @import("../models/shelly_config.zig");
@@ -69,8 +70,31 @@ const empty_pin: [:0]const u8 = "Empty";
 /// Above USER: desktops may install system-wide GTK overrides at USER
 /// priority (e.g. Pearl's matugen Material palette in ~/.config/gtk-4.0),
 /// which would otherwise repaint the built-in theme's surfaces with the
-/// desktop's fixed dark palette. System colors load in a provider above it.
-const themed_priority = gtk.STYLE_PROVIDER_PRIORITY_USER + 1;
+/// desktop's fixed dark palette. libpearl's components sit at USER + 1,
+/// Shelly's base sheet at USER + 2 and libpearl's shelly layer at USER + 3,
+/// beside the palette sheet. System colors load in a provider above it.
+pub const layout_priority = gtk.STYLE_PROVIDER_PRIORITY_USER + 2;
+const themed_priority = layout_priority + 1;
+
+/// libpearl's palette refers to Shelly's colors through the custom
+/// properties in `shelly-components.css`, so System colors and the light
+/// variant reach libpearl's components without a second palette.
+const pearl_palette: pearl.theme.Palette = .{
+    .surface = "var(--shelly-root-bg)",
+    .low = "var(--shelly-sidebar-bg)",
+    .container = "var(--shelly-card-bg)",
+    .high = "var(--shelly-control-bg)",
+    .text = "var(--shelly-fg)",
+    .secondary = "var(--shelly-secondary-fg)",
+    .primary = "var(--shelly-accent)",
+    .on_primary = "var(--shelly-accent-fg)",
+    .primary_container = "var(--shelly-selected-bg)",
+    .on_container = "var(--shelly-selected-fg)",
+    .outline = "var(--shelly-border)",
+    .error_color = "var(--shelly-error)",
+    .error_container = "var(--shelly-destructive-bg)",
+};
+var pearl_style: ?pearl.Style = null;
 
 var provider: ?*gtk.CssProvider = null;
 var provider_added: bool = false;
@@ -171,6 +195,8 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
         provider_added = true;
     }
     applyDesktopCss(display, desktop_css);
+    updatePearl(display, dark);
+    applyPearl(widget);
     gtk.Widget.addCssClass(widget, "shelly-root");
     applyCorners(widget);
     applyTitlebar(win);
@@ -178,6 +204,21 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
     ensureWatchers();
     if (mode == .system) ensureDesktopWatchers();
     notifyChanged();
+}
+
+fn updatePearl(display: *gdk.Display, dark: bool) void {
+    const style = if (pearl_style) |*existing| existing else blk: {
+        pearl.init();
+        pearl_style = pearl.Style.init(display);
+        pearl_style.?.addLayer(.shelly);
+        break :blk &pearl_style.?;
+    };
+    style.setPalette(if (dark) "pearl-dark" else "pearl-light", pearl_palette);
+}
+
+/// Gives a Shelly window libpearl's components; palette changes follow it.
+pub fn applyPearl(widget: *gtk.Widget) void {
+    if (pearl_style) |*style| style.apply(widget);
 }
 
 fn applyTitlebar(win: *gtk.Window) void {
