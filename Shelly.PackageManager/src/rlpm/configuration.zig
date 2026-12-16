@@ -27,7 +27,7 @@ pub fn createOwner(io: std.Io, allocator: std.mem.Allocator, c: *const Config, p
     const repos = try a.alloc(rlpm.DatabaseConfiguration, c.repositories.items.len);
     for (c.repositories.items, repos) |repo, *registration| {
         const usage = if (repo.usage == 0) 15 else repo.usage;
-        registration.* = .{ .database_name = repo.name, .signature_policy = if (repo.sig_level == 0) null else signature(repo.sig_level, c.signature_level), .usage = .{ .sync = usage & 1 != 0, .search = usage & 2 != 0, .install = usage & 4 != 0, .upgrade = usage & 8 != 0 } };
+        registration.* = .{ .database_name = repo.name, .signature_policy = signature(repo.sig_level, c.signature_level), .usage = .{ .sync = usage & 1 != 0, .search = usage & 2 != 0, .install = usage & 4 != 0, .upgrade = usage & 8 != 0 } };
         inline for (.{ "servers", "cache_servers" }) |field| {
             const values = @field(repo, field).items;
             const resolved = try a.alloc([]const u8, values.len);
