@@ -37,6 +37,7 @@ pub const ThemeVariant = config_model.ThemeVariant;
 
 const dark_resource = "/com/shellyorg/shelly/themes/shelly-dark.css";
 const light_resource = "/com/shellyorg/shelly/themes/shelly-light.css";
+const contrast_resource = "/com/shellyorg/shelly/themes/shelly-contrast.css";
 
 /// A base theme stylesheet embedded in the running libgtk resource bundle.
 /// These travel with the GTK build, so they are always version-matched to
@@ -118,6 +119,8 @@ var watch_dummy: c_int = 0;
 const desktop_priority = themed_priority + 1;
 var desktop_provider: ?*gtk.CssProvider = null;
 var desktop_added: bool = false;
+const contrast_priority = desktop_priority + 1;
+var contrast_provider: ?*gtk.CssProvider = null;
 /// keys are owned.
 var watched_dirs: std.StringHashMapUnmanaged(*gio.FileMonitor) = .empty;
 const max_watched_dirs = 16;
@@ -185,6 +188,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
                 base_prov.as(gtk.StyleProvider),
                 gtk.STYLE_PROVIDER_PRIORITY_THEME,
             );
+            followContrast(display, base_prov);
             base_added = true;
         }
     }
@@ -195,6 +199,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
         provider_added = true;
     }
     applyDesktopCss(display, desktop_css);
+    ensureContrast(display);
     updatePearl(display, dark);
     applyPearl(widget);
     gtk.Widget.addCssClass(widget, "shelly-root");
@@ -204,6 +209,22 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
     ensureWatchers();
     if (mode == .system) ensureDesktopWatchers();
     notifyChanged();
+}
+
+/// A provider ignores the desktop's contrast preference unless bound to it;
+/// both properties are GTK 4.20.
+fn followContrast(display: *gdk.Display, prov: *gtk.CssProvider) void {
+    if (gtk.getMajorVersion() == 4 and gtk.getMinorVersion() < 20) return;
+    _ = gtk.Settings.getForDisplay(display).as(gobject.Object).bindProperty("gtk-interface-contrast", prov.as(gobject.Object), "prefers-contrast", .{ .sync_create = true });
+}
+
+fn ensureContrast(display: *gdk.Display) void {
+    if (contrast_provider != null) return;
+    const prov = gtk.CssProvider.new();
+    contrast_provider = prov;
+    gtk.CssProvider.loadFromResource(prov, contrast_resource);
+    followContrast(display, prov);
+    gtk.StyleContext.addProviderForDisplay(display, prov.as(gtk.StyleProvider), contrast_priority);
 }
 
 fn updatePearl(display: *gdk.Display, dark: bool) void {

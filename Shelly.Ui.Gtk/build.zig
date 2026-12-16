@@ -159,6 +159,7 @@ pub fn build(b: *std.Build) void {
     gresource.addFileInput(b.path("src/themes/shelly-components.css"));
     gresource.addFileInput(b.path("src/themes/shelly-dark.css"));
     gresource.addFileInput(b.path("src/themes/shelly-light.css"));
+    gresource.addFileInput(b.path("src/themes/shelly-contrast.css"));
     gresource.addFileInput(b.path("src/assets/icons/flatpak-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/funnel-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/arch-symbolic.svg"));
