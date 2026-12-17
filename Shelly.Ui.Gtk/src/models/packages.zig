@@ -120,37 +120,46 @@ pub fn packageName(value: []const u8) []const u8 {
 }
 
 /// Build the Packages tab from repository results, prioritizing installed package
-/// metadata over sync repository metadata. The returned slice borrows strings from both inputs.
+/// metadata over sync repository metadata. One row per name: the first repository
+/// copy in configured order wins. The returned slice borrows strings from both inputs.
 pub fn repositoryPackageList(allocator: std.mem.Allocator, available: []const Package, installed: ?[]const Package) ![]Package {
-    const packages = try allocator.dupe(Package, available);
-    errdefer allocator.free(packages);
+    var packages: std.ArrayListUnmanaged(Package) = .empty;
+    errdefer packages.deinit(allocator);
+    var row_by_name: std.StringHashMapUnmanaged(usize) = .empty;
+    defer row_by_name.deinit(allocator);
+    for (available) |pkg| {
+        const entry = try row_by_name.getOrPut(allocator, pkg.Name);
+        if (entry.found_existing) continue;
+        entry.value_ptr.* = packages.items.len;
+        try packages.append(allocator, pkg);
+    }
 
     if (installed) |local| {
-        var rows: std.StringHashMapUnmanaged(std.ArrayListUnmanaged(usize)) = .empty;
+        // origins are matched against every repository copy, not just the
+        // surviving row, so a lower-priority origin is still recognized.
+        var copies_by_name: std.StringHashMapUnmanaged(std.ArrayListUnmanaged(RepositoryCopy)) = .empty;
         defer {
-            var it = rows.valueIterator();
+            var it = copies_by_name.valueIterator();
             while (it.next()) |list| list.deinit(allocator);
-            rows.deinit(allocator);
+            copies_by_name.deinit(allocator);
         }
-        for (packages, 0..) |pkg, index| {
-            const entry = try rows.getOrPut(allocator, pkg.Name);
+        for (available) |pkg| {
+            const entry = try copies_by_name.getOrPut(allocator, pkg.Name);
             if (!entry.found_existing) entry.value_ptr.* = .empty;
-            try entry.value_ptr.append(allocator, index);
+            try entry.value_ptr.append(allocator, .{ .repository = pkg.Repository, .version = pkg.Version });
         }
-        var owners: std.AutoHashMapUnmanaged(usize, struct { pkg: *const Package, known: bool }) = .empty;
+        const Owner = struct { pkg: *const Package, known: bool, origin: []const u8 };
+        var owners: std.StringHashMapUnmanaged(Owner) = .empty;
         defer owners.deinit(allocator);
-        var copies: std.ArrayListUnmanaged(RepositoryCopy) = .empty;
-        defer copies.deinit(allocator);
         for (local) |*ipkg| {
-            const indexes = rows.get(ipkg.Name) orelse continue;
-            copies.clearRetainingCapacity();
-            for (indexes.items) |index| try copies.append(allocator, .{ .repository = packages[index].Repository, .version = packages[index].Version });
+            const copies = copies_by_name.getPtr(ipkg.Name) orelse continue;
             const choice = installedCopy(copies.items, ipkg.*) orelse continue;
-            try owners.put(allocator, indexes.items[choice.index], .{ .pkg = ipkg, .known = choice.known });
+            const origin = if (choice.known) copies.items[choice.index].repository else ipkg.Repository;
+            try owners.put(allocator, ipkg.Name, .{ .pkg = ipkg, .known = choice.known, .origin = origin });
         }
 
-        for (packages, 0..) |*pkg, index| {
-            if (owners.get(index)) |owner| {
+        for (packages.items) |*pkg| {
+            if (owners.get(pkg.Name)) |owner| {
                 const ipkg = owner.pkg;
                 pkg.Installed = true;
                 pkg.Version = ipkg.Version;
@@ -159,7 +168,7 @@ pub fn repositoryPackageList(allocator: std.mem.Allocator, available: []const Pa
                 pkg.InstalledFrom = ipkg.InstalledFrom;
                 pkg.InstalledFromInferred = ipkg.InstalledFromInferred;
                 if (owner.known and ipkg.InstalledFrom == null) {
-                    pkg.InstalledFrom = pkg.Repository;
+                    pkg.InstalledFrom = owner.origin;
                     pkg.InstalledFromInferred = true;
                 }
                 pkg.InstallDate = ipkg.InstallDate;
@@ -177,10 +186,10 @@ pub fn repositoryPackageList(allocator: std.mem.Allocator, available: []const Pa
         }
     }
 
-    return packages;
+    return packages.toOwnedSlice(allocator);
 }
 
-test "repository package list marks only the repository copy a package was installed from" {
+test "repository package list keeps the first configured copy and marks it installed" {
     const available = [_]Package{
         .{ .Name = "foo", .Repository = "first", .Version = "1-1" },
         .{ .Name = "foo", .Repository = "second", .Version = "1-1" },
@@ -197,17 +206,34 @@ test "repository package list marks only the repository copy a package was insta
     const packages = try repositoryPackageList(std.testing.allocator, &available, &installed);
     defer std.testing.allocator.free(packages);
 
-    try std.testing.expect(!packages[0].Installed);
+    try std.testing.expectEqual(@as(usize, 3), packages.len);
+    // the surviving row is the top-priority copy; the origin stays in InstalledFrom.
+    try std.testing.expectEqualStrings("first", packages[0].Repository);
+    try std.testing.expect(packages[0].Installed);
+    try std.testing.expectEqualStrings("second", packages[0].InstalledFrom.?);
+    // an unrecorded origin is still inferred from the lower-priority copy.
+    try std.testing.expectEqualStrings("first", packages[1].Repository);
     try std.testing.expect(packages[1].Installed);
-    try std.testing.expectEqualStrings("second", packages[1].Repository);
+    try std.testing.expectEqualStrings("2-2", packages[1].Version);
     try std.testing.expectEqualStrings("second", packages[1].InstalledFrom.?);
-    try std.testing.expect(!packages[2].Installed);
-    try std.testing.expect(packages[3].Installed);
-    try std.testing.expectEqualStrings("second", packages[3].Repository);
-    try std.testing.expect(packages[3].InstalledFromInferred);
-    try std.testing.expect(packages[4].Installed);
-    try std.testing.expectEqualStrings("local", packages[4].Repository);
-    try std.testing.expect(!packages[5].Installed);
+    try std.testing.expect(packages[1].InstalledFromInferred);
+    // an ambiguous origin falls back to local with a bare install target.
+    try std.testing.expectEqualStrings("local", packages[2].Repository);
+    try std.testing.expect(packages[2].Installed);
+    try std.testing.expect(packages[2].InstalledFrom == null);
+}
+
+test "repository package list keeps configured repository order over alphabetical" {
+    const available = [_]Package{
+        .{ .Name = "foo", .Repository = "zz-top", .Version = "1-1.1" },
+        .{ .Name = "foo", .Repository = "aa-low", .Version = "1-1" },
+    };
+    const packages = try repositoryPackageList(std.testing.allocator, &available, null);
+    defer std.testing.allocator.free(packages);
+    try std.testing.expectEqual(@as(usize, 1), packages.len);
+    try std.testing.expectEqualStrings("zz-top", packages[0].Repository);
+    try std.testing.expectEqualStrings("1-1.1", packages[0].Version);
+    try std.testing.expect(!packages[0].Installed);
 }
 
 test "installedCopy keeps an origin outside the listed repositories" {

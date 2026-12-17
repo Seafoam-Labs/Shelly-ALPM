@@ -374,6 +374,13 @@ fn runStandard(
         return error.PackageNotFound;
     }
 
+    // List mode shows one row per name: the first repository copy in configured
+    // order wins and the remaining copies move to available_from. Detail mode
+    // above still reports every copy.
+    const collapsed = try collapseRepositoryCopies(context.allocator, packages.items);
+    packages.deinit(context.allocator);
+    packages = .{ .items = collapsed, .capacity = collapsed.len };
+
     if (group and query == null) {
         var groups: std.ArrayList([]const u8) = .empty;
         var seen = std.StringHashMap(void).init(context.allocator);
@@ -1256,6 +1263,39 @@ pub const InstalledOrigin = struct {
         return self.recorded orelse self.inferred;
     }
 };
+
+/// One row per name: the first repository copy in configured order wins and
+/// every copy of the name is reported through `available_from`. Installed
+/// records keep their own row and report the repository copies beside them.
+fn collapseRepositoryCopies(allocator: std.mem.Allocator, packages: []const StandardPackage) ![]StandardPackage {
+    var copies = std.StringHashMap(std.ArrayList(RepositoryVersion)).init(allocator);
+    defer {
+        var it = copies.valueIterator();
+        while (it.next()) |list| list.deinit(allocator);
+        copies.deinit();
+    }
+    for (packages) |package| {
+        if (package.installed) continue;
+        const entry = try copies.getOrPut(package.name);
+        if (!entry.found_existing) entry.value_ptr.* = .empty;
+        try entry.value_ptr.append(allocator, .{ .repository = package.repository, .version = package.version });
+    }
+
+    var collapsed: std.ArrayList(StandardPackage) = .empty;
+    errdefer collapsed.deinit(allocator);
+    var seen = std.StringHashMap(void).init(allocator);
+    defer seen.deinit();
+    for (packages) |package| {
+        if (!package.installed) {
+            if (seen.contains(package.name)) continue;
+            try seen.put(package.name, {});
+        }
+        var kept = package;
+        if (copies.getPtr(package.name)) |list| kept.available_from = try allocator.dupe(RepositoryVersion, list.items);
+        try collapsed.append(allocator, kept);
+    }
+    return collapsed.toOwnedSlice(allocator);
+}
 
 /// in configured repository order.
 fn availableFrom(allocator: std.mem.Allocator, packages: []const StandardPackage, name: []const u8) ![]const RepositoryVersion {
@@ -2167,6 +2207,37 @@ test "inferInstalledFrom fills only unrecorded origins with a single matching re
     try std.testing.expectEqualStrings("core", packages[6].installed_from.?);
     try std.testing.expect(!packages[6].installed_from_inferred);
     try std.testing.expect(packages[8].installed_from == null);
+}
+
+test "collapseRepositoryCopies keeps the first configured copy and reports the rest" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const packages = [_]StandardPackage{
+        .{ .name = "foo", .repository = "local", .version = "1-1", .installed = true },
+        .{ .name = "foo", .repository = "zz-first", .version = "1-1.1" },
+        .{ .name = "foo", .repository = "aa-second", .version = "1-1" },
+        .{ .name = "bar", .repository = "aa-second", .version = "2-1" },
+    };
+    const collapsed = try collapseRepositoryCopies(arena.allocator(), &packages);
+    try std.testing.expectEqual(@as(usize, 3), collapsed.len);
+
+    // the installed record keeps its row and reports both repository copies.
+    try std.testing.expectEqualStrings("local", collapsed[0].repository);
+    try std.testing.expect(collapsed[0].installed);
+    try std.testing.expectEqual(@as(usize, 2), collapsed[0].available_from.len);
+
+    // configured order wins even when the repository name sorts later.
+    try std.testing.expectEqualStrings("zz-first", collapsed[1].repository);
+    try std.testing.expectEqualStrings("1-1.1", collapsed[1].version);
+    try std.testing.expectEqual(@as(usize, 2), collapsed[1].available_from.len);
+    try std.testing.expectEqualStrings("zz-first", collapsed[1].available_from[0].repository);
+    try std.testing.expectEqualStrings("aa-second", collapsed[1].available_from[1].repository);
+    try std.testing.expectEqualStrings("1-1", collapsed[1].available_from[1].version);
+
+    // a single copy still reports itself, matching detail mode.
+    try std.testing.expectEqualStrings("aa-second", collapsed[2].repository);
+    try std.testing.expectEqual(@as(usize, 1), collapsed[2].available_from.len);
+    try std.testing.expectEqualStrings("aa-second", collapsed[2].available_from[0].repository);
 }
 
 test "standard package JSON reports installed origin and repository copies" {
