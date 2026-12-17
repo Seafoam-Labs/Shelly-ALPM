@@ -38,7 +38,6 @@ const sources = struct {
     const bg = [_][]const u8{ "window_bg_color", "theme_bg_color_breeze", "theme_bg_color" };
     const fg = [_][]const u8{ "window_fg_color", "theme_fg_color_breeze", "theme_fg_color" };
     const view_bg = [_][]const u8{ "view_bg_color", "theme_base_color_breeze", "theme_base_color" };
-    const header_bg = [_][]const u8{ "headerbar_bg_color", "theme_titlebar_background_breeze", "theme_header_background_breeze" };
     const sidebar_bg = [_][]const u8{"sidebar_bg_color"};
     const card_bg = [_][]const u8{"card_bg_color"};
     const accent = [_][]const u8{ "accent_bg_color", "accent_color", "theme_selected_bg_color_breeze", "theme_selected_bg_color" };
@@ -434,26 +433,14 @@ pub fn build(
 
     if (full) {
         try w.role("shelly_bg", bg.?);
-        try w.role("shelly_root_bg", "@shelly_bg");
         try w.role("shelly_fg", fg.?);
         try w.role("shelly_view_bg", (try first(arena, defines, user, &sources.view_bg)) orelse "mix(@shelly_bg, @shelly_fg, 0.02)");
-        try w.role("shelly_header_bg", (try first(arena, defines, user, &sources.header_bg)) orelse "@shelly_bg");
         try w.role("shelly_sidebar_bg", (try first(arena, defines, user, &sources.sidebar_bg)) orelse "mix(@shelly_bg, @shelly_fg, 0.02)");
         try w.role("shelly_card_bg", (try first(arena, defines, user, &sources.card_bg)) orelse "mix(@shelly_bg, @shelly_fg, 0.05)");
-        try w.role("shelly_card_hover_bg", "mix(@shelly_card_bg, @shelly_fg, 0.05)");
         try w.role("shelly_control_bg", "mix(@shelly_card_bg, @shelly_fg, 0.05)");
-        try w.role("shelly_control_hover_bg", "mix(@shelly_card_bg, @shelly_fg, 0.11)");
-        try w.role("shelly_track_bg", "mix(@shelly_bg, @shelly_fg, 0.10)");
-        try w.role("shelly_track_hover_bg", "mix(@shelly_bg, @shelly_fg, 0.16)");
-        try w.role("shelly_insensitive_bg", "mix(@shelly_bg, @shelly_fg, 0.05)");
         try w.role("shelly_secondary_fg", "mix(@shelly_fg, @shelly_bg, 0.25)");
-        try w.role("shelly_column_header_fg", "@shelly_secondary_fg");
-        try w.role("shelly_muted_fg", "mix(@shelly_fg, @shelly_bg, 0.42)");
         const borders = (try first(arena, defines, user, &sources.borders)) orelse "mix(@shelly_bg, @shelly_fg, 0.22)";
-        try w.role("shelly_borders", borders);
-        try w.role("shelly_border", "@shelly_borders");
-        try w.role("shelly_divider", "mix(@shelly_bg, @shelly_fg, 0.10)");
-        try w.role("shelly_divider_strong", "mix(@shelly_bg, @shelly_fg, 0.16)");
+        try w.role("shelly_border", borders);
     }
 
     // The accent stands alone: a stylesheet may set only the accent.
@@ -468,8 +455,6 @@ pub fn build(
         try w.role("shelly_accent", value);
         const accent_fg = try first(arena, defines, user, &sources.accent_fg);
         try w.role("shelly_accent_fg", accent_fg orelse (if (is_dark) "mix(@shelly_accent, black, 0.75)" else "#ffffff"));
-        try w.role("shelly_accent_hover", if (is_dark) "mix(@shelly_accent, white, 0.25)" else "mix(@shelly_accent, white, 0.15)");
-        try w.role("shelly_accent_active", if (is_dark) "mix(@shelly_accent, black, 0.10)" else "mix(@shelly_accent, black, 0.15)");
         try w.role("shelly_selected_bg", if (is_dark) "mix(@shelly_bg, @shelly_accent, 0.35)" else "mix(@shelly_bg, @shelly_accent, 0.22)");
         try w.role("shelly_selected_fg", "mix(@shelly_fg, @shelly_accent, 0.20)");
     }

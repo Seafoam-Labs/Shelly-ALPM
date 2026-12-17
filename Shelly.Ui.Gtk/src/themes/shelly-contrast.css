@@ -1,12 +1,7 @@
 /* Loaded above System colors, so it raises any palette. */
 @media (prefers-contrast: more) {
   @define-color shelly_secondary_fg @shelly_fg;
-  @define-color shelly_column_header_fg @shelly_fg;
-  @define-color shelly_muted_fg @shelly_fg;
   @define-color shelly_border @shelly_fg;
-  @define-color shelly_borders @shelly_fg;
-  @define-color shelly_divider alpha(@shelly_fg, 0.6);
-  @define-color shelly_divider_strong @shelly_fg;
   @define-color shelly_hairline alpha(@shelly_fg, 0.6);
   @define-color button_border_color @shelly_fg;
   @define-color button_border_hover_color @shelly_fg;
