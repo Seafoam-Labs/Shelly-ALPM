@@ -378,8 +378,8 @@ fn runStandard(
     // order wins and the remaining copies move to available_from. Detail mode
     // above still reports every copy.
     const collapsed = try collapseRepositoryCopies(context.allocator, packages.items);
-    packages.deinit(context.allocator);
-    packages = .{ .items = collapsed, .capacity = collapsed.len };
+    packages.clearRetainingCapacity();
+    try packages.appendSlice(context.allocator, collapsed);
 
     if (group and query == null) {
         var groups: std.ArrayList([]const u8) = .empty;
