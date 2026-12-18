@@ -707,6 +707,12 @@ Document any known issues that are being tracked:
   the config has `ThemeMode: system`. System colors take dark or light from the desktop colors
   regardless of the stored variant: Shelly(Dark) → System colors on a light desktop renders
   light, and switching back to Shelly restores Dark.
+- [ ] Theme = "System GTK" switches live to the desktop GTK theme's widgets (buttons, entries,
+  switches, scrollbars, window controls) while the layout, page headings and spacing stay the
+  same as in "Shelly". Check with the GTK default theme, adw-gtk3 and Breeze. The Color variant
+  row hides, and dark or light follows the desktop.
+- [ ] With "System GTK" active, change the desktop GTK theme or dark preference: Shelly follows
+  without a restart. Switching back to "Shelly" restores the built-in design.
 - [ ] The Shelly color variant persists between reboots: set Shelly + Dark, switch to System colors,
   restart Shelly (it still follows the desktop), then switch back to Shelly and Dark is restored;
   the config's `ThemeVariant` is unchanged by the mode round-trip.

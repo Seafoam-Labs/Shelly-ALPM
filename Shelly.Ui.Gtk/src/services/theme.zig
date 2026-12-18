@@ -13,6 +13,10 @@
 //! If neither embedded base can be found the pin is dropped and the previous
 //! layering behavior applies, logged as a warning.
 //!
+//! System GTK skips all of this: the desktop theme draws the widgets,
+//! libpearl's own widget styles are off, and `shelly-system-gtk.css` maps
+//! Shelly's colors to the theme's, so libpearl's shelly layer keeps the layout.
+//!
 //! Each palette imports `shelly-components.css`. `@define-color` is
 //! provider-global, so the provider reloads when the variant changes.
 //!
@@ -38,6 +42,7 @@ pub const ThemeVariant = config_model.ThemeVariant;
 const dark_resource = "/com/shellyorg/shelly/themes/shelly-dark.css";
 const light_resource = "/com/shellyorg/shelly/themes/shelly-light.css";
 const contrast_resource = "/com/shellyorg/shelly/themes/shelly-contrast.css";
+const system_gtk_resource = "/com/shellyorg/shelly/themes/shelly-system-gtk.css";
 
 /// A base theme stylesheet embedded in the running libgtk resource bundle.
 /// These travel with the GTK build, so they are always version-matched to
@@ -135,13 +140,15 @@ var portal_read: bool = false;
 var hint_dark: ?bool = null;
 var hint_changing: bool = false;
 /// read before the pin hides it; later changes come from the portal or
-/// gsettings.
+/// gsettings, and in System GTK from `gtk-theme-name`.
 var desktop_theme_name: ?[:0]u8 = null;
 var desktop_theme_forced: bool = false;
 /// set by `GTK_THEME`: gtk then loads `gtk-<variant>.css`, or `gtk.css`,
 /// whatever the desktop scheme.
 var desktop_theme_variant: ?[]u8 = null;
 var desktop_theme_read: bool = false;
+/// set while `gtk-theme-name` holds Shelly's pin.
+var theme_pinned: bool = false;
 
 /// Reads the persisted configuration and applies it to `win`.
 pub fn apply(win: *gtk.Window) void {
@@ -170,16 +177,31 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
 
     var desktop_css: ?[:0]u8 = null;
     defer if (desktop_css) |css| std.heap.c_allocator.free(css);
+    // in System GTK the hint picks the theme's dark or light stylesheet, and
+    // libpearl follows the background that stylesheet draws.
+    var hint: ?bool = null;
     const dark = if (mode == .system) blk: {
         const result = buildDesktopPalette();
         desktop_css = result.css;
         break :blk result.dark orelse systemColorsScheme().dark;
+    } else if (mode == .system_gtk) blk: {
+        const scheme = systemGtkScheme();
+        hint = scheme.dark;
+        const result = buildSystemGtkColors(scheme);
+        desktop_css = result.css;
+        break :blk result.dark orelse scheme.dark;
     } else resolveDark(variant);
     resolved_dark = dark;
 
     resolveBaseTheme();
-    applyThemePin();
-    if (base != null) {
+    if (mode == .system_gtk) {
+        restoreThemeName();
+        if (base_added) {
+            gtk.StyleContext.removeProviderForDisplay(display, base_provider.?.as(gtk.StyleProvider));
+            base_added = false;
+        }
+    } else if (base != null) {
+        applyThemePin();
         const base_prov = ensureBaseProvider();
         loadBaseSheet(base_prov, dark);
         if (!base_added) {
@@ -193,7 +215,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
         }
     }
     const prov = ensureProvider();
-    loadSheet(prov, dark);
+    if (mode == .system_gtk) gtk.CssProvider.loadFromResource(prov, system_gtk_resource) else loadSheet(prov, dark);
     if (!provider_added) {
         gtk.StyleContext.addProviderForDisplay(display, prov.as(gtk.StyleProvider), themed_priority);
         provider_added = true;
@@ -205,9 +227,9 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
     gtk.Widget.addCssClass(widget, "shelly-root");
     applyCorners(widget);
     applyTitlebar(win);
-    setDarkHint(dark);
+    setDarkHint(hint orelse dark);
     ensureWatchers();
-    if (mode == .system) ensureDesktopWatchers();
+    if (mode != .shelly) ensureDesktopWatchers();
     notifyChanged();
 }
 
@@ -234,6 +256,7 @@ fn updatePearl(display: *gdk.Display, dark: bool) void {
         pearl_style.?.addLayer(.shelly);
         break :blk &pearl_style.?;
     };
+    style.setWidgets(current_mode != .system_gtk);
     style.setPalette(if (dark) "pearl-dark" else "pearl-light", pearl_palette);
 }
 
@@ -360,6 +383,15 @@ fn systemColorsScheme() desktop_palette.Scheme {
     return desktopScheme();
 }
 
+/// gtk loads `gtk-<variant>.css` for a `GTK_THEME` variant, but without one
+/// its media queries still follow the desktop scheme.
+fn systemGtkScheme() desktop_palette.Scheme {
+    if (desktop_theme_variant) |variant| {
+        if (variant.len == 0) return desktopScheme();
+    }
+    return systemColorsScheme();
+}
+
 /// the file gtk would load, or null for its built-in themes. like gtk, a
 /// missing `gtk-dark.css` does not fall back to `gtk.css`.
 fn desktopThemeFile(arena: std.mem.Allocator, scheme: desktop_palette.Scheme) ?[]const u8 {
@@ -422,30 +454,58 @@ fn watchUserFiles(arena: std.mem.Allocator, paths: []const []const u8) void {
     }
 }
 
+/// returns whether the theme's own stylesheet was read.
+fn collectDesktopColors(
+    arena: std.mem.Allocator,
+    scheme: desktop_palette.Scheme,
+    defines: *desktop_palette.Defines,
+    user_defines: *desktop_palette.Defines,
+) bool {
+    // like gtk, a `GTK_THEME` variant does not reach the user stylesheet.
+    const user_scheme = if (desktop_theme_variant != null) desktopScheme() else scheme;
+    // the theme first, so user colors override it, as in gtk.
+    if (desktopThemeFile(arena, scheme)) |path| {
+        desktop_palette.collectFile(arena, defines, path, &readFile, scheme, 0) catch {};
+    }
+    const theme_read = defines.count() > 0;
+    var path_buf: [std.fs.max_path_bytes]u8 = undefined;
+    var read_paths: std.ArrayListUnmanaged([]const u8) = .empty;
+    if (userGtkCssPath(&path_buf)) |path| {
+        user_paths = &read_paths;
+        defer user_paths = null;
+        desktop_palette.collectFile(arena, user_defines, path, &readUserFile, user_scheme, 0) catch {};
+    }
+    watchUserFiles(arena, read_paths.items);
+    var it = user_defines.iterator();
+    while (it.next()) |entry| defines.put(arena, entry.key_ptr.*, entry.value_ptr.*) catch {};
+    return theme_read;
+}
+
+fn buildSystemGtkColors(scheme: desktop_palette.Scheme) DesktopResult {
+    var arena_state = std.heap.ArenaAllocator.init(std.heap.c_allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+
+    var defines: desktop_palette.Defines = .empty;
+    var user_defines: desktop_palette.Defines = .empty;
+    const theme_read = collectDesktopColors(arena, scheme, &defines, &user_defines);
+    const colors = desktop_palette.systemGtk(arena, &defines, &user_defines, scheme.dark, theme_read) catch {
+        return .{ .css = null, .dark = null };
+    };
+    if (colors.css.len == 0) return .{ .css = null, .dark = colors.dark };
+    const css = std.heap.c_allocator.dupeSentinel(u8, colors.css, 0) catch return .{ .css = null, .dark = colors.dark };
+    return .{ .css = css, .dark = colors.dark };
+}
+
 fn buildDesktopPalette() DesktopResult {
     var arena_state = std.heap.ArenaAllocator.init(std.heap.c_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
     const scheme = systemColorsScheme();
-    // like gtk, a `GTK_THEME` variant does not reach the user stylesheet.
-    const user_scheme = if (desktop_theme_variant != null) desktopScheme() else scheme;
-    // the theme first, so user colors override it, as in gtk.
     var defines: desktop_palette.Defines = .empty;
-    if (desktopThemeFile(arena, scheme)) |path| {
-        desktop_palette.collectFile(arena, &defines, path, &readFile, scheme, 0) catch {};
-    }
     var user_defines: desktop_palette.Defines = .empty;
-    var path_buf: [std.fs.max_path_bytes]u8 = undefined;
-    var read_paths: std.ArrayListUnmanaged([]const u8) = .empty;
-    if (userGtkCssPath(&path_buf)) |path| {
-        user_paths = &read_paths;
-        defer user_paths = null;
-        desktop_palette.collectFile(arena, &user_defines, path, &readUserFile, user_scheme, 0) catch {};
-    }
-    watchUserFiles(arena, read_paths.items);
-    var it = user_defines.iterator();
-    while (it.next()) |entry| defines.put(arena, entry.key_ptr.*, entry.value_ptr.*) catch {};
+    _ = collectDesktopColors(arena, scheme, &defines, &user_defines);
 
     var rejection: desktop_palette.Rejection = .none;
     const palette = desktop_palette.build(arena, &defines, &user_defines, portal_accent, scheme.dark, &rejection) catch {
@@ -699,8 +759,12 @@ fn scheduleDesktopRefresh() void {
 /// reloads only the desktop colors unless dark or light flips.
 fn onDesktopRefresh(_: ?*anyopaque) callconv(.c) c_int {
     desktop_refresh_source = 0;
-    if (current_mode != .system) return 0;
+    if (current_mode == .shelly) return 0;
     const win = watched_window orelse return 0;
+    if (current_mode == .system_gtk) {
+        applyWith(win, current_mode, current_variant);
+        return 0;
+    }
     const display = gdk.Display.getDefault() orelse return 0;
     const result = buildDesktopPalette();
     defer if (result.css) |css| std.heap.c_allocator.free(css);
@@ -811,6 +875,7 @@ fn setThemeName(name: [*:0]const u8) void {
     defer value.unset();
     value.setString(name);
     gtk_settings.as(gobject.Object).setProperty("gtk-theme-name", &value);
+    theme_pinned = true;
 }
 
 /// Points `gtk-theme-name` at the embedded blank theme while the built-in
@@ -821,6 +886,25 @@ fn applyThemePin() void {
     const pin = pin_name orelse return;
     if (themeNameIs(pin)) return;
     setThemeName(pin);
+}
+
+/// drops the pin, so gtk reads the desktop's theme name again and follows
+/// its later changes.
+fn restoreThemeName() void {
+    if (!theme_pinned) return;
+    const gtk_settings = gtk.Settings.getDefault() orelse return;
+    theme_pinned = false;
+    gtk_settings.resetProperty("gtk-theme-name");
+}
+
+fn recordThemeName() void {
+    const gtk_settings = gtk.Settings.getDefault() orelse return;
+    var value = std.mem.zeroes(gobject.Value);
+    _ = value.init(gobject.typeFromName("gchararray"));
+    defer value.unset();
+    gtk_settings.as(gobject.Object).getProperty("gtk-theme-name", &value);
+    const name = value.getString() orelse return;
+    setDesktopThemeName(std.mem.span(name));
 }
 
 fn loadSheet(prov: *gtk.CssProvider, dark: bool) void {
@@ -1014,12 +1098,17 @@ fn onPreferDarkNotify(_: *gobject.Object, _: *gobject.ParamSpec, _: *c_int) call
 /// backends stop pushing once the application has set the property, but
 /// other channels (e.g. xsettings broadcasts) may still deliver updates
 /// while the built-in theme is active; re-assert the pin for those.
+/// System GTK records them instead, so the desktop name stays current.
 fn onThemeNameNotify(_: *gobject.Object, _: *gobject.ParamSpec, _: *c_int) callconv(.c) void {
+    if (current_mode == .system_gtk) {
+        recordThemeName();
+        return;
+    }
     applyThemePin();
 }
 
 fn refreshFollowSystem() void {
-    if (current_mode == .system) {
+    if (current_mode != .shelly) {
         scheduleDesktopRefresh();
         return;
     }

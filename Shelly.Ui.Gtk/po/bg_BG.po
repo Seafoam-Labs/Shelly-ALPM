@@ -2233,6 +2233,9 @@ msgstr ""
 msgid "System colors"
 msgstr ""
 
+msgid "System GTK"
+msgstr "Системен GTK"
+
 msgid "Follow system"
 msgstr ""
 
