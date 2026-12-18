@@ -21,7 +21,7 @@ pub const Row = union(enum) {
     pub fn matches(self: Row, query: []const u8) bool {
         return switch (self) {
             .catalog => |app| contains(app.Id, query) or contains(app.Name, query) or contains(app.Summary, query),
-            .installed => |app| contains(app.Id, query) or contains(app.Name, query) or contains(app.Summary, query) or contains(app.Remote, query),
+            .installed => |app| contains(app.Id, query) or contains(app.Name, query) or contains(app.Summary, query) or contains(app.Remote, query) or contains(app.InstallationId, query),
         };
     }
 
@@ -31,7 +31,7 @@ pub const Row = union(enum) {
             .installed => |app| other == .installed and app.InstallLevel == other.installed.InstallLevel and
                 app.Kind == other.installed.Kind and std.mem.eql(u8, app.Id, other.installed.Id) and
                 std.mem.eql(u8, app.Arch, other.installed.Arch) and std.mem.eql(u8, app.Branch, other.installed.Branch) and
-                std.mem.eql(u8, app.Remote, other.installed.Remote),
+                std.mem.eql(u8, app.Remote, other.installed.Remote) and std.mem.eql(u8, app.InstallationId, other.installed.InstallationId),
         };
     }
 
@@ -51,7 +51,7 @@ pub const Row = union(enum) {
 
     pub fn details(self: Row, arena: Allocator) Allocator.Error![]const u8 {
         return switch (self) {
-            .installed => |app| std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}", .{
+            .installed => |app| std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {f}\n{s}: {s}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}", .{
                 diagnostics.safe(app.Summary),
                 translations._("Name"),
                 diagnostics.safe(app.Name),
@@ -61,6 +61,8 @@ pub const Row = union(enum) {
                 diagnostics.safe(if (app.Version.len > 0) app.Version else translations._("Unknown")),
                 translations._("Scope"),
                 @tagName(app.InstallLevel),
+                translations._("Installation"),
+                diagnostics.safe(app.InstallationId),
                 translations._("Kind"),
                 @tagName(app.Kind),
                 translations._("Architecture"),
@@ -335,6 +337,7 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
                 .{ .label = translations._("ID"), .value = app.Id },
                 .{ .label = translations._("Version"), .value = if (app.Version.len > 0) app.Version else translations._("Unknown") },
                 .{ .label = translations._("Scope"), .value = @tagName(app.InstallLevel) },
+                .{ .label = translations._("Installation"), .value = app.InstallationId },
                 .{ .label = translations._("Kind"), .value = @tagName(app.Kind) },
                 .{ .label = translations._("Architecture"), .value = app.Arch },
                 .{ .label = translations._("Branch"), .value = app.Branch },
@@ -533,4 +536,16 @@ test "linked installed Flatpak details expose inherited URL regions" {
         }
     }
     try std.testing.expect(found);
+}
+
+test "installed Flatpak identity distinguishes named installations" {
+    const a: data.Flatpak = .{ .Id = "org.example.App", .InstallationId = "extra" };
+    var b = a;
+    b.InstallationId = "other";
+    const row: Row = .{ .installed = &a };
+    try std.testing.expect(!row.sameIdentity(.{ .installed = &b }));
+    try std.testing.expect(row.matches("extra"));
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    try std.testing.expect(std.mem.indexOf(u8, try row.details(arena.allocator()), "Installation: extra") != null);
 }
