@@ -2407,6 +2407,9 @@ msgstr "AUR activé"
 msgid "System colors"
 msgstr "Couleurs du système"
 
+msgid "System GTK"
+msgstr "GTK du système"
+
 msgid "Follow system"
 msgstr "Suivre le thème du système"
 
