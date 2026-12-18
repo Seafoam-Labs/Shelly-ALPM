@@ -22,7 +22,9 @@ pub fn build(b: *std.Build) void {
     const libpearl = b.dependency("libpearl", .{
         .target = target,
         .optimize = optimize,
-        .@"system-core" = b.option(bool, "pearl-system-core", "Link the installed libpearl-1 core instead of the bundled one") orelse false,
+        // Pearl's core is always linked from the installed libpearl-1;
+        // the bundled static core is never built into Shelly.
+        .@"system-core" = true,
         .@"community-theme-repository" = false,
     });
 

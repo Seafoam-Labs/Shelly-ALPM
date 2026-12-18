@@ -34,6 +34,7 @@ makedepends=(
   'go-md2man'
   'gtk4'
   'libarchive'
+  'libpearl'
   'pkgconf'
   'sqlite'
   'zig>=0.17.1'
@@ -171,6 +172,7 @@ package_shelly-git() {
     'glibc'
     'gtk4'
     'hicolor-icon-theme'
+    'libpearl'
   )
   optdepends=(
     'fuse2: run AppImages that require FUSE 2'
