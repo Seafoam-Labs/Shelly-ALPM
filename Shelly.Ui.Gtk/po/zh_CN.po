@@ -2232,6 +2232,9 @@ msgstr "AUR 已启用"
 msgid "System colors"
 msgstr ""
 
+msgid "System GTK"
+msgstr "系统 GTK"
+
 msgid "Follow system"
 msgstr ""
 
