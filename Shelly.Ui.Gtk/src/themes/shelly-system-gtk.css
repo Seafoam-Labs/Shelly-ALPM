@@ -1,0 +1,43 @@
+/* Shelly built-in theme: System GTK variant.
+ * The desktop's GTK theme draws the widgets; libpearl's shelly layer keeps
+ * Shelly's layout. Its surfaces take the theme's standard colors, which
+ * GTK's Default theme, adw-gtk3 and Breeze define. theme.zig points the
+ * base roles at libadwaita names when the theme defines only those.
+ *
+ * Rules live in shelly-components.css.
+ */
+
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+/* Surfaces */
+@define-color shelly_bg @theme_bg_color;
+@define-color shelly_sidebar_bg mix(@shelly_bg, @shelly_fg, 0.03);
+@define-color shelly_view_bg @theme_base_color;
+/* Opaque, as in the other palettes: dialogs, tooltips and toasts float
+ * over other content. */
+@define-color shelly_card_bg mix(@shelly_bg, @shelly_fg, 0.05);
+@define-color shelly_control_bg mix(@shelly_card_bg, @shelly_fg, 0.09);
+
+/* Text */
+@define-color shelly_fg @theme_fg_color;
+@define-color shelly_secondary_fg alpha(@shelly_fg, 0.7);
+
+/* Lines */
+@define-color shelly_border @borders;
+
+/* Accent and selection */
+@define-color shelly_accent @theme_selected_bg_color;
+@define-color shelly_accent_fg @theme_selected_fg_color;
+@define-color shelly_selected_bg alpha(@shelly_accent, 0.25);
+@define-color shelly_selected_fg @shelly_fg;
+
+/* Status */
+@define-color shelly_error @error_color;
+@define-color shelly_warning @warning_color;
+@define-color shelly_success @success_color;
+
+/* Derived roles */
+@define-color shelly_hairline alpha(@shelly_fg, 0.1);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);

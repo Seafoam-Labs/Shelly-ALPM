@@ -2263,6 +2263,9 @@ msgstr "AUR ενεργοποιημένο"
 msgid "System colors"
 msgstr ""
 
+msgid "System GTK"
+msgstr "GTK συστήματος"
+
 msgid "Follow system"
 msgstr ""
 

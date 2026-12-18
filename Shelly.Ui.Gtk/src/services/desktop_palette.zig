@@ -462,6 +462,64 @@ pub fn build(
     return .{ .css = try out.toOwnedSlice(arena), .dark = dark, .full = full };
 }
 
+/// like `first`, but returns the name, so gtk keeps resolving it.
+fn firstName(arena: std.mem.Allocator, defines: *const Defines, user: *const Defines, names: []const []const u8) !?[]const u8 {
+    for ([_]?*const Defines{ user, null }) |only| {
+        for (names) |name| {
+            if (only) |subset| {
+                if (!subset.contains(name)) continue;
+            }
+            const raw = defines.get(name) orelse continue;
+            if ((try resolve(arena, defines, raw)) != null) return name;
+        }
+    }
+    return null;
+}
+
+pub const SystemGtk = struct {
+    css: []const u8,
+    /// Null when the background is not a literal color.
+    dark: ?bool,
+};
+
+/// System GTK points Shelly's roles at the names the theme and the user's
+/// stylesheet define, so a theme with only libadwaita names resolves. Roles
+/// found nowhere keep the legacy names of `shelly-system-gtk.css`.
+/// `theme_read` means the theme's own file was read, so a missing border
+/// name is really missing.
+pub fn systemGtk(
+    arena: std.mem.Allocator,
+    defines: *const Defines,
+    user: *const Defines,
+    dark_hint: bool,
+    theme_read: bool,
+) !SystemGtk {
+    var out: std.ArrayListUnmanaged(u8) = .empty;
+    const w = Writer{ .arena = arena, .out = &out };
+    const roles = [_]struct { []const u8, []const []const u8 }{
+        .{ "shelly_bg", &sources.bg },
+        .{ "shelly_fg", &sources.fg },
+        .{ "shelly_view_bg", &sources.view_bg },
+        .{ "shelly_accent", &sources.accent },
+        .{ "shelly_accent_fg", &sources.accent_fg },
+    };
+    for (roles) |r| {
+        if (try firstName(arena, defines, user, r[1])) |name| try w.line("@define-color {s} @{s};", .{ r[0], name });
+    }
+    if (try firstName(arena, defines, user, &sources.borders)) |name| {
+        try w.line("@define-color shelly_border @{s};", .{name});
+    } else if (theme_read) {
+        try w.role("shelly_border", "mix(@shelly_bg, @shelly_fg, 0.22)");
+    }
+
+    var dark: ?bool = null;
+    if (try first(arena, defines, user, &sources.bg)) |bg| {
+        const base: Rgb = if (dark_hint) .{ .r = 0, .g = 0, .b = 0 } else .{ .r = 1, .g = 1, .b = 1 };
+        if (parseRgb(bg)) |c| dark = c.over(base).luminance() < 0.18;
+    }
+    return .{ .css = try out.toOwnedSlice(arena), .dark = dark };
+}
+
 fn channel(v: f64) u8 {
     return @intFromFloat(@round(std.math.clamp(v, 0, 1) * 255.0));
 }
@@ -830,4 +888,50 @@ test "deeply nested references stop growing" {
     }
     try std.testing.expect((try resolve(arena, &defines, "@c16")) == null);
     try std.testing.expect((try resolve(arena, &defines, "@c2")) != null);
+}
+
+test "system gtk maps roles to the names a libadwaita-only theme defines" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const empty: Defines = .empty;
+    var defines: Defines = .empty;
+    try collectText(arena, &defines,
+        \\@define-color window_bg_color #242424;
+        \\@define-color window_fg_color #ffffff;
+        \\@define-color view_bg_color #1e1e1e;
+        \\@define-color accent_bg_color #3584e4;
+        \\@define-color accent_fg_color @window_fg_color;
+    , "/cfg", &noRead, .{ .dark = false }, 0);
+    const g = try systemGtk(arena, &defines, &empty, false, true);
+    try std.testing.expectEqual(true, g.dark.?);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_bg @window_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_view_bg @view_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_accent_fg @accent_fg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_border mix(@shelly_bg, @shelly_fg, 0.22);") != null);
+}
+
+test "system gtk prefers user names and leaves built-in themes alone" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const empty: Defines = .empty;
+
+    const builtin = try systemGtk(arena, &empty, &empty, true, false);
+    try std.testing.expectEqualStrings("", builtin.css);
+    try std.testing.expect(builtin.dark == null);
+
+    var defines: Defines = .empty;
+    try collectText(arena, &defines,
+        \\@define-color theme_bg_color #ffffff;
+        \\@define-color borders #cccccc;
+        \\@define-color window_bg_color #fafafa;
+    , "/cfg", &noRead, .{ .dark = false }, 0);
+    var user: Defines = .empty;
+    try collectText(arena, &user, "@define-color theme_bg_color #101010;", "/cfg", &noRead, .{ .dark = false }, 0);
+    try defines.put(arena, "theme_bg_color", user.get("theme_bg_color").?);
+    const g = try systemGtk(arena, &defines, &user, false, true);
+    try std.testing.expectEqual(true, g.dark.?);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_bg @theme_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_border @borders;") != null);
 }

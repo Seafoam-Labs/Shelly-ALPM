@@ -2269,6 +2269,9 @@ msgstr "AUR gaituta"
 msgid "System colors"
 msgstr ""
 
+msgid "System GTK"
+msgstr "Sistemaren GTK"
+
 msgid "Follow system"
 msgstr ""
 
