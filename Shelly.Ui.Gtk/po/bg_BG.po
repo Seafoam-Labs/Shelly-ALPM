@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shelly-ui 2.3.0.3\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"POT-Creation-Date: 2026-12-01 21:43-0500\n"
 "PO-Revision-Date: 2026-05-16 11:00+EST\n"
 "Last-Translator: momchil.nikolov@outlook.com\n"
 "Language-Team: Bulgarian (Bulgaria) momchil.nikolov@outlook.com\n"
@@ -170,6 +170,12 @@ msgstr "Път за инсталиране"
 msgid "Launch Flags"
 msgstr ""
 
+msgid "e.g. --no-sandbox %U"
+msgstr ""
+
+msgid "Save Launch Flags"
+msgstr ""
+
 msgid "Environment Variables"
 msgstr ""
 
@@ -297,11 +303,9 @@ msgstr ""
 msgid "Branch"
 msgstr ""
 
-#| msgid "No description available."
 msgid "No releases available"
 msgstr ""
 
-#| msgid "No changelog entries found"
 msgid "No devices found"
 msgstr ""
 
@@ -550,7 +554,6 @@ msgstr "Търсене в Shelly"
 msgid "Search standard repositories, AUR and Flatpak"
 msgstr ""
 
-#| msgid "Search packages..."
 msgid "Search Sources"
 msgstr ""
 
@@ -1189,7 +1192,6 @@ msgstr ""
 msgid "AC power was required"
 msgstr ""
 
-#| msgid "Fix Permissions"
 msgid "Permission was denied"
 msgstr ""
 
@@ -1217,11 +1219,9 @@ msgstr ""
 msgid "The device could not be reached"
 msgstr ""
 
-#| msgid "Unknown"
 msgid "Unknown error"
 msgstr ""
 
-#| msgid "Unknown"
 msgid "Unknown state"
 msgstr ""
 
@@ -1300,7 +1300,6 @@ msgstr ""
 msgid "Another process is blocking firmware updates"
 msgstr ""
 
-#| msgid "Package is already installed"
 msgid "Device is already being updated"
 msgstr ""
 
@@ -1428,6 +1427,9 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr ""
 
+msgid "Saving AppImage launch flags"
+msgstr ""
+
 msgid "Saving update configuration"
 msgstr ""
 
@@ -1449,7 +1451,13 @@ msgstr ""
 msgid "Discard environment changes?"
 msgstr ""
 
+msgid "Discard launch flag changes?"
+msgstr ""
+
 msgid "Your environment changes have not been saved."
+msgstr ""
+
+msgid "Your launch flag changes have not been saved."
 msgstr ""
 
 msgid "Discard"
@@ -1539,7 +1547,6 @@ msgstr ""
 msgid "Could not search the configured AUR service."
 msgstr ""
 
-#| msgid "Download"
 msgid "Downloading…"
 msgstr ""
 
@@ -1548,7 +1555,6 @@ msgid_plural "{d} devices"
 msgstr[0] ""
 msgstr[1] ""
 
-#| msgid "No description available."
 msgid "{d} update available"
 msgid_plural "{d} updates available"
 msgstr[0] ""
@@ -1592,7 +1598,6 @@ msgstr ""
 msgid "The device will be unavailable during this action."
 msgstr ""
 
-#| msgid "Download"
 msgid "Download size: {s}"
 msgstr ""
 
@@ -1605,11 +1610,9 @@ msgstr ""
 msgid "Downgrade device"
 msgstr ""
 
-#| msgid "Install Selected"
 msgid "Reinstall device"
 msgstr ""
 
-#| msgid "Install AppImage"
 msgid "Install firmware"
 msgstr ""
 
@@ -1674,7 +1677,6 @@ msgstr ""
 msgid "Could not access the firmware cache"
 msgstr ""
 
-#| msgid "Update Strategy"
 msgid "Update complete"
 msgstr ""
 
@@ -1787,7 +1789,6 @@ msgstr ""
 msgid "Critical priority"
 msgstr ""
 
-#| msgid "Download"
 msgid "Downgrade"
 msgstr ""
 
@@ -1800,7 +1801,6 @@ msgstr ""
 msgid "This version is blocked on this device"
 msgstr ""
 
-#| msgid "Community fluxer"
 msgid "Community supported"
 msgstr ""
 
@@ -2230,7 +2230,6 @@ msgstr ""
 msgid "AUR enabled"
 msgstr ""
 
-#| msgid "System"
 msgid "System colors"
 msgstr ""
 

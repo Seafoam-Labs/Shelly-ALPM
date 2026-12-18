@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"POT-Creation-Date: 2026-12-01 21:43-0500\n"
 "PO-Revision-Date: 2026-07-27 19:10+0200\n"
 "Last-Translator: bingen <bingenm@gmail.com>\n"
 "Language-Team: Basque <translation-team-eu@googlegroups.com>\n"
@@ -184,6 +184,13 @@ msgstr "Instalazio-bidea"
 msgid "Launch Flags"
 msgstr "Abiarazteko banderak"
 
+msgid "e.g. --no-sandbox %U"
+msgstr ""
+
+#| msgid "Launch Flags"
+msgid "Save Launch Flags"
+msgstr ""
+
 msgid "Environment Variables"
 msgstr ""
 
@@ -287,11 +294,9 @@ msgstr ""
 msgid "Check Again"
 msgstr "Egiaztatu berriro"
 
-#| msgid "Checking for updates…"
 msgid "Looking for devices…"
 msgstr ""
 
-#| msgid "Installing AppImage"
 msgid "Installing firmware…"
 msgstr ""
 
@@ -313,11 +318,9 @@ msgstr ""
 msgid "Branch"
 msgstr ""
 
-#| msgid "No summary available"
 msgid "No releases available"
 msgstr ""
 
-#| msgid "No packages found"
 msgid "No devices found"
 msgstr ""
 
@@ -327,7 +330,6 @@ msgstr ""
 msgid "Could not load firmware devices."
 msgstr ""
 
-#| msgid "Check Again"
 msgid "Try Again"
 msgstr ""
 
@@ -571,7 +573,6 @@ msgstr "Shelly bilaketa"
 msgid "Search standard repositories, AUR and Flatpak"
 msgstr ""
 
-#| msgid "Select Your Sources"
 msgid "Search Sources"
 msgstr ""
 
@@ -1202,7 +1203,6 @@ msgstr ""
 msgid "Failed to write to the device"
 msgstr ""
 
-#| msgid "Install for"
 msgid "Invalid file format"
 msgstr ""
 
@@ -1218,11 +1218,9 @@ msgstr ""
 msgid "Signature was invalid"
 msgstr ""
 
-#| msgid "polkit is required"
 msgid "AC power was required"
 msgstr ""
 
-#| msgid "Permissions"
 msgid "Permission was denied"
 msgstr ""
 
@@ -1241,7 +1239,6 @@ msgstr ""
 msgid "The firmware data is invalid"
 msgstr ""
 
-#| msgid "Operation failed"
 msgid "The operation timed out"
 msgstr ""
 
@@ -1251,18 +1248,15 @@ msgstr ""
 msgid "The device could not be reached"
 msgstr ""
 
-#| msgid "Unknown developer"
 msgid "Unknown error"
 msgstr ""
 
-#| msgid "Unknown"
 msgid "Unknown state"
 msgstr ""
 
 msgid "Idle"
 msgstr ""
 
-#| msgid "Loading packages"
 msgid "Loading a resource"
 msgstr ""
 
@@ -1281,7 +1275,6 @@ msgstr ""
 msgid "Scheduling an offline update"
 msgstr ""
 
-#| msgid "Downloading"
 msgid "A file is downloading"
 msgstr ""
 
@@ -1303,7 +1296,6 @@ msgstr ""
 msgid "Waiting for user action"
 msgstr ""
 
-#| msgid "Required By"
 msgid "requires"
 msgstr ""
 
@@ -1337,11 +1329,9 @@ msgstr ""
 msgid "Another process is blocking firmware updates"
 msgstr ""
 
-#| msgid "Package is already installed"
 msgid "Device is already being updated"
 msgstr ""
 
-#| msgid "Devices"
 msgid "Device is in use"
 msgstr ""
 
@@ -1385,7 +1375,6 @@ msgid ""
 "then re-inserted."
 msgstr ""
 
-#| msgid "Systemd startup service added."
 msgid "Please restart the fwupd service."
 msgstr ""
 
@@ -1467,6 +1456,10 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr ""
 
+#| msgid "Syncing AppImages"
+msgid "Saving AppImage launch flags"
+msgstr ""
+
 msgid "Saving update configuration"
 msgstr "Eguneratze-konfigurazioa gordetzen"
 
@@ -1488,7 +1481,13 @@ msgstr ""
 msgid "Discard environment changes?"
 msgstr ""
 
+msgid "Discard launch flag changes?"
+msgstr ""
+
 msgid "Your environment changes have not been saved."
+msgstr ""
+
+msgid "Your launch flag changes have not been saved."
 msgstr ""
 
 msgid "Discard"
@@ -1582,17 +1581,14 @@ msgstr ""
 msgid "Could not search the configured AUR service."
 msgstr ""
 
-#| msgid "Downloading"
 msgid "Downloading…"
 msgstr ""
 
-#| msgid "Devices"
 msgid "{d} device"
 msgid_plural "{d} devices"
 msgstr[0] ""
 msgstr[1] ""
 
-#| msgid "Update Available"
 msgid "{d} update available"
 msgid_plural "{d} updates available"
 msgstr[0] ""
@@ -1636,26 +1632,21 @@ msgstr ""
 msgid "The device will be unavailable during this action."
 msgstr ""
 
-#| msgid "Download Size"
 msgid "Download size: {s}"
 msgstr ""
 
 msgid "Estimated install time: {s} seconds"
 msgstr ""
 
-#| msgid "Update Available"
 msgid "Update device"
 msgstr ""
 
-#| msgid "Downgrading"
 msgid "Downgrade device"
 msgstr ""
 
-#| msgid "Reinstall"
 msgid "Reinstall device"
 msgstr ""
 
-#| msgid "Install for"
 msgid "Install firmware"
 msgstr ""
 
@@ -1720,11 +1711,9 @@ msgstr ""
 msgid "Could not access the firmware cache"
 msgstr ""
 
-#| msgid "Updates included"
 msgid "Update complete"
 msgstr ""
 
-#| msgid "Devices"
 msgid "Device request"
 msgstr ""
 
@@ -1766,7 +1755,6 @@ msgstr ""
 msgid "Shut down later"
 msgstr ""
 
-#| msgid "Cancelled"
 msgid "Restart cancelled"
 msgstr ""
 
@@ -1781,11 +1769,9 @@ msgid ""
 "The shutdown was cancelled. Shut down later to complete the firmware update."
 msgstr ""
 
-#| msgid "Operation failed"
 msgid "Restart failed"
 msgstr ""
 
-#| msgid "Operation failed"
 msgid "Shutdown failed"
 msgstr ""
 
@@ -1837,7 +1823,6 @@ msgstr ""
 msgid "Critical priority"
 msgstr ""
 
-#| msgid "Downgrading"
 msgid "Downgrade"
 msgstr ""
 
@@ -1850,7 +1835,6 @@ msgstr ""
 msgid "This version is blocked on this device"
 msgstr ""
 
-#| msgid "Community fluxer"
 msgid "Community supported"
 msgstr ""
 
@@ -2202,7 +2186,6 @@ msgstr "Flatpak euskarria instalatzen"
 msgid "Installing AppImage support"
 msgstr "AppImage euskarria instalatzen"
 
-#| msgid "Installing AppImage support"
 msgid "Installing Firmware support"
 msgstr ""
 
@@ -2230,7 +2213,6 @@ msgstr "Flatpak euskarria gaituta"
 msgid "AppImage support enabled"
 msgstr "AppImage euskarria gaituta"
 
-#| msgid "AppImage support enabled"
 msgid "Firmware support enabled"
 msgstr ""
 
@@ -2284,7 +2266,6 @@ msgstr "Systemd hasierako zerbitzua kenduta."
 msgid "AUR enabled"
 msgstr "AUR gaituta"
 
-#| msgid "System bus"
 msgid "System colors"
 msgstr ""
 
@@ -2545,18 +2526,15 @@ msgstr ""
 "Gomendatuek zure instalatutako softwarean oinarritutako pakete-iradokizunak "
 "erakusten dituzte. Pakete-datuak kanpoko iturrietatik eskuratzen dira."
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak, AppImage and Firmware support"
 msgstr ""
 
 msgid "Installing Flatpak and AppImage support"
 msgstr "Flatpak eta AppImage euskarria instalatzen"
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak and Firmware support"
 msgstr ""
 
-#| msgid "Installing AppImage support"
 msgid "Installing AppImage and Firmware support"
 msgstr ""
 
