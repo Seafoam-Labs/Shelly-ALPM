@@ -266,6 +266,7 @@ pub const TransactionPage = extern struct {
         overall_pct: *gtk.Label,
         overall_bar: *gtk.ProgressBar,
         overall_meta: *gtk.Label,
+        phase_chips: *gtk.Box,
         phase_download: *gtk.Label,
         phase_install: *gtk.Label,
         overall: OverallState,
@@ -338,6 +339,7 @@ pub const TransactionPage = extern struct {
     pub fn run(self: *Self, request: TransactionRequest) void {
         const p = self.priv();
         self.reset();
+        self.configurePhaseChips(request.argv);
 
         const arena_ptr = std.heap.c_allocator.create(std.heap.ArenaAllocator) catch return;
         arena_ptr.* = std.heap.ArenaAllocator.init(std.heap.c_allocator);
@@ -399,6 +401,12 @@ pub const TransactionPage = extern struct {
                 if (p.on_complete_ctx) |ctx| cb(ctx, false);
             }
         };
+    }
+
+    fn configurePhaseChips(self: *Self, argv: []const []const u8) void {
+        const show = argv.len > 0 and
+            (std.mem.eql(u8, argv[0], "install") or std.mem.eql(u8, argv[0], "upgrade"));
+        gtk.Widget.setVisible(self.priv().phase_chips.as(gtk.Widget), @intFromBool(show));
     }
 
     fn shouldAddNoConfirm(argv: []const []const u8) bool {
@@ -1914,6 +1922,7 @@ pub const TransactionPage = extern struct {
         .{ "overall_pct", @offsetOf(Private, "overall_pct") },
         .{ "overall_bar", @offsetOf(Private, "overall_bar") },
         .{ "overall_meta", @offsetOf(Private, "overall_meta") },
+        .{ "phase_chips", @offsetOf(Private, "phase_chips") },
         .{ "phase_download", @offsetOf(Private, "phase_download") },
         .{ "phase_install", @offsetOf(Private, "phase_install") },
     };
@@ -2333,6 +2342,23 @@ test "overall fraction never regresses within a phase" {
     try std.testing.expectEqual(@as(f64, 0.6), TransactionPage.monotonicFraction(0.6, 0.4));
     try std.testing.expectEqual(@as(f64, 0.9), TransactionPage.monotonicFraction(0.2, 0.9));
     try std.testing.expectEqual(@as(f64, 1.0), TransactionPage.monotonicFraction(0.2, 1.4));
+}
+
+test "transaction phase chips follow package operation" {
+    try @import("../helpers/gtk_test.zig").requireDisplay();
+    const page = TransactionPage.new();
+    _ = page.as(gobject.Object).refSink();
+    defer page.as(gobject.Object).unref();
+
+    const chips = gtk.Widget.getParent(page.priv().phase_download.as(gtk.Widget)).?;
+    page.configurePhaseChips(&.{ "remove", "appimage", "fixture" });
+    try std.testing.expect(gtk.Widget.getVisible(chips) == 0);
+    page.configurePhaseChips(&.{ "install", "standard", "fixture" });
+    try std.testing.expect(gtk.Widget.getVisible(chips) != 0);
+    page.configurePhaseChips(&.{ "sync", "flatpak", "remote", "remove", "fixture" });
+    try std.testing.expect(gtk.Widget.getVisible(chips) == 0);
+    page.configurePhaseChips(&.{ "upgrade", "all" });
+    try std.testing.expect(gtk.Widget.getVisible(chips) != 0);
 }
 
 test "overall card aggregates downloads then install and finishes green" {

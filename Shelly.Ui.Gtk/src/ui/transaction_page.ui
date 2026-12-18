@@ -134,7 +134,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkBox">
+                  <object class="GtkBox" id="phase_chips">
                     <property name="orientation">horizontal</property>
                     <property name="spacing">8</property>
                     <property name="margin-top">16</property>
