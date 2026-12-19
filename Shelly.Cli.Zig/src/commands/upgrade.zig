@@ -138,12 +138,11 @@ const RealPlanCollector = struct {
         context: *runtime.RuntimeContext,
         backend: Backend,
         invocation: *const parser.Invocation,
+        ignored: []const []const u8,
     ) !list_updates.Result {
-        return list_updates.collectUpdates(
-            context,
-            listUpdatesBackend(backend),
-            list_updates.checkOptions(invocation),
-        );
+        var options = list_updates.checkOptions(invocation);
+        options.ignore_packages = ignored;
+        return list_updates.collectUpdates(context, listUpdatesBackend(backend), options);
     }
 };
 
@@ -230,6 +229,33 @@ fn prepareAllUpgradePlanWith(
     return .{ .has_updates = true, .proceed = proceed };
 }
 
+fn extractIgnoredPackages(
+    allocator: std.mem.Allocator,
+    invocation: *const parser.Invocation,
+) ![]const []const u8 {
+    var list: std.ArrayList([]const u8) = .empty;
+    errdefer list.deinit(allocator);
+
+    for (invocation.options) |option| {
+        if (!std.mem.eql(u8, option.name, "--ignore")) continue;
+        const value = option.value orelse continue;
+        var names = std.mem.tokenizeScalar(u8, value, ',');
+        while (names.next()) |name| {
+            const trimmed = std.mem.trim(u8, name, " \t\r\n");
+            if (trimmed.len == 0) continue;
+            if (!isPackageIgnored(trimmed, list.items)) try list.append(allocator, trimmed);
+        }
+    }
+    return list.toOwnedSlice(allocator);
+}
+
+fn isPackageIgnored(package_name: []const u8, ignored_list: []const []const u8) bool {
+    for (ignored_list) |ignored| {
+        if (std.mem.eql(u8, package_name, ignored)) return true;
+    }
+    return false;
+}
+
 fn buildAllUpgradePlan(
     context: *runtime.RuntimeContext,
     invocation: *const parser.Invocation,
@@ -238,6 +264,9 @@ fn buildAllUpgradePlan(
 ) anyerror!UpgradePlan {
     var plan: UpgradePlan = .{};
     errdefer plan.deinit(context.allocator);
+
+    const ignored = try extractIgnoredPackages(context.allocator, invocation);
+    defer context.allocator.free(ignored);
 
     try context.stdout.writeAll("Building upgrade plan...\n");
     try context.stdout.flush();
@@ -254,7 +283,7 @@ fn buildAllUpgradePlan(
         try context.stdout.print("{s}\n", .{collectingMessage(backend)});
         try context.stdout.flush();
 
-        var result = collector.collect(context, backend, invocation) catch |err| {
+        var result = collector.collect(context, backend, invocation, ignored) catch |err| {
             if (isUnavailableFlatpak(backend, err)) continue;
             if (backend == .flatpak) {
                 if (PackageManager.flatpak.errors.unavailableMessage(err)) |message| {
@@ -266,19 +295,14 @@ fn buildAllUpgradePlan(
             try context.stdout.flush();
             continue;
         };
-        dropSkippedAurUpdates(context.allocator, invocation, &result) catch |err| {
-            result.deinit(context.allocator);
-            return err;
-        };
+        errdefer result.deinit(context.allocator);
+        try filterPlannedUpdates(context.allocator, invocation, &result, ignored);
         const count = list_updates.resultCount(&result);
         if (count == 0) {
             try context.stdout.print("{s}\n", .{noUpdatesMessage(backend)});
             try context.stdout.flush();
         }
-        plan.results.append(context.allocator, result) catch |err| {
-            result.deinit(context.allocator);
-            return err;
-        };
+        try plan.results.append(context.allocator, result);
     }
     return plan;
 }
@@ -407,6 +431,9 @@ fn prepareStandardUpgradePreview(
     try context.stdout.writeAll("Preparing standard upgrade plan...\n");
     try context.stdout.flush();
 
+    const ignored = try extractIgnoredPackages(context.allocator, invocation);
+    defer context.allocator.free(ignored);
+
     const database_path = try xdg.previewDatabase(context);
     defer context.allocator.free(database_path);
     try std.Io.Dir.cwd().createDirPath(context.io, database_path);
@@ -414,7 +441,12 @@ fn prepareStandardUpgradePreview(
     const manager = try PackageManager.Manager.init(
         context.allocator,
         context.environ,
-        .{ .config_path = context.config_path, .use_root = false, .temp_root_path = database_path },
+        .{
+            .config_path = context.config_path,
+            .use_root = false,
+            .temp_root_path = database_path,
+            .ignore_packages = ignored,
+        },
     );
     defer manager.deinit();
     try manager.sync_for_update_check(false);
@@ -638,7 +670,15 @@ fn runStandard(
     deferral: ?*?PackageManager.Manager.RestartReport,
 ) !void {
     news.showBeforeUpgrade(context, invocation.globals.ui_mode);
-    const manager = try PackageManager.Manager.init(context.allocator, context.environ, .{ .config_path = context.config_path, .use_root = true, .operation_context = operation_context });
+    const ignored = try extractIgnoredPackages(context.allocator, invocation);
+    defer context.allocator.free(ignored);
+
+    const manager = try PackageManager.Manager.init(context.allocator, context.environ, .{
+        .config_path = context.config_path,
+        .use_root = true,
+        .operation_context = operation_context,
+        .ignore_packages = ignored,
+    });
     defer manager.deinit();
     manager.setOperationContext(operation_context);
     defer manager.setOperationContext(null);
@@ -728,6 +768,9 @@ fn runAur(
     // selecting the same native output path as the default.
     _ = optionEnabled(invocation, "--singlepane");
 
+    const ignored = try extractIgnoredPackages(context.allocator, invocation);
+    defer context.allocator.free(ignored);
+
     const executable = try std.process.executablePathAlloc(context.io, context.allocator);
     defer context.allocator.free(executable);
     const build_command = std.mem.trimEnd(u8, executable, " (deleted)");
@@ -739,6 +782,7 @@ fn runAur(
         .check = checkOverride(invocation),
         .sign = signOverride(invocation),
         .build_command = build_command,
+        .ignore_packages = ignored,
     });
     defer manager.deinit();
     manager.setOperationContext(operation_context);
@@ -746,6 +790,7 @@ fn runAur(
 
     const updates = try manager.getPackagesNeedingUpdate(!optionEnabled(invocation, "--no-devel"));
     defer PackageManager.aur.models.Update.deinitSlice(context.allocator, updates);
+
     if (updates.len == 0) {
         emitStatus(operation_context, .aur, .success, "All AUR packages are up to date.");
         return;
@@ -1171,32 +1216,54 @@ fn selectedAurNames(
     return names.toOwnedSlice(allocator);
 }
 
-fn dropSkippedAurUpdates(
+fn filterPlannedUpdates(
     allocator: std.mem.Allocator,
     invocation: *const parser.Invocation,
     result: *list_updates.Result,
+    ignored: []const []const u8,
 ) !void {
-    if (std.meta.activeTag(result.*) != .aur) return;
-    const set = &result.aur;
-    var kept: usize = 0;
-    for (set.items) |update| {
-        if (!skipsAurPackage(invocation, update.name)) kept += 1;
-    }
-    if (kept == set.items.len) return;
+    switch (result.*) {
+        inline .standard, .aur => |*set, backend| {
+            if (backend == .standard and ignored.len == 0) return;
 
-    if (set.arena == null) {
-        const arena = try allocator.create(std.heap.ArenaAllocator);
-        arena.* = .init(allocator);
-        set.arena = arena;
+            var kept: usize = 0;
+            for (set.items) |update| {
+                if (!omitsPlannedUpdate(backend, invocation, ignored, update)) kept += 1;
+            }
+            if (kept == set.items.len) return;
+
+            if (set.arena == null) {
+                const arena = try allocator.create(std.heap.ArenaAllocator);
+                arena.* = .init(allocator);
+                set.arena = arena;
+            }
+            const Update = @TypeOf(set.items[0]);
+            const filtered = try set.arena.?.allocator().alloc(Update, kept);
+            var index: usize = 0;
+            for (set.items) |update| {
+                if (omitsPlannedUpdate(backend, invocation, ignored, update)) continue;
+                filtered[index] = update;
+                index += 1;
+            }
+            std.debug.assert(index == kept);
+            set.items = filtered;
+        },
+        else => {},
     }
-    const filtered = try set.arena.?.allocator().alloc(list_updates.AurUpdate, kept);
-    var index: usize = 0;
-    for (set.items) |update| {
-        if (skipsAurPackage(invocation, update.name)) continue;
-        filtered[index] = update;
-        index += 1;
-    }
-    set.items = filtered;
+}
+
+fn omitsPlannedUpdate(
+    comptime backend: list_updates.Backend,
+    invocation: *const parser.Invocation,
+    ignored: []const []const u8,
+    update: anytype,
+) bool {
+    if (isPackageIgnored(update.name, ignored)) return true;
+    return switch (backend) {
+        .standard => isPackageIgnored(update.old_name, ignored),
+        .aur => skipsAurPackage(invocation, update.name),
+        else => unreachable,
+    };
 }
 
 fn optionEnabled(invocation: *const parser.Invocation, name: []const u8) bool {
@@ -1519,7 +1586,13 @@ test "optional backend update check preferences skip combined planning and execu
             return true;
         }
 
-        fn collect(self: *@This(), context: *runtime.RuntimeContext, backend: Backend, _: *const parser.Invocation) !list_updates.Result {
+        fn collect(
+            self: *@This(),
+            context: *runtime.RuntimeContext,
+            backend: Backend,
+            _: *const parser.Invocation,
+            _: []const []const u8,
+        ) !list_updates.Result {
             try self.collected.append(context.allocator, backend);
             return switch (backend) {
                 .standard => .{ .standard = .{ .items = &.{} } },
@@ -1895,6 +1968,7 @@ test "combined upgrade plan renders enabled user updates and confirms once" {
             _: *runtime.RuntimeContext,
             backend: Backend,
             _: *const parser.Invocation,
+            _: []const []const u8,
         ) !list_updates.Result {
             try self.calls.append(std.testing.allocator, backend);
             try std.testing.expectEqual(Backend.aur, backend);
@@ -1944,6 +2018,7 @@ test "combined upgrade plan leaves out skipped AUR packages" {
             _: *runtime.RuntimeContext,
             _: Backend,
             _: *const parser.Invocation,
+            _: []const []const u8,
         ) !list_updates.Result {
             const update: list_updates.AurUpdate = .{
                 .name = "",
@@ -2024,6 +2099,7 @@ test "combined upgrade plan defaults to approval, supports decline, and no-confi
             _: *runtime.RuntimeContext,
             backend: Backend,
             _: *const parser.Invocation,
+            _: []const []const u8,
         ) !list_updates.Result {
             try std.testing.expectEqual(Backend.appimage, backend);
             return .{ .appimage = .{ .items = &.{.{
@@ -2112,6 +2188,7 @@ test "combined upgrade plan silently skips an unavailable Flatpak backend" {
             _: *runtime.RuntimeContext,
             backend: Backend,
             _: *const parser.Invocation,
+            _: []const []const u8,
         ) !list_updates.Result {
             try std.testing.expectEqual(Backend.flatpak, backend);
             return error.FlatpakBackendUnavailable;
@@ -2165,6 +2242,7 @@ test "combined upgrade plan does not announce Flatpak when the backend is not in
             _: *runtime.RuntimeContext,
             backend: Backend,
             _: *const parser.Invocation,
+            _: []const []const u8,
         ) !list_updates.Result {
             try self.backends.append(std.testing.allocator, backend);
             return .{ .flatpak = .{ .items = &.{} } };
@@ -3090,4 +3168,257 @@ test "Flatpak upgrade treats list_eol failures as advisory" {
 
     try rebaseEolFlatpaks(&context, &operations, &manager);
     try std.testing.expectEqual(@as(usize, 0), manager.rebase_called);
+}
+
+test "extractIgnoredPackages normalizes repeated and comma-separated ignore flags" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const manifest = try spec.Manifest.load(a);
+
+    // Test repeated, comma-separated, leading/trailing whitespace, empty segments, duplicates
+    const outcome = try parser.parse(a, &manifest, &.{
+        "upgrade",
+        "all",
+        "--ignore",
+        "  pkg-a , pkg-b , , ",
+        "--ignore",
+        "pkg-c,pkg-a",
+        "--ignore",
+        "pkg-d",
+    });
+    try std.testing.expect(outcome == .dispatch);
+
+    const ignored = try extractIgnoredPackages(a, &outcome.dispatch);
+    defer a.free(ignored);
+
+    try std.testing.expectEqual(@as(usize, 4), ignored.len);
+    try std.testing.expectEqualStrings("pkg-a", ignored[0]);
+    try std.testing.expectEqualStrings("pkg-b", ignored[1]);
+    try std.testing.expectEqualStrings("pkg-c", ignored[2]);
+    try std.testing.expectEqualStrings("pkg-d", ignored[3]);
+}
+
+test "upgrade plan excludes ignored packages from preview and download totals" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+
+    const Capture = struct {
+        fn collect(
+            _: @This(),
+            _: *runtime.RuntimeContext,
+            backend: Backend,
+            _: *const parser.Invocation,
+            ignored: []const []const u8,
+        ) !list_updates.Result {
+            try std.testing.expectEqual(@as(usize, 2), ignored.len);
+            try std.testing.expectEqualStrings("spandsp", ignored[0]);
+            try std.testing.expectEqualStrings("broken-aur", ignored[1]);
+            if (backend == .standard) {
+                return .{ .standard = .{ .items = &.{
+                    .{
+                        .name = "spandsp-new",
+                        .old_name = "spandsp",
+                        .current_version = "0.0.6-7",
+                        .new_version = "3.1.1-1",
+                        .download_size = 500,
+                        .size_difference = 100,
+                        .description = "dsp lib",
+                        .url = "",
+                        .repository = "extra",
+                        .installed_size = 1000,
+                        .depends = &.{},
+                        .optional_depends = &.{},
+                        .licenses = &.{},
+                        .provides = &.{},
+                        .conflicts = &.{},
+                        .groups = &.{},
+                    },
+                    .{
+                        .name = "linux",
+                        .current_version = "6.6.1",
+                        .new_version = "6.6.2",
+                        .download_size = 1500,
+                        .size_difference = 200,
+                        .description = "kernel",
+                        .url = "",
+                        .repository = "core",
+                        .installed_size = 5000,
+                        .depends = &.{},
+                        .optional_depends = &.{},
+                        .licenses = &.{},
+                        .provides = &.{},
+                        .conflicts = &.{},
+                        .groups = &.{},
+                    },
+                } } };
+            }
+            if (backend == .aur) {
+                return .{ .aur = .{ .items = &.{
+                    .{
+                        .name = "broken-aur",
+                        .version = "1.0",
+                        .new_version = "2.0",
+                        .download_size = 100,
+                        .url = "",
+                        .package_base = "broken-aur",
+                        .description = "aur pkg",
+                    },
+                    .{
+                        .name = "linux",
+                        .version = "1.0",
+                        .new_version = "2.0",
+                        .download_size = 100,
+                        .url = "",
+                        .package_base = "linux",
+                        .description = "aur pkg",
+                    },
+                    .{
+                        .name = "valid-aur",
+                        .version = "1.0",
+                        .new_version = "2.0",
+                        .download_size = 200,
+                        .url = "",
+                        .package_base = "valid-aur",
+                        .description = "aur pkg",
+                    },
+                } } };
+            }
+            return .{ .appimage = .{ .items = &.{} } };
+        }
+    };
+    const collector = Capture{};
+
+    // Ignore spandsp and broken-aur
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade",
+        "all",
+        "--ignore",
+        "spandsp,broken-aur",
+        "--skip-aur",
+        "linux",
+        "--no-flatpak",
+        "--no-appimage",
+        "--no-confirm",
+    });
+    try std.testing.expect(outcome == .dispatch);
+
+    const preview = try prepareAllUpgradePreviewWithCollector(
+        &tc.context,
+        &outcome.dispatch,
+        collector,
+    );
+    try std.testing.expect(preview.has_updates);
+    try std.testing.expect(preview.proceed);
+
+    const rendered = tc.stdout.writer.buffered();
+    try std.testing.expect(std.mem.find(u8, rendered, "spandsp") == null);
+    try std.testing.expect(std.mem.find(u8, rendered, "Repository (1):") != null);
+    try std.testing.expect(std.mem.find(u8, rendered, "linux") != null);
+    try std.testing.expect(std.mem.find(u8, rendered, "6.6.2") != null);
+    const allocator = tc.arena.allocator();
+    const size_display = try loadSizeDisplay(&tc.context);
+    const download_size = try fmt.formatSignedSize(allocator, size_display, 1500);
+    const expected_total = try allocator.print("Total Download Size: {s}\n", .{download_size});
+    try std.testing.expect(std.mem.find(u8, rendered, expected_total) != null);
+    try std.testing.expect(std.mem.find(u8, rendered, "broken-aur") == null);
+    try std.testing.expect(std.mem.find(u8, rendered, "AUR (1):") != null);
+    try std.testing.expect(std.mem.find(u8, rendered, "valid-aur: 1.0 -> 2.0") != null);
+}
+
+test "upgrade plan reports everything up to date when all updates are ignored" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+
+    const Capture = struct {
+        fn collect(
+            _: @This(),
+            _: *runtime.RuntimeContext,
+            backend: Backend,
+            _: *const parser.Invocation,
+            _: []const []const u8,
+        ) !list_updates.Result {
+            if (backend == .standard) {
+                return .{ .standard = .{ .items = &.{
+                    .{
+                        .name = "faulty-pkg",
+                        .current_version = "1.0",
+                        .new_version = "2.0",
+                        .download_size = 100,
+                        .size_difference = 50,
+                        .description = "",
+                        .url = "",
+                        .repository = "extra",
+                        .installed_size = 200,
+                        .depends = &.{},
+                        .optional_depends = &.{},
+                        .licenses = &.{},
+                        .provides = &.{},
+                        .conflicts = &.{},
+                        .groups = &.{},
+                    },
+                } } };
+            }
+            return .{ .aur = .{ .items = &.{} } };
+        }
+    };
+    const collector = Capture{};
+
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade",
+        "all",
+        "--ignore",
+        "faulty-pkg",
+        "--no-aur",
+        "--no-flatpak",
+        "--no-appimage",
+    });
+    try std.testing.expect(outcome == .dispatch);
+
+    const preview = try prepareAllUpgradePreviewWithCollector(
+        &tc.context,
+        &outcome.dispatch,
+        collector,
+    );
+    // Everything was ignored: no updates left to perform
+    try std.testing.expect(!preview.has_updates);
+    try std.testing.expect(!preview.proceed);
+
+    const rendered = tc.stdout.writer.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "Everything is up to date.") != null);
+}
+
+test "elevatedUpgradeArguments preserves --ignore flags and arguments across elevation" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{
+        "upgrade",
+        "all",
+        "--ignore",
+        "pkg1,pkg2",
+        "--ignore",
+        "pkg3",
+    });
+    try std.testing.expect(outcome == .dispatch);
+
+    const elevated_args = try elevatedUpgradeArguments(&tc.context, &outcome.dispatch);
+    defer tc.context.allocator.free(elevated_args);
+
+    var ignore_index: usize = 0;
+    const packages = [_][]const u8{ "pkg1,pkg2", "pkg3" };
+    for (elevated_args, 0..) |arg, index| {
+        if (!std.mem.eql(u8, arg, "--ignore")) continue;
+        try std.testing.expect(ignore_index < packages.len);
+        try std.testing.expect(index + 1 < elevated_args.len);
+        try std.testing.expectEqualStrings(packages[ignore_index], elevated_args[index + 1]);
+        ignore_index += 1;
+    }
+    try std.testing.expectEqual(packages.len, ignore_index);
 }

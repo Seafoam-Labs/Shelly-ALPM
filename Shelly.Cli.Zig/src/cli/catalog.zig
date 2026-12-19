@@ -188,6 +188,13 @@ pub const shared_modifiers = [_]SharedModifier{
         .aliases = &.{"-p"},
         .description = "Page number for paginated results",
     },
+    .{
+        .action = .upgrade,
+        .type_names = &.{ "standard", "all", "aur" },
+        .name = "--ignore",
+        .aliases = &.{},
+        .description = "Ignore packages for this upgrade (repeatable, or comma-separated names)",
+    },
 };
 
 pub fn resolveOptions(comptime variant: Variant) []const Option {
