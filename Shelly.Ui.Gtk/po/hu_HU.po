@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Hungarian (Shelly-ALPM)\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
 "POT-Creation-Date: 2026-12-01 21:43-0500\n"
-"PO-Revision-Date: 2026-11-27 10:27+0100\n"
+"PO-Revision-Date: 2026-12-19 13:23+0100\n"
 "Last-Translator: ghostofsparta222\n"
 "Language-Team: Hungarian\n"
 "Language: hu_HU\n"
@@ -193,11 +193,11 @@ msgid "Launch Flags"
 msgstr "Indítási paraméterek"
 
 msgid "e.g. --no-sandbox %U"
-msgstr ""
+msgstr "Pl.: --no-sandbox %U"
 
 #| msgid "Launch Flags"
 msgid "Save Launch Flags"
-msgstr ""
+msgstr "Indítási kapcsolók mentése"
 
 msgid "Environment Variables"
 msgstr "Környezeti változók"
@@ -1015,7 +1015,7 @@ msgstr ""
 "könyvtárakat is."
 
 msgid "Keep"
-msgstr "Megtartás"
+msgstr "Megtartandó"
 
 msgid ""
 "Number of repository package versions to keep; the Shelly cache is cleared "
@@ -1165,16 +1165,16 @@ msgid "No access to system files"
 msgstr "Nincs hozzáférés a rendszerfájlokhoz"
 
 msgid "Review PKGBUILD changes for"
-msgstr "PKGBUILD-módosítások áttekintése a"
+msgstr "PKGBUILD-módosítások áttekintése a következőhöz:"
 
 msgid "Review Changes"
 msgstr "Módosítások áttekintése"
 
 msgid "Security scan completed -"
-msgstr "Biztonsági ellenőrzés befejeződött -"
+msgstr "A biztonsági ellenőrzés befejeződött -"
 
 msgid "warning(s) found."
-msgstr "figyelmeztetés(ek) találhatók."
+msgstr "figyelmeztetés található."
 
 msgid "Security scan completed - warnings found."
 msgstr "A biztonsági ellenőrzés befejeződött – figyelmeztetések találhatók."
@@ -1192,7 +1192,7 @@ msgid "Unknown"
 msgstr "Ismeretlen"
 
 msgid "package(s)"
-msgstr "csomag(ok)"
+msgstr "csomag"
 
 msgid "to"
 msgstr "hogy"
@@ -1529,7 +1529,7 @@ msgstr "Az AppImage-környezet mentése"
 
 #| msgid "Syncing AppImages"
 msgid "Saving AppImage launch flags"
-msgstr ""
+msgstr "AppImage indítási kapcsolóinak mentése"
 
 msgid "Saving update configuration"
 msgstr "Frissítési beállítások mentése"
@@ -1554,14 +1554,14 @@ msgstr "Elveti a környezet módosításait?"
 
 #| msgid "Discard environment changes?"
 msgid "Discard launch flag changes?"
-msgstr ""
+msgstr "Elveti az indítási kapcsolók módosításait?"
 
 msgid "Your environment changes have not been saved."
 msgstr "A környezet módosításai nem lettek mentve."
 
 #| msgid "Your environment changes have not been saved."
 msgid "Your launch flag changes have not been saved."
-msgstr ""
+msgstr "Az indítási kapcsolók módosításai nem lettek mentve."
 
 msgid "Discard"
 msgstr "Elvetés"
@@ -1594,7 +1594,7 @@ msgid "Page"
 msgstr "Lap"
 
 msgid "of"
-msgstr "közülük"
+msgstr "közül"
 
 msgid "Remove Packages"
 msgstr "Csomagok eltávolítása"
@@ -1657,13 +1657,13 @@ msgstr "Letöltés…"
 
 msgid "{d} device"
 msgid_plural "{d} devices"
-msgstr[0] "{d} eszközök"
-msgstr[1] "{d} eszközök"
-msgstr[2] "{d} eszközök"
+msgstr[0] "{d} eszköz"
+msgstr[1] "{d} eszköz"
+msgstr[2] "{d} eszköz"
 
 msgid "{d} update available"
 msgid_plural "{d} updates available"
-msgstr[0] "{d} elérhető frissítések"
+msgstr[0] "{d} elérhető frissítés"
 msgstr[1] "{d} elérhető frissítések"
 msgstr[2] "{d} elérhető frissítések"
 
@@ -2527,7 +2527,7 @@ msgid "Checking disk space"
 msgstr "Lemezterület ellenőrzése"
 
 msgid "Preparing transaction"
-msgstr "Tranzakció előkészítése"
+msgstr "Művelet előkészítése"
 
 msgid "Downloading packages"
 msgstr "Csomagok letöltése"
@@ -2548,7 +2548,7 @@ msgid "Completed"
 msgstr "Befejezve"
 
 msgid "Transaction Completed"
-msgstr "A tranzakció befejeződött"
+msgstr "A művelet befejeződött"
 
 msgid "Operation failed"
 msgstr "A művelet nem sikerült"
@@ -2601,7 +2601,7 @@ msgid "Update this package"
 msgstr "Frissítse ezt a csomagot"
 
 msgid "updates included"
-msgstr "frissítéseket tartalmaz"
+msgstr "frissítést tartalmaz"
 
 msgid "Updates included"
 msgstr "Frissítéseket tartalmaz"
@@ -2648,24 +2648,24 @@ msgstr ""
 
 #| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak, AppImage and Firmware support"
-msgstr ""
+msgstr "Flatpak-, AppImage- és firmware-támogatás telepítése"
 
 msgid "Installing Flatpak and AppImage support"
 msgstr "Flatpak- és AppImage-támogatás telepítése"
 
 #| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak and Firmware support"
-msgstr ""
+msgstr "Flatpak- és firmware-támogatás telepítése"
 
 #| msgid "Installing AppImage support"
 msgid "Installing AppImage and Firmware support"
-msgstr ""
+msgstr "AppImage- és firmware-támogatás telepítése"
 
 msgid "BROWSE"
-msgstr ""
+msgstr "BÖNGÉSZÉS"
 
 msgid "SYSTEM"
-msgstr ""
+msgstr "RENDSZER"
 
 msgid "Expand sidebar"
 msgstr "Oldalsáv kibontása"
