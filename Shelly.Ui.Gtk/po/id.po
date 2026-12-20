@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: GTK\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-11-25 23:30-0500\n"
+"POT-Creation-Date: 2026-12-01 21:43-0500\n"
 "PO-Revision-Date: 2026-11-29 07:59+0800\n"
 "Last-Translator: \n"
 "Language-Team: Indonesian\n"
@@ -192,6 +192,13 @@ msgstr "Lokasi Pemasangan"
 
 msgid "Launch Flags"
 msgstr "Opsi Peluncuran"
+
+msgid "e.g. --no-sandbox %U"
+msgstr ""
+
+#| msgid "Launch Flags"
+msgid "Save Launch Flags"
+msgstr ""
 
 msgid "Environment Variables"
 msgstr "Variabel Lingkungan"
@@ -1501,6 +1508,10 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Menyimpan lingkungan AppImage"
 
+#| msgid "Syncing AppImages"
+msgid "Saving AppImage launch flags"
+msgstr ""
+
 msgid "Saving update configuration"
 msgstr "Menyimpan konfigurasi pembaruan"
 
@@ -1522,8 +1533,16 @@ msgstr "Tidak dapat menyelesaikan operasi yang diminta."
 msgid "Discard environment changes?"
 msgstr "Buang perubahan lingkungan?"
 
+#| msgid "Discard environment changes?"
+msgid "Discard launch flag changes?"
+msgstr ""
+
 msgid "Your environment changes have not been saved."
 msgstr "Perubahan lingkungan belum disimpan."
+
+#| msgid "Your environment changes have not been saved."
+msgid "Your launch flag changes have not been saved."
+msgstr ""
 
 msgid "Discard"
 msgstr "Buang"
@@ -1618,11 +1637,13 @@ msgstr "Tidak dapat mencari pada layanan AUR yang dikonfigurasi."
 msgid "Downloading…"
 msgstr "Mengunduh…"
 
-msgid "devices"
-msgstr "perangkat"
+msgid "{d} device"
+msgid_plural "{d} devices"
+msgstr[0] "{d} perangkat"
 
-msgid "updates available"
-msgstr "pembaruan tersedia"
+msgid "{d} update available"
+msgid_plural "{d} updates available"
+msgstr[0] "{d} pembaruan tersedia"
 
 msgid "Firmware devices"
 msgstr "Perangkat firmware"

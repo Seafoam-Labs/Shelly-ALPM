@@ -1,0 +1,33 @@
+name: Set up libpearl
+description: Install the libpearl core pinned by Shelly.Ui.Gtk into the container
+runs:
+  using: composite
+  steps:
+    # Shelly.Ui.Gtk links the installed dynamic pearl-1 core, so the runner
+    # needs libpearl-1 in /usr/lib before building. Build the exact release
+    # pinned in Shelly.Ui.Gtk/build.zig.zon (same flow as the PKGBUILDs'
+    # _build_libpearl) instead of relying on a distro package.
+    - name: Install libpearl build dependencies
+      shell: bash
+      run: pacman -S --needed --noconfirm libpng libarchive curl
+    - name: Build and install the pinned libpearl core
+      shell: bash
+      run: |
+        set -euo pipefail
+        zon="$GITHUB_WORKSPACE/Shelly.Ui.Gtk/build.zig.zon"
+        ver=$(sed -n 's|.*Seafoam-Labs/libpearl/archive/refs/tags/v\([^"]*\)\.tar\.gz.*|\1|p' "$zon")
+        if [ -z "$ver" ]; then
+          echo "Could not read the pinned libpearl version from $zon" >&2
+          exit 1
+        fi
+        src=$(mktemp -d)
+        curl -fsSL "https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v${ver}.tar.gz" | tar -xz -C "$src"
+        (cd "$src/libpearl-${ver}" && zig build \
+          --prefix /usr \
+          -Dcpu=baseline \
+          -Doptimize=safe \
+          -Dcommunity-theme-repository=false)
+        rm -rf "$src"
+        # The linker resolves pearl-1 with paths_first; fail here, not in the
+        # UI link step, if the core did not land in /usr/lib.
+        test -e /usr/lib/libpearl-1.so

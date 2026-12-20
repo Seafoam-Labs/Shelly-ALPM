@@ -9,37 +9,22 @@
 @import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
 
 /* Surfaces */
-@define-color shelly_bg #f1ebf5;
-@define-color shelly_root_bg #f4eff8;
-@define-color shelly_header_bg #fbf9ff;
+@define-color shelly_bg #f4eff8;
 @define-color shelly_sidebar_bg #f8f4fb;
 @define-color shelly_view_bg #ffffff;
 @define-color shelly_card_bg #f9f5fc;
-@define-color shelly_card_hover_bg #ffffff;
 @define-color shelly_control_bg #fdfbff;
-@define-color shelly_control_hover_bg #ffffff;
-@define-color shelly_track_bg #ece6f0;
-@define-color shelly_track_hover_bg #e0d8e8;
-@define-color shelly_knob_bg #fdfbff;
-@define-color shelly_insensitive_bg #ece6f0;
 
 /* Text */
 @define-color shelly_fg #1d1b20;
 @define-color shelly_secondary_fg #5f5b66;
-@define-color shelly_column_header_fg #625b71;
-@define-color shelly_muted_fg #6e6975;
 
 /* Lines */
 @define-color shelly_border #d5cfe0;
-@define-color shelly_borders #cac4cf;
-@define-color shelly_divider #d5cfe0;
-@define-color shelly_divider_strong #cac4cf;
 
 /* Accent and selection */
 @define-color shelly_accent #6750a4;
 @define-color shelly_accent_fg #ffffff;
-@define-color shelly_accent_hover #7a63b8;
-@define-color shelly_accent_active #594391;
 @define-color shelly_selected_bg #eaddff;
 @define-color shelly_selected_fg #21005d;
 
@@ -50,19 +35,6 @@
 
 /* Derived roles */
 @define-color shelly_hairline alpha(@shelly_fg, 0.08);
-@define-color shelly_hover_bg alpha(@shelly_fg, 0.05);
 @define-color shelly_tint_bg alpha(@shelly_fg, 0.06);
-@define-color shelly_popover_shadow alpha(@shelly_fg, 0.18);
-@define-color shelly_accent_ring alpha(@shelly_accent_fg, 0.22);
-@define-color shelly_accent_ring_strong alpha(@shelly_accent_fg, 0.3);
-@define-color shelly_selected_ring alpha(@shelly_selected_fg, 0.15);
-@define-color shelly_selected_ring_hover alpha(@shelly_selected_fg, 0.15);
-@define-color shelly_selected_soft_bg alpha(@shelly_selected_bg, 0.9);
-@define-color shelly_selected_soft_hover_bg @shelly_selected_bg;
-@define-color shelly_scroll_slider alpha(@shelly_accent, 0.5);
-@define-color shelly_scroll_slider_hover alpha(@shelly_accent, 0.75);
-@define-color shelly_scroll_slider_active alpha(@shelly_accent, 0.9);
-@define-color shelly_overlay_slider alpha(@shelly_accent, 0.4);
 @define-color shelly_destructive_bg alpha(@shelly_error, 0.12);
 @define-color shelly_success_tint_bg alpha(@shelly_success, 0.12);
-@define-color shelly_accent_tint_bg alpha(@shelly_accent, 0.10);
