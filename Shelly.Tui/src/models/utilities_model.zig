@@ -5,8 +5,10 @@ const vxfw = vaxis.vxfw;
 const Model = @import("../model.zig").Model;
 const operation_model = @import("operation_model.zig");
 const commands = @import("../commands.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
-const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
+const shelly_cli = @import("../services/shelly_cli.zig");
+const ShellyCli = shelly_cli.ShellyCli;
 const utilities_view = @import("../views/utilities_view.zig");
 
 const StringList = std.json.Parsed([][]const u8);
@@ -14,6 +16,8 @@ const Job = struct {
     kind: enum { pacfiles, repositories },
     thread: std.Thread = undefined,
     result: ?StringList = null,
+    failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 
     fn run(self: *Job) void {
@@ -25,7 +29,11 @@ const Job = struct {
             .pacfiles => cli.get_pacfiles(),
             .repositories => cli.getRepositories(),
         };
-        self.result = result catch null;
+        self.result = result catch |err| blk: {
+            self.failure = err;
+            self.failure_detail = shelly_cli.takeErrorDetail();
+            break :blk null;
+        };
         self.done.store(true, .release);
     }
 };
@@ -109,7 +117,7 @@ fn compare(allocator: std.mem.Allocator, io: std.Io, path: []const u8) !preview.
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
     if (result.term != .exited or result.term.exited > 1) return error.DiffFailed;
-    if (result.term.exited == 0 and original == null) return preview.Document.fromDiff(allocator, "The active configuration is missing and the pacfile is empty.");
+    if (result.term.exited == 0 and original == null) return preview.Document.fromDiff(allocator, translations._("The active configuration is missing and the pacfile is empty."));
     return preview.Document.fromDiff(allocator, result.stdout);
 }
 
@@ -121,14 +129,14 @@ pub const Task = enum {
     repair_database,
     repository,
 
-    pub fn label(self: Task) []const u8 {
+    pub fn label(self: Task) [:0]const u8 {
         return switch (self) {
-            .pacfiles => "List pacfiles",
-            .cleanup => "Clean standard packages",
-            .flatpak_cleanup => "Clean unused Flatpaks",
-            .repair_permissions => "Repair directory permissions",
-            .repair_database => "Clear stale database locks",
-            .repository => "Repository",
+            .pacfiles => translations.N_("List pacfiles"),
+            .cleanup => translations.N_("Clean standard packages"),
+            .flatpak_cleanup => translations.N_("Clean unused Flatpaks"),
+            .repair_permissions => translations.N_("Repair directory permissions"),
+            .repair_database => translations.N_("Clear stale database locks"),
+            .repository => translations.N_("Repository"),
         };
     }
 
@@ -144,6 +152,7 @@ pub const State = struct {
     job: ?*Job = null,
     result: ?StringList = null,
     failed: bool = false,
+    failure_detail: []const u8 = "",
     list: vxfw.ScrollView,
     preview_job: ?*PreviewJob = null,
     preview_open: bool = false,
@@ -167,9 +176,11 @@ pub const State = struct {
         if (self.job) |job| {
             job.thread.join();
             if (job.result) |*result| result.deinit();
+            if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
             allocator.destroy(job);
         }
         if (self.result) |*result| result.deinit();
+        if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
     }
 
     pub fn poll(self: *State, allocator: std.mem.Allocator) void {
@@ -181,16 +192,21 @@ pub const State = struct {
         if (self.result) |*result| result.deinit();
         self.result = job.result;
         self.failed = job.result == null;
+        if (job.failure_detail) |detail| {
+            if (self.failure_detail.len > 0) allocator.free(self.failure_detail);
+            self.failure_detail = allocator.dupe(u8, detail) catch "";
+            std.heap.page_allocator.free(detail);
+        }
         self.list.item_count = if (self.result) |result| @intCast(result.value.len) else 0;
         self.list.scroll = .{};
         self.list.cursor = 0;
     }
 
     pub fn message(self: *const State) ?[]const u8 {
-        if (self.job != null) return "Looking for pending configuration files…";
-        if (self.failed) return "Could not list pending configuration files. Try again.";
-        if (self.result) |result| return if (result.value.len == 0) "No pending configuration files." else null;
-        return "Waiting to scan for pacfiles…";
+        if (self.job != null) return translations._("Looking for pending configuration files…");
+        if (self.failed) return if (self.failure_detail.len > 0) self.failure_detail else translations._("Could not list pending configuration files. Try again.");
+        if (self.result) |result| return if (result.value.len == 0) translations._("No pending configuration files.") else null;
+        return translations._("Waiting to scan for pacfiles…");
     }
 };
 
@@ -358,10 +374,10 @@ pub fn previewLoading(state: *const State) bool {
 
 pub fn previewRetryStatus(state: *const State) ?[]const u8 {
     if (!state.waiting_to_retry_preview or state.selected != .pacfiles) return null;
-    return if (previewLoading(state))
+    return translations._(if (previewLoading(state))
         "Previous preview is still finishing…"
     else
-        "Ready. Open the selected preview again.";
+        "Ready. Open the selected preview again.");
 }
 
 test "a second preview reports when a stalled worker finishes and can be retried" {
@@ -404,14 +420,14 @@ pub fn previewView(model: *Model) preview.View {
     state.preview_list.item_count = if (!loading and job.result != null) @intCast(job.result.?.lines.len) else 0;
     return .{
         .name = job.path,
-        .title = if (job.kind == .diff) "Pacfile diff (active → pending)" else "Pacfile contents",
+        .title = if (job.kind == .diff) translations._("Pacfile diff (active → pending)") else translations._("Pacfile contents"),
         .back = if (model.settings_state.settings.expanded_mouse_support) &state.preview_back else null,
         .scroll = &state.preview_list,
         .wrap = state.preview_wrap,
         .loading = loading,
         .failure = failure,
-        .failure_text = if (job.kind == .file) "Could not read the selected pacfile." else if (failure != null and failure.? == error.FileNotFound) "A file disappeared or the diff command is unavailable." else "Could not compare the files. Check file access and ensure diff is installed.",
-        .scan_status = if (!loading) "" else if (job.kind == .diff) "Comparing configuration files…" else "Reading pacfile…",
+        .failure_text = if (job.kind == .file) translations._("Could not read the selected pacfile.") else if (failure != null and failure.? == error.FileNotFound) translations._("A file disappeared or the diff command is unavailable.") else translations._("Could not compare the files. Check file access and ensure diff is installed."),
+        .scan_status = if (!loading) "" else if (job.kind == .diff) translations._("Comparing configuration files…") else translations._("Reading pacfile…"),
     };
 }
 
@@ -662,7 +678,7 @@ const RepositoryState = struct {
         const owned = try allocator.dupe(u8, name);
         if (self.verification) |previous| allocator.free(previous.name);
         self.verification = .{ .name = owned, .should_exist = should_exist };
-        self.message = "Checking repository configuration…";
+        self.message = translations._("Checking repository configuration…");
     }
 
     pub fn field(self: *RepositoryState, which: RepositoryField) *vxfw.TextField {
@@ -701,7 +717,7 @@ fn refreshRepositories(model: *Model, ctx: *vxfw.EventContext) !void {
     job.* = .{ .kind = .repositories };
     job.thread = try std.Thread.spawn(.{}, Job.run, .{job});
     state.job = job;
-    state.message = if (state.verification != null) "Checking repository configuration…" else "Loading repositories…";
+    state.message = if (state.verification != null) translations._("Checking repository configuration…") else translations._("Loading repositories…");
     ctx.consumeAndRedraw();
 }
 
@@ -738,7 +754,7 @@ pub fn pollRepositories(model: *Model, ctx: *vxfw.EventContext) !void {
         defer model.gpa.free(verification.name);
         state.verification = null;
         const should_exist = verification.should_exist orelse {
-            state.message = if (state.names == null) "Could not reload repositories." else "";
+            state.message = if (state.names == null) translations._("Could not reload repositories.") else "";
             return;
         };
         const warning = if (state.names) |names| blk: {
@@ -750,12 +766,12 @@ pub fn pollRepositories(model: *Model, ctx: *vxfw.EventContext) !void {
                 }
             }
             break :blk if (present == should_exist) null else if (present)
-                "Repository is still configured. Check the included configuration files."
+                translations._("Repository is still configured. Check the included configuration files.")
             else
-                "The added repository is missing from the configuration.";
-        } else "Could not reload the repository list to verify the change.";
+                translations._("The added repository is missing from the configuration.");
+        } else translations._("Could not reload the repository list to verify the change.");
 
-        state.message = warning orelse if (should_exist) "Repository is configured." else "Repository is no longer configured.";
+        state.message = warning orelse if (should_exist) translations._("Repository is configured.") else translations._("Repository is no longer configured.");
         if (warning) |message| {
             if (operation_model.operationPrompt(model)) |prompt| {
                 if (prompt.state == .succeeded and prompt.action.isRepositoryMutation()) {
@@ -767,7 +783,7 @@ pub fn pollRepositories(model: *Model, ctx: *vxfw.EventContext) !void {
             }
         }
     } else {
-        state.message = if (state.names == null) "Could not load repositories." else if (state.list.item_count.? == 0) "No repositories are configured." else "";
+        state.message = if (state.names == null) translations._("Could not load repositories.") else if (state.list.item_count.? == 0) translations._("No repositories are configured.") else "";
     }
 }
 
@@ -879,24 +895,24 @@ fn submitRepository(model: *Model, ctx: *vxfw.EventContext) !void {
     const fingerprint = std.mem.trim(u8, fingerprint_input, " \t");
 
     if (!validRepositoryName(name)) {
-        state.message = "Enter a repository name using letters, numbers, dots, underscores, or hyphens.";
+        state.message = translations._("Enter a repository name using letters, numbers, dots, underscores, or hyphens.");
         try focusRepositoryField(state, ctx, .name);
         return;
     }
     if (!std.mem.startsWith(u8, url, "https://") and !std.mem.startsWith(u8, url, "http://") and !std.mem.startsWith(u8, url, "file://")) {
-        state.message = "Enter an HTTPS, HTTP, or file URL.";
+        state.message = translations._("Enter an HTTPS, HTTP, or file URL.");
         try focusRepositoryField(state, ctx, .url);
         return;
     }
     for (url) |byte| {
         if (byte <= ' ' or byte == 0x7f or byte == '#') {
-            state.message = "Server URLs must be a single line without spaces or comments.";
+            state.message = translations._("Server URLs must be a single line without spaces or comments.");
             try focusRepositoryField(state, ctx, .url);
             return;
         }
     }
     if (fingerprint.len != 0 and !validFingerprint(fingerprint)) {
-        state.message = "Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it blank.";
+        state.message = translations._("Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it blank.");
         try focusRepositoryField(state, ctx, .fingerprint);
         return;
     }

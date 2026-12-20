@@ -167,6 +167,15 @@ any of its names matches, so canonical display-manager units such as
 unit names cannot be resolved, automatic restart is skipped and reported as a
 failure.
 
+In a combined upgrade (`upgrade all`), restarts are deferred until every
+selected backend phase has finished, so restarting a connectivity service such
+as `NetworkManager` cannot interrupt a later phase (for example AUR lookups).
+The affected units are still detected from the libraries replaced by the ALPM
+transaction; only the `systemctl` invocations and the `[RESTARTED]`/
+`[RESTART_REQUIRED]service:*` output are emitted at the end. They are applied
+even when a later backend fails, because the replaced libraries are already on
+disk.
+
 `RestartPolicy = report` lists affected services without restarting anything.
 
 `upgrade standard`, `upgrade all`, and `install standard --upgrade` accept
@@ -217,7 +226,7 @@ GPG and a populated host trust database remain necessary for signature verificat
 
 For the Seafoam Labs Arch release without libalpm, use
 `packaging/arch/PKGBUILD` and its adjacent `.SRCINFO`. It builds the release tag
-matching `pkgver` (currently `v3.2.0`) with `-Dlibalpm=false` and
+matching `pkgver` (currently `v3.4.1`) with `-Dlibalpm=false` and
 `-Dpath-profile=pacman`, preserving `/etc/pacman.conf`, `/var/lib/pacman`, and Arch
 news support. Pacman is an optional dependency for package-owner lookup.
 `packaging/arch/shelly-git/PKGBUILD` is the corresponding development recipe.
@@ -227,7 +236,8 @@ shelly build ./packaging/arch/PKGBUILD
 ```
 
 `packaging/devario/PKGBUILD` builds the release tag matching `pkgver` (currently
-`v3.2.0`). `packaging/devario/shelly-git/PKGBUILD` tracks the `development` branch.
+`v3.4.2`); the `devario-core` `shelly` packages are built from this recipe.
+`packaging/devario/shelly-git/PKGBUILD` tracks the `development` branch.
 Both use `-Dlibalpm=false -Dpath-profile=devario`, including the matching key tool
 and backend tests. Neither recipe applies downstream patches
 or requires `devario-alpm-runtime`. Their checks include native pacfile ownership,

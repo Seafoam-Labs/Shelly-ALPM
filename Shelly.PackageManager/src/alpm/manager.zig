@@ -26,6 +26,7 @@ pub const RestartCheckOptions = contract.RestartCheckOptions;
 pub const RestartPolicy = contract.RestartPolicy;
 pub const RestartSkipReason = contract.RestartSkipReason;
 pub const SkippedService = contract.SkippedService;
+pub const RestartApplyOptions = contract.RestartApplyOptions;
 pub const InitOptions = contract.InitOptions;
 
 pub const Manager = struct {
@@ -63,6 +64,7 @@ pub const Manager = struct {
     pub const RestartPolicy = contract.RestartPolicy;
     pub const RestartSkipReason = contract.RestartSkipReason;
     pub const SkippedService = contract.SkippedService;
+    pub const RestartApplyOptions = contract.RestartApplyOptions;
     pub const Repository = configuration.Configuration.Repository;
     pub const ArchiveManager = archive_manager.ArchiveManager;
     pub const ArchiveManagerOptions = archive_manager.Options;
@@ -104,6 +106,11 @@ pub const Manager = struct {
     config: *configuration.Configuration.Config,
     dispatcher: *events.Dispatcher,
     show_hidden_packages: bool = false,
+    /// When true, `sync_system_update_with_packages` records affected services
+    /// without restarting them; the caller applies the restarts later via
+    /// `Manager.applyAutomaticRestarts`, e.g. after other upgrade backends
+    /// that still need the network have finished.
+    defer_restarts: bool = false,
     pub const RemovalConfirmation = contract.RemovalConfirmation;
 
     pub fn init(allocator: std.mem.Allocator, environ: std.process.Environ, options: contract.InitOptions) InitError!*Manager {
@@ -410,6 +417,12 @@ pub const Manager = struct {
     pub fn sync_system_update_with_packages(self: *Manager, targets: [][:0]const u8, flags: TransFlag) TransactionError!contract.RestartReport {
         const engine = self.engine orelse return error.NoHandle;
         const error_generation = self.dispatcher.errorGeneration();
+        switch (engine) {
+            .libalpm => |value| {
+                if (comptime selection.libalpm_enabled) value.defer_restarts = self.defer_restarts;
+            },
+            .rlpm => |value| value.defer_restarts = self.defer_restarts,
+        }
         return switch (engine) {
             .libalpm => |value| if (comptime selection.libalpm_enabled) value.sync_system_update_with_packages(targets, flags) else unreachable,
             .rlpm => |value| value.sync_system_update_with_packages(targets, flags) catch |err| {
@@ -417,6 +430,18 @@ pub const Manager = struct {
                 return mapTransaction(err);
             },
         };
+    }
+
+    /// Applies automatic service restarts deferred by an upgrade whose manager
+    /// ran with `Manager.defer_restarts`. Uses the same guards as the inline
+    /// restart path; a no-op for reported-only or reboot-pending reports.
+    pub fn applyAutomaticRestarts(
+        report: *contract.RestartReport,
+        allocator: std.mem.Allocator,
+        io_handle: std.Io,
+        options: contract.RestartApplyOptions,
+    ) error{OutOfMemory}!void {
+        return @import("restarts.zig").applyAutomaticRestarts(allocator, io_handle, report, options);
     }
     pub fn update_package_reason(self: *Manager, pkg_name: [:0]const u8, reason: libalpm.PackageReason) TransactionError!void {
         const engine = self.engine orelse return error.NoHandle;

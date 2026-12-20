@@ -12,6 +12,7 @@ const runtime = @import("services/runtime.zig");
 const translations = @import("helpers/translations.zig");
 const deep_link = @import("helpers/deep_link.zig");
 const tray_service = @import("services/tray_service.zig");
+const theme = @import("services/theme.zig");
 const features = @import("services/build_features.zig");
 const IconDownloadService = @import("services/icon_fetcher.zig").downloadIconsInBackground;
 
@@ -184,13 +185,15 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     gtk.StyleContext.addProviderForDisplay(
         gdk.Display.getDefault().?,
         provider.as(gtk.StyleProvider),
-        gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        theme.layout_priority,
     );
 
     if (gdk.Display.getDefault()) |display| {
         const icon_theme = gtk.IconTheme.getForDisplay(display);
         gtk.IconTheme.addResourcePath(icon_theme, "/com/shellyorg/shelly/icons");
     }
+    // X11 window lists read the icon from _NET_WM_ICON, which GTK only sets when a window has an icon name.
+    gtk.Window.setDefaultIconName("shelly");
 
     _ = runtime.setupConfig(std.heap.c_allocator) catch |err| {
         std.log.warn("Could not open the settings service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });

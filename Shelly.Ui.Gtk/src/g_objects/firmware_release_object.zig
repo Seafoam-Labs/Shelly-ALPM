@@ -26,7 +26,10 @@ pub const FirmwareReleaseObject = extern struct {
         urgency: enums.Urgency,
         size: u64,
         install_duration: u32,
+        created: u64,
         classification: models.Classification,
+        /// Set by the page on the newest upgrade so older ones step back.
+        latest_upgrade: bool,
         var offset: c_int = 0;
     };
 
@@ -57,7 +60,9 @@ pub const FirmwareReleaseObject = extern struct {
         p.urgency = .unknown;
         p.size = 0;
         p.install_duration = 0;
+        p.created = 0;
         p.classification = .other;
+        p.latest_upgrade = false;
     }
 
     pub fn new(allocator: std.mem.Allocator, device: models.Device, release: models.Release) *Self {
@@ -76,6 +81,7 @@ pub const FirmwareReleaseObject = extern struct {
         p.urgency = release.urgency;
         p.size = release.size;
         p.install_duration = release.install_duration;
+        p.created = release.created;
         p.classification = models.classifyRelease(device, release);
         return self;
     }
@@ -143,6 +149,19 @@ pub const FirmwareReleaseObject = extern struct {
         return self.priv().classification;
     }
 
+    /// Release date as Unix seconds; 0 when the metadata has none.
+    pub fn getCreated(self: *Self) u64 {
+        return self.priv().created;
+    }
+
+    pub fn isLatestUpgrade(self: *Self) bool {
+        return self.priv().latest_upgrade;
+    }
+
+    pub fn setLatestUpgrade(self: *Self, latest: bool) void {
+        self.priv().latest_upgrade = latest;
+    }
+
     pub fn as(self: *Self, comptime T: type) *T {
         return gobject.ext.as(T, self);
     }
@@ -173,6 +192,7 @@ test "firmware release object copies fields and classifies against the device" {
         .urgency = .high,
         .size = 4096,
         .install_duration = 60,
+        .created = 1783382400,
     };
     const object = FirmwareReleaseObject.new(arena.allocator(), device, release);
     defer object.as(gobject.Object).unref();
@@ -187,6 +207,8 @@ test "firmware release object copies fields and classifies against the device" {
     try std.testing.expectEqual(enums.Urgency.high, object.getUrgency());
     try std.testing.expectEqual(@as(u64, 4096), object.getSize());
     try std.testing.expectEqual(@as(u32, 60), object.getInstallDuration());
+    try std.testing.expectEqual(@as(u64, 1783382400), object.getCreated());
+    try std.testing.expect(!object.isLatestUpgrade());
     try std.testing.expectEqual(models.Classification.upgrade, object.getClassification());
 
     const same = FirmwareReleaseObject.new(arena.allocator(), device, .{ .version = "1.2.3" });

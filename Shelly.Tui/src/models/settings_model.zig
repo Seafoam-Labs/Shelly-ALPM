@@ -6,9 +6,11 @@ const operation_model = @import("operation_model.zig");
 const std = @import("std");
 const commands = @import("../commands.zig");
 const Settings = @import("settings.zig").Settings;
-const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
+const shelly_cli = @import("../services/shelly_cli.zig");
+const ShellyCli = shelly_cli.ShellyCli;
 const preferences = @import("settings.zig");
 const settings_service = @import("../services/settings.zig");
+const languages = @import("../services/languages.zig");
 const settings_view = @import("../views/settings_view.zig");
 const keybindings = @import("../services/keybindings.zig");
 const keybindings_view = @import("../views/keybindings_view.zig");
@@ -16,6 +18,7 @@ const footer_view = @import("../views/footer_view.zig");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("../runtime.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 
 const flatpak = @import("flatpak.zig");
@@ -38,10 +41,16 @@ pub const State = struct {
     settings_draft: Settings = .{},
     settings_store: ?settings_service.Store = null,
     settings_failure: ?anyerror = null,
+    settings_failure_detail: []const u8 = "",
     save_notice_until: ?std.Io.Timestamp = null,
     settings_selected: usize = 0,
     header_open: bool = false,
     header_selected: usize = 0,
+    language_open: bool = false,
+    language_selected: usize = 0,
+    language_options: std.ArrayList(languages.Option) = .empty,
+    startup_language: preferences.Language = .{},
+    language_restart_required: bool = false,
     keybindings_open: bool = false,
     keybinding_selected: usize = 0,
     keybinding_capture: bool = false,
@@ -60,6 +69,8 @@ pub const State = struct {
 
 pub fn deinit(self: *Model) void {
     if (self.settings_state.aur_source_url) |url| self.gpa.free(url);
+    if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+    self.settings_state.language_options.deinit(self.gpa);
     if (self.settings_state.settings_store) |store| store.deinit();
 }
 
@@ -86,22 +97,46 @@ fn rememberAurSource(self: *Model, url: []const u8) !void {
     self.settings_state.aur_source_url = owned;
 }
 
+fn refreshLanguageOptions(self: *Model, io: std.Io, extra: ?preferences.Language) void {
+    const env = self.settings_state.cli_environment orelse return;
+    const options = languages.discover(self.gpa, io, env, extra) catch return;
+    self.settings_state.language_options.deinit(self.gpa);
+    self.settings_state.language_options = .fromOwnedSlice(options);
+}
+
+fn languageOptionIndex(options: []const languages.Option, language: preferences.Language) usize {
+    for (options, 0..) |option, index| {
+        if (preferences.Language.eql(option.language, language)) return index;
+    }
+    return 0;
+}
+
 pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Map) void {
     self.settings_state.cli_environment = env;
     self.settings_state.settings_store = settings_service.Store.init(self.gpa, env) catch |err| {
+        refreshLanguageOptions(self, io, self.settings_state.settings.language);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not load TUI settings; using system-only defaults. Open Settings for details.") catch {};
+        self.setNotice(translations._("Could not load TUI settings; using system-only defaults. Open Settings for details.")) catch {};
         return;
     };
     var saved = self.settings_state.settings_store.?.load(io) catch |err| {
+        refreshLanguageOptions(self, io, self.settings_state.settings.language);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not load TUI settings; using system-only defaults. Open Settings for details.") catch {};
+        self.setNotice(translations._("Could not load TUI settings; using system-only defaults. Open Settings for details.")) catch {};
         return;
     };
+    self.settings_state.startup_language = saved.language;
+    self.settings_state.language_restart_required = false;
+    refreshLanguageOptions(self, io, saved.language);
     saved.atoll_aur_enabled = loadSharedSource(self, io) catch |err| {
         applySettings(self, saved);
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not read the shared AUR source. Reload Settings to retry.") catch {};
+        if (shelly_cli.takeErrorDetail()) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+            self.settings_state.settings_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        }
+        self.setNotice(translations._("Could not read the shared AUR source. Reload Settings to retry.")) catch {};
         syncSettingsFile(self, io);
         return;
     };
@@ -151,6 +186,7 @@ pub fn applySettings(self: *Model, saved: Settings) void {
     }
     if (!saved.show_flatpak_screenshots and self.settings_state.settings.show_flatpak_screenshots) flatpak_model.closeScreenshots(self);
     self.settings_state.header_open = false;
+    self.settings_state.language_open = false;
     self.settings_state.keybinding_capture = false;
     self.settings_state.mouse_binding_capture = false;
     self.settings_state.mouse_binding_candidate = null;
@@ -158,6 +194,9 @@ pub fn applySettings(self: *Model, saved: Settings) void {
     self.settings_state.settings = saved;
     self.settings_state.settings_draft = saved;
     self.settings_state.settings_failure = null;
+    if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+    self.settings_state.settings_failure_detail = "";
+    self.settings_state.language_restart_required = !preferences.Language.eql(saved.language, self.settings_state.startup_language);
     commands.apply(saved.keybindings.resolve());
     if (sources_changed) {
         @import("updates_model.zig").invalidate(self);
@@ -186,8 +225,15 @@ pub fn toggleSetting(self: *Model, ctx: *vxfw.EventContext) !void {
     if (self.settings_state.settings_selected == preferences.discard_index) {
         self.settings_state.settings_draft = self.settings_state.settings;
         self.settings_state.header_open = false;
+        self.settings_state.language_open = false;
         self.settings_state.keybinding_capture = false;
         self.settings_state.keybinding_error = null;
+        return;
+    }
+    if (self.settings_state.settings_selected == preferences.language_index) {
+        if (!self.settings_state.language_open) refreshLanguageOptions(self, runtime.io, self.settings_state.settings_draft.language);
+        self.settings_state.language_selected = languageOptionIndex(self.settings_state.language_options.items, self.settings_state.settings_draft.language);
+        self.settings_state.language_open = !self.settings_state.language_open;
         return;
     }
     if (self.settings_state.settings_selected == preferences.header_index) {
@@ -200,6 +246,7 @@ pub fn toggleSetting(self: *Model, ctx: *vxfw.EventContext) !void {
         self.settings_state.keybinding_error = null;
         return;
     }
+    self.settings_state.language_open = false;
     const draft = &self.settings_state.settings_draft;
     switch (self.settings_state.settings_selected) {
         0 => draft.aur_enabled = !draft.aur_enabled,
@@ -270,30 +317,36 @@ pub fn reloadSettings(self: *Model, ctx: *vxfw.EventContext) !void {
         self.settings_state.settings.keybindings = saved.keybindings;
         self.settings_state.settings_draft.keybindings = saved.keybindings;
         self.settings_state.settings_failure = err;
+        if (shelly_cli.takeErrorDetail()) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            if (self.settings_state.settings_failure_detail.len > 0) self.gpa.free(self.settings_state.settings_failure_detail);
+            self.settings_state.settings_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        }
         syncSettingsFile(self, runtime.io);
         return;
     };
+    refreshLanguageOptions(self, runtime.io, saved.language);
     applySettings(self, saved);
     syncSettingsFile(self, runtime.io);
     if (saved.flatpak_enabled and !self.flatpak_state.flatpak_checked) try flatpak_model.startFlatpakProbe(self, ctx);
     try self.focusActiveTab(ctx);
 }
 
-const invalid_file_notice = "Settings file changes could not be applied. Previous settings remain active; check Settings for details.";
-const deferred_file_notice = "Settings file changed. Changes will apply after the operation; for pending Settings edits, Reload uses the file and Save keeps your edits.";
+const invalid_file_notice: [:0]const u8 = translations.N_("Settings file changes could not be applied. Previous settings remain active; check Settings for details.");
+const deferred_file_notice: [:0]const u8 = translations.N_("Settings file changed. Changes will apply after the operation; for pending Settings edits, Reload uses the file and Save keeps your edits.");
 
 fn syncSettingsFile(self: *Model, io: std.Io) void {
     const store = self.settings_state.settings_store orelse return;
     store.ensureKeybindings(io) catch |err| {
         self.settings_state.settings_failure = err;
-        self.setNotice("Could not write all keybindings to the settings file. Check Settings for details.") catch {};
+        self.setNotice(translations._("Could not write all keybindings to the settings file. Check Settings for details.")) catch {};
         return;
     };
     self.settings_state.watch_fingerprint = store.fingerprint(io) catch null;
     self.settings_state.watch_error = null;
     self.settings_state.watch_read_failed = false;
     self.settings_state.watch_deferred = false;
-    if (std.mem.eql(u8, self.notice, invalid_file_notice) or std.mem.eql(u8, self.notice, deferred_file_notice)) self.setNotice("") catch {};
+    if (std.mem.eql(u8, self.notice, translations._(invalid_file_notice)) or std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) self.setNotice("") catch {};
 }
 
 fn watchWidget(self: *Model) vxfw.Widget {
@@ -322,7 +375,7 @@ fn onWatchTick(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anye
 fn fileWarning(self: *Model, ctx: *vxfw.EventContext, err: anyerror) !void {
     self.settings_state.settings_failure = err;
     self.settings_state.watch_error = err;
-    try self.setNotice(invalid_file_notice);
+    try self.setNotice(translations._(invalid_file_notice));
     ctx.redraw = true;
 }
 
@@ -338,17 +391,17 @@ fn pollSettingsFile(self: *Model, ctx: *vxfw.EventContext) !void {
     if (self.settings_state.watch_fingerprint == fingerprint and !self.settings_state.watch_read_failed) {
         if (self.settings_state.watch_deferred) {
             self.settings_state.watch_deferred = false;
-            if (std.mem.eql(u8, self.notice, deferred_file_notice)) {
+            if (std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) {
                 try self.setNotice("");
                 ctx.redraw = true;
             }
         }
         return;
     }
-    if (self.operation_state.install_job != null or self.appimage_state.install_form != null or self.appimage_state.source_open or hasChanges(self) or self.settings_state.keybinding_capture or self.settings_state.header_open) {
+    if (self.operation_state.install_job != null or self.appimage_state.install_form != null or self.appimage_state.source_open or hasChanges(self) or self.settings_state.keybinding_capture or self.settings_state.header_open or self.settings_state.language_open) {
         if (!self.settings_state.watch_deferred) {
             self.settings_state.watch_deferred = true;
-            try self.setNotice(deferred_file_notice);
+            try self.setNotice(translations._(deferred_file_notice));
             ctx.redraw = true;
         }
         return;
@@ -362,11 +415,12 @@ fn pollSettingsFile(self: *Model, ctx: *vxfw.EventContext) !void {
     // AurUrl belongs to the CLI, not this frontend file. Keep the known source
     // and avoid invoking the CLI on the periodic watcher path.
     saved.atoll_aur_enabled = self.settings_state.settings.atoll_aur_enabled;
+    refreshLanguageOptions(self, ctx.io, saved.language);
     const active = self.active;
     applySettings(self, saved);
     self.settings_state.watch_error = null;
     self.settings_state.watch_deferred = false;
-    if (std.mem.eql(u8, self.notice, invalid_file_notice) or std.mem.eql(u8, self.notice, deferred_file_notice)) try self.setNotice("");
+    if (std.mem.eql(u8, self.notice, translations._(invalid_file_notice)) or std.mem.eql(u8, self.notice, translations._(deferred_file_notice))) try self.setNotice("");
     syncSettingsFile(self, ctx.io);
     if (saved.flatpak_enabled and !self.flatpak_state.flatpak_checked) try flatpak_model.startFlatpakProbe(self, ctx);
     // Recheck updates after external source changes.
@@ -384,6 +438,10 @@ pub fn settingsView(self: *Model) settings_view.View {
         .on_action = commands.Mouse.activateSetting,
         .header_open = self.settings_state.header_open,
         .header_selected = self.settings_state.header_selected,
+        .language_open = self.settings_state.language_open,
+        .language_selected = self.settings_state.language_selected,
+        .language_options = self.settings_state.language_options.items,
+        .language_restart_required = self.settings_state.language_restart_required,
         .keybindings_open = self.settings_state.keybindings_open,
         .binding_selected = self.settings_state.keybinding_selected,
         .capturing = self.settings_state.keybinding_capture,
@@ -395,8 +453,9 @@ pub fn settingsView(self: *Model) settings_view.View {
         .show_save_notice = self.settings_state.save_notice_until != null and self.settings_state.settings_failure == null,
         .selected = self.settings_state.settings_selected,
         .home = if (self.settings_state.cli_environment) |env| env.get("HOME") else null,
-        .path = if (self.settings_state.settings_store) |store| store.path else "Settings could not be initialized",
+        .path = if (self.settings_state.settings_store) |store| store.path else translations._("Settings could not be initialized"),
         .failure = self.settings_state.settings_failure,
+        .failure_detail = self.settings_state.settings_failure_detail,
         .flatpak_checked = self.flatpak_state.flatpak_checked,
         .flatpak_available = self.flatpak_state.flatpak_available,
         .checking = self.flatpak_state.flatpak_probe_job != null,
@@ -411,10 +470,12 @@ pub fn onSettingsAction(ptr: *anyopaque, ctx: *vxfw.EventContext, action: settin
         .control => |index| {
             if (index >= control_count) return;
             if (index != preferences.header_index) self.settings_state.header_open = false;
+            if (index != preferences.language_index) self.settings_state.language_open = false;
             if (index < preferences.save_index and index != preferences.keybindings_index) self.settings_state.keybindings_open = false;
             if (index >= preferences.save_index) {
                 self.settings_state.keybindings_open = false;
                 self.settings_state.header_open = false;
+                self.settings_state.language_open = false;
             }
             self.settings_state.settings_selected = index;
             try toggleSetting(self, ctx);
@@ -424,6 +485,33 @@ pub fn onSettingsAction(ptr: *anyopaque, ctx: *vxfw.EventContext, action: settin
             self.settings_state.settings_draft.header_icons = preferences.header_styles[index];
             self.settings_state.header_open = false;
         },
+        .language => |index| {
+            if (index >= self.settings_state.language_options.items.len or self.settings_state.settings_selected != preferences.language_index) return;
+            self.settings_state.settings_draft.language = self.settings_state.language_options.items[index].language;
+            self.settings_state.language_open = false;
+        },
+    }
+    ctx.consumeAndRedraw();
+}
+
+fn handleLanguageKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) void {
+    const state = &self.settings_state;
+    if (commands.matches(key, .cancel_capture) or commands.matches(key, .close) or commands.matches(key, .back)) {
+        state.language_open = false;
+    } else if (self.operation_state.install_job == null) {
+        const count = state.language_options.items.len;
+        if (count == 0) {
+            state.language_open = false;
+        } else if (commands.matches(key, .previous)) {
+            state.language_selected = (state.language_selected + count - 1) % count;
+        } else if (commands.matches(key, .next)) {
+            state.language_selected = (state.language_selected + 1) % count;
+        } else if (commands.matches(key, .confirm) or commands.matches(key, .mark)) {
+            const selected = @min(state.language_selected, count - 1);
+            state.language_selected = selected;
+            state.settings_draft.language = state.language_options.items[selected].language;
+            state.language_open = false;
+        }
     }
     ctx.consumeAndRedraw();
 }
@@ -574,11 +662,15 @@ pub fn handleKey(self: *Model, ctx: *vxfw.EventContext, input: vaxis.Key) anyerr
     const key = commands.vimNavigationKey(input) orelse input;
     const state = &self.settings_state;
     if (self.settings_state.keybindings_open) return handleBindingEditor(self, ctx, key);
+    if (self.settings_state.language_open) {
+        handleLanguageKey(self, ctx, key);
+        return true;
+    }
     if (self.settings_state.header_open) {
         handleHeaderKey(self, ctx, key);
         return true;
     }
-    if (commands.matches(key, .details) and (self.settings_state.settings_selected == preferences.header_index or self.settings_state.settings_selected == preferences.keybindings_index)) {
+    if (commands.matches(key, .details) and (self.settings_state.settings_selected == preferences.header_index or self.settings_state.settings_selected == preferences.language_index or self.settings_state.settings_selected == preferences.keybindings_index)) {
         try toggleSetting(self, ctx);
         ctx.consumeAndRedraw();
         return true;
@@ -595,6 +687,62 @@ pub fn handleKey(self: *Model, ctx: *vxfw.EventContext, input: vaxis.Key) anyerr
         return true;
     }
     return false;
+}
+
+test "language selection persists and requires a restart" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    runtime.io = io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const directory = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    defer allocator.free(directory);
+    var env: std.process.Environ.Map = .init(allocator);
+    defer env.deinit();
+    try env.put("XDG_CONFIG_HOME", directory);
+    try env.put("SHELLY_LOCALE_DIR", directory);
+    try temporary.dir.createDirPath(io, "pt_BR/LC_MESSAGES");
+    var catalog = try temporary.dir.createFile(io, "pt_BR/LC_MESSAGES/shelly-tui.mo", .{});
+    catalog.close(io);
+    try createSettingsTestCli(temporary.dir, io);
+    const binary = try std.fs.path.join(allocator, &.{ directory, "settings-cli" });
+    defer allocator.free(binary);
+
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.settings_state.cli_binary = binary;
+    model.loadSettings(io, &env);
+    try std.testing.expect(model.settings_state.settings_failure == null);
+    try std.testing.expectEqual(@as(usize, 0), model.settings_state.settings.language.slice().len);
+    try std.testing.expect(model.settings_state.language_options.items.len >= 3);
+    try std.testing.expect(!model.settings_state.language_restart_required);
+
+    var ctx: vxfw.EventContext = .{ .io = io, .alloc = allocator, .cmds = .empty };
+    defer ctx.cmds.deinit(allocator);
+    model.active = .settings;
+    model.settings_state.settings_selected = preferences.language_index;
+    try toggleSetting(model, &ctx);
+    try std.testing.expect(model.settings_state.language_open);
+
+    const portuguese = preferences.Language.fromCode("pt_BR").?;
+    const selected = languageOptionIndex(model.settings_state.language_options.items, portuguese);
+    try onSettingsAction(model, &ctx, .{ .language = selected });
+    try std.testing.expect(preferences.Language.eql(portuguese, model.settings_state.settings_draft.language));
+    try std.testing.expect(!preferences.Language.eql(portuguese, model.settings_state.settings.language));
+    try std.testing.expect(!model.settings_state.language_open);
+
+    try saveSettings(model, &ctx);
+    try std.testing.expect(preferences.Language.eql(portuguese, model.settings_state.settings.language));
+    try std.testing.expect(model.settings_state.language_restart_required);
+    try std.testing.expect(settingsView(model).language_restart_required);
+
+    const restarted = try Model.init(allocator);
+    defer restarted.deinit();
+    restarted.settings_state.cli_binary = binary;
+    restarted.loadSettings(io, &env);
+    try std.testing.expect(preferences.Language.eql(portuguese, restarted.settings_state.settings.language));
+    try std.testing.expect(preferences.Language.eql(portuguese, restarted.settings_state.startup_language));
+    try std.testing.expect(!restarted.settings_state.language_restart_required);
 }
 
 test "settings determine source visibility before backend or native loading finishes" {

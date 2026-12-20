@@ -17,6 +17,7 @@ const Package = @import("packages.zig").Package;
 const AurPackage = @import("packages.zig").AurPackage;
 
 const Allocator = std.mem.Allocator;
+const translations = @import("../services/translations.zig");
 const OperationBackend = shelly_operation.Backend;
 
 const coordinator = @import("../model.zig");
@@ -40,6 +41,8 @@ pub const State = struct {
     /// Last executed AUR query; owned by `gpa` unless empty.
     aur_query: []const u8 = "",
     aur_failed: bool = false,
+    aur_failure: ?anyerror = null,
+    aur_failure_detail: []const u8 = "",
     catalog_checked: bool = false,
     catalog_page: u32 = 1,
     catalog_failed_page: ?u32 = null,
@@ -68,6 +71,8 @@ pub const AurSearchJob = struct {
     catalog_total_pages: u32 = 0,
     result: ?std.json.Parsed([]AurPackage) = null,
     failed: bool = false,
+    failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -76,8 +81,8 @@ pub const AurSelection = struct { name: []const u8, installed: bool };
 pub fn init(gpa: Allocator, model: *Model) State {
     return .{
         .link_regions = link_regions.LinkRegions.init(gpa),
-        .aur_preview_button = .{ .label = "[PKGBUILD]", .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
-        .aur_details_scroll = .{ .item_count = 2, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
+        .aur_preview_button = .{ .label = translations._("[PKGBUILD]"), .userdata = model, .onClick = commands.Mouse.previewPkgbuild, .style = styles.action_button },
+        .aur_details_scroll = .{ .item_count = 1, .children = .{ .builder = .{ .userdata = model, .buildFn = buildAurDetails } } },
         .aur_list = .{
             .item_count = 0,
             .children = .{ .builder = .{
@@ -104,9 +109,11 @@ pub fn deinit(self: *Model) void {
     if (self.aur_state.aur_thread) |thread| thread.join();
     if (self.aur_state.aur_job) |job| {
         if (job.result) |*result| result.deinit();
+        if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
         if (job.source_url) |url| gpa.free(url);
         gpa.destroy(job);
     }
+    if (self.aur_state.aur_failure_detail.len > 0) gpa.free(self.aur_state.aur_failure_detail);
     if (self.aur_state.installed_cache) |cached| cached.deinit();
     self.aur_state.aur_filtered.deinit(gpa);
     if (self.aur_state.aur_query.len > 0) gpa.free(self.aur_state.aur_query);
@@ -251,6 +258,9 @@ fn startAurRequest(self: *Model, ctx: *vxfw.EventContext, query: []const u8, pag
     if (self.aur_state.aur_query.len > 0) self.gpa.free(self.aur_state.aur_query);
     self.aur_state.aur_query = duped;
     self.aur_state.aur_failed = false;
+    self.aur_state.aur_failure = null;
+    if (self.aur_state.aur_failure_detail.len > 0) self.gpa.free(self.aur_state.aur_failure_detail);
+    self.aur_state.aur_failure_detail = "";
     self.aur_state.aur_job = job;
 
     self.aur_state.aur_thread = thread;
@@ -265,21 +275,27 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
     defer threaded.deinit();
 
     var cli: ShellyCli = .{ .allocator = alloc, .io = threaded.io() };
-    const source = if (job.source_url == null) cli.get_aur_source() catch {
+    const source = if (job.source_url == null) cli.get_aur_source() catch |err| {
         job.failed = true;
+        job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     } else null;
     defer if (source) |parsed| parsed.deinit();
     const url = job.source_url orelse source.?.value.AurUrl;
     cli.aur_url = url;
-    const parsed = (if (job.catalog_page > 0) fetchCatalog(job, alloc, threaded.io(), url) else if (job.installed_only) cli.list_aur_installed() else if (query.len == 0) std.json.parseFromSlice([]AurPackage, alloc, "[]", .{}) else cli.search_aur(query)) catch {
+    const parsed = (if (job.catalog_page > 0) fetchCatalog(job, alloc, threaded.io(), url) else if (job.installed_only) cli.list_aur_installed() else if (query.len == 0) std.json.parseFromSlice([]AurPackage, alloc, "[]", .{}) else cli.search_aur(query)) catch |err| {
         job.failed = true;
+        job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
 
-    const base = parsed.arena.allocator().dupe(u8, url) catch {
+    const base = parsed.arena.allocator().dupe(u8, url) catch |err| {
         parsed.deinit();
         job.failed = true;
+        job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     for (parsed.value) |*pkg| pkg.AurBaseUrl = base;
@@ -289,9 +305,11 @@ pub fn aurSearchThread(job: *AurSearchJob, query: []const u8) void {
         job.result = parsed;
         return;
     }
-    const installed = cli.get_installed_packages() catch {
+    const installed = cli.get_installed_packages() catch |err| {
         parsed.deinit();
         job.failed = true;
+        job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         return;
     };
     defer installed.deinit();
@@ -322,12 +340,19 @@ pub fn pollAurSearch(self: *Model) !bool {
     self.aur_state.aur_thread = null;
     const parsed = job.result;
     const failed = job.failed;
+    const failure = job.failure;
+    const failure_detail = job.failure_detail;
     const page = job.catalog_page;
     const total_pages = job.catalog_total_pages;
     const installed_only = job.installed_only;
     self.aur_state.aur_job = null;
     const stale = job.cache_epoch != self.aur_state.cache_epoch or job.atoll != self.settings_state.settings.atoll_aur_enabled;
     if (job.source_url) |url| self.gpa.free(url);
+    if (failure_detail) |detail| {
+        if (self.aur_state.aur_failure_detail.len > 0) self.gpa.free(self.aur_state.aur_failure_detail);
+        self.aur_state.aur_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     self.gpa.destroy(job);
     if (stale or !self.settings_state.settings.aur_enabled) {
         if (parsed) |owner| owner.deinit();
@@ -347,6 +372,7 @@ pub fn pollAurSearch(self: *Model) !bool {
     self.aur_state.aur_parsed = null;
     self.aur_state.aur_packages = &.{};
     self.aur_state.aur_failed = failed;
+    self.aur_state.aur_failure = failure;
     self.aur_state.catalog_failed_page = if (failed and page > 0) page else null;
     if (parsed) |p| {
         if (page > 0) {
@@ -487,6 +513,8 @@ pub fn aurView(self: *Model) aur_view.View {
         .aur_list = &self.aur_state.aur_list,
         .searching = self.aur_state.aur_job != null,
         .aur_failed = self.aur_state.aur_failed,
+        .failure = self.aur_state.aur_failure,
+        .failure_detail = self.aur_state.aur_failure_detail,
         .aur_query = self.aur_state.aur_query,
         .result_count = self.aur_state.aur_filtered.items.len,
         .longest_name = self.aur_state.longest_name,
@@ -508,16 +536,19 @@ pub fn onAurPreviewClick(ptr: ?*anyopaque, ctx: *vxfw.EventContext) anyerror!voi
     ctx.consumeAndRedraw();
 }
 
+fn previewButtonWidget(self: *Model) vxfw.Widget {
+    var widget = @constCast(&self.aur_state.aur_preview_button).widget();
+    widget.drawFn = aur_view.drawPreviewButton;
+    return widget;
+}
+
 pub fn buildAurDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
-    if (index > 1) return null;
+    if (index != 0) return null;
     const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedAur(self) orelse return null;
-    if (index == 1) {
-        var button_widget = @constCast(&self.aur_state.aur_preview_button).widget();
-        button_widget.drawFn = aur_view.drawPreviewButton;
-        return button_widget;
-    }
-    self.aur_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.aur_state.link_regions };
+    self.aur_state.details_ctx.data = @constCast(pkg);
+    self.aur_state.details_ctx.regions = &self.aur_state.link_regions;
+    self.aur_state.details_ctx.action = previewButtonWidget(@constCast(self));
     return .{
         .userdata = &self.aur_state.details_ctx,
         .drawFn = aur_view.drawDetailsLinked,
@@ -631,10 +662,17 @@ pub fn handleDetailsKey(self: *Model, ctx: *vxfw.EventContext, key: vaxis.Key, g
         ctx.consumeAndRedraw();
         return true;
     }
+    if (commands.matches(key, .next) and !self.aur_state.aur_preview_button.focused) {
+        const details = self.aur_state.details_ctx;
+        const top: u16 = @intCast(@max(self.aur_state.aur_details_scroll.scroll.vertical_offset, 0));
+        if (details.action_row > 0 and details.viewport_height > 0 and details.action_row >= top and details.action_row < top +| details.viewport_height) {
+            self.aur_state.aur_preview_button.focused = true;
+            ctx.consumeAndRedraw();
+            return true;
+        }
+    }
     if (commands.matches(key, .next) and !self.aur_state.aur_details_scroll.scroll.has_more_vertical) {
         self.aur_state.aur_preview_button.focused = true;
-        self.aur_state.aur_details_scroll.cursor = 1;
-        self.aur_state.aur_details_scroll.scroll.wants_cursor = true;
         ctx.consumeAndRedraw();
         return true;
     }
@@ -780,7 +818,7 @@ test "operation PKGBUILD review owns each revision and returns to progress" {
     try operation_model.showOperationQuestion(model, first);
     try std.testing.expect(model.overlay.? == .pkgbuild);
     try std.testing.expect(operation_model.pkgbuildView(model).review);
-    try std.testing.expectEqualStrings("Security scan: 1 finding, 1 critical.", model.operation_state.pkgbuild_document.?.lines[0]);
+    try std.testing.expectEqualStrings("Security scan: 1 finding, 1 critical finding.", model.operation_state.pkgbuild_document.?.lines[0]);
     try std.testing.expectEqual(pkgbuild_view.Action.approve, operation_model.pkgbuildView(model).handleKey(.{ .codepoint = 'y' }).?);
     vxfw.DrawContext.init(.unicode);
     for ([_]Tab{ .aur, .upgrade }) |tab| {
@@ -917,20 +955,28 @@ test "AUR details button is keyboard accessible and opens the selected preview" 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const draw_ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{ .width = 40 }, .max = .{ .width = 40, .height = null }, .cell_size = .{ .width = 10, .height = 20 } };
+    model.aur_state.details_ctx.viewport_height = 100;
     const details = try buildAurDetails(model, 0, 0).?.draw(draw_ctx);
     try std.testing.expectEqual(@as(u16, 40), details.size.width);
-    const button = try buildAurDetails(model, 1, 0).?.draw(draw_ctx);
-    try std.testing.expectEqual(@as(u16, 1), button.size.height);
-    try std.testing.expectEqual(@as(u16, @intCast(draw_ctx.stringWidth(model.aur_state.aur_preview_button.label))), button.size.width);
+    try std.testing.expectEqual(@as(u16, 100), model.aur_state.details_ctx.viewport_height);
+    var has_button = false;
+    for (details.children) |child| {
+        if (child.surface.widget.userdata == @as(*anyopaque, @ptrCast(&model.aur_state.aur_preview_button))) has_button = true;
+    }
+    try std.testing.expect(has_button);
+    try std.testing.expect(model.aur_state.details_ctx.action_row > 0);
     var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
     defer ctx.cmds.deinit(std.testing.allocator);
-    model.aur_state.aur_details_scroll.scroll.has_more_vertical = false;
+    model.aur_state.aur_details_scroll.scroll.has_more_vertical = true;
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.next });
     try std.testing.expect(model.aur_state.aur_preview_button.focused);
     try std.testing.expect(model.commandContext().preview_button);
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.previous });
     try std.testing.expect(!model.aur_state.aur_preview_button.focused);
+    model.aur_state.details_ctx.viewport_height = 0;
+    model.aur_state.aur_details_scroll.scroll.has_more_vertical = false;
     try Model.typeErasedCaptureHandler(model, &ctx, .{ .key_press = commands.bindings.next });
+    try std.testing.expect(model.aur_state.aur_preview_button.focused);
     // A pending fetch prevents this interaction test from starting a subprocess.
     const pending = try std.testing.allocator.create(PkgbuildJob);
     pending.* = .{ .name = try std.testing.allocator.dupe(u8, "demo") };
@@ -1057,7 +1103,7 @@ test "AUR removal uses installed selections from list and details and excludes a
     try std.testing.expectEqual(@as(usize, 2), prompt.targets.len);
     try std.testing.expectEqualStrings("first-git", prompt.targets[0]);
     try std.testing.expectEqualStrings("second-git", prompt.targets[1]);
-    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selections excluded.") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "1 uninstalled selection excluded.") != null);
     try std.testing.expect(std.mem.indexOf(u8, prompt.review_text, "Remove (2): first-git, second-git") != null);
     operation_model.closeOverlay(model);
     try std.testing.expectEqual(@as(usize, 0), model.aur_state.aur_selection.items.len);

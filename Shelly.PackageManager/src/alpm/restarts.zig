@@ -235,127 +235,16 @@ pub fn check(self: anytype, options: RestartCheckOptions) error{OutOfMemory}!Res
 
     std.mem.sort([]u8, affected_services.items, {}, stringBefore);
 
-    if (options.policy == .automatic and !needs_reboot) {
-        for (affected_services.items) |service| {
-            if (isSessionCriticalUnit(service)) {
-                try appendSkipped(self, &skipped_services, service, .session_critical);
-                continue;
-            }
-            // cgroup paths expose the canonical unit name, not aliases such as
-            // display-manager.service. Resolve Names before deciding a unit is
-            // safe to restart, and fail closed when the lookup is unavailable.
-            const names_result = std.process.run(self.allocator, self.io(), .{
-                .argv = &.{ options.systemctl_path, "show", "--property=Names", "--value", service },
-                .stdout_limit = .limited(64 * 1024),
-                .stderr_limit = .limited(64 * 1024),
-            }) catch |err| {
-                try appendFailure(self, &failures, service, .spawn, null, @errorName(err));
-                continue;
-            };
-            defer self.allocator.free(names_result.stdout);
-            defer self.allocator.free(names_result.stderr);
-
-            var names_critical = false;
-            switch (names_result.term) {
-                .exited => |code| {
-                    if (code != 0) {
-                        const stderr = std.mem.trim(u8, names_result.stderr, " \t\r\n");
-                        const message = if (stderr.len != 0) stderr else "Could not resolve systemd unit names; automatic restart skipped.";
-                        try appendFailure(self, &failures, service, .exit_status, code, message);
-                        continue;
-                    }
-                    if (std.mem.trim(u8, names_result.stdout, " \t\r\n").len == 0) {
-                        try appendFailure(self, &failures, service, .exit_status, code, "Could not resolve systemd unit names; automatic restart skipped.");
-                        continue;
-                    }
-                    names_critical = namesIncludeSessionCritical(names_result.stdout);
-                },
-                else => {
-                    try appendFailure(self, &failures, service, .terminated, null, "Could not resolve systemd unit names; automatic restart skipped.");
-                    continue;
-                },
-            }
-            if (names_critical) {
-                try appendSkipped(self, &skipped_services, service, .session_critical);
-                continue;
-            }
-            if (!unitIsActive(self, options.systemctl_path, service)) {
-                try appendSkipped(self, &skipped_services, service, .inactive);
-                continue;
-            }
-            const result = std.process.run(self.allocator, self.io(), .{
-                // `try-restart` never starts a stopped or oneshot unit; a stale
-                // mapping is only relevant while the service is running.
-                .argv = &.{ options.systemctl_path, "try-restart", service },
-                .stdout_limit = .limited(4096),
-                .stderr_limit = .limited(64 * 1024),
-            }) catch |err| {
-                const failure_service = self.allocator.dupe(u8, service) catch return error.OutOfMemory;
-                const failure_message = self.allocator.dupe(u8, @errorName(err)) catch {
-                    self.allocator.free(failure_service);
-                    return error.OutOfMemory;
-                };
-                failures.append(self.allocator, .{
-                    .service = failure_service,
-                    .kind = .spawn,
-                    .exit_code = null,
-                    .message = failure_message,
-                }) catch {
-                    self.allocator.free(failure_service);
-                    self.allocator.free(failure_message);
-                    return error.OutOfMemory;
-                };
-                continue;
-            };
-            defer self.allocator.free(result.stdout);
-            defer self.allocator.free(result.stderr);
-
-            const succeeded = switch (result.term) {
-                .exited => |code| code == 0,
-                else => false,
-            };
-            if (succeeded) {
-                const restarted = self.allocator.dupe(u8, service) catch return error.OutOfMemory;
-                restarted_services.append(self.allocator, restarted) catch {
-                    self.allocator.free(restarted);
-                    return error.OutOfMemory;
-                };
-                continue;
-            }
-
-            const failure_kind: ServiceRestartFailureKind = switch (result.term) {
-                .exited => .exit_status,
-                else => .terminated,
-            };
-            const exit_code: ?u8 = switch (result.term) {
-                .exited => |code| code,
-                else => null,
-            };
-            const stderr = std.mem.trim(u8, result.stderr, " \t\r\n");
-            const failure_message = if (stderr.len != 0)
-                self.allocator.dupe(u8, stderr) catch return error.OutOfMemory
-            else if (exit_code) |code|
-                std.fmt.allocPrint(self.allocator, "Could not restart the affected service: systemctl exited with code {0d}. Review the service command output.", .{code}) catch return error.OutOfMemory
-            else
-                self.allocator.dupe(
-                    u8,
-                    "Could not confirm the restart of the affected service because systemctl was terminated. Check the service status.",
-                ) catch return error.OutOfMemory;
-            const failure_service = self.allocator.dupe(u8, service) catch {
-                self.allocator.free(failure_message);
-                return error.OutOfMemory;
-            };
-            failures.append(self.allocator, .{
-                .service = failure_service,
-                .kind = failure_kind,
-                .exit_code = exit_code,
-                .message = failure_message,
-            }) catch {
-                self.allocator.free(failure_service);
-                self.allocator.free(failure_message);
-                return error.OutOfMemory;
-            };
-        }
+    if (options.policy == .automatic and !needs_reboot and !options.defer_apply) {
+        try applyServices(
+            self.allocator,
+            self.io(),
+            affected_services.items,
+            options.systemctl_path,
+            &restarted_services,
+            &skipped_services,
+            &failures,
+        );
     }
 
     const process_slice: []AffectedProcess = if (affected_processes.items.len == 0)
@@ -416,6 +305,219 @@ pub fn check(self: anytype, options: RestartCheckOptions) error{OutOfMemory}!Res
     };
 }
 
+/// Restarts affected units with the automatic-policy guards: session-critical
+/// units (resolved through systemd aliases) are skipped, inactive units are
+/// never started, and only `try-restart` is used so stopped or oneshot units
+/// stay down. Failures are collected instead of aborting the loop.
+fn applyServices(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    services: []const []u8,
+    systemctl_path: []const u8,
+    restarted: *std.ArrayList([]u8),
+    skipped: *std.ArrayList(SkippedService),
+    failures: *std.ArrayList(ServiceRestartFailure),
+) error{OutOfMemory}!void {
+    for (services) |service| {
+        if (isSessionCriticalUnit(service)) {
+            try appendSkipped(allocator, skipped, service, .session_critical);
+            continue;
+        }
+        // cgroup paths expose the canonical unit name, not aliases such as
+        // display-manager.service. Resolve Names before deciding a unit is
+        // safe to restart, and fail closed when the lookup is unavailable.
+        const names_result = std.process.run(allocator, io, .{
+            .argv = &.{ systemctl_path, "show", "--property=Names", "--value", service },
+            .stdout_limit = .limited(64 * 1024),
+            .stderr_limit = .limited(64 * 1024),
+        }) catch |err| {
+            try appendFailure(allocator, failures, service, .spawn, null, @errorName(err));
+            continue;
+        };
+        defer allocator.free(names_result.stdout);
+        defer allocator.free(names_result.stderr);
+
+        var names_critical = false;
+        switch (names_result.term) {
+            .exited => |code| {
+                if (code != 0) {
+                    const stderr = std.mem.trim(u8, names_result.stderr, " \t\r\n");
+                    const message = if (stderr.len != 0) stderr else "Could not resolve systemd unit names; automatic restart skipped.";
+                    try appendFailure(allocator, failures, service, .exit_status, code, message);
+                    continue;
+                }
+                if (std.mem.trim(u8, names_result.stdout, " \t\r\n").len == 0) {
+                    try appendFailure(allocator, failures, service, .exit_status, code, "Could not resolve systemd unit names; automatic restart skipped.");
+                    continue;
+                }
+                names_critical = namesIncludeSessionCritical(names_result.stdout);
+            },
+            else => {
+                try appendFailure(allocator, failures, service, .terminated, null, "Could not resolve systemd unit names; automatic restart skipped.");
+                continue;
+            },
+        }
+        if (names_critical) {
+            try appendSkipped(allocator, skipped, service, .session_critical);
+            continue;
+        }
+        if (!unitIsActive(allocator, io, systemctl_path, service)) {
+            try appendSkipped(allocator, skipped, service, .inactive);
+            continue;
+        }
+        const result = std.process.run(allocator, io, .{
+            // `try-restart` never starts a stopped or oneshot unit; a stale
+            // mapping is only relevant while the service is running.
+            .argv = &.{ systemctl_path, "try-restart", service },
+            .stdout_limit = .limited(4096),
+            .stderr_limit = .limited(64 * 1024),
+        }) catch |err| {
+            const failure_service = allocator.dupe(u8, service) catch return error.OutOfMemory;
+            const failure_message = allocator.dupe(u8, @errorName(err)) catch {
+                allocator.free(failure_service);
+                return error.OutOfMemory;
+            };
+            failures.append(allocator, .{
+                .service = failure_service,
+                .kind = .spawn,
+                .exit_code = null,
+                .message = failure_message,
+            }) catch {
+                allocator.free(failure_service);
+                allocator.free(failure_message);
+                return error.OutOfMemory;
+            };
+            continue;
+        };
+        defer allocator.free(result.stdout);
+        defer allocator.free(result.stderr);
+
+        const succeeded = switch (result.term) {
+            .exited => |code| code == 0,
+            else => false,
+        };
+        if (succeeded) {
+            const restarted_service = allocator.dupe(u8, service) catch return error.OutOfMemory;
+            restarted.append(allocator, restarted_service) catch {
+                allocator.free(restarted_service);
+                return error.OutOfMemory;
+            };
+            continue;
+        }
+
+        const failure_kind: ServiceRestartFailureKind = switch (result.term) {
+            .exited => .exit_status,
+            else => .terminated,
+        };
+        const exit_code: ?u8 = switch (result.term) {
+            .exited => |code| code,
+            else => null,
+        };
+        const stderr = std.mem.trim(u8, result.stderr, " \t\r\n");
+        const failure_message = if (stderr.len != 0)
+            allocator.dupe(u8, stderr) catch return error.OutOfMemory
+        else if (exit_code) |code|
+            std.fmt.allocPrint(allocator, "Could not restart the affected service: systemctl exited with code {0d}. Review the service command output.", .{code}) catch return error.OutOfMemory
+        else
+            allocator.dupe(
+                u8,
+                "Could not confirm the restart of the affected service because systemctl was terminated. Check the service status.",
+            ) catch return error.OutOfMemory;
+        const failure_service = allocator.dupe(u8, service) catch {
+            allocator.free(failure_message);
+            return error.OutOfMemory;
+        };
+        failures.append(allocator, .{
+            .service = failure_service,
+            .kind = failure_kind,
+            .exit_code = exit_code,
+            .message = failure_message,
+        }) catch {
+            allocator.free(failure_service);
+            allocator.free(failure_message);
+            return error.OutOfMemory;
+        };
+    }
+}
+
+/// Applies automatic restarts to a report whose scan deferred them with
+/// `RestartCheckOptions.defer_apply`. The same guards as the inline path in
+/// `check` apply, and units that restarted themselves between the scan and
+/// this call are at worst a safe redundant `try-restart`. A no-op unless the
+/// report uses the automatic policy and no reboot is pending.
+pub fn applyAutomaticRestarts(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    report: *RestartReport,
+    options: contract.RestartApplyOptions,
+) error{OutOfMemory}!void {
+    if (report.policy != .automatic or report.needs_reboot) return;
+
+    var restarted: std.ArrayList([]u8) = if (report.restarted_services.len == 0)
+        .empty
+    else
+        .fromOwnedSlice(report.restarted_services);
+    errdefer {
+        for (restarted.items) |service| allocator.free(service);
+        restarted.deinit(allocator);
+    }
+    var skipped: std.ArrayList(SkippedService) = if (report.skipped_services.len == 0)
+        .empty
+    else
+        .fromOwnedSlice(report.skipped_services);
+    errdefer {
+        for (skipped.items) |*service| service.deinit(allocator);
+        skipped.deinit(allocator);
+    }
+    var failures: std.ArrayList(ServiceRestartFailure) = if (report.failures.len == 0)
+        .empty
+    else
+        .fromOwnedSlice(report.failures);
+    errdefer {
+        for (failures.items) |*failure| failure.deinit(allocator);
+        failures.deinit(allocator);
+    }
+
+    try applyServices(
+        allocator,
+        io,
+        report.affected_services,
+        options.systemctl_path,
+        &restarted,
+        &skipped,
+        &failures,
+    );
+
+    const restarted_slice: [][]u8 = if (restarted.items.len == 0)
+        &.{}
+    else
+        restarted.toOwnedSlice(allocator) catch return error.OutOfMemory;
+    const skipped_slice: []SkippedService = if (skipped.items.len == 0)
+        &.{}
+    else
+        skipped.toOwnedSlice(allocator) catch {
+            freeServiceSlice(allocator, restarted_slice);
+            return error.OutOfMemory;
+        };
+    const failure_slice: []ServiceRestartFailure = if (failures.items.len == 0)
+        &.{}
+    else
+        failures.toOwnedSlice(allocator) catch {
+            for (skipped_slice) |*service| service.deinit(allocator);
+            if (skipped_slice.len != 0) allocator.free(skipped_slice);
+            freeServiceSlice(allocator, restarted_slice);
+            return error.OutOfMemory;
+        };
+    report.restarted_services = restarted_slice;
+    report.skipped_services = skipped_slice;
+    report.failures = failure_slice;
+}
+
+fn freeServiceSlice(allocator: std.mem.Allocator, slice: [][]u8) void {
+    for (slice) |service| allocator.free(service);
+    if (slice.len != 0) allocator.free(slice);
+}
+
 /// Returns true when the process maps a shared object that changed during the
 /// transaction. An unscoped scan treats every deleted shared object as stale,
 /// which is only appropriate for callers without a pre-transaction snapshot.
@@ -440,30 +542,30 @@ fn hasStaleSharedLibrary(
 }
 
 fn appendSkipped(
-    self: anytype,
+    allocator: std.mem.Allocator,
     skipped: *std.ArrayList(SkippedService),
     service: []const u8,
     reason: RestartSkipReason,
 ) error{OutOfMemory}!void {
-    const owned = self.allocator.dupe(u8, service) catch return error.OutOfMemory;
-    errdefer self.allocator.free(owned);
-    skipped.append(self.allocator, .{ .service = owned, .reason = reason }) catch
+    const owned = allocator.dupe(u8, service) catch return error.OutOfMemory;
+    errdefer allocator.free(owned);
+    skipped.append(allocator, .{ .service = owned, .reason = reason }) catch
         return error.OutOfMemory;
 }
 
 fn appendFailure(
-    self: anytype,
+    allocator: std.mem.Allocator,
     failures: *std.ArrayList(ServiceRestartFailure),
     service: []const u8,
     kind: ServiceRestartFailureKind,
     exit_code: ?u8,
     message: []const u8,
 ) error{OutOfMemory}!void {
-    const owned_message = self.allocator.dupe(u8, message) catch return error.OutOfMemory;
-    errdefer self.allocator.free(owned_message);
-    const owned_service = self.allocator.dupe(u8, service) catch return error.OutOfMemory;
-    errdefer self.allocator.free(owned_service);
-    failures.append(self.allocator, .{
+    const owned_message = allocator.dupe(u8, message) catch return error.OutOfMemory;
+    errdefer allocator.free(owned_message);
+    const owned_service = allocator.dupe(u8, service) catch return error.OutOfMemory;
+    errdefer allocator.free(owned_service);
+    failures.append(allocator, .{
         .service = owned_service,
         .kind = kind,
         .exit_code = exit_code,
@@ -474,14 +576,19 @@ fn appendFailure(
 /// Runs `systemctl is-active --quiet`. Only the documented inactive (3) and
 /// unknown (4) exit codes skip a restart; other failures proceed so the
 /// restart attempt reports the real error.
-fn unitIsActive(self: anytype, systemctl_path: []const u8, service: []const u8) bool {
-    const result = std.process.run(self.allocator, self.io(), .{
+fn unitIsActive(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    systemctl_path: []const u8,
+    service: []const u8,
+) bool {
+    const result = std.process.run(allocator, io, .{
         .argv = &.{ systemctl_path, "is-active", "--quiet", service },
         .stdout_limit = .limited(4096),
         .stderr_limit = .limited(64 * 1024),
     }) catch return true;
-    defer self.allocator.free(result.stdout);
-    defer self.allocator.free(result.stderr);
+    defer allocator.free(result.stdout);
+    defer allocator.free(result.stderr);
     return switch (result.term) {
         .exited => |code| code != 3 and code != 4,
         else => true,
@@ -867,5 +974,136 @@ test "automatic restarts resolve display-manager aliases before restarting" {
         const log = try pseudo_file.readAlloc(testing.io, testing.allocator, log_path, .limited(64 * 1024));
         defer testing.allocator.free(log);
         try testing.expect(std.mem.indexOf(u8, log, "try-restart") == null);
+    }
+}
+
+test "deferred scans restart services only when applied" {
+    if (builtin.os.tag != .linux) return error.SkipZigTest;
+    const testing = std.testing;
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const root = try tmp.dir.realPathFileAlloc(testing.io, ".", testing.allocator);
+    defer testing.allocator.free(root);
+
+    const proc_root = try std.fs.path.join(testing.allocator, &.{ root, "proc" });
+    defer testing.allocator.free(proc_root);
+    const modules_root = try std.fs.path.join(testing.allocator, &.{ root, "modules" });
+    defer testing.allocator.free(modules_root);
+    const kernel_parent = try std.fs.path.join(testing.allocator, &.{ proc_root, "sys", "kernel" });
+    defer testing.allocator.free(kernel_parent);
+    const process_dir = try std.fs.path.join(testing.allocator, &.{ proc_root, "123" });
+    defer testing.allocator.free(process_dir);
+    const kernel_file = try std.fs.path.join(testing.allocator, &.{ kernel_parent, "osrelease" });
+    defer testing.allocator.free(kernel_file);
+    const maps_file = try std.fs.path.join(testing.allocator, &.{ process_dir, "maps" });
+    defer testing.allocator.free(maps_file);
+    const comm_file = try std.fs.path.join(testing.allocator, &.{ process_dir, "comm" });
+    defer testing.allocator.free(comm_file);
+    const cgroup_file = try std.fs.path.join(testing.allocator, &.{ process_dir, "cgroup" });
+    defer testing.allocator.free(cgroup_file);
+    const kernel_dir = try std.fs.path.join(testing.allocator, &.{ modules_root, "6.12.1-test" });
+    defer testing.allocator.free(kernel_dir);
+    const systemctl_path = try std.fs.path.join(testing.allocator, &.{ root, "systemctl" });
+    defer testing.allocator.free(systemctl_path);
+    const log_path = try std.fs.path.join(testing.allocator, &.{ root, "systemctl.log" });
+    defer testing.allocator.free(log_path);
+
+    try std.Io.Dir.cwd().createDirPath(testing.io, kernel_parent);
+    try std.Io.Dir.cwd().createDirPath(testing.io, process_dir);
+    try std.Io.Dir.cwd().createDirPath(testing.io, kernel_dir);
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = kernel_file, .data = "6.12.1-test\n" });
+    try std.Io.Dir.cwd().writeFile(testing.io, .{
+        .sub_path = maps_file,
+        .data = "7f00-7f01 r-xp 00000000 00:00 0 /usr/lib/libdemo.so.1 (deleted)\n",
+    });
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = comm_file, .data = "demo\n" });
+    try std.Io.Dir.cwd().writeFile(testing.io, .{
+        .sub_path = cgroup_file,
+        .data = "0::/system.slice/demo.service\n",
+    });
+
+    const Host = struct {
+        allocator: std.mem.Allocator,
+        pub fn io(self: *@This()) std.Io {
+            _ = self;
+            return testing.io;
+        }
+    };
+    var host = Host{ .allocator = testing.allocator };
+    try writeFakeSystemctl(systemctl_path, log_path, "demo.service", 0);
+
+    // The deferred scan lists affected services without touching systemctl,
+    // and the later apply restarts them with the same guards.
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = log_path, .data = "" });
+    {
+        var report = try check(&host, .{
+            .proc_root = proc_root,
+            .modules_root = modules_root,
+            .systemctl_path = systemctl_path,
+            .policy = .automatic,
+            .defer_apply = true,
+        });
+        defer report.deinit();
+        try testing.expectEqual(contract.RestartPolicy.automatic, report.policy);
+        try testing.expectEqual(@as(usize, 1), report.affected_services.len);
+        try testing.expectEqualStrings("demo.service", report.affected_services[0]);
+        try testing.expectEqual(@as(usize, 0), report.restarted_services.len);
+        try testing.expectEqual(@as(usize, 0), report.skipped_services.len);
+        try testing.expectEqual(@as(usize, 0), report.failures.len);
+        const scanned_log = try pseudo_file.readAlloc(testing.io, testing.allocator, log_path, .limited(64 * 1024));
+        defer testing.allocator.free(scanned_log);
+        try testing.expectEqual(@as(usize, 0), scanned_log.len);
+
+        try applyAutomaticRestarts(testing.allocator, testing.io, &report, .{ .systemctl_path = systemctl_path });
+        try testing.expectEqual(@as(usize, 1), report.restarted_services.len);
+        try testing.expectEqualStrings("demo.service", report.restarted_services[0]);
+        try testing.expectEqual(@as(usize, 0), report.skipped_services.len);
+        try testing.expectEqual(@as(usize, 0), report.failures.len);
+        const applied_log = try pseudo_file.readAlloc(testing.io, testing.allocator, log_path, .limited(64 * 1024));
+        defer testing.allocator.free(applied_log);
+        try testing.expect(std.mem.indexOf(u8, applied_log, "try-restart demo.service") != null);
+    }
+
+    // Report-only policies stay inert when applied later.
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = log_path, .data = "" });
+    {
+        var report = try check(&host, .{
+            .proc_root = proc_root,
+            .modules_root = modules_root,
+            .systemctl_path = systemctl_path,
+            .policy = .report,
+        });
+        defer report.deinit();
+        try applyAutomaticRestarts(testing.allocator, testing.io, &report, .{ .systemctl_path = systemctl_path });
+        try testing.expectEqual(@as(usize, 0), report.restarted_services.len);
+        try testing.expectEqual(@as(usize, 0), report.skipped_services.len);
+        const log = try pseudo_file.readAlloc(testing.io, testing.allocator, log_path, .limited(64 * 1024));
+        defer testing.allocator.free(log);
+        try testing.expectEqual(@as(usize, 0), log.len);
+    }
+
+    // Deferred applies keep protecting session-critical units.
+    try std.Io.Dir.cwd().writeFile(testing.io, .{
+        .sub_path = cgroup_file,
+        .data = "0::/system.slice/plasmalogin.service\n",
+    });
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = log_path, .data = "" });
+    {
+        var report = try check(&host, .{
+            .proc_root = proc_root,
+            .modules_root = modules_root,
+            .systemctl_path = systemctl_path,
+            .policy = .automatic,
+            .defer_apply = true,
+        });
+        defer report.deinit();
+        try applyAutomaticRestarts(testing.allocator, testing.io, &report, .{ .systemctl_path = systemctl_path });
+        try testing.expectEqual(@as(usize, 0), report.restarted_services.len);
+        try testing.expectEqual(@as(usize, 1), report.skipped_services.len);
+        try testing.expectEqualStrings("plasmalogin.service", report.skipped_services[0].service);
+        try testing.expectEqual(contract.RestartSkipReason.session_critical, report.skipped_services[0].reason);
+        const log = try pseudo_file.readAlloc(testing.io, testing.allocator, log_path, .limited(64 * 1024));
+        defer testing.allocator.free(log);
+        try testing.expectEqual(@as(usize, 0), log.len);
     }
 }

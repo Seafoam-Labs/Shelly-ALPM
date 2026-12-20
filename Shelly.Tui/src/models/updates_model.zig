@@ -15,6 +15,7 @@ const CheckUpdates = @import("sync.zig").CheckUpdates;
 const ParsedCheckUpdates = @import("sync.zig").ParsedCheckUpdates;
 
 const Allocator = std.mem.Allocator;
+const translations = @import("../services/translations.zig");
 const OperationBackend = shelly_operation.Backend;
 
 const coordinator = @import("../model.zig");
@@ -31,6 +32,8 @@ pub const State = struct {
     refresh_updates_after_operation: bool = false,
     updates_checked: bool = false,
     updates_failed: bool = false,
+    updates_failure: ?anyerror = null,
+    updates_failure_detail: []const u8 = "",
     updates_list: vxfw.ScrollView,
     buttons: [std.enums.values(commands.Updates).len]updates_view.UpdateButton,
 };
@@ -43,6 +46,8 @@ pub const UpdatesJob = struct {
     invalidated: bool = false,
     result: ?ParsedCheckUpdates = null,
     failed: bool = false,
+    failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
     done: std.atomic.Value(bool) = .init(false),
 };
 
@@ -67,6 +72,7 @@ pub fn deinit(self: *Model) void {
         gpa.destroy(job);
     }
     if (self.updates_state.updates_parsed) |*parsed| parsed.deinit();
+    if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
 }
 
 pub fn invalidate(self: *Model) void {
@@ -90,14 +96,19 @@ pub fn startUpdates(self: *Model, ctx: *vxfw.EventContext) !void {
     self.updates_state.updates_job = job;
     self.updates_state.updates_checked = true;
     self.updates_state.updates_failed = false;
+    self.updates_state.updates_failure = null;
+    if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
+    self.updates_state.updates_failure_detail = "";
 }
 
 pub fn checkUpdatesThread(job: *UpdatesJob) void {
     var threaded: std.Io.Threaded = .init(std.heap.page_allocator, .{});
     defer threaded.deinit();
     const cli: ShellyCli = .{ .allocator = std.heap.page_allocator, .io = threaded.io() };
-    job.result = cli.check_updates_for_sources(job.aur_enabled, job.flatpak_enabled, job.appimage_enabled) catch {
+    job.result = cli.check_updates_for_sources(job.aur_enabled, job.flatpak_enabled, job.appimage_enabled) catch |err| {
         job.failed = true;
+        job.failure = err;
+        job.failure_detail = shelly_cli.takeErrorDetail();
         job.done.store(true, .release);
         return;
     };
@@ -110,6 +121,8 @@ pub fn pollUpdates(self: *Model) void {
     self.updates_state.updates_thread.?.join();
     self.updates_state.updates_thread = null;
     self.updates_state.updates_job = null;
+    const failure = job.failure;
+    const failure_detail = job.failure_detail;
     defer self.gpa.destroy(job);
     if (job.invalidated or job.appimage_enabled != self.settings_state.settings.appimage_enabled or job.atoll != self.settings_state.settings.atoll_aur_enabled or job.aur_enabled != self.settings_state.settings.aur_enabled or job.flatpak_enabled != (self.settings_state.settings.flatpak_enabled and self.flatpak_state.flatpak_available)) {
         if (job.result) |*parsed| parsed.deinit();
@@ -117,6 +130,12 @@ pub fn pollUpdates(self: *Model) void {
         return;
     }
     self.updates_state.updates_failed = job.failed;
+    self.updates_state.updates_failure = failure;
+    if (failure_detail) |detail| {
+        if (self.updates_state.updates_failure_detail.len > 0) self.gpa.free(self.updates_state.updates_failure_detail);
+        self.updates_state.updates_failure_detail = self.gpa.dupe(u8, detail) catch "";
+        std.heap.page_allocator.free(detail);
+    }
     if (job.result) |parsed| {
         if (self.updates_state.updates_parsed) |*old| old.deinit();
         self.updates_state.updates_parsed = parsed;
@@ -133,6 +152,8 @@ pub fn updatesView(self: *Model) updates_view.View {
         .data = if (self.updates_state.updates_parsed) |*parsed| &parsed.value else null,
         .loading = self.updates_state.updates_job != null,
         .failed = self.updates_state.updates_failed,
+        .failure = self.updates_state.updates_failure,
+        .failure_detail = self.updates_state.updates_failure_detail,
         .checked = self.updates_state.updates_checked,
         .appimage_enabled = self.settings_state.settings.appimage_enabled,
         .aur_enabled = self.settings_state.settings.aur_enabled,
@@ -172,13 +193,13 @@ pub fn upgradeFromUpdates(self: *Model, backend: OperationBackend) !void {
     if (backend == .aur and !updatesView(self).canUpgradeAur()) return;
     if (backend == .appimage and !updatesView(self).canUpgradeAppImage()) return;
     if (backend == .flatpak) {
-        if (updatesView(self).canUpgradeFlatpak()) try flatpak_model.openFlatpakPrompt(self, .upgrade, "Flatpak applications and runtimes (system + user)", null);
+        if (updatesView(self).canUpgradeFlatpak()) try flatpak_model.openFlatpakPrompt(self, .upgrade, translations._("Flatpak applications and runtimes (system + user)"), null);
         return;
     }
     const prompt = try self.gpa.create(SudoPrompt);
     errdefer self.gpa.destroy(prompt);
     prompt.* = .{
-        .name = try self.gpa.dupe(u8, if (backend == .all) "all enabled package sources" else if (backend == .appimage) "AppImages" else if (backend == .aur) "AUR packages" else "system packages"),
+        .name = try self.gpa.dupe(u8, if (backend == .all) translations._("all enabled package sources") else if (backend == .appimage) "AppImages" else if (backend == .aur) translations._("AUR packages") else translations._("system packages")),
         .backend = backend,
         .action = .upgrade,
         .elevated = backend != .appimage,
@@ -251,7 +272,7 @@ test "updates view renders source rows and distinguishes query states" {
     }
     var view = updatesView(model);
     view.failed = true;
-    try std.testing.expectEqualStrings("Update check failed", try view.statusText(arena.allocator()));
+    try std.testing.expect(std.mem.startsWith(u8, try view.statusText(arena.allocator()), "Error: [Updates] The update check could not be completed."));
     view.loading = true;
     try std.testing.expectEqualStrings("Checking for updates…", try view.statusText(arena.allocator()));
 }

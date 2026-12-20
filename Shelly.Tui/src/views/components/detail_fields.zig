@@ -39,11 +39,38 @@ fn hyperlink(field: Field) vaxis.Cell.Hyperlink {
     return .{ .uri = field.value };
 }
 
+pub fn labelColumn(ctx: vxfw.DrawContext, fields: []const Field) u16 {
+    const width = ctx.max.width orelse ctx.min.width;
+    var longest: u16 = 0;
+    for (fields) |field| {
+        const label_width: u16 = @intCast(ctx.stringWidth(field.label));
+        longest = @max(longest, label_width);
+    }
+    return @min(@max(12, longest), width -| 12);
+}
+
+pub fn valueColumn(ctx: vxfw.DrawContext, fields: []const Field) u16 {
+    if ((ctx.max.width orelse ctx.min.width) < 36) return 0;
+    return labelColumn(ctx, fields) + 2;
+}
+
 pub fn draw(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field) Allocator.Error!vxfw.Surface {
     return drawWithLinks(widget, ctx, fields, null);
 }
 
 pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const Field, regions: ?*link_regions.LinkRegions) Allocator.Error!vxfw.Surface {
+    return drawWithAction(widget, ctx, fields, regions, null, null, null);
+}
+
+pub fn drawWithAction(
+    widget: vxfw.Widget,
+    ctx: vxfw.DrawContext,
+    fields: []const Field,
+    regions: ?*link_regions.LinkRegions,
+    action_after: ?usize,
+    action: ?vxfw.Widget,
+    action_row_out: ?*u16,
+) Allocator.Error!vxfw.Surface {
     const arena = ctx.arena;
     const width = ctx.max.width orelse ctx.min.width;
     if (width == 0) {
@@ -54,18 +81,19 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
     // vaxis multiplies the surface dimensions as u16 before allocating cells.
     const max_rows = std.math.maxInt(u16) / width;
     const columns = width >= 36;
-    const label_width: u16 = if (columns) 12 else width;
-    const value_col: u16 = if (columns) 14 else 0;
+    const label_width: u16 = if (columns) labelColumn(ctx, fields) else width;
+    const value_col: u16 = if (columns) label_width + 2 else 0;
     const value_width = width - value_col;
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
+    var action_children: std.ArrayList(vxfw.SubSurface) = .empty;
     var row: u16 = 0;
-    for (fields) |field| {
+    for (fields, 0..) |field, field_index| {
         if (row == max_rows) break;
         if (field.gap or (!columns and row > 0)) {
             if (max_rows - row == 1) break;
             row += 1;
         }
-        var label: vxfw.Text = .{ .text = field.label, .style = styles.emphasis };
+        var label: vxfw.Text = .{ .text = field.label, .style = styles.emphasis, .softwrap = false, .overflow = .ellipsis };
         const label_surface = try label.draw(ctx.withConstraints(.{}, .{ .width = label_width, .height = max_rows - row }));
         try children.append(arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = label_surface });
         const value_row = row + if (columns) @as(u16, 0) else label_surface.size.height;
@@ -86,11 +114,21 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
         ));
         try children.append(arena, .{ .origin = .{ .row = value_row, .col = value_col }, .surface = value_surface });
         row = @max(row + label_surface.size.height, value_row + value_surface.size.height);
+        if (action_after != null and action_after.? == field_index) {
+            if (action) |action_widget| {
+                if (row == max_rows) break;
+                const action_surface = try action_widget.draw(ctx.withConstraints(.{}, .{ .width = width, .height = max_rows - row }));
+                if (action_row_out) |out| out.* = row;
+                try action_children.append(arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = action_surface });
+                row += action_surface.size.height;
+            }
+        }
     }
     // Flatten the document into one scrollable surface; no frame-arena Text
     // widgets need to survive the draw call.
-    const surface = try vxfw.Surface.init(arena, widget, .{ .width = width, .height = row });
+    var surface = try vxfw.Surface.init(arena, widget, .{ .width = width, .height = row });
     @memset(surface.buffer, .{});
+    surface.children = action_children.items;
     for (children.items) |child| {
         const origin_row: usize = @intCast(child.origin.row);
         const origin_col: usize = @intCast(child.origin.col);
@@ -102,6 +140,34 @@ pub fn drawWithLinks(widget: vxfw.Widget, ctx: vxfw.DrawContext, fields: []const
     }
     if (regions) |r| try r.collect(surface);
     return surface;
+}
+
+test "detail label columns use terminal cells for translated and wide labels" {
+    vxfw.DrawContext.init(.unicode);
+    const ctx: vxfw.DrawContext = .{ .arena = undefined, .min = .{}, .max = .{ .width = 80 }, .cell_size = .{ .width = 10, .height = 20 } };
+    try std.testing.expectEqual(@as(u16, 12), labelColumn(ctx, &.{.{ .label = "Name", .value = "" }}));
+    try std.testing.expectEqual(@as(u16, 14), labelColumn(ctx, &.{.{ .label = "更新更新更新更", .value = "" }}));
+    try std.testing.expectEqual(@as(u16, 16), valueColumn(ctx, &.{.{ .label = "更新更新更新更", .value = "" }}));
+}
+
+test "action widget inserts directly after the requested field" {
+    vxfw.DrawContext.init(.unicode);
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const fields = [_]Field{
+        .{ .label = "A", .value = "1" },
+        .{ .label = "B", .value = "2" },
+    };
+    const action: vxfw.Text = .{ .text = "[PKGBUILD]" };
+    const surface = try drawWithAction(.{ .userdata = undefined, .drawFn = undefined }, .{
+        .arena = arena.allocator(),
+        .min = .{},
+        .max = .{ .width = 80 },
+        .cell_size = .{ .width = 10, .height = 20 },
+    }, &fields, null, 0, action.widget(), null);
+    try std.testing.expectEqual(@as(u16, 3), surface.size.height);
+    try std.testing.expectEqual(@as(usize, 1), surface.children.len);
+    try std.testing.expectEqual(@as(i17, 1), surface.children[0].origin.row);
 }
 
 test "oversized details stay within the vaxis surface cell limit" {

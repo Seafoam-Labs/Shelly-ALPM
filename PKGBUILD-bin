@@ -2,12 +2,16 @@
 # Maintainer: Caroline Snyder <hirpeng@gmail.com>
 pkgbase=shelly-bin
 pkgname=('shelly-bin' 'shelly-flatpak-backend-bin')
-pkgver=3.4.2
+pkgver=3.4.3
 pkgrel=1
 arch=('x86_64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
 license=('GPL-3.0-only')
-makedepends=('go-md2man' 'binutils')
+makedepends=('go-md2man' 'binutils' 'zig>=0.17.1' 'gtk4' 'glib2' 'pkgconf' 'libpng' 'libarchive' 'curl')
+
+# libpearl is compiled from the release Shelly.Ui.Gtk pins in build.zig.zon
+# and shipped as the dynamic pearl-1 core the prebuilt UI links against.
+_libpearl_ver=0.1.3
 # Declare the expected release variant and verify it against the shipped CLI.
 _shelly_libalpm=${SHELLY_LIBALPM:-true}
 case $_shelly_libalpm in
@@ -21,6 +25,7 @@ esac
 source=(
     "Shelly-ALPM-linux-x64-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALPM/releases/download/v${pkgver}/Shelly-ALPM-linux-x64.tar.gz"
     "Shelly-Flatpak-Backend-linux-x64-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALPM/releases/download/v${pkgver}/Shelly-Flatpak-Backend-linux-x64.tar.gz"
+    "libpearl-${_libpearl_ver}.tar.gz::https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v${_libpearl_ver}.tar.gz"
     "shelly-updates-symbolic-${pkgver}.svg::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/v${pkgver}/assets/shelly-updates-symbolic.svg"
     "shelly-shell-symbolic-${pkgver}.svg::https://raw.githubusercontent.com/Seafoam-Labs/Shelly-ALPM/v${pkgver}/assets/shelly-shell-symbolic.svg"
     'shellybuild.conf'
@@ -30,8 +35,9 @@ source=(
     'com.shellyorg.shelly.policy'
 )
 
-sha256sums=('2dffff8f920e1a0df7af87c91a4443ede44268a80eed4aa3638952f1e85abd75'
-            '74b13921b873e013a2916dbd7c390c6d90afb6b7baf561656fdb34a98c769bc0'
+sha256sums=('14141b4890fec5c453652d2a059a5e57ba334d51bf4e2f2e13d4001d4118c994'
+            '602993bd945de98a514ee1522c4a480d92baf0d02a20c84556648409277b1386'
+            'b727ec622b10943159252cde06062c7dd601ebe82d51895105001522f90f3213'
             'cfec9274ece30407404b3c41187c465c68f1a6017394ac31c0be937d06f8a850'
             '27eb0cf269296254f45c68c88a27b0e43817bb6107db8e7edb87ea030730bf25'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
@@ -40,15 +46,42 @@ sha256sums=('2dffff8f920e1a0df7af87c91a4443ede44268a80eed4aa3638952f1e85abd75'
             '8152640d49126120d93f2ad63c36df485a7edeb9d2c9b665cec7a7c98a157406'
             '17ce8b6518c7141c0ff4089756bffe72ba51071bcac8addcb56170c206dc570d')
 
+prepare() {
+  # fetch libpearl's zig deps here so build() runs offline
+  (cd "${srcdir}/libpearl-${_libpearl_ver}" && ZIG_GLOBAL_CACHE_DIR="${srcdir}/zig-global-cache" zig build --fetch=all \
+    --cache-dir "${srcdir}/zig-cache")
+}
+
+_build_libpearl() {
+  local out="${srcdir}/libpearl-out"
+  (cd "${srcdir}/libpearl-${_libpearl_ver}" && ZIG_GLOBAL_CACHE_DIR="${srcdir}/zig-global-cache" zig build \
+    --prefix "${out}" \
+    --cache-dir "${srcdir}/zig-cache" \
+    -Dcpu=baseline \
+    -Doptimize=safe \
+    -Dcommunity-theme-repository=false)
+}
+
+_install_libpearl() {
+  install -d "${pkgdir}/usr/lib" "${pkgdir}/usr/share"
+  cp -a "${srcdir}/libpearl-out/lib/"libpearl-1.so* "${pkgdir}/usr/lib/"
+  cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
+}
+
+build() {
+  _build_libpearl
+}
+
 package_shelly-bin() {
   pkgdesc="Shelly: A Modern Arch Package Manager (prebuilt binary)"
-  provides=("shelly=${pkgver}" "shelly-tui=${pkgver}")
-  conflicts=('shelly' 'shelly-git' 'shelly-tui' 'shelly-tui-git')
+  provides=("shelly=${pkgver}" "shelly-tui=${pkgver}" "libpearl=${_libpearl_ver}")
+  conflicts=('shelly' 'shelly-git' 'shelly-tui' 'shelly-tui-git' 'libpearl')
   backup=('etc/shellybuild.conf')
   depends=(
       "${_shelly_native_depends[@]}"
       'gtk4'
       'glib2'
+      'libpng'
       'sudo'
       'tar'
       'bash'
@@ -89,6 +122,11 @@ package_shelly-bin() {
 
   # Install Shelly.Gtk binary
   install -Dm755 "$srcdir/shelly-ui" "$pkgdir/usr/bin/shelly-ui"
+
+  # The dynamic pearl-1 core the UI links against. No readelf gate here:
+  # release binaries predating the dynamic-linking switch still bundle the
+  # core statically and simply leave this library unused.
+  _install_libpearl
 
   # Install Shelly-Notifications binary
   install -Dm755 "$srcdir/shelly-notifications" "$pkgdir/usr/bin/shelly-notifications"

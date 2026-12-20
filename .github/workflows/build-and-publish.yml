@@ -60,6 +60,7 @@ jobs:
               - 'scripts/**'
             gtk:
               - '.github/actions/setup-zig/**'
+              - '.github/actions/setup-libpearl/**'
               - '.github/workflows/build-and-publish.yml'
               - 'Shelly.Http/**'
               - 'Shelly.Ui.Gtk/**'
@@ -67,6 +68,7 @@ jobs:
             devario:
               - 'Shelly.Ui.Gtk/build.zig.zon'
               - '.github/actions/setup-zig/**'
+              - '.github/actions/setup-libpearl/**'
               - '.github/workflows/build-and-publish.yml'
               - 'Shelly.Ui.Gtk/src/devario/**'
             tui:
@@ -215,6 +217,7 @@ jobs:
           pacman -S --needed --noconfirm base-devel gtk4 glibc git vala xorg-server-xvfb xorg-xauth
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-zig
+      - uses: ./.github/actions/setup-libpearl
       - name: Build GTK GUI and test without a display
         run: |
           cd Shelly.Ui.Gtk
@@ -239,6 +242,7 @@ jobs:
           pacman -S --needed --noconfirm base-devel gtk4 glibc git
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-zig
+      - uses: ./.github/actions/setup-libpearl
       - name: Build the Devario GTK variant
         run: |
           cd Shelly.Ui.Gtk
@@ -263,6 +267,7 @@ jobs:
           cd Shelly.Tui
           zig build
           zig build test
+          zig run tools/check-translation-placeholders.zig -- po/*.po po/*.pot
 
   key:
     needs: changes

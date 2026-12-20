@@ -61,15 +61,29 @@ const Backend = enum {
 };
 
 const Real = struct {
+    /// When present, `runStandard` stores the post-upgrade restart report here
+    /// instead of restarting immediately; `runSelected` applies it after every
+    /// selected backend finished, so a bounce of e.g. NetworkManager cannot
+    /// interrupt a later network-dependent phase (issue 2298).
+    restart_deferral: ?*?PackageManager.Manager.RestartReport = null,
+
     fn run(
-        _: Real,
+        self: Real,
         context: *runtime.RuntimeContext,
         operation_context: *PackageManager.OperationContext,
         backend: Backend,
         invocation: *const parser.Invocation,
     ) !void {
         return switch (backend) {
-            .standard => runStandard(context, operation_context, invocation),
+            // Only combined upgrades have later phases that could be broken by
+            // a mid-run restart; a standalone standard upgrade keeps its
+            // original output ordering and restarts immediately.
+            .standard => runStandard(
+                context,
+                operation_context,
+                invocation,
+                if (upgradesAll(invocation)) self.restart_deferral else null,
+            ),
             .aur => runAur(context, operation_context, invocation),
             .flatpak => runFlatpakStep(context, operation_context, invocation),
             .appimage => runAppImage(context, operation_context, invocation),
@@ -109,7 +123,8 @@ pub fn dispatch(
         if (elevated_exit) |exit_code| return exit_code;
     }
 
-    return try executeWithRunner(context, invocation, Real{});
+    var deferred_restarts: ?PackageManager.Manager.RestartReport = null;
+    return try executeWithRunner(context, invocation, Real{ .restart_deferral = &deferred_restarts });
 }
 
 const PreviewResult = struct {
@@ -548,16 +563,22 @@ fn runSelected(
     invocation: *const parser.Invocation,
 ) anyerror!void {
     if (!upgradesAll(invocation)) {
+        var applied = false;
+        errdefer if (!applied) applyDeferredRestarts(runner, context, operation_context) catch {};
         try runner.run(
             context,
             operation_context,
             backendForPath(invocation.command.path) orelse unreachable,
             invocation,
         );
+        try applyDeferredRestarts(runner, context, operation_context);
+        applied = true;
         return;
     }
 
     var failed = false;
+    var applied = false;
+    errdefer if (!applied) applyDeferredRestarts(runner, context, operation_context) catch {};
     const skip_appimage = disableAppImageUpdateCheck(context, invocation);
     const skip_flatpak = disableFlatpakUpdateCheck(context, invocation);
     for (all_backends) |backend| {
@@ -576,7 +597,31 @@ fn runSelected(
             try reportBackendFailure(context, operation_context, backend, err);
         };
     }
+    // Apply restarts after every backend finished, including when one failed:
+    // the files were already replaced, so stale services must still refresh.
+    try applyDeferredRestarts(runner, context, operation_context);
+    applied = true;
     if (failed) return UpgradeError.OneOrMoreBackendsFailed;
+}
+
+/// Applies the restart report deferred by `runStandard`, if the runner carries
+/// a deferral slot and the standard backend filled it. Reporting happens here
+/// so `[RESTARTED]` and `[RESTART_REQUIRED]` reflect the final outcome.
+fn applyDeferredRestarts(
+    runner: anytype,
+    context: *runtime.RuntimeContext,
+    operation_context: *PackageManager.OperationContext,
+) !void {
+    if (!@hasField(switch (@typeInfo(@TypeOf(runner))) {
+        .pointer => |info| info.child,
+        else => @TypeOf(runner),
+    }, "restart_deferral")) return;
+    const slot = @field(runner, "restart_deferral") orelse return;
+    var report = slot.* orelse return;
+    slot.* = null;
+    defer report.deinit();
+    try PackageManager.Manager.applyAutomaticRestarts(&report, context.allocator, context.io, .{});
+    try reportRestartOutcome(context, operation_context, &report);
 }
 
 const all_backends = [_]Backend{ .standard, .aur, .flatpak, .appimage };
@@ -590,6 +635,7 @@ fn runStandard(
     context: *runtime.RuntimeContext,
     operation_context: *PackageManager.OperationContext,
     invocation: *const parser.Invocation,
+    deferral: ?*?PackageManager.Manager.RestartReport,
 ) !void {
     news.showBeforeUpgrade(context, invocation.globals.ui_mode);
     const manager = try PackageManager.Manager.init(context.allocator, context.environ, .{ .config_path = context.config_path, .use_root = true, .operation_context = operation_context });
@@ -597,6 +643,10 @@ fn runStandard(
     manager.setOperationContext(operation_context);
     defer manager.setOperationContext(null);
     if (restartPolicyOverride(invocation)) |policy| manager.config.restart_policy = policy;
+    // Hold restarts until every selected backend finished. Restarting a unit
+    // like NetworkManager right after the ALPM commit would drop connectivity
+    // while the AUR, Flatpak or AppImage phase still needs it (issue 2298).
+    if (deferral != null) manager.defer_restarts = true;
 
     try manager.sync(true);
     const updates = try manager.get_updates_available();
@@ -633,8 +683,12 @@ fn runStandard(
     }
 
     var restart_report = try manager.sync_system_update(.{});
-    defer restart_report.deinit();
-    try reportRestartOutcome(context, operation_context, &restart_report);
+    if (deferral) |slot| {
+        slot.* = restart_report;
+    } else {
+        defer restart_report.deinit();
+        try reportRestartOutcome(context, operation_context, &restart_report);
+    }
     var cleaner = PackageManager.CacheManager.init(context.allocator, context.io, .{ .cache_directory = manager.config.cache_directory, .manager = manager });
     try runCacheClean(context, operation_context, invocation, &cleaner);
 }
@@ -2517,6 +2571,61 @@ test "upgrade all continues after a failed backend and returns failure" {
         u8,
         tc.stdout.writer.buffered(),
         ":: The upgrade did not complete successfully.",
+    ) != null);
+}
+
+test "upgrade all defers service restarts until every backend finished" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const manifest = try spec.Manifest.load(tc.arena.allocator());
+    const outcome = try parser.parse(tc.arena.allocator(), &manifest, &.{ "upgrade", "all", "--no-confirm" });
+    try std.testing.expect(outcome == .dispatch);
+
+    // Ownership moves to the report's deinit in applyDeferredRestarts.
+    const allocator = tc.context.allocator;
+    var skipped = try allocator.alloc(PackageManager.Manager.SkippedService, 1);
+    skipped[0] = .{ .service = try allocator.dupe(u8, "demo.service"), .reason = .session_critical };
+
+    var deferred: ?PackageManager.Manager.RestartReport = null;
+    const Calls = struct {
+        tc: *test_support.TestContext,
+        restart_deferral: ?*?PackageManager.Manager.RestartReport,
+        skipped: []PackageManager.Manager.SkippedService,
+        backends: std.ArrayList(Backend) = .empty,
+
+        fn run(
+            self: *@This(),
+            _: *runtime.RuntimeContext,
+            _: *PackageManager.OperationContext,
+            backend: Backend,
+            _: *const parser.Invocation,
+        ) !void {
+            try self.backends.append(std.testing.allocator, backend);
+            if (backend == .standard) {
+                // Stand in for runStandard stashing the scan result without
+                // touching systemctl. affected_services stays empty so the
+                // real apply cannot invoke systemctl during tests.
+                var report = PackageManager.Manager.RestartReport.empty(self.tc.context.allocator);
+                report.policy = .automatic;
+                report.skipped_services = self.skipped;
+                self.restart_deferral.?.* = report;
+            }
+            // No restart marker may surface before runSelected applied them.
+            try std.testing.expect(std.mem.indexOf(u8, self.tc.stdout.writer.buffered(), "[RESTART") == null);
+        }
+    };
+    var calls: Calls = .{ .tc = &tc, .restart_deferral = &deferred, .skipped = skipped };
+    defer calls.backends.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(u8, 0), try executeWithRunner(&tc.context, &outcome.dispatch, &calls));
+    try std.testing.expectEqualSlices(Backend, &all_backends, calls.backends.items);
+    // The report was consumed (and freed) by the deferred application.
+    try std.testing.expect(deferred == null);
+    try std.testing.expect(std.mem.indexOf(
+        u8,
+        tc.stdout.writer.buffered(),
+        "[RESTART_REQUIRED]service:demo.service|session-critical",
     ) != null);
 }
 

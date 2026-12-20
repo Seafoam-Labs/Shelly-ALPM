@@ -7,8 +7,10 @@ const Model = @import("../model.zig").Model;
 const Task = @import("../models/utilities_model.zig").Task;
 const commands = @import("../commands.zig");
 const Border = @import("components/border.zig");
+const action_row = @import("components/action_row.zig");
 const styles = @import("components/styles.zig");
 const split_layout = @import("components/split_layout.zig");
+const translations = @import("../services/translations.zig");
 const Allocator = std.mem.Allocator;
 
 pub fn appendContent(model: *Model, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -23,13 +25,13 @@ pub fn appendContent(model: *Model, ctx: vxfw.DrawContext, children: *std.ArrayL
         return;
     }
     if (size.width < 80 or height < 10) {
-        try appendPane(ctx, children, .{ .row = 1, .col = 0 }, .{ .width = size.width, .height = height }, "Utilities", .{ .userdata = model, .drawFn = drawStacked });
+        try appendPane(ctx, children, .{ .row = 1, .col = 0 }, .{ .width = size.width, .height = height }, translations._("Utilities"), .{ .userdata = model, .drawFn = drawStacked });
         return;
     }
     model.utilities_split_visible = true;
     const list_width = split_layout.listWidth(size.width, model.list_percent.utilities);
-    try appendPane(ctx, children, .{ .row = 1, .col = 0 }, .{ .width = list_width, .height = height }, "Utilities", .{ .userdata = model, .drawFn = drawActions });
-    try appendPane(ctx, children, .{ .row = 1, .col = list_width }, .{ .width = size.width - list_width, .height = height }, "Details", .{ .userdata = model, .drawFn = drawResults });
+    try appendPane(ctx, children, .{ .row = 1, .col = 0 }, .{ .width = list_width, .height = height }, translations._("Utilities"), .{ .userdata = model, .drawFn = drawActions });
+    try appendPane(ctx, children, .{ .row = 1, .col = list_width }, .{ .width = size.width - list_width, .height = height }, translations._("Details"), .{ .userdata = model, .drawFn = drawResults });
 }
 
 fn appendPane(ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface), origin: vxfw.Point, size: vxfw.Size, title: []const u8, widget: vxfw.Widget) Allocator.Error!void {
@@ -75,12 +77,12 @@ fn drawActions(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
     const line_ctx = ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 });
     const model: *Model = @ptrCast(@alignCast(ptr));
     const rows = [_]union(enum) { heading: []const u8, task: Task }{
-        .{ .heading = "Configuration files" },
+        .{ .heading = translations._("Configuration files") },
         .{ .task = .pacfiles },
-        .{ .heading = "Cleanup" },
+        .{ .heading = translations._("Cleanup") },
         .{ .task = .cleanup },
         .{ .task = .flatpak_cleanup },
-        .{ .heading = "Repair" },
+        .{ .heading = translations._("Repair") },
         .{ .task = .repair_permissions },
         .{ .task = .repair_database },
         .{ .task = .repository },
@@ -142,7 +144,7 @@ const ActionRow = struct {
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *ActionRow = @ptrCast(@alignCast(ptr));
         const label: vxfw.Text = .{
-            .text = self.task.label(),
+            .text = translations._(self.task.label()),
             .softwrap = false,
             .overflow = .ellipsis,
             .width_basis = .parent,
@@ -176,10 +178,10 @@ fn drawResults(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
         .cleanup, .flatpak_cleanup, .repair_permissions, .repair_database => {
             const description: vxfw.Text = .{
                 .text = switch (state.selected) {
-                    .cleanup => "Review orphaned packages and corrupted cache entries before removing them. Administrator authorization is required to build the cleanup plan.",
-                    .flatpak_cleanup => "Review unused Flatpak dependencies in system and user installations before removing them.",
-                    .repair_permissions => "Restore your ownership of Shelly’s configuration, cache, and data directories.",
-                    .repair_database => "Remove leftover db.lck files from the configured system database and Shelly’s update-check cache.",
+                    .cleanup => translations._("Review orphaned packages and corrupted cache entries before removing them. Administrator authorization is required to build the cleanup plan."),
+                    .flatpak_cleanup => translations._("Review unused Flatpak dependencies in system and user installations before removing them."),
+                    .repair_permissions => translations._("Restore your ownership of Shelly’s configuration, cache, and data directories."),
+                    .repair_database => translations._("Remove leftover db.lck files from the configured system database and Shelly’s update-check cache."),
                     .pacfiles, .repository => unreachable,
                 },
                 .softwrap = true,
@@ -194,15 +196,20 @@ fn drawResults(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
     var row: u16 = 0;
     if (size.height > 1) {
-        const intro = try drawDescription(ctx, "Preview .pacnew, .pacsave, and .pacorig files left by package changes.");
+        const intro = try drawDescription(ctx, translations._("Preview .pacnew, .pacsave, and .pacorig files left by package changes."));
         try children.append(ctx.arena, .{ .origin = .{ .row = 0, .col = 0 }, .surface = intro });
         row = intro.size.height;
         if (size.height - row >= 2) row += 1;
     }
     const message = state.message();
     const show_actions = model.settings_state.settings.expanded_mouse_support and size.height - row >= 2;
-    const retry = show_actions and state.failed and state.job == null and size.width >= "[Retry]".len;
-    const buttons = show_actions and message == null and size.width >= 16;
+    const retry_label = translations._("[Retry]");
+    const preview_label = translations._("[Preview]");
+    const diff_label = translations._("[Diff]");
+    const preview_width = action_row.labelWidth(ctx, preview_label);
+    const pair_width = action_row.width(ctx, .{ preview_label, diff_label }, 1);
+    const retry = show_actions and state.failed and state.job == null and size.width >= action_row.labelWidth(ctx, retry_label);
+    const buttons = show_actions and message == null and !state.failed and size.width >= preview_width;
     const body_ctx = ctx.withConstraints(.{}, .{ .width = size.width, .height = size.height - row - @as(u16, @intFromBool(buttons or retry)) });
     const body = if (message) |status_message| blk: {
         const status: vxfw.Text = .{ .text = status_message, .softwrap = true };
@@ -210,10 +217,11 @@ fn drawResults(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
     } else try drawClickableResults(model, body_ctx, .pacfiles, &state.list);
     try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = body });
     if (retry) {
-        try appendUtilityButton(model, ctx, &children, size.height - 1, 0, "[Retry]", .retry);
+        try appendUtilityButton(model, ctx, &children, size.height - 1, 0, retry_label, .retry);
     } else if (buttons) {
-        try appendUtilityButton(model, ctx, &children, size.height - 1, 0, "[Preview]", .{ .preview_diff = false });
-        try appendUtilityButton(model, ctx, &children, size.height - 1, 10, "[Diff]", .{ .preview_diff = true });
+        try appendUtilityButton(model, ctx, &children, size.height - 1, 0, preview_label, .{ .preview_diff = false });
+        if (size.width >= pair_width)
+            try appendUtilityButton(model, ctx, &children, size.height - 1, preview_width + 1, diff_label, .{ .preview_diff = true });
     }
     return .{ .widget = widget, .size = size, .buffer = &.{}, .children = children.items };
 }
@@ -338,7 +346,10 @@ fn drawRepositories(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw
     if (size.width == 0 or size.height == 0) return .{ .widget = widget, .size = size, .buffer = &.{}, .children = &.{} };
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
     if (state.editing) |field| {
-        const show_buttons = model.settings_state.settings.expanded_mouse_support and size.width >= 17 and size.height >= 3;
+        const review_label = translations._("[Review]");
+        const cancel_label = translations._("[Cancel]");
+        const actions_width = action_row.width(ctx, .{ review_label, cancel_label }, 1);
+        const show_buttons = model.settings_state.settings.expanded_mouse_support and size.width >= actions_width and size.height >= 3;
         const show_message = size.height > 2 and state.message.len != 0;
         const footer_height = @as(u16, @intFromBool(show_buttons)) + @as(u16, @intFromBool(show_message));
         const fields_height = size.height - footer_height;
@@ -354,13 +365,13 @@ fn drawRepositories(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw
         if (show_message)
             try appendRepositoryLine(ctx, &children, fields_height, state.message, styles.emphasis);
         if (show_buttons) {
-            try appendUtilityButton(model, ctx, &children, size.height - 1, 0, "[Review]", .{ .repository = .review });
-            try appendUtilityButton(model, ctx, &children, size.height - 1, 9, "[Cancel]", .{ .repository = .back });
+            try appendUtilityButton(model, ctx, &children, size.height - 1, 0, review_label, .{ .repository = .review });
+            try appendUtilityButton(model, ctx, &children, size.height - 1, action_row.column(ctx, .{ review_label, cancel_label }, 1, 1), cancel_label, .{ .repository = .back });
         }
     } else {
         var row: u16 = 0;
         if (size.height >= 2) {
-            const intro = try drawDescription(ctx, "Manage repositories. Some require separate keyring setup; see Help.");
+            const intro = try drawDescription(ctx, translations._("Manage repositories. Some require separate keyring setup; see Help."));
             try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = intro });
             row = intro.size.height;
             if (size.height - row >= 2) row += 1;
@@ -370,15 +381,18 @@ fn drawRepositories(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw
             row += 1;
         }
         if (row < size.height and state.selected() != null) {
-            const show_buttons = model.settings_state.settings.expanded_mouse_support and state.job == null and size.width >= 22 and size.height - row >= 2;
+            const add_label = translations._("[Add]");
+            const remove_label = translations._("[Remove]");
+            const actions_width = action_row.width(ctx, .{ add_label, remove_label }, 1);
+            const show_buttons = model.settings_state.settings.expanded_mouse_support and state.job == null and size.width >= actions_width and size.height - row >= 2;
             const list_height = size.height - row - @as(u16, @intFromBool(show_buttons));
             try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = try drawClickableResults(model, ctx.withConstraints(.{}, .{ .width = size.width, .height = list_height }), .repository, &state.list) });
             if (show_buttons) {
-                try appendUtilityButton(model, ctx, &children, size.height - 1, 0, "[Add]", .{ .repository = .add });
-                try appendUtilityButton(model, ctx, &children, size.height - 1, 6, "[Remove]", .{ .repository = .remove });
+                try appendUtilityButton(model, ctx, &children, size.height - 1, 0, add_label, .{ .repository = .add });
+                try appendUtilityButton(model, ctx, &children, size.height - 1, action_row.column(ctx, .{ add_label, remove_label }, 1, 1), remove_label, .{ .repository = .remove });
             }
-        } else if (row < size.height and model.settings_state.settings.expanded_mouse_support and state.job == null and size.width >= 5) {
-            try appendUtilityButton(model, ctx, &children, size.height - 1, 0, "[Add]", .{ .repository = .add });
+        } else if (row < size.height and model.settings_state.settings.expanded_mouse_support and state.job == null and size.width >= action_row.labelWidth(ctx, translations._("[Add]"))) {
+            try appendUtilityButton(model, ctx, &children, size.height - 1, 0, translations._("[Add]"), .{ .repository = .add });
         }
     }
     return .{ .widget = widget, .size = size, .buffer = &.{}, .children = children.items };
@@ -395,9 +409,9 @@ const RepositoryInput = struct {
         var children: std.ArrayList(vxfw.SubSurface) = .empty;
         if (size.height == 2) {
             const label = switch (self.field) {
-                .name => "Repository name",
-                .url => "Repository mirror URL",
-                .fingerprint => "Key fingerprint (optional)",
+                .name => translations._("Repository name"),
+                .url => translations._("Repository mirror URL"),
+                .fingerprint => translations._("Key fingerprint (optional)"),
             };
             try appendRepositoryLine(ctx, &children, 0, label, if (self.active) styles.selected else styles.emphasis);
         }
@@ -465,7 +479,7 @@ fn appendUtilityButton(model: *Model, ctx: vxfw.DrawContext, children: *std.Arra
     button.* = .{ .owner = model, .label = label, .action = action };
     try children.append(ctx.arena, .{
         .origin = .{ .row = row, .col = col },
-        .surface = try UtilityButton.drawWidget(button, ctx.withConstraints(.{}, .{ .width = @intCast(label.len), .height = 1 })),
+        .surface = try UtilityButton.drawWidget(button, ctx.withConstraints(.{}, .{ .width = @min(ctx.max.size().width -| col, action_row.labelWidth(ctx, label)), .height = 1 })),
     });
 }
 

@@ -17,6 +17,7 @@ const operation_model = @import("../models/operation_model.zig");
 const flatpak_view = @import("flatpak_view.zig");
 const footer_view = @import("footer_view.zig");
 const split_layout = @import("components/split_layout.zig");
+const translations = @import("../services/translations.zig");
 
 fn drawNavigation(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     return .{ .size = ctx.max.size(), .widget = .{ .userdata = ptr, .drawFn = drawNavigation }, .buffer = &.{}, .children = &.{} };
@@ -79,7 +80,7 @@ pub fn draw(self: *Model, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const tab_bar = try self.drawTabBar(arena);
     const command_context = self.commandContext();
     const framed_help = navigation_height == 3;
-    const help_label = if (command_context.settings_capture or command_context.appimage_path) "" else try std.fmt.allocPrint(arena, "{s}{s} {s}{s}", .{ if (framed_help) "" else "[", try @import("../commands.zig").label(arena, .help), if (self.help_open) "Back" else "Help", if (framed_help) "" else "]" });
+    const help_label = if (command_context.settings_capture or command_context.appimage_path) "" else try std.fmt.allocPrint(arena, "{s}{s} {s}{s}", .{ if (framed_help) "" else "[", try @import("../commands.zig").label(arena, .help), if (self.help_open) translations._("Back") else translations._("Help"), if (framed_help) "" else "]" });
     const desired_help_width = ctx.stringWidth(help_label) + @as(u16, if (framed_help) 2 else 0);
     const bar: *@import("components/tab_bar.zig").TabBar = @ptrCast(@alignCast(tab_bar.userdata));
     const active_width = for (bar.tabs, bar.rich.text) |tab, span| {

@@ -7,7 +7,7 @@ pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
 license=('GPL-3.0-only')
-makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
+makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'libpearl' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
 
 # Keep package metadata tied to the compiled native backend variant.
 _shelly_libalpm=${SHELLY_LIBALPM:-true}
@@ -107,6 +107,12 @@ build() {
     lang=$(basename "$po_file" .po)
     msgfmt "$po_file" -o "shelly-notifications-${lang}.mo"
   done
+
+  for po_file in Shelly.Tui/po/*.po; do
+    [ -f "$po_file" ] || continue
+    lang=$(basename "$po_file" .po)
+    msgfmt "$po_file" -o "shelly-tui-${lang}.mo"
+  done
 }
 
 check() {
@@ -131,6 +137,7 @@ package_shelly() {
       "${_shelly_native_depends[@]}"
       'gtk4'
       'glib2'
+      'libpearl'
       'sudo'
       'tar'
       'bash'
@@ -217,6 +224,14 @@ package_shelly() {
         install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-notifications.mo"
       fi
     done
+
+  # Install TUI translations
+  for mo_file in shelly-tui-*.mo; do
+    if [ -f "$mo_file" ]; then
+      lang=$(echo "$mo_file" | sed 's/shelly-tui-\(.*\)\.mo/\1/')
+      install -Dm644 "$mo_file" "$pkgdir/usr/share/locale/$lang/LC_MESSAGES/shelly-tui.mo"
+    fi
+  done
 
   # Install Flatpak integration script
   install -Dm755 "$srcdir/shelly-flatpak-integrate" \
