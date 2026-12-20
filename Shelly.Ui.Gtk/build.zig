@@ -19,6 +19,14 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    const libpearl = b.dependency("libpearl", .{
+        .target = target,
+        .optimize = optimize,
+        // Pearl's core is always linked from the installed libpearl-1;
+        // the bundled static core is never built into Shelly.
+        .@"system-core" = true,
+        .@"community-theme-repository" = false,
+    });
 
     const shelly_ui_gtk = b.addModule("Shelly_Ui_Gtk", .{
         .root_source_file = b.path("src/root.zig"),
@@ -33,6 +41,7 @@ pub fn build(b: *std.Build) void {
     shelly_ui_gtk.addImport("gtk4", gobject.module("gtk4"));
     shelly_ui_gtk.addImport("gdk4", gobject.module("gdk4"));
     shelly_ui_gtk.addImport("ShellyHttp", shelly_http.module("ShellyHttp"));
+    shelly_ui_gtk.addImport("libpearl", libpearl.module("libpearl"));
 
     const options = b.addOptions();
     options.addOption(std.SemanticVersion, "version", version);
@@ -152,6 +161,7 @@ pub fn build(b: *std.Build) void {
     gresource.addFileInput(b.path("src/themes/shelly-components.css"));
     gresource.addFileInput(b.path("src/themes/shelly-dark.css"));
     gresource.addFileInput(b.path("src/themes/shelly-light.css"));
+    gresource.addFileInput(b.path("src/themes/shelly-contrast.css"));
     gresource.addFileInput(b.path("src/assets/icons/flatpak-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/funnel-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/arch-symbolic.svg"));

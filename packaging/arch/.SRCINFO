@@ -14,6 +14,7 @@ pkgbase = shelly
 	makedepends = go-md2man
 	makedepends = gtk4
 	makedepends = libarchive
+	makedepends = libpearl
 	makedepends = pkgconf
 	makedepends = sqlite
 	makedepends = zig>=0.17.1
@@ -29,6 +30,7 @@ pkgname = shelly
 	depends = glibc
 	depends = gtk4
 	depends = hicolor-icon-theme
+	depends = libpearl
 	optdepends = fuse2: run AppImages that require FUSE 2
 	optdepends = libstarfish: dependency viewer for arch packages
 	conflicts = shelly-git
