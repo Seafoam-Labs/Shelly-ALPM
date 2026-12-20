@@ -38,7 +38,7 @@ pub fn match_array_ref(item: []const u8) ?[]const u8 {
 
 const ArrayExpansion = struct {
     name: []const u8,
-    trim: expansion.ArrayTrim,
+    transform: expansion.ArrayTransform,
 };
 
 /// Recognize only an array parameter, not array-shaped bytes inside literals
@@ -52,7 +52,7 @@ fn match_array_expansion(text: []const u8) !?ArrayExpansion {
         return error.UnsupportedArrayExpansion;
     }
     const rest = text[name_end + 3 .. text.len - 1];
-    return .{ .name = text[2..name_end], .trim = try expansion.parse_array_trim(rest) };
+    return .{ .name = text[2..name_end], .transform = try expansion.parse_array_transform(rest) };
 }
 
 fn strip_version_constraint(dep: []const u8) []const u8 {
@@ -117,9 +117,9 @@ fn resolve_variable_references_mode(self: PkgbuildParser, content: []const u8, v
                 return error.UnsupportedArrayExpansion;
             if (try match_array_expansion(item[part.start..part.end])) |matched| {
                 if (word.parts.len != 1) return error.UnsupportedArrayExpansion;
-                // Trimming unquoted arrays also invokes word splitting and
+                // Transforming unquoted arrays also invokes word splitting and
                 // pathname expansion. Only the quoted standalone form is static.
-                if (matched.trim.operation.len != 0 and
+                if (matched.transform.isActive() and
                     !(part.start == 1 and part.end + 1 == item.len and item[0] == '"' and item[item.len - 1] == '"'))
                     return error.UnsupportedArrayExpansion;
                 reference = matched;
@@ -139,10 +139,10 @@ fn resolve_variable_references_mode(self: PkgbuildParser, content: []const u8, v
             for (nested) |it| {
                 if (resolved.items.len >= 4096) return error.ArrayExpansionTooLarge;
                 const unresolved = if (self.deferred_source_words) |deferred| deferred.contains(@intFromPtr(it.ptr)) else false;
-                const value = try self.allocator.dupe(u8, if (unresolved)
-                    item
+                const value = if (unresolved)
+                    try self.allocator.dupe(u8, item)
                 else
-                    try ref.trim.apply(it));
+                    try ref.transform.apply(self.allocator, it);
                 errdefer self.allocator.free(value);
                 if (unresolved) if (self.deferred_source_words) |deferred| try deferred.put(@intFromPtr(value.ptr), {});
                 try resolved.append(self.allocator, value);

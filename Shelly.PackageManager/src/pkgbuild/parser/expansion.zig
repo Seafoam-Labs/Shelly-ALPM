@@ -17,35 +17,77 @@ pub const WordValue = struct {
     unresolved: bool = false,
 };
 
-pub const ArrayTrim = struct {
+pub const ArrayTransform = struct {
+    kind: Kind = .none,
     operation: []const u8 = "",
     pattern: []const u8 = "",
+    replacement: []const u8 = "",
 
-    pub fn apply(self: ArrayTrim, value: []const u8) ![]const u8 {
+    pub const Kind = enum { none, trim, replace };
+
+    pub fn isActive(self: ArrayTransform) bool {
+        return self.kind != .none;
+    }
+
+    pub fn apply(self: ArrayTransform, allocator: std.mem.Allocator, value: []const u8) ![]const u8 {
         // The matcher consumes bytes; '?' must not split a multibyte character.
         if (std.mem.indexOfScalar(u8, self.pattern, '?') != null)
             for (value) |byte| {
                 if (byte >= 0x80) return error.UnsupportedArrayExpansion;
             };
-        return apply_parameter_expansion(value, self.operation, self.pattern);
+        return switch (self.kind) {
+            .none => allocator.dupe(u8, value),
+            .trim => allocator.dupe(u8, apply_parameter_expansion(value, self.operation, self.pattern)),
+            .replace => apply_replacement(allocator, value, self.operation, self.pattern, self.replacement),
+        };
     }
 };
 
+fn valid_array_pattern(pattern: []const u8) bool {
+    // These forms require additional Bash pattern/expansion semantics.
+    for (pattern) |c| {
+        if (c >= 0x80 or std.mem.indexOfScalar(u8, "\\\"'$`[](){}", c) != null) return false;
+    }
+    return true;
+}
+
+fn valid_array_replacement(replacement: []const u8) bool {
+    for (replacement) |c| {
+        // '&' expands to matched text under Bash's patsub_replacement option
+        // and '~' undergoes tilde expansion.
+        if (std.mem.indexOfScalar(u8, "\\\"'$`[](){}&~", c) != null) return false;
+    }
+    return true;
+}
+
 /// Share the supported pattern subset for indexed elements and whole arrays.
-pub fn parse_array_trim(rest: []const u8) !ArrayTrim {
+pub fn parse_array_transform(rest: []const u8) !ArrayTransform {
     if (rest.len == 0) return .{};
+    if (rest[0] == '/') return parse_array_replacement(rest);
     if (rest[0] != '#' and rest[0] != '%') return error.UnsupportedArrayExpansion;
     const op_len: usize = if (rest.len > 1 and rest[1] == rest[0]) 2 else 1;
     const pattern = rest[op_len..];
-    // These forms require additional Bash pattern/expansion semantics.
-    for (pattern) |c| {
-        if (c >= 0x80 or std.mem.indexOfScalar(u8, "\\\"'$`[](){}", c) != null)
-            return error.UnsupportedArrayExpansion;
-    }
-    return .{ .operation = rest[0..op_len], .pattern = pattern };
+    if (!valid_array_pattern(pattern)) return error.UnsupportedArrayExpansion;
+    return .{ .kind = .trim, .operation = rest[0..op_len], .pattern = pattern };
 }
 
-pub const ArrayElement = struct { name: []const u8, index: usize, trim: ArrayTrim };
+fn parse_array_replacement(rest: []const u8) !ArrayTransform {
+    var cursor: usize = 1;
+    var mode: []const u8 = "";
+    if (cursor < rest.len and (rest[cursor] == '/' or rest[cursor] == '#' or rest[cursor] == '%')) {
+        mode = rest[cursor .. cursor + 1];
+        cursor += 1;
+    }
+    const pattern_start = cursor;
+    while (cursor < rest.len and rest[cursor] != '/') : (cursor += 1) {}
+    const pattern = rest[pattern_start..cursor];
+    const replacement = if (cursor < rest.len) rest[cursor + 1 ..] else "";
+    if (!valid_array_pattern(pattern) or !valid_array_replacement(replacement))
+        return error.UnsupportedArrayExpansion;
+    return .{ .kind = .replace, .operation = mode, .pattern = pattern, .replacement = replacement };
+}
+
+pub const ArrayElement = struct { name: []const u8, index: usize, transform: ArrayTransform };
 
 /// A single element is a scalar word part, unlike the multiword [@] form.
 /// Deliberately exclude Bash arithmetic, negative indices and base prefixes.
@@ -63,7 +105,7 @@ pub fn match_array_element(text: []const u8) !?ArrayElement {
     return .{
         .name = text[2..end],
         .index = std.math.cast(usize, number) orelse return error.UnsupportedArrayExpansion,
-        .trim = try parse_array_trim(text[close + 1 .. text.len - 1]),
+        .transform = try parse_array_transform(text[close + 1 .. text.len - 1]),
     };
 }
 
@@ -95,9 +137,9 @@ fn resolve_word_parameter(self: PkgbuildParser, text: []const u8, vars: *std.Str
         return .{ .value = try replace_arithmetic(self, text, vars) };
     if (try match_array_element(text)) |element| {
         if (try fields.resolve_array_element(self, vars, element.name, element.index)) |value| {
-            if (element.trim.operation.len == 0) return .{ .value = value };
+            if (!element.transform.isActive()) return .{ .value = value };
             defer self.allocator.free(value);
-            return .{ .value = try self.allocator.dupe(u8, try element.trim.apply(value)) };
+            return .{ .value = try element.transform.apply(self.allocator, value) };
         }
         return .{ .value = try self.allocator.dupe(u8, text), .unresolved = true };
     }
@@ -319,7 +361,7 @@ fn replace_replacement_expansion(self: PkgbuildParser, input: []const u8, vars: 
         const match_end = cursor + 1;
 
         if (vars.get(var_name)) |val| {
-            const applied = try apply_replacement(self, val, mode, find_glob, repl);
+            const applied = try apply_replacement(self.allocator, val, mode, find_glob, repl);
             defer self.allocator.free(applied);
             try result.appendSlice(self.allocator, applied);
         } else {
@@ -628,33 +670,35 @@ fn find_glob_match(pattern: []const u8, value: []const u8, search_from: usize, a
     return null;
 }
 
-fn apply_replacement(self: PkgbuildParser, value: []const u8, mode: []const u8, find_glob: []const u8, repl: []const u8) ![]const u8 {
-    if (find_glob.len == 0) return self.allocator.dupe(u8, value);
+fn apply_replacement(allocator: std.mem.Allocator, value: []const u8, mode: []const u8, find_glob: []const u8, repl: []const u8) ![]const u8 {
     const start = std.mem.eql(u8, mode, "#");
     const end = std.mem.eql(u8, mode, "%");
+    // Bash anchors an empty pattern only for # and %: `${v/#/x}` prepends and
+    // `${v/%/x}` appends, while unanchored and global empty patterns are no-ops.
+    if (find_glob.len == 0 and !start and !end) return allocator.dupe(u8, value);
     const global = std.mem.eql(u8, mode, "/");
     const max_reps: usize = if (global) std.math.maxInt(usize) else 1;
     var result: std.ArrayList(u8) = .empty;
-    defer result.deinit(self.allocator);
+    defer result.deinit(allocator);
     var cursor: usize = 0;
     var replaced: usize = 0;
     while (replaced < max_reps) {
         const m = find_glob_match(find_glob, value, cursor, start, end) orelse break;
-        try result.appendSlice(self.allocator, value[cursor..m.start]);
-        try result.appendSlice(self.allocator, repl);
+        try result.appendSlice(allocator, value[cursor..m.start]);
+        try result.appendSlice(allocator, repl);
         replaced += 1;
         if (m.end == m.start) {
-            if (m.end < value.len) try result.appendSlice(self.allocator, value[m.end .. m.end + 1]);
+            if (m.end < value.len) try result.appendSlice(allocator, value[m.end .. m.end + 1]);
             cursor = m.end + 1;
         } else {
             cursor = m.end;
         }
     }
-    if (cursor <= value.len) try result.appendSlice(self.allocator, value[cursor..]);
+    if (cursor <= value.len) try result.appendSlice(allocator, value[cursor..]);
     if (replaced == 0) {
-        return self.allocator.dupe(u8, value);
+        return allocator.dupe(u8, value);
     }
-    return result.toOwnedSlice(self.allocator);
+    return result.toOwnedSlice(allocator);
 }
 
 fn replace_plain_var(self: PkgbuildParser, input: []const u8, vars: *std.StringHashMap([]const u8)) ![]const u8 {
@@ -1239,80 +1283,81 @@ test "find_glob_match: zero-width pattern matches empty span" {
 }
 
 test "apply_replacement: empty glob returns value unchanged" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "hello", "", "", "X");
+    const result = try apply_replacement(std.testing.allocator, "hello", "", "", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("hello", result);
 }
 
 test "apply_replacement: no match returns value unchanged" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "hello", "", "xyz", "X");
+    const result = try apply_replacement(std.testing.allocator, "hello", "", "xyz", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("hello", result);
 }
 
 test "apply_replacement: unanchored mode replaces first match only" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "foo bar foo", "", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "foo bar foo", "", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("X bar foo", result);
 }
 
 test "apply_replacement: slash mode replaces all matches" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "foo bar foo", "/", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "foo bar foo", "/", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("X bar X", result);
 }
 
 test "apply_replacement: hash mode replaces only if match is at the start" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "foobar", "#", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "foobar", "#", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("Xbar", result);
 }
 
 test "apply_replacement: hash mode does nothing if match is not at the start" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "barfoo", "#", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "barfoo", "#", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("barfoo", result);
 }
 
 test "apply_replacement: percent mode replaces only if match is at the end" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "barfoo", "%", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "barfoo", "%", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("barX", result);
 }
 
 test "apply_replacement: percent mode does nothing if match is not at the end" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "foobar", "%", "foo", "X");
+    const result = try apply_replacement(std.testing.allocator, "foobar", "%", "foo", "X");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("foobar", result);
 }
 
 test "apply_replacement: glob wildcards in find pattern" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "aXbYc", "/", "?", "_");
+    const result = try apply_replacement(std.testing.allocator, "aXbYc", "/", "?", "_");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("_____", result);
 }
 
 test "apply_replacement: empty replacement deletes matches" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "hello world", "/", "o", "");
+    const result = try apply_replacement(std.testing.allocator, "hello world", "/", "o", "");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("hell wrld", result);
 }
 
 test "apply_replacement: global replace with trailing star consumes greedily" {
-    const parser = PkgbuildParser{ .allocator = std.testing.allocator, .io = std.testing.io };
-    const result = try apply_replacement(parser, "aXaXaX", "/", "a*", "_");
+    const result = try apply_replacement(std.testing.allocator, "aXaXaX", "/", "a*", "_");
     defer std.testing.allocator.free(result);
     try std.testing.expectEqualStrings("_", result);
+}
+
+test "apply_replacement: anchored empty pattern inserts replacement" {
+    const prefix = try apply_replacement(std.testing.allocator, "abc", "#", "", "lib32-");
+    defer std.testing.allocator.free(prefix);
+    try std.testing.expectEqualStrings("lib32-abc", prefix);
+    const suffix = try apply_replacement(std.testing.allocator, "abc", "%", "", "-lib32");
+    defer std.testing.allocator.free(suffix);
+    try std.testing.expectEqualStrings("abc-lib32", suffix);
+    const global = try apply_replacement(std.testing.allocator, "abc", "/", "", "X");
+    defer std.testing.allocator.free(global);
+    try std.testing.expectEqualStrings("abc", global);
 }
 
 test "replace_plain_var: braced variable found" {

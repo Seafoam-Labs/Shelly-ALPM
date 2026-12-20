@@ -144,11 +144,13 @@ deferred for reviewed evaluation. Substituted dollars, quotes, and backslashes
 are literal data, never new expansion syntax.
 
 Single elements also support prefix and suffix removal with `#`, `##`, `%`, and
-`%%`, for example `noextract=("${source[0]%%::*}")`. These expressions work in
-scalar assignments and double-quoted array words, including surrounding text.
-The selected element is resolved before trimming, using the same pattern subset
-and restrictions as whole-array trimming below. Unknown or command-dependent
-elements remain deferred; substituted bytes are never expanded again.
+`%%`, for example `noextract=("${source[0]%%::*}")`, as well as the replacement
+forms documented for whole arrays below. These expressions work in scalar
+assignments and double-quoted array words, including surrounding text. The
+selected element is resolved before the transformation, using the same pattern
+subset and restrictions as whole-array transformations below. Unknown or
+command-dependent elements remain deferred; substituted bytes are never expanded
+again.
 
 Arithmetic or variable subscripts, negative indices, explicit
 subscript assignments (including sparse initializers), and scalar/array mutation
@@ -163,6 +165,19 @@ and suffix removal: `"${items[@]#pattern}"`, `"${items[@]##pattern}"`,
 byte-oriented. Bracket expressions, nested expansions, quoted or escaped
 patterns, `[*]`, and compound or unquoted trimming expressions fail explicitly
 with `UnsupportedArrayExpansion` and an assignment diagnostic.
+
+Whole-array references also support elementwise substitution:
+`"${items[@]/pattern/replacement}"`, `"${items[@]//pattern/replacement}"`,
+`"${items[@]/#pattern/replacement}"`, and
+`"${items[@]/%pattern/replacement}"`. The anchored forms include the
+empty-pattern idioms `"${depends[@]/#/lib32-}"` and
+`"${items[@]/%/.suffix}"`, which prepend or append the replacement to every
+element; as in Bash, unanchored and global empty patterns are no-ops. Patterns
+use the same ASCII literal, `*`, and `?` subset. Replacements are literal data
+and reject active shell syntax (`\`, quotes, `$`, backticks, braces, brackets,
+parentheses, `&` for `patsub_replacement`, and `~` for tilde expansion).
+Unquoted or compound replacement expressions fail explicitly with
+`UnsupportedArrayExpansion` and an assignment diagnostic.
 
 Metadata and execution preludes share array resolution in assignment order,
 including appends and self-references to earlier values. Resolved elements are
