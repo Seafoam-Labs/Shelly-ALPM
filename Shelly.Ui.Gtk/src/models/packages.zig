@@ -121,7 +121,9 @@ pub fn packageName(value: []const u8) []const u8 {
 
 /// Build the Packages tab from repository results, prioritizing installed package
 /// metadata over sync repository metadata. One row per name: the first repository
-/// copy in configured order wins. The returned slice borrows strings from both inputs.
+/// copy in configured order wins. Installed packages without a repository copy are
+/// appended so they stay reachable from the tab. The returned slice borrows strings
+/// from both inputs.
 pub fn repositoryPackageList(allocator: std.mem.Allocator, available: []const Package, installed: ?[]const Package) ![]Package {
     var packages: std.ArrayListUnmanaged(Package) = .empty;
     errdefer packages.deinit(allocator);
@@ -183,6 +185,18 @@ pub fn repositoryPackageList(allocator: std.mem.Allocator, available: []const Pa
                 pkg.InstallDate = null;
                 pkg.Explicit = false;
             }
+        }
+
+        // Installed packages missing from every configured repository still
+        // belong in the tab, so they can be inspected and removed.
+        for (local) |ipkg| {
+            if (row_by_name.contains(ipkg.Name)) continue;
+            var row = ipkg;
+            if (row.Repository.len == 0) row.Repository = "local";
+            row.Installed = true;
+            row.Explicit = std.mem.eql(u8, ipkg.InstallReason, "Explicit");
+            try row_by_name.put(allocator, ipkg.Name, packages.items.len);
+            try packages.append(allocator, row);
         }
     }
 
@@ -284,7 +298,7 @@ test "packageName strips the repository but keeps file paths" {
     try std.testing.expectEqualStrings("org.example.App", packageName("org.example.App"));
 }
 
-test "repository package list excludes foreign and hidden installed packages" {
+test "repository package list appends installed packages outside repositories" {
     const available = [_]Package{
         .{ .Name = "editor", .Repository = "extra", .Version = "2.0" },
         .{ .Name = "library", .Repository = "third-party" },
@@ -300,7 +314,7 @@ test "repository package list excludes foreign and hidden installed packages" {
     const packages = try repositoryPackageList(std.testing.allocator, &available, &installed);
     defer std.testing.allocator.free(packages);
 
-    try std.testing.expectEqual(@as(usize, 3), packages.len);
+    try std.testing.expectEqual(@as(usize, 6), packages.len);
     try std.testing.expectEqualStrings("editor", packages[0].Name);
     try std.testing.expectEqualStrings("local", packages[0].Repository);
     try std.testing.expectEqualStrings("1.0", packages[0].Version);
@@ -315,6 +329,16 @@ test "repository package list excludes foreign and hidden installed packages" {
     try std.testing.expect(!packages[2].Installed);
     try std.testing.expect(!packages[2].Explicit);
     try std.testing.expectEqual(null, packages[2].InstallDate);
+    try std.testing.expectEqualStrings("code-marketplace", packages[3].Name);
+    try std.testing.expectEqualStrings("local", packages[3].Repository);
+    try std.testing.expect(packages[3].Installed);
+    try std.testing.expect(packages[3].Explicit);
+    try std.testing.expectEqualStrings("local-only", packages[4].Name);
+    try std.testing.expectEqualStrings("local", packages[4].Repository);
+    try std.testing.expect(packages[4].Installed);
+    try std.testing.expect(!packages[4].Explicit);
+    try std.testing.expectEqualStrings("hidden-repository-package", packages[5].Name);
+    try std.testing.expect(packages[5].Installed);
 }
 
 test "repository package list prioritizes installed package version and metadata" {
@@ -352,7 +376,7 @@ test "repository package list prioritizes installed package version and metadata
     const packages = try repositoryPackageList(std.testing.allocator, &available, &installed);
     defer std.testing.allocator.free(packages);
 
-    try std.testing.expectEqual(@as(usize, 2), packages.len);
+    try std.testing.expectEqual(@as(usize, 3), packages.len);
 
     try std.testing.expectEqualStrings("plasma5support", packages[0].Name);
     try std.testing.expectEqualStrings("6.8.0-1", packages[0].Version);
@@ -365,13 +389,30 @@ test "repository package list prioritizes installed package version and metadata
     try std.testing.expectEqualStrings("1.0.0", packages[1].Version);
     try std.testing.expectEqualStrings("extra", packages[1].Repository);
     try std.testing.expectEqual(false, packages[1].Installed);
+
+    try std.testing.expectEqualStrings("local-only-pkg", packages[2].Name);
+    try std.testing.expectEqualStrings("2.0.0", packages[2].Version);
+    try std.testing.expectEqualStrings("local", packages[2].Repository);
+    try std.testing.expectEqual(true, packages[2].Installed);
+    try std.testing.expectEqual(false, packages[2].Explicit);
 }
 
-test "repository package list stays empty without repository results" {
-    const installed = [_]Package{.{ .Name = "code-marketplace", .Repository = "local" }};
+test "repository package list appends installed packages without repository results" {
+    const installed = [_]Package{
+        .{ .Name = "code-marketplace", .InstallReason = "Explicit" },
+        .{ .Name = "local-only", .Repository = "local" },
+    };
     const packages = try repositoryPackageList(std.testing.allocator, &.{}, &installed);
     defer std.testing.allocator.free(packages);
-    try std.testing.expectEqual(@as(usize, 0), packages.len);
+    try std.testing.expectEqual(@as(usize, 2), packages.len);
+    try std.testing.expectEqualStrings("code-marketplace", packages[0].Name);
+    try std.testing.expectEqualStrings("local", packages[0].Repository);
+    try std.testing.expect(packages[0].Installed);
+    try std.testing.expect(packages[0].Explicit);
+    try std.testing.expectEqualStrings("local-only", packages[1].Name);
+    try std.testing.expectEqualStrings("local", packages[1].Repository);
+    try std.testing.expect(packages[1].Installed);
+    try std.testing.expect(!packages[1].Explicit);
 }
 
 test "package model preserves optional dependency installation state" {
