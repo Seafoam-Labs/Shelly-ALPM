@@ -1340,8 +1340,6 @@ pub const PackagePage = extern struct {
             gtk.Box.remove(p.cart_items_box, child);
         }
 
-        var install_count: u32 = 0;
-        var remove_count: u32 = 0;
         var i: u32 = 0;
         while (i < n) : (i += 1) {
             const obj = gio.ListModel.getObject(model, i) orelse continue;
@@ -1350,7 +1348,6 @@ pub const PackagePage = extern struct {
             if (!pkg.isSelected()) continue;
 
             const installed = pkg.isInstalled();
-            if (installed) remove_count += 1 else install_count += 1;
 
             const row_btn = gtk.Button.new();
             gtk.Widget.addCssClass(row_btn.as(gtk.Widget), "flat");
@@ -1365,7 +1362,7 @@ pub const PackagePage = extern struct {
             gtk.Widget.setHexpand(name_label.as(gtk.Widget), 1);
             gtk.Label.setXalign(name_label, 0);
             gtk.Label.setEllipsize(name_label, .end);
-            gtk.Label.setMaxWidthChars(name_label, 24);
+            gtk.Label.setMaxWidthChars(name_label, 44);
             gtk.Box.append(row, name_label.as(gtk.Widget));
 
             const tag = gtk.Label.new(if (installed) translations._("remove") else translations._("install"));
@@ -1389,13 +1386,35 @@ pub const PackagePage = extern struct {
             gtk.Box.append(p.cart_items_box, row_btn.as(gtk.Widget));
         }
 
-        if (install_count == 0 and remove_count == 0) {
+        if (gtk.Widget.getFirstChild(p.cart_items_box.as(gtk.Widget)) == null) {
             const empty = gtk.Label.new(translations._("No packages selected"));
             gtk.Widget.addCssClass(empty.as(gtk.Widget), "dim-label");
             gtk.Widget.setHalign(empty.as(gtk.Widget), .start);
             gtk.Box.append(p.cart_items_box, empty.as(gtk.Widget));
         }
 
+        self.update_selection_actions();
+    }
+
+    fn count_selected(self: *Self) struct { u32, u32 } {
+        const model = self.priv().list_store.as(gio.ListModel);
+        const n = gio.ListModel.getNItems(model);
+        var install_count: u32 = 0;
+        var remove_count: u32 = 0;
+        var i: u32 = 0;
+        while (i < n) : (i += 1) {
+            const obj = gio.ListModel.getObject(model, i) orelse continue;
+            defer obj.unref();
+            const pkg = gobject.ext.cast(PackageObject, obj) orelse continue;
+            if (!pkg.isSelected()) continue;
+            if (pkg.isInstalled()) remove_count += 1 else install_count += 1;
+        }
+        return .{ install_count, remove_count };
+    }
+
+    fn update_selection_actions(self: *Self) void {
+        const p = self.priv();
+        const install_count, const remove_count = self.count_selected();
         const total = install_count + remove_count;
         var cart_buf: [32]u8 = undefined;
         gtk.Label.setLabel(p.cart_label, std.fmt.bufPrintSentinel(&cart_buf, "{d} {s}", .{ total, translations._("Selected") }, 0) catch translations._("0 Selected"));
@@ -1444,23 +1463,18 @@ pub const PackagePage = extern struct {
         if (p.check_map_column.get(pkg)) |check| {
             set_sync_active(check, false);
         }
-        self.update_selection_ui();
+
+        const row = button.as(gtk.Widget);
+        const neighbor = gtk.Widget.getNextSibling(row) orelse gtk.Widget.getPrevSibling(row) orelse
+            return self.update_selection_ui();
+        // a rebuild would scroll the list back to the top.
+        _ = gtk.Widget.grabFocus(neighbor);
+        gtk.Box.remove(p.cart_items_box, row);
+        self.update_selection_actions();
     }
 
     fn install_selected(self: *Self) callconv(.c) void {
-        const p = self.priv();
-        const model = p.list_store.as(gio.ListModel);
-        const n = gio.ListModel.getNItems(model);
-        var install_count: u32 = 0;
-        var remove_count: u32 = 0;
-        var i: u32 = 0;
-        while (i < n) : (i += 1) {
-            const obj = gio.ListModel.getObject(model, i) orelse continue;
-            defer obj.unref();
-            const pkg = gobject.ext.cast(PackageObject, obj) orelse continue;
-            if (!pkg.isSelected()) continue;
-            if (pkg.isInstalled()) remove_count += 1 else install_count += 1;
-        }
+        const install_count, const remove_count = self.count_selected();
 
         if (install_count == 0 and remove_count == 0) return;
         if (install_count > 0 and remove_count > 0) return;
