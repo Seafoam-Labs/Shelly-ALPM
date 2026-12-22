@@ -678,6 +678,13 @@ pub const Manager = struct {
         return self.repositoryTransaction(package_names, trans_flags_arg, build_request, false);
     }
 
+    fn missingTarget(self: *Manager, target: []const u8) TransactionError {
+        const message = diagnostics.missingPackage(self.allocator, target) catch return TransactionError.OutOfMemory;
+        defer self.allocator.free(message);
+        self.dispatcher.raiseError(.{ .message = message });
+        return TransactionError.PackageFetchFailed;
+    }
+
     fn repositoryTransaction(self: *Manager, package_names: [][:0]const u8, trans_flags_arg: TransFlag, build_request: ?build_transaction.Request, system_upgrade: bool) TransactionError!void {
         const sync_databases = rawLibalpm.alpm_get_syncdbs(self.handle);
         var packages: std.ArrayList(*rawLibalpm.alpm_pkg_t) = .empty;
@@ -689,7 +696,7 @@ pub const Manager = struct {
             const before = packages.items.len;
             const slash = std.mem.indexOfScalar(u8, target, '/');
             if (slash) |i| {
-                if (i == 0 or i + 1 >= target.len) return TransactionError.PackageFetchFailed;
+                if (i == 0 or i + 1 >= target.len) return self.missingTarget(target);
                 const repo = target[0..i];
                 const name = target[i + 1 ..];
                 var node = sync_databases;
@@ -702,7 +709,7 @@ pub const Manager = struct {
                     found = rawLibalpm.alpm_db_get_pkg(db_ptr, name.ptr);
                     break;
                 }
-                try packages.append(self.allocator, found orelse return TransactionError.PackageFetchFailed);
+                try packages.append(self.allocator, found orelse return self.missingTarget(target));
             } else {
                 var current_packages: std.ArrayList(*rawLibalpm.alpm_pkg_t) = .empty;
                 defer current_packages.deinit(self.allocator);
@@ -745,7 +752,7 @@ pub const Manager = struct {
                 return error.NoPackageFound;
             };
             // Never silently drop a missing target from a combined upgrade.
-            if (packages.items.len == before) return TransactionError.PackageFetchFailed;
+            if (packages.items.len == before) return self.missingTarget(target);
         }
         if (packages.items.len == 0 and !system_upgrade) return TransactionError.PackageFetchFailed;
 

@@ -1873,17 +1873,26 @@ test "install_packages returns PackageFetchFailed when a target cannot be resolv
     const mgr = try Manager.init(allocator, testing.environ, .{ .config_path = workspace.config_path });
     defer mgr.deinit();
 
+    var capture: ErrorCapture = .{};
+    const error_handler = try mgr.dispatcher.addErrorHandler(.{
+        .function = captureError,
+        .data = &capture,
+    });
+    defer mgr.dispatcher.removeErrorHandler(error_handler);
+
     var unqualified = [_][:0]const u8{"shelly-package-that-does-not-exist"};
     try testing.expectError(
         error.PackageFetchFailed,
         mgr.install_packages(&unqualified, .{}),
     );
+    try testing.expect(std.mem.indexOf(u8, capture.text(), "Could not find \"shelly-package-that-does-not-exist\"") != null);
 
     var qualified = [_][:0]const u8{"seafoam-labs/shelly-package-that-does-not-exist"};
     try testing.expectError(
         error.PackageFetchFailed,
         mgr.install_packages(&qualified, .{}),
     );
+    try testing.expect(std.mem.indexOf(u8, capture.text(), "Could not find \"seafoam-labs/shelly-package-that-does-not-exist\"") != null);
 }
 
 test "ALPM managers inherit the configured parallel download count" {
