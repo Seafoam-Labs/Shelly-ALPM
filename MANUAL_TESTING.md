@@ -258,6 +258,9 @@ the session for the duration.
       on the navigation button for the page in view rather than on a widget that has left the tree.
       Check it in both nav modes: only the rail or the top bar is visible at a time, and focus
       cannot land in the hidden one.
+- [ ] **Transaction questions.** A plan/yes-no/provider/multi-select question over a
+      transaction is announced as a modal dialog; focus lands on a control inside it and
+      Tab does not reach the transaction page behind.
 - [ ] **Sidebar.** Every entry names its page (`Package`, `AUR`, `Update`), including while the
       rail is collapsed, and the chevron says `Expand sidebar` or `Collapse sidebar` to match
       where it will take you. Repeat with navigation set to the top bar, where the same seven
@@ -803,8 +806,13 @@ Document any known issues that are being tracked:
   pills (Upgraded/Installed/Updated) and no bar.
 - [ ] Terminal output is collapsed by default; "Toggle output" reveals and re-hides it
   without losing lines, and progress lines still rewrite in place.
-- [ ] Plan/provider/pkgbuild/yes-no questions still appear over the transaction and
-  can be answered; the overall card keeps updating behind the question layer.
+- [ ] Plan/provider/pkgbuild/yes-no questions still appear over a dimmed transaction
+  and can be answered; the overall card keeps updating behind the question layer.
+- [ ] Opening a plan/provider/multi-select/yes-no question moves focus into the question
+  (a button, dropdown, or first option). Tab and Shift+Tab cycle only through that
+  question's controls; focus never reaches the transaction header, rows or terminal,
+  and the page behind does not accept pointer clicks. Answering restores focus to the
+  transaction page.
 - [ ] Successful transaction: overall card turns success-tinted at 100% with both
   phase chips done, meta reads "N of N packages processed", Done closes the lockout
   and the Updates page reloads to "Your system is up to date".

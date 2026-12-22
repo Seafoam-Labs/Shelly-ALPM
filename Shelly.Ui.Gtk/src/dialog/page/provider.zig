@@ -88,6 +88,10 @@ pub const ProviderDialog = extern struct {
         return self;
     }
 
+    pub fn focusInitial(self: *Self) void {
+        _ = gtk.Widget.grabFocus(self.priv().dropdown.as(gtk.Widget));
+    }
+
     fn on_confirm(self: *Self) callconv(.c) void {
         const p = self.priv();
         const sel = gtk.DropDown.getSelected(p.dropdown);

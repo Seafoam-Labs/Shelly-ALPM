@@ -126,6 +126,12 @@ pub const MultiSelectDialog = extern struct {
         return self;
     }
 
+    pub fn focusInitial(self: *Self) void {
+        const p = self.priv();
+        if (a11y.focusFirst(p.options_box.as(gtk.Widget))) return;
+        _ = gtk.Widget.grabFocus(p.confirm_button.as(gtk.Widget));
+    }
+
     fn onRowClicked(_: *gtk.Button, check: *gtk.CheckButton) callconv(.c) void {
         gtk.CheckButton.setActive(check, @intFromBool(gtk.CheckButton.getActive(check) == 0));
     }
