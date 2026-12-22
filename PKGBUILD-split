@@ -12,7 +12,7 @@ pkgname=(
   'shelly-notify-none'
 )
 pkgver=3.4.4
-pkgrel=1
+pkgrel=2
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
 license=('GPL-3.0-only')
@@ -25,6 +25,7 @@ makedepends=(
   'gtk4'
   'libarchive'
   'libpng'
+  'patchelf'
   'pkgconf'
   'sqlite'
   'zig>=0.17.1'
@@ -99,9 +100,31 @@ _use_libpearl() {
 }
 
 _install_libpearl() {
-  install -d "${pkgdir}/usr/lib" "${pkgdir}/usr/share"
-  cp -a "${srcdir}/libpearl-out/lib/"libpearl-1.so* "${pkgdir}/usr/lib/"
+  local libpearl_so
+  libpearl_so=$(basename "$(readlink -f "${srcdir}/libpearl-out/lib/libpearl-1.so.0")") || return 1
+  if [[ ! -f "${srcdir}/libpearl-out/lib/${libpearl_so}" ]]; then
+    printf 'libpearl build did not produce libpearl-1.so.0\n' >&2
+    return 1
+  fi
+  install -d "${pkgdir}/usr/lib/shelly" "${pkgdir}/usr/share"
+  install -Dm755 "${srcdir}/libpearl-out/lib/${libpearl_so}" \
+    "${pkgdir}/usr/lib/shelly/${libpearl_so}"
+  ln -s "${libpearl_so}" "${pkgdir}/usr/lib/shelly/libpearl-1.so.0"
+  if ! cmp -s "${srcdir}/libpearl-out/lib/${libpearl_so}" \
+      "${pkgdir}/usr/lib/shelly/${libpearl_so}"; then
+    printf 'Staged libpearl differs from the built core\n' >&2
+    return 1
+  fi
   cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
+}
+
+_patch_libpearl_ui() {
+  local binary="$1"
+  patchelf --set-rpath '$ORIGIN/../lib/shelly' "${binary}" || return 1
+  if [[ "$(patchelf --print-rpath "${binary}")" != '$ORIGIN/../lib/shelly' ]]; then
+    printf 'Installed Shelly UI has an unexpected private-library search path\n' >&2
+    return 1
+  fi
 }
 
 build() {
@@ -192,13 +215,13 @@ package_shelly() {
     'fwupd: Firmware page for device firmware updates'
     'libstarfish: dependency viewer for arch packages'
   )
-  provides=("libpearl=${_libpearl_ver}")
   conflicts=('shelly-git' 'shelly-bin' 'libpearl')
 
   cd "${_srcdir}"
 
   install -Dm755 "${srcdir}/out-ui/bin/Shelly_Ui_Gtk" "${pkgdir}/usr/bin/shelly-ui"
   _install_libpearl
+  _patch_libpearl_ui "${pkgdir}/usr/bin/shelly-ui"
   local ui_dynamic
   ui_dynamic=$(LC_ALL=C readelf -d "${pkgdir}/usr/bin/shelly-ui") || return 1
   if [[ ${ui_dynamic} != *'Shared library: [libpearl-1.so.0]'* ]]; then
