@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Polish (Shelly-ALPM)\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 21:43-0500\n"
+"POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-11-24 17:27+0000\n"
 "Last-Translator: juliazero <juliazero2@gmail.com>\n"
 "Language-Team: Polish\n"
@@ -196,7 +196,6 @@ msgstr "Flagi uruchamiania"
 msgid "e.g. --no-sandbox %U"
 msgstr ""
 
-#| msgid "Launch Flags"
 msgid "Save Launch Flags"
 msgstr ""
 
@@ -1521,7 +1520,6 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Zapisywanie środowiska AppImage"
 
-#| msgid "Syncing AppImages"
 msgid "Saving AppImage launch flags"
 msgstr ""
 
@@ -1546,14 +1544,12 @@ msgstr "Nie można wykonać żądanej operacji."
 msgid "Discard environment changes?"
 msgstr "Odrzucić zmiany środowiska?"
 
-#| msgid "Discard environment changes?"
 msgid "Discard launch flag changes?"
 msgstr ""
 
 msgid "Your environment changes have not been saved."
 msgstr "Twoje zmiany środowiska nie zostały zapisane."
 
-#| msgid "Your environment changes have not been saved."
 msgid "Your launch flag changes have not been saved."
 msgstr ""
 

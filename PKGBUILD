@@ -2,7 +2,7 @@
 # Maintainer: Caroline Snyder <hirpeng@gmail.com>
 pkgbase=shelly
 pkgname=('shelly' 'shelly-flatpak-backend')
-pkgver=3.4.3
+pkgver=3.4.4
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
@@ -18,9 +18,9 @@ case $_shelly_libalpm in
 esac
 makedepends+=('binutils' "${_shelly_native_depends[@]}")
 
-# libpearl is compiled from the release Shelly.Ui.Gtk pins in build.zig.zon
-# and shipped as the dynamic pearl-1 core; Shelly never bundles it statically.
-_libpearl_ver=0.1.3
+# libpearl is compiled from the latest release at packaging time and shipped
+# as the dynamic pearl-1 core; Shelly never bundles it statically.
+_libpearl_ver=0.1.4
 
 # Source tarball from GitHub release
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALPM/archive/v${pkgver}.tar.gz"
@@ -32,7 +32,7 @@ source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Seafoam-Labs/Shelly-ALP
         'com.shellyorg.shelly.policy')
 
 sha256sums=('525932a633cb296f5d24ca47cef22f2587a2a7dcd1d5c50c2567ab5e67177117'
-            'b727ec622b10943159252cde06062c7dd601ebe82d51895105001522f90f3213'
+            '5d7a9ac8d4f5ebe044d42d4482ac093e292fc6e19cadbf2f1fdcfc78d0ec5c4f'
             '14822fabf00c21937d4df2e634d95e1c2d1666ec211ab9d0531f688909208f56'
             '06369918798920c1e4dc199c514bf4c6c57a7ff2479d7b11bbaa3bb3a1eaf6db'
             'b4b14fd51f4bcaf0c21fcec7a1afbf08ebd36fbc309d13d02853456a39f04f0b'

@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify'
   'shelly-notify-none'
 )
-pkgver=3.4.3
+pkgver=3.4.4
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -31,13 +31,13 @@ makedepends=(
 )
 checkdepends=('ripgrep')
 
-# libpearl is compiled from the release Shelly.Ui.Gtk pins in build.zig.zon
-# and shipped as the dynamic pearl-1 core; Shelly never bundles it statically.
-_libpearl_ver=0.1.3
+# libpearl is compiled from the latest release at packaging time and shipped
+# as the dynamic pearl-1 core; Shelly never bundles it statically.
+_libpearl_ver=0.1.4
 source=("${pkgbase}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz"
         "libpearl-${_libpearl_ver}.tar.gz::https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v${_libpearl_ver}.tar.gz")
 sha256sums=('4f21a3e593ba9c58e37652112e32892ee5c4a7185b3160f9af7887d0cb054bbd'
-            'b727ec622b10943159252cde06062c7dd601ebe82d51895105001522f90f3213')
+            '5d7a9ac8d4f5ebe044d42d4482ac093e292fc6e19cadbf2f1fdcfc78d0ec5c4f')
 
 # GitHub replaces "+" with "-" in archive top-level directory names.
 _srcdir="Shelly-ALPM-${pkgver//+/-}"

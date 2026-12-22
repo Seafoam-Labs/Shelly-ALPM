@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: UI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 21:43-0500\n"
+"POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-11-03 12:00+0700\n"
 "Last-Translator: dinhkarate <dinhkarat@gmail.com>\n"
 "Language-Team: Vietnamese <vi@li.org>\n"
@@ -189,7 +189,6 @@ msgstr "Tham số khởi chạy"
 msgid "e.g. --no-sandbox %U"
 msgstr ""
 
-#| msgid "Launch Flags"
 msgid "Save Launch Flags"
 msgstr ""
 
@@ -1468,7 +1467,6 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Đang lưu môi trường AppImage"
 
-#| msgid "Syncing AppImages"
 msgid "Saving AppImage launch flags"
 msgstr ""
 
@@ -1493,14 +1491,12 @@ msgstr "Không thể hoàn tất thao tác được yêu cầu."
 msgid "Discard environment changes?"
 msgstr "Loại bỏ các thay đổi môi trường?"
 
-#| msgid "Discard environment changes?"
 msgid "Discard launch flag changes?"
 msgstr ""
 
 msgid "Your environment changes have not been saved."
 msgstr "Các thay đổi môi trường của bạn chưa được lưu."
 
-#| msgid "Your environment changes have not been saved."
 msgid "Your launch flag changes have not been saved."
 msgstr ""
 

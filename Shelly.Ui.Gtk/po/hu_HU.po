@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Hungarian (Shelly-ALPM)\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 21:43-0500\n"
+"POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-12-19 13:23+0100\n"
 "Last-Translator: ghostofsparta222\n"
 "Language-Team: Hungarian\n"
@@ -195,7 +195,6 @@ msgstr "Indítási paraméterek"
 msgid "e.g. --no-sandbox %U"
 msgstr "Pl.: --no-sandbox %U"
 
-#| msgid "Launch Flags"
 msgid "Save Launch Flags"
 msgstr "Indítási kapcsolók mentése"
 
@@ -1527,7 +1526,6 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "Az AppImage-környezet mentése"
 
-#| msgid "Syncing AppImages"
 msgid "Saving AppImage launch flags"
 msgstr "AppImage indítási kapcsolóinak mentése"
 
@@ -1552,14 +1550,12 @@ msgstr "A kért művelet végrehajtása nem sikerült."
 msgid "Discard environment changes?"
 msgstr "Elveti a környezet módosításait?"
 
-#| msgid "Discard environment changes?"
 msgid "Discard launch flag changes?"
 msgstr "Elveti az indítási kapcsolók módosításait?"
 
 msgid "Your environment changes have not been saved."
 msgstr "A környezet módosításai nem lettek mentve."
 
-#| msgid "Your environment changes have not been saved."
 msgid "Your launch flag changes have not been saved."
 msgstr "Az indítási kapcsolók módosításai nem lettek mentve."
 
@@ -2646,18 +2642,15 @@ msgstr ""
 "Az Ajánlott funkció a telepített szoftverek alapján válogatott csomagokat "
 "javasol. A csomagadatok külső forrásokból származnak."
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak, AppImage and Firmware support"
 msgstr "Flatpak-, AppImage- és firmware-támogatás telepítése"
 
 msgid "Installing Flatpak and AppImage support"
 msgstr "Flatpak- és AppImage-támogatás telepítése"
 
-#| msgid "Installing Flatpak and AppImage support"
 msgid "Installing Flatpak and Firmware support"
 msgstr "Flatpak- és firmware-támogatás telepítése"
 
-#| msgid "Installing AppImage support"
 msgid "Installing AppImage and Firmware support"
 msgstr "AppImage- és firmware-támogatás telepítése"
 

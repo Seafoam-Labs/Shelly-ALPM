@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: UI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-01 21:43-0500\n"
+"POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-09-09 12:00+0400\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Azerbaijani <az@li.org>\n"
@@ -190,7 +190,6 @@ msgstr "Başlatma bayraqları"
 msgid "e.g. --no-sandbox %U"
 msgstr ""
 
-#| msgid "Launch Flags"
 msgid "Save Launch Flags"
 msgstr ""
 
@@ -1467,7 +1466,6 @@ msgstr ""
 msgid "Saving AppImage environment"
 msgstr "AppImage mühiti yadda saxlanılır"
 
-#| msgid "Syncing AppImages"
 msgid "Saving AppImage launch flags"
 msgstr ""
 
@@ -1492,14 +1490,12 @@ msgstr ""
 msgid "Discard environment changes?"
 msgstr "Mühit dəyişikliklərindən imtina edilsin?"
 
-#| msgid "Discard environment changes?"
 msgid "Discard launch flag changes?"
 msgstr ""
 
 msgid "Your environment changes have not been saved."
 msgstr "Mühit dəyişiklikləriniz yadda saxlanılmayıb."
 
-#| msgid "Your environment changes have not been saved."
 msgid "Your launch flag changes have not been saved."
 msgstr ""
 
