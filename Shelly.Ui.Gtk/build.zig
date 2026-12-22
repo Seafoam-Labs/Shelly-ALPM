@@ -141,6 +141,8 @@ pub fn build(b: *std.Build) void {
             },
         }),
     });
+    // Keep a staged libpearl directory out of the installed binary's RUNPATH.
+    exe.each_lib_rpath = false;
     exe.root_module.addImport("diagnostics", diagnostics);
 
     exe.root_module.addImport("ShellyHttp", shelly_http.module("ShellyHttp"));
