@@ -37,8 +37,8 @@
             .path = "../Shelly.Http",
         },
         .libpearl = .{
-            .url = "https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v0.1.3.tar.gz",
-            .hash = "libpearl-0.1.3-K8rPf5D-FgDMAyojuL_ij_hTrJHPDnfS3VF6ZIMEKQy4",
+            .url = "https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v0.1.4.tar.gz",
+            .hash = "libpearl-0.1.4-K8rPf7kOFwBCet0tMJDZABWmcBvY3_7yHvPn6WEZgwQj",
         },
         .gobject = .{
             .url = "https://github.com/ghostty-org/zig-gobject/releases/download/0.11.0-zig-0.17.0-2026-10-02-38-1/ghostty-gobject-0.11.0-zig-0.17.0-2026-10-02-38-1.tar.gz",

@@ -154,6 +154,14 @@ jobs:
         run: |
           tar -czf publish/Shelly-Key-linux-x64.tar.gz -C publish/shelly-key .
 
+      - name: Bundle libpearl runtime
+        run: |
+          test -e /usr/lib/libpearl-1.so.0
+          test -d /usr/share/libpearl
+          install -d publish/shelly-ui/lib publish/shelly-ui/share
+          cp -a /usr/lib/libpearl-1.so* publish/shelly-ui/lib/
+          cp -a /usr/share/libpearl publish/shelly-ui/share/
+
       - name: Bundle Shelly-ALPM
         run: |
           cp publish/shelly-cli/shelly.bash publish/shelly-ui/
