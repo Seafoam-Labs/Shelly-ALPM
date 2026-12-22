@@ -159,6 +159,17 @@ _build_vendored_libarchive() {
   cmake --build "${build}" --parallel
   cmake --install "${build}"
 
+  # libarchive installs its static target even with BUILD_SHARED_LIBS=ON.
+  # Remove it so a bare -larchive cannot resolve to the static archive,
+  # whose codec/OpenSSL dependencies Zig would not add to the link line.
+  rm -f "${vendor}/lib/libarchive.a"
+
+  # CMake also installs libarchive.pc. Drop it so consumers asking for
+  # "libarchive" (libpearl) keep using the system library, which its package
+  # metadata already provides; only Shelly's "archive" lookups use the
+  # private DSO.
+  rm -f "${vendor}/lib/pkgconfig/libarchive.pc"
+
   # Zig's linkSystemLibrary("archive") probes archive.pc. The shared
   # object already records its own dependencies; do not import the
   # static-only Libs.private field into Shelly's link line.
