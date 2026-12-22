@@ -1714,38 +1714,34 @@ pub const ShellySearchPage = extern struct {
         packages: []const Package,
         items: *std.ArrayListUnmanaged(SearchResult),
     ) !void {
-        // one row per repository copy. an installed package with no copy keeps
-        // its own row.
-        var copies_by_name: std.StringHashMapUnmanaged(std.ArrayListUnmanaged(usize)) = .empty;
+        // one row per name: the first repository copy in configured order wins.
+        // an installed package with no copy keeps its own row.
+        var copies_by_name: std.StringHashMapUnmanaged(std.ArrayListUnmanaged(RepositoryCopy)) = .empty;
         defer {
             var it = copies_by_name.valueIterator();
             while (it.next()) |list| list.deinit(alloc);
             copies_by_name.deinit(alloc);
         }
-        var names_with_copies: std.StringHashMapUnmanaged(void) = .empty;
-        defer names_with_copies.deinit(alloc);
         for (packages) |pkg| {
-            if (!isInstalledRecord(pkg)) try names_with_copies.put(alloc, pkg.Name, {});
+            if (isInstalledRecord(pkg)) continue;
+            const entry = try copies_by_name.getOrPut(alloc, pkg.Name);
+            if (!entry.found_existing) entry.value_ptr.* = .empty;
+            try entry.value_ptr.append(alloc, .{ .repository = pkg.Repository, .version = pkg.Version });
         }
 
+        var row_by_name: std.StringHashMapUnmanaged(usize) = .empty;
+        defer row_by_name.deinit(alloc);
         var deferred: std.ArrayListUnmanaged(*const Package) = .empty;
         defer deferred.deinit(alloc);
         for (packages) |*pkg| {
             const installed = isInstalledRecord(pkg.*);
-            if (installed and names_with_copies.contains(pkg.Name)) {
+            if (installed and copies_by_name.contains(pkg.Name)) {
                 try deferred.append(alloc, pkg);
                 continue;
             }
-            const entry = try copies_by_name.getOrPut(alloc, pkg.Name);
-            if (!entry.found_existing) entry.value_ptr.* = .empty;
-            var duplicate = false;
-            for (entry.value_ptr.items) |index| {
-                if (std.mem.eql(u8, items.items[index].repository, pkg.Repository)) duplicate = true;
-            }
-            if (duplicate) continue;
-
+            if (row_by_name.contains(pkg.Name)) continue;
             const repository = if (installed) pkg.InstalledFrom orelse pkg.Repository else pkg.Repository;
-            try entry.value_ptr.append(alloc, items.items.len);
+            try row_by_name.put(alloc, pkg.Name, items.items.len);
             try items.append(alloc, .{
                 .source = .standard,
                 .name = try alloc.dupeSentinel(u8, pkg.Name, 0),
@@ -1757,14 +1753,11 @@ pub const ShellySearchPage = extern struct {
             });
         }
 
-        var copies: std.ArrayListUnmanaged(RepositoryCopy) = .empty;
-        defer copies.deinit(alloc);
         for (deferred.items) |pkg| {
-            const indexes = copies_by_name.get(pkg.Name) orelse continue;
-            copies.clearRetainingCapacity();
-            for (indexes.items) |index| try copies.append(alloc, .{ .repository = items.items[index].repository, .version = items.items[index].version });
+            const index = row_by_name.get(pkg.Name) orelse continue;
+            const copies = copies_by_name.getPtr(pkg.Name) orelse continue;
             const choice = installedCopy(copies.items, pkg.*) orelse continue;
-            const row = &items.items[indexes.items[choice.index]];
+            const row = &items.items[index];
             if (row.installed) continue;
             row.installed = true;
             row.version = try alloc.dupeSentinel(u8, pkg.Version, 0);
@@ -1783,7 +1776,7 @@ pub const ShellySearchPage = extern struct {
     }
 };
 
-test "deduplicateStandardResults keeps repository copies and marks the installed one" {
+test "deduplicateStandardResults keeps the first repository copy and marks it installed" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const alloc = arena.allocator();
@@ -1796,18 +1789,33 @@ test "deduplicateStandardResults keeps repository copies and marks the installed
         .{ .Name = "bar", .Version = "2-1", .Repository = "extra" },
     };
     try ShellySearchPage.deduplicateStandardResults(alloc, &packages, &items);
-    try std.testing.expectEqual(@as(usize, 4), items.items.len);
+    try std.testing.expectEqual(@as(usize, 3), items.items.len);
+    // the surviving row is the top-priority copy; the origin stays in the detail pane.
     try std.testing.expectEqualStrings("first", items.items[0].repository);
     try std.testing.expectEqualStrings("first/foo", items.items[0].install_target);
-    try std.testing.expect(!items.items[0].installed);
-    try std.testing.expectEqualStrings("second", items.items[1].repository);
-    try std.testing.expectEqualStrings("second/foo", items.items[1].install_target);
+    try std.testing.expect(items.items[0].installed);
+    try std.testing.expectEqualStrings("foreign", items.items[1].name);
+    try std.testing.expectEqualStrings("local", items.items[1].repository);
+    try std.testing.expectEqualStrings("foreign", items.items[1].install_target);
     try std.testing.expect(items.items[1].installed);
-    try std.testing.expectEqualStrings("foreign", items.items[2].name);
-    try std.testing.expectEqualStrings("local", items.items[2].repository);
-    try std.testing.expectEqualStrings("foreign", items.items[2].install_target);
-    try std.testing.expect(items.items[2].installed);
-    try std.testing.expectEqualStrings("extra/bar", items.items[3].install_target);
+    try std.testing.expectEqualStrings("extra/bar", items.items[2].install_target);
+}
+
+test "deduplicateStandardResults keeps configured repository order over alphabetical" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const alloc = arena.allocator();
+    var items: std.ArrayListUnmanaged(SearchResult) = .empty;
+    const packages = [_]Package{
+        .{ .Name = "foo", .Version = "1-1.1", .Repository = "zz-top" },
+        .{ .Name = "foo", .Version = "1-1", .Repository = "aa-low" },
+    };
+    try ShellySearchPage.deduplicateStandardResults(alloc, &packages, &items);
+    try std.testing.expectEqual(@as(usize, 1), items.items.len);
+    try std.testing.expectEqualStrings("zz-top", items.items[0].repository);
+    try std.testing.expectEqualStrings("zz-top/foo", items.items[0].install_target);
+    try std.testing.expectEqualStrings("1-1.1", items.items[0].version);
+    try std.testing.expect(!items.items[0].installed);
 }
 
 test "appendAurResults maps AUR metadata into rows for either backend" {

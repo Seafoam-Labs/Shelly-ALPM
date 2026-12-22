@@ -2842,6 +2842,132 @@ test "parser_content: array trimming agrees with trusted Bash and preserves lite
     }
 }
 
+test "parser_content: array replacement agrees with trusted Bash and preserves literal data" {
+    const allocator = std.testing.allocator;
+    const cases = [_][]const u8{
+        "_files=('glibc' 'foo>=1' '')\nnoextract=(\"${_files[@]/#/lib32-}\")",
+        "_files=('a.tar.gz' '' plain)\nnoextract=(\"${_files[@]/%/.removed}\")",
+        "_files=('a/b/c' '' plain)\nnoextract=(\"${_files[@]/#*/X}\")",
+        "_files=('foo.bar' 'foo' '')\nnoextract=(\"${_files[@]/./-}\")",
+        "_files=('a-a' '' 'aa')\nnoextract=(\"${_files[@]//a/b}\")",
+        "_files=('foo' 'bar' '')\nnoextract=(\"${_files[@]/%r/}\")",
+        "_files=('abc' 'xabcx')\nnoextract=(\"${_files[@]/#a/Z}\" \"${_files[@]/%c/Z}\")",
+        "_files=('abc' 'xabcx')\nnoextract=(\"${_files[@]/?/Z}\")",
+        "_files=('abc' 'xabcx')\nnoextract=(\"${_files[@]//?/Z}\")",
+        "_files=('abcab')\nnoextract=(\"${_files[@]/%*b/X}\")",
+        "_files=('aXaXaX')\nnoextract=(\"${_files[@]//a*/_}\" \"${_files[@]/a*/_}\")",
+        "_files=('a/b' '')\nnoextract=(\"${_files[@]/#/}\" \"${_files[@]/%/}\")",
+        "_files=()\nnoextract=(\"${_files[@]/#/x-}\")",
+        "noextract=(\"${_missing[@]/#/x-}\")",
+        "_files=('a/${pkgver}' 'a/$(printf EXPANDED)' 'a/literal>=')\nnoextract=(\"${_files[@]/#a/x-}\")",
+        "_files=('a/b')\nnoextract=('${_files[@]/#/x-}' \"\\${_files[@]/#/x-}\")",
+        "_files=('a/b')\nnoextract=(\"${_files[@]/#/p-}\")\n_files=(changed)",
+        "_files=(a/b)\n_files=(\"${_files[@]/#/p-}\" c/d)\nnoextract=(head)\nnoextract+=(\"${_files[@]/%/-s}\")",
+        "_name=first\n_files=(\"$_name/a\")\n_name=second\n_files+=(\"$_name/b\")\nnoextract=(\"${_files[@]/#/p-}\")\n_files=(changed)",
+        "_files=('path/\xc3\xa9.tar.gz')\nnoextract=(\"${_files[@]/#/p-}\")",
+        "_files=('two words' '')\nnoextract=(\"${_files[@]/#/pre-}\" \"${_files[@]/%/-post}\")",
+    };
+    const print_array = "\nif (( ${#noextract[@]} )); then printf '%s\\0' \"${noextract[@]}\"; fi\n";
+    for (cases) |case| {
+        const content = try std.mem.concat(allocator, u8, &.{ "pkgname=demo\npkgver=1\n", case, "\npackage() { :; }\n" });
+        defer allocator.free(content);
+        var info = try parse_test_pkgbuild(.{ .allocator = allocator, .io = std.testing.io }, content, null);
+        defer info.deinit(allocator);
+        const script = try std.mem.concat(allocator, u8, &.{ content, print_array });
+        defer allocator.free(script);
+        const bash = try std.process.run(allocator, std.testing.io, .{ .argv = &.{ "/bin/bash", "--noprofile", "--norc", "-c", script } });
+        defer allocator.free(bash.stdout);
+        defer allocator.free(bash.stderr);
+        try std.testing.expect(bash.term == .exited and bash.term.exited == 0);
+        var expected: std.Io.Writer.Allocating = .init(allocator);
+        defer expected.deinit();
+        for (info.no_extract.?) |value| {
+            try expected.writer.writeAll(value);
+            try expected.writer.writeByte(0);
+        }
+        try std.testing.expectEqualStrings(bash.stdout, expected.written());
+        const prelude_script = try std.mem.concat(allocator, u8, &.{ info.execution.?.shared_prelude, print_array });
+        defer allocator.free(prelude_script);
+        const prelude = try std.process.run(allocator, std.testing.io, .{ .argv = &.{ "/bin/bash", "--noprofile", "--norc", "-c", prelude_script } });
+        defer allocator.free(prelude.stdout);
+        defer allocator.free(prelude.stderr);
+        try std.testing.expect(prelude.term == .exited and prelude.term.exited == 0);
+        try std.testing.expectEqualStrings(bash.stdout, prelude.stdout);
+    }
+}
+
+test "parser_content: issue 2276 dependency and source prefix replacements resolve metadata and prelude" {
+    const allocator = std.testing.allocator;
+    var flex = try parse_test_pkgbuild(.{ .allocator = allocator, .io = std.testing.io },
+        \\pkgname=flex
+        \\pkgver=2.7.20
+        \\depends=('glibc')
+        \\depends=("${depends[@]/#/lib32-}")
+        \\depends+=("flex>=${pkgver}")
+        \\makedepends=('gettext')
+        \\makedepends=("${makedepends[@]/#/lib32-}")
+        \\package() { :; }
+    , null);
+    defer flex.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 2), flex.depends.?.len);
+    try std.testing.expectEqualStrings("lib32-glibc", flex.depends.?[0]);
+    try std.testing.expectEqualStrings("flex>=2.7.20", flex.depends.?[1]);
+    try std.testing.expectEqual(@as(usize, 1), flex.make_depends.?.len);
+    try std.testing.expectEqualStrings("lib32-gettext", flex.make_depends.?[0]);
+    try std.testing.expect(std.mem.indexOf(u8, flex.execution.?.shared_prelude, "declare -a depends=('lib32-glibc' 'flex>=2.7.20')") != null);
+    try std.testing.expect(std.mem.indexOf(u8, flex.execution.?.shared_prelude, "declare -a makedepends=('lib32-gettext')") != null);
+
+    var tirpc = try parse_test_pkgbuild(.{ .allocator = allocator, .io = std.testing.io },
+        \\pkgname=libtirpc
+        \\pkgver=1.3.8
+        \\depends=('krb5' 'glibc')
+        \\depends+=('e2fsprogs')
+        \\depends=("${depends[@]/#/lib32-}")
+        \\depends+=("libtirpc>=${pkgver%%.r*}")
+        \\package() { :; }
+    , null);
+    defer tirpc.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 4), tirpc.depends.?.len);
+    try std.testing.expectEqualStrings("lib32-krb5", tirpc.depends.?[0]);
+    try std.testing.expectEqualStrings("lib32-glibc", tirpc.depends.?[1]);
+    try std.testing.expectEqualStrings("lib32-e2fsprogs", tirpc.depends.?[2]);
+    try std.testing.expectEqualStrings("libtirpc>=1.3.8", tirpc.depends.?[3]);
+
+    var ttf = try parse_test_pkgbuild(.{ .allocator = allocator, .io = std.testing.io },
+        \\pkgname=ttf-demo
+        \\pkgver=1
+        \\_fonts=(
+        \\arial.ttf    # comment
+        \\calibri.ttf  # comment
+        \\)
+        \\source=("https://example.org/fonts.iso" "${_fonts[@]/#/file://}" file://license.rtf)
+        \\package() { :; }
+    , null);
+    defer ttf.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 4), ttf.source.?.len);
+    try std.testing.expectEqualStrings("https://example.org/fonts.iso", ttf.source.?[0]);
+    try std.testing.expectEqualStrings("file://arial.ttf", ttf.source.?[1]);
+    try std.testing.expectEqualStrings("file://calibri.ttf", ttf.source.?[2]);
+    try std.testing.expectEqualStrings("file://license.rtf", ttf.source.?[3]);
+    try std.testing.expectEqual(@as(usize, 0), ttf.local_source_files.?.len);
+}
+
+test "parser_content: command dependent array replacement remains deferred during analysis" {
+    const allocator = std.testing.allocator;
+    var info = try parse_test_pkgbuild(.{ .allocator = allocator, .io = std.testing.io },
+        \\pkgname=demo
+        \\pkgver=1
+        \\_files=("$(printf should-not-execute).tar.gz")
+        \\source=("${_files[@]/#/file://}")
+        \\noextract=("${source[@]##*/}")
+        \\sha256sums=(SKIP)
+        \\package() { :; }
+    , null);
+    defer info.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 0), info.local_source_files.?.len);
+    try std.testing.expectEqualStrings("\"${_files[@]/#/file://}\"", info.source.?[0]);
+}
+
 test "parser_content: indexed elements agree with trusted Bash and execution declarations" {
     const allocator = std.testing.allocator;
     const cases = [_][]const u8{
@@ -2863,6 +2989,7 @@ test "parser_content: indexed elements agree with trusted Bash and execution dec
         "_items=('two words')\n_alias=${_items[0]}\n_alias+=\"-${_items[0]}\"\n_items=(later)\nnoextract=(\"$_alias\")",
         "_items=(original)\n_alias=\"${_items[0]}\"\n_copy=(\"$_alias\")\nnoextract=(\"${_copy[0]}\")",
         "_scalar='two words'\nnoextract=(\"${_scalar[0]}\" \"${_scalar[1]}\")",
+        "_items=('a/b/c' 'foo' '')\nnoextract=(\"${_items[0]/#a/X}\" \"${_items[1]//o/0}\" \"${_items[2]/#/p-}\" \"${_items[0]/%c/Y}\")",
     };
     const print_array = "\nif (( ${#noextract[@]} )); then printf '%s\\0' \"${noextract[@]}\"; fi\n";
     for (cases) |case| {
@@ -2899,7 +3026,7 @@ test "parser_content: unsupported indexed elements retain assignment diagnostics
     const allocator = arena.allocator();
     for ([_][]const u8{
         "\"${_items[-1]}\"",                                   "\"${_items[01]}\"", "\"${_items[1+1]}\"",
-        "\"${_items[index]}\"",                                "\"${_items[]}\"",   "\"${_items[0]/a/b}\"",
+        "\"${_items[index]}\"",                                "\"${_items[]}\"",   "\"${_items[0]/a/&}\"",
         "\"${_items[999999999999999999999999999999999999]}\"", "${_items[0]}",      "\"${_items[9223372036854775808]}\"",
     }) |expression| {
         const content = try std.fmt.allocPrint(allocator, "pkgname=demo\narch=(any)\n_items=(first second)\nnoextract=({s})\npackage() {{ :; }}\n", .{expression});
@@ -3060,7 +3187,7 @@ test "parser_content: package scalar indexed elements see global and local array
     try std.testing.expectEqualStrings("local.changelog", info.changelog_file.?);
 }
 
-test "parser_content: unsupported array trimming reports the field and original line" {
+test "parser_content: unsupported array transformations report the field and original line" {
     // Failed parser construction currently borrows an operation arena.
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -3084,8 +3211,17 @@ test "parser_content: unsupported array trimming reports the field and original 
         "\"prefix${_files[@]##*/}\"",
         "${_files[@]##*/}",
         "\"${_files[*]##*/}\"",
-        "\"${_files[@]/a/b}\"",
         "\"${_files[@]#?}\"",
+        "\"${_files[@]/'a'/b}\"",
+        "\"${_files[@]/a/${pattern}}\"",
+        "\"${_files[@]/a/&}\"",
+        "\"${_files[@]/a/~}\"",
+        "\"${_files[@]/[ab]/c}\"",
+        "\"${_files[@]//\xc3\xa9/x}\"",
+        "\"${_files[@]/?/x}\"",
+        "\"prefix${_files[@]/#/x}\"",
+        "${_files[@]/#/x}",
+        "\"${_files[*]/#/x}\"",
     };
     for (cases) |expression| {
         const content = try std.fmt.allocPrint(allocator, "pkgname=demo\npkgver=1\n_files=('a/\xc3\xa9')\nnoextract=({s})\nnoextract=(later)\narch=(any)\npackage() {{ :; }}\n", .{expression});

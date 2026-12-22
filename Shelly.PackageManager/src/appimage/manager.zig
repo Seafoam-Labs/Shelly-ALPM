@@ -1908,9 +1908,10 @@ fn startsWithDesktopEntryGroup(prefix: []const u8) bool {
     return false;
 }
 
-/// Whether the main entry of a desktop file launches `app_path`. Shelly quotes
-/// the installed path in `Exec=`, so a substring test covers both spellings.
-/// Only the main group counts: action groups may launch unrelated binaries.
+/// Whether the main entry of a desktop file launches `app_path`. Generated
+/// entries quote the path only when required, so a substring test covers both
+/// spellings. Only the main group counts: action groups may launch unrelated
+/// binaries.
 fn desktopEntryExecReferences(contents: []const u8, app_path: []const u8) bool {
     if (app_path.len == 0) return false;
     var in_entry_group = false;
@@ -2146,7 +2147,7 @@ test "configureEnvironment survives sync and replacement and rolls back failed w
     const cleared_desktop_path = try manager.installedDesktopPath("editor");
     defer std.testing.allocator.free(cleared_desktop_path);
     const cleared_desktop = try readTestAppImageDb(allocator, cleared_desktop_path);
-    const action_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\" --new", .{cleared[0].path});
+    const action_exec = try std.fmt.allocPrint(allocator, "Exec={s} --new", .{cleared[0].path});
     try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, action_exec) != null);
     try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, "Exec=/usr/bin/true") != null);
     try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, "WEBKIT_DISABLE_DMABUF_RENDERER=1") == null);
@@ -2200,7 +2201,7 @@ test "configureCommandLineArgs persists launch arguments and rolls back failed w
     const installed = try manager.getAppImagesFromLocalDb();
     defer manager.freeAppImages(installed);
     try std.testing.expectEqualStrings("--no-sandbox", installed[0].command_line_args);
-    const configured_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\" --no-sandbox\n", .{installed[0].path});
+    const configured_exec = try std.fmt.allocPrint(allocator, "Exec={s} --no-sandbox\n", .{installed[0].path});
     try std.testing.expect(std.mem.indexOf(u8, try readTestAppImageDb(allocator, desktop_path), configured_exec) != null);
 
     manager.database_commit = failDatabaseCommit;
@@ -2223,7 +2224,7 @@ test "configureCommandLineArgs persists launch arguments and rolls back failed w
     try std.testing.expectEqualStrings("", cleared[0].command_line_args);
     const cleared_desktop = try readTestAppImageDb(allocator, desktop_path);
     try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, "--no-sandbox") == null);
-    const plain_exec = try std.fmt.allocPrint(allocator, "Exec=\"{s}\"\n", .{cleared[0].path});
+    const plain_exec = try std.fmt.allocPrint(allocator, "Exec={s}\n", .{cleared[0].path});
     try std.testing.expect(std.mem.indexOf(u8, cleared_desktop, plain_exec) != null);
 }
 
@@ -2789,7 +2790,7 @@ test "installAppImage reads desktop metadata and icons through standard AppImage
     try std.testing.expect(std.mem.indexOf(u8, desktop, "Categories=Game;Emulator;\n") != null);
     const expected_exec = try std.fmt.allocPrint(
         std.testing.allocator,
-        "Exec=\"{s}\" %u\n",
+        "Exec={s} %u\n",
         .{installed_path},
     );
     defer std.testing.allocator.free(expected_exec);

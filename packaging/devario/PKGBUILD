@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify'
   'shelly-notify-none'
 )
-pkgver=3.4.2
+pkgver=3.4.4
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -45,6 +45,7 @@ makedepends=(
   'go-md2man'
   'gtk4'
   'libb2'
+  'libpearl'
   'lz4'
   'openssl'
   'patch'
@@ -300,6 +301,7 @@ package_shelly() {
     'glibc'
     'gtk4'
     'hicolor-icon-theme'
+    'libpearl'
   )
   optdepends=(
     'fuse2: run AppImages that require FUSE 2'

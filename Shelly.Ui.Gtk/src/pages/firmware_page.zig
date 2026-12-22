@@ -556,13 +556,12 @@ pub const FirmwarePage = extern struct {
             const object = gobject.ext.cast(DeviceObject, item) orelse continue;
             if (object.hasUpgrade()) upgrades += 1;
         }
-        var buf: [128]u8 = undefined;
-        const text = std.fmt.bufPrintSentinel(&buf, "{d} {s} · {d} {s}", .{
-            count,
-            translations._("devices"),
-            upgrades,
-            translations._("updates available"),
-        }, 0) catch translations._("Firmware devices");
+        var devices_buf: [96]u8 = undefined;
+        var upgrades_buf: [96]u8 = undefined;
+        var buf: [200]u8 = undefined;
+        const devices_text = fillCount(&devices_buf, translations.ngettextCount("{d} device", "{d} devices", count), count);
+        const upgrades_text = fillCount(&upgrades_buf, translations.ngettextCount("{d} update available", "{d} updates available", upgrades), upgrades);
+        const text = std.fmt.bufPrintSentinel(&buf, "{s} · {s}", .{ devices_text, upgrades_text }, 0) catch translations._("Firmware devices");
         gtk.Label.setLabel(p.summary_label, text);
     }
 
@@ -996,8 +995,10 @@ pub const FirmwarePage = extern struct {
         }
         p.detail_arena = result.arena;
         const device = models.Device{ .version = result.device_version };
-        for (releases) |release| {
+        const latest = models.latestUpgradeIndex(device, releases);
+        for (releases, 0..) |release, i| {
             const object = ReleaseObject.new(result.arena.allocator(), device, release);
+            object.setLatestUpgrade(latest == i);
             gio.ListStore.append(p.release_store, object.as(gobject.Object));
             object.as(gobject.Object).unref();
         }
@@ -1369,6 +1370,12 @@ pub const FirmwarePage = extern struct {
     /// so translators can reorder placeholders. Only {s} is handled; format
     /// numbers before passing them in. Templates are our own strings, never
     /// daemon data.
+    /// Substitute the count into a plural template ("{d} devices").
+    fn fillCount(buf: []u8, template: []const u8, n: usize) []const u8 {
+        const at = std.mem.indexOf(u8, template, "{d}") orelse return template;
+        return std.fmt.bufPrint(buf, "{s}{d}{s}", .{ template[0..at], n, template[at + "{d}".len ..] }) catch template;
+    }
+
     fn fillTemplate(alloc: std.mem.Allocator, template: []const u8, args: []const []const u8) std.mem.Allocator.Error![]const u8 {
         var out: std.ArrayListUnmanaged(u8) = .empty;
         var rest = template;
@@ -2192,9 +2199,10 @@ pub const FirmwarePage = extern struct {
         const action = gobject.ext.cast(gtk.Button, gtk.Grid.getChildAt(grid, 3, 0) orelse return) orelse return;
 
         gtk.Label.setLabel(version, object.getVersion());
-        const urgency_text = urgencyLabel(object.getUrgency());
-        gtk.Label.setLabel(urgency, urgency_text orelse "");
-        gtk.Widget.setVisible(urgency.as(gtk.Widget), @intFromBool(urgency_text != null));
+        var meta_buf: [160]u8 = undefined;
+        const meta_text = releaseMetaText(&meta_buf, urgencyLabel(object.getUrgency()), object.getCreated());
+        gtk.Label.setLabel(urgency, meta_text);
+        gtk.Widget.setVisible(urgency.as(gtk.Widget), @intFromBool(meta_text.len > 0));
         gtk.Label.setLabel(summary, object.getSummary());
 
         var arena = std.heap.ArenaAllocator.init(c_alloc);
@@ -2214,6 +2222,9 @@ pub const FirmwarePage = extern struct {
         const label = releaseActionLabel(classification);
         gtk.Widget.setVisible(action.as(gtk.Widget), @intFromBool(label != null));
         gtk.Button.setLabel(action, label orelse "");
+        // fwupd lists every newer release as an upgrade; only the newest is the
+        // one to install, so older upgrades get a quieter button.
+        setReleaseActionStyle(action.as(gtk.Widget), classification, object.isLatestUpgrade());
         if (classification == .blocked) {
             gtk.Widget.setSensitive(action.as(gtk.Widget), 0);
             gtk.Widget.setTooltipText(action.as(gtk.Widget), blockedReason(object.getTrustFlags()));
@@ -2300,6 +2311,34 @@ pub const FirmwarePage = extern struct {
             .high => translations._("High priority"),
             .critical => translations._("Critical priority"),
         };
+    }
+
+    fn setReleaseActionStyle(action: *gtk.Widget, classification: models.Classification, latest_upgrade: bool) void {
+        gtk.Widget.removeCssClass(action, "suggested-action");
+        gtk.Widget.removeCssClass(action, "flat");
+        if (classification != .upgrade) return;
+        gtk.Widget.addCssClass(action, if (latest_upgrade) "suggested-action" else "flat");
+    }
+
+    /// Second line under the release version: urgency and release date
+    /// (ISO 8601, as elsewhere in Shelly), either of which may be missing.
+    pub fn releaseMetaText(buf: []u8, urgency: ?[]const u8, created: u64) [:0]const u8 {
+        var date_buf: [16]u8 = undefined;
+        const date: ?[]const u8 = if (created > 0) formatReleaseDate(&date_buf, created) else null;
+        if (urgency != null and date != null)
+            return std.fmt.bufPrintSentinel(buf, "{s} · {s}", .{ urgency.?, date.? }, 0) catch "";
+        return std.fmt.bufPrintSentinel(buf, "{s}", .{urgency orelse date orelse ""}, 0) catch "";
+    }
+
+    fn formatReleaseDate(buf: []u8, seconds: u64) ?[]const u8 {
+        const epoch: std.time.epoch.EpochSeconds = .{ .secs = seconds };
+        const year_day = epoch.getEpochDay().calculateYearDay();
+        const month_day = year_day.calculateMonthDay();
+        return std.fmt.bufPrint(buf, "{d:0>4}-{d:0>2}-{d:0>2}", .{
+            year_day.year,
+            month_day.month.numeric(),
+            month_day.day_index + 1,
+        }) catch null;
     }
 
     pub fn releaseActionLabel(classification: models.Classification) ?[:0]const u8 {
@@ -2418,6 +2457,13 @@ test "firmware sorter puts upgrades first and keeps daemon order" {
     try testing.expectEqual(@as(c_int, 0), compare(true, 3, true, 3));
 }
 
+test "firmware summary fills the count into plural templates" {
+    var buf: [32]u8 = undefined;
+    try testing.expectEqualStrings("14 devices", FirmwarePage.fillCount(&buf, "{d} devices", 14));
+    try testing.expectEqualStrings("Устройств: 5", FirmwarePage.fillCount(&buf, "Устройств: {d}", 5));
+    try testing.expectEqualStrings("devices", FirmwarePage.fillCount(&buf, "devices", 3));
+}
+
 test "firmware selection restore finds devices by id" {
     const ids = [_][]const u8{ "aaa", "bbb", "ccc" };
     try testing.expectEqual(@as(?c_uint, 1), FirmwarePage.indexOfId(&ids, "bbb"));
@@ -2434,6 +2480,14 @@ test "firmware flag labels cover the UI-relevant device flags" {
     try testing.expectEqual(@as(usize, 2), labels.len);
     try testing.expectEqualStrings("Affects full-disk encryption", labels[0]);
     try testing.expectEqualStrings("End of life", labels[1]);
+}
+
+test "firmware release meta line joins urgency and release date" {
+    var buf: [160]u8 = undefined;
+    try testing.expectEqualStrings("High priority · 2026-07-07", FirmwarePage.releaseMetaText(&buf, "High priority", 1783382400));
+    try testing.expectEqualStrings("2026-07-07", FirmwarePage.releaseMetaText(&buf, null, 1783382400));
+    try testing.expectEqualStrings("High priority", FirmwarePage.releaseMetaText(&buf, "High priority", 0));
+    try testing.expectEqualStrings("", FirmwarePage.releaseMetaText(&buf, null, 0));
 }
 
 test "firmware release labels map classification, urgency and blocked reasons" {
@@ -2769,6 +2823,12 @@ test "firmware rows bind device and release data" {
     try testing.expectEqual(@as(c_int, 1), gtk.Label.getSelectable(release_summary));
     try testing.expectEqualStrings("Update", std.mem.span(gtk.Button.getLabel(action).?));
     try testing.expectEqual(@as(c_int, 1), gtk.Widget.getSensitive(action.as(gtk.Widget)));
+    // Only the newest upgrade is the suggested action; older upgrades go flat.
+    try testing.expect(gtk.Widget.hasCssClass(action.as(gtk.Widget), "flat") != 0);
+    release_obj.setLatestUpgrade(true);
+    FirmwarePage.bindReleaseRow(release_grid, release_obj, 0, false);
+    try testing.expect(gtk.Widget.hasCssClass(action.as(gtk.Widget), "suggested-action") != 0);
+    try testing.expect(gtk.Widget.hasCssClass(action.as(gtk.Widget), "flat") == 0);
     FirmwarePage.bindReleaseRow(release_grid, release_obj, 0, true);
     try testing.expectEqual(@as(c_int, 0), gtk.Widget.getSensitive(action.as(gtk.Widget)));
     // Device problems gate the action button.
@@ -2785,6 +2845,9 @@ test "firmware rows bind device and release data" {
     FirmwarePage.bindReleaseRow(release_grid, blocked, 0, false);
     try testing.expectEqualStrings("Blocked", std.mem.span(gtk.Button.getLabel(action).?));
     try testing.expectEqual(@as(c_int, 0), gtk.Widget.getSensitive(action.as(gtk.Widget)));
+    // A recycled row drops the upgrade styling.
+    try testing.expect(gtk.Widget.hasCssClass(action.as(gtk.Widget), "suggested-action") == 0);
+    try testing.expect(gtk.Widget.hasCssClass(action.as(gtk.Widget), "flat") == 0);
 
     // Unknown urgency and a trust badge swap which sub-labels are shown.
     const community = ReleaseObject.new(alloc, device, .{

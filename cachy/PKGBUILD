@@ -7,7 +7,7 @@ pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
 license=('GPL-3.0-only')
-makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
+makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'libpearl' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
 
 # Keep package metadata tied to the compiled native backend variant.
 _shelly_libalpm=${SHELLY_LIBALPM:-true}
@@ -137,6 +137,7 @@ package_shelly() {
       "${_shelly_native_depends[@]}"
       'gtk4'
       'glib2'
+      'libpearl'
       'sudo'
       'tar'
       'bash'

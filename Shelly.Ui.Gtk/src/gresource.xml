@@ -56,5 +56,6 @@
     <file>themes/shelly-components.css</file>
     <file>themes/shelly-dark.css</file>
     <file>themes/shelly-light.css</file>
+    <file>themes/shelly-contrast.css</file>
   </gresource>
 </gresources>

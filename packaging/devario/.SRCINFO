@@ -1,5 +1,5 @@
 pkgbase = shelly
-	pkgver = 3.4.2
+	pkgver = 3.4.4
 	pkgrel = 1
 	url = https://github.com/Seafoam-Labs/Shelly-ALPM
 	arch = x86_64
@@ -18,6 +18,7 @@ pkgbase = shelly
 	makedepends = go-md2man
 	makedepends = gtk4
 	makedepends = libb2
+	makedepends = libpearl
 	makedepends = lz4
 	makedepends = openssl
 	makedepends = patch
@@ -28,7 +29,7 @@ pkgbase = shelly
 	makedepends = zig>=0.17.1
 	makedepends = zlib
 	makedepends = zstd
-	source = Shelly-ALPM::git+https://github.com/Seafoam-Labs/Shelly-ALPM.git#tag=v3.4.2
+	source = Shelly-ALPM::git+https://github.com/Seafoam-Labs/Shelly-ALPM.git#tag=v3.4.4
 	source = https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.xz
 	source = libarchive-shelly-cmake.patch
 	sha256sums = SKIP
@@ -37,13 +38,14 @@ pkgbase = shelly
 
 pkgname = shelly
 	pkgdesc = Shelly: A Modern Arch Package Manager (Devario release build)
-	depends = shelly-cli=3.4.2-1
-	depends = shelly-flatpak-backend=3.4.2-1
+	depends = shelly-cli=3.4.4-1
+	depends = shelly-flatpak-backend=3.4.4-1
 	depends = shelly-notify
 	depends = glib2
 	depends = glibc
 	depends = gtk4
 	depends = hicolor-icon-theme
+	depends = libpearl
 	optdepends = fuse2: run AppImages that require FUSE 2
 	optdepends = libstarfish: dependency viewer for arch packages
 	conflicts = shelly-git
@@ -89,7 +91,7 @@ pkgname = shelly-cli
 
 pkgname = shelly-flatpak-backend
 	pkgdesc = Optional native Flatpak backend for Shelly (Devario release build)
-	depends = shelly-cli=3.4.2-1
+	depends = shelly-cli=3.4.4-1
 	depends = flatpak
 	depends = glib2
 	depends = glibc
@@ -100,7 +102,7 @@ pkgname = shelly-flatpak-backend
 
 pkgname = shelly-tui
 	pkgdesc = Terminal interface for Shelly (Devario release build)
-	depends = shelly-cli=3.4.2-1
+	depends = shelly-cli=3.4.4-1
 	depends = glibc
 	depends = sudo
 	optdepends = shelly-flatpak-backend: Flatpak tab
@@ -108,7 +110,7 @@ pkgname = shelly-tui
 
 pkgname = shelly-notify
 	pkgdesc = Notification tray for Shelly (Devario release build)
-	depends = shelly=3.4.2-1
+	depends = shelly=3.4.4-1
 	depends = glibc
 	conflicts = shelly-notify-git
 

@@ -82,6 +82,10 @@ pub const PlanDialog = extern struct {
         return self;
     }
 
+    pub fn focusConfirm(self: *Self) void {
+        _ = gtk.Widget.grabFocus(self.priv().confirm_button.as(gtk.Widget));
+    }
+
     fn set_summary(p: *Private, q: TransactionQuestion) void {
         var dl_buf: [32]u8 = undefined;
         var net_buf: [32]u8 = undefined;

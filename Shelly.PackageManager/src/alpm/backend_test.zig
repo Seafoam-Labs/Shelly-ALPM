@@ -466,6 +466,8 @@ test "native backend RLPM retains the owned worker executable across refresh" {
 }
 
 test "native backend RLPM preview copies metadata and rejects database aliases and writes" {
+    var context = pm.OperationContext.init(t.allocator, t.io);
+    defer context.deinit();
     var fixture = try Fixture.init(.rlpm);
     defer fixture.deinit();
     {
@@ -479,6 +481,8 @@ test "native backend RLPM preview copies metadata and rejects database aliases a
     try fixture.temp.dir.createDirPath(t.io, "preview");
     try fixture.temp.dir.symLink(t.io, "../db/local", "preview/local", .{ .is_directory = true });
     fixture.options.temp_root_path = preview;
+    // Route the expected diagnostics below through the operation context; without one they go to stderr.
+    fixture.options.operation_context = &context;
     {
         const manager = try fixture.manager();
         defer manager.deinit();
@@ -512,6 +516,8 @@ test "native backend RLPM preview copies metadata and rejects database aliases a
 }
 
 test "native backend RLPM preview refresh ignores a stale cache lock while the system lock still blocks" {
+    var context = pm.OperationContext.init(t.allocator, t.io);
+    defer context.deinit();
     var fixture = try Fixture.init(.rlpm);
     defer fixture.deinit();
     {
@@ -545,6 +551,8 @@ test "native backend RLPM preview refresh ignores a stale cache lock while the s
     // The system database keeps its pacman-style lock semantics.
     fixture.options.temp_root_path = null;
     try fixture.temp.dir.writeFile(t.io, .{ .sub_path = "db/db.lck", .data = "" });
+    // Route the expected diagnostics below through the operation context; without one they go to stderr.
+    fixture.options.operation_context = &context;
     {
         const manager = try fixture.manager();
         defer manager.deinit();
@@ -612,8 +620,12 @@ test "native backend configuration maps extended options and rejects invalid par
     try t.expectEqual(@as(u32, 6), config.repositories.items[0].usage);
     for ([_]pm.Manager.Backend{ .libalpm, .rlpm }) |backend| {
         if (!backend.available()) continue;
+        var context = pm.OperationContext.init(t.allocator, t.io);
+        defer context.deinit();
         var fixture = try Fixture.init(backend);
         defer fixture.deinit();
+        // Route expected diagnostics through the operation context; without one they go to stderr.
+        fixture.options.operation_context = &context;
         for ([_][]const u8{ "0", "256", "bad" }) |invalid| {
             const contents = try std.fmt.allocPrint(t.allocator, "[options]\nParallelDownloads = {s}\n", .{invalid});
             defer t.allocator.free(contents);

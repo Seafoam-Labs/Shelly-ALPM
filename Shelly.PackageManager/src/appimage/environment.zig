@@ -247,13 +247,60 @@ fn writeLiteral(writer: *std.Io.Writer, value: []const u8) !void {
     try writer.writeByte('"');
 }
 
+/// Desktop Entry `Exec=` arguments may stay unquoted unless they are empty or
+/// contain whitespace, a reserved character, or a field-code marker.
+fn needsExecQuoting(value: []const u8) bool {
+    if (value.len == 0) return true;
+    for (value) |c| {
+        switch (c) {
+            ' ',
+            '\t',
+            '\n',
+            '\r',
+            0,
+            '"',
+            '\'',
+            '\\',
+            '>',
+            '<',
+            '~',
+            '|',
+            '&',
+            ';',
+            '$',
+            '*',
+            '?',
+            '#',
+            '(',
+            ')',
+            '`',
+            '%',
+            => return true,
+            else => {},
+        }
+    }
+    return false;
+}
+
+fn writeExecutable(writer: *std.Io.Writer, value: []const u8, force_quote: bool) !void {
+    if (force_quote or needsExecQuoting(value)) return writeLiteral(writer, value);
+    for (value) |c| switch (c) {
+        '\\' => try writer.writeAll("\\\\"),
+        '%' => try writer.writeAll("%%"),
+        '\n', '\r', 0 => return error.InvalidEnvironmentValue,
+        '\t' => try writer.writeAll("\\t"),
+        else => try writer.writeByte(c),
+    };
+}
+
 pub fn composeExec(allocator: std.mem.Allocator, path: []const u8, source: ?[]const u8, variables: []const Variable, args: []const u8) ![]u8 {
     try validate(variables);
     try validateArguments(args);
     const command = if (source) |text| try parseExec(text) else Exec{ .executable = "", .suffix = "" };
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
-    if (variables.len > 0 or command.assignments.len > 0) {
+    const has_env = variables.len > 0 or command.assignments.len > 0;
+    if (has_env) {
         try out.writer.writeAll("env ");
         try out.writer.writeAll(command.assignments);
         for (variables) |variable| {
@@ -263,7 +310,7 @@ pub fn composeExec(allocator: std.mem.Allocator, path: []const u8, source: ?[]co
             try out.writer.writeByte(' ');
         }
     }
-    try writeLiteral(&out.writer, path);
+    try writeExecutable(&out.writer, path, has_env);
     // User launch arguments sit between the executable and the arguments the
     // bundle shipped with, so trailing desktop field codes such as `%U` stay last.
     if (args.len > 0) try out.writer.print(" {s}", .{args});
@@ -301,11 +348,43 @@ test "desktop composition appends user launch arguments before bundled arguments
     const allocator = std.testing.allocator;
     const command = try composeExec(allocator, "/apps/editor.AppImage", "AppRun --bundled %U", &.{}, "--no-sandbox");
     defer allocator.free(command);
-    try std.testing.expectEqualStrings("\"/apps/editor.AppImage\" --no-sandbox --bundled %U", command);
+    try std.testing.expectEqualStrings("/apps/editor.AppImage --no-sandbox --bundled %U", command);
     const bare = try composeExec(allocator, "/apps/editor.AppImage", null, &.{}, "--safe");
     defer allocator.free(bare);
-    try std.testing.expectEqualStrings("\"/apps/editor.AppImage\" --safe", bare);
+    try std.testing.expectEqualStrings("/apps/editor.AppImage --safe", bare);
     try std.testing.expectError(error.InvalidLaunchArguments, composeExec(allocator, "/app", null, &.{}, "--flag\nExec=evil"));
+}
+
+test "desktop composition quotes executable paths only when required" {
+    const allocator = std.testing.allocator;
+    const plain = try composeExec(allocator, "/apps/editor.AppImage", null, &.{}, "");
+    defer allocator.free(plain);
+    try std.testing.expectEqualStrings("/apps/editor.AppImage", plain);
+
+    const empty = try composeExec(allocator, "", null, &.{}, "");
+    defer allocator.free(empty);
+    try std.testing.expectEqualStrings("\"\"", empty);
+
+    const reserved = " \t\n\r\"'\\><~|&;$*?#()`%";
+    for (reserved) |c| {
+        const path = [_]u8{ '/', 'a', c, 'b' };
+        try std.testing.expect(needsExecQuoting(&path));
+    }
+    try std.testing.expect(needsExecQuoting(&.{ '/', 'a', 0, 'b' }));
+    try std.testing.expect(!needsExecQuoting("/apps/editor.AppImage"));
+    try std.testing.expect(needsExecQuoting(""));
+
+    const spaced = try composeExec(allocator, "/apps/My App.AppImage", null, &.{}, "");
+    defer allocator.free(spaced);
+    try std.testing.expectEqualStrings("\"/apps/My App.AppImage\"", spaced);
+
+    const percent = try composeExec(allocator, "/apps/100%25.AppImage", null, &.{}, "");
+    defer allocator.free(percent);
+    try std.testing.expectEqualStrings("\"/apps/100%%25.AppImage\"", percent);
+
+    const with_env = try composeExec(allocator, "/apps/editor.AppImage", null, &.{.{ .key = "FOO", .value = "new" }}, "");
+    defer allocator.free(with_env);
+    try std.testing.expectEqualStrings("env \"FOO=new\" \"/apps/editor.AppImage\"", with_env);
 }
 
 test "launch argument splitting honors quotes and drops standalone field codes" {

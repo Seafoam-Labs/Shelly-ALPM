@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify-git'
   'shelly-notify-none-git'
 )
-pkgver=3.4.3
+pkgver=3.4.4
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -45,6 +45,7 @@ makedepends=(
   'go-md2man'
   'gtk4'
   'libarchive'
+  'libpng'
   'pkgconf'
   'sqlite'
   'zig>=0.17.1'
@@ -52,8 +53,14 @@ makedepends=(
 )
 checkdepends=('ripgrep')
 _srcdir=Shelly-ALPM
-source=("${_srcdir}::git+${url}.git#branch=development")
-sha256sums=('SKIP')
+
+# libpearl is compiled from the latest release at packaging time and shipped
+# as the dynamic pearl-1 core; Shelly never bundles it statically.
+_libpearl_ver=0.1.4
+source=("${_srcdir}::git+${url}.git#branch=development"
+        "libpearl-${_libpearl_ver}.tar.gz::https://github.com/Seafoam-Labs/libpearl/archive/refs/tags/v${_libpearl_ver}.tar.gz")
+sha256sums=('SKIP'
+            '5d7a9ac8d4f5ebe044d42d4482ac093e292fc6e19cadbf2f1fdcfc78d0ec5c4f')
 
 # Components with their own build.zig, in build order.
 _components=(
@@ -87,10 +94,47 @@ prepare() {
   for dir in "${_components[@]}"; do
     (cd "${dir}" && _zig_build --fetch)
   done
+
+  (cd "${srcdir}/libpearl-${_libpearl_ver}" && _zig_build --fetch)
+}
+
+_build_libpearl() {
+  local out="${srcdir}/libpearl-out"
+  (cd "${srcdir}/libpearl-${_libpearl_ver}" && _zig_build \
+    --prefix "${out}" \
+    -Doptimize=safe \
+    -Dcommunity-theme-repository=false)
+
+  # libpearl ships no pkg-config file; expose the staged core so the UI
+  # links it exactly like an installed libpearl-1.
+  install -d "${out}/lib/pkgconfig"
+  cat > "${out}/lib/pkgconfig/pearl-1.pc" <<EOF
+prefix=${out}
+libdir=\${prefix}/lib
+
+Name: pearl-1
+Description: Pearl presentation core (built with Shelly)
+Version: ${_libpearl_ver}
+Libs: -L\${libdir} -lpearl-1
+EOF
+}
+
+_use_libpearl() {
+  export PKG_CONFIG_PATH="${srcdir}/libpearl-out/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}"
+  export LD_LIBRARY_PATH="${srcdir}/libpearl-out/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+}
+
+_install_libpearl() {
+  install -d "${pkgdir}/usr/lib" "${pkgdir}/usr/share"
+  cp -a "${srcdir}/libpearl-out/lib/"libpearl-1.so* "${pkgdir}/usr/lib/"
+  cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
 }
 
 build() {
   cd "${_srcdir}"
+
+  _build_libpearl
+  _use_libpearl
 
   (cd Shelly.Flatpak.Backend && _zig_build \
     --prefix "${srcdir}/out-flatpak-backend" \
@@ -178,18 +222,26 @@ package_shelly-git() {
     'glibc'
     'gtk4'
     'hicolor-icon-theme'
+    'libpng'
   )
   optdepends=(
     'fuse2: run AppImages that require FUSE 2'
     'fwupd: Firmware page for device firmware updates'
     'libstarfish: dependency viewer for arch packages'
   )
-  provides=("shelly=${pkgver}")
-  conflicts=('shelly' 'shelly-bin')
+  provides=("shelly=${pkgver}" "libpearl=${_libpearl_ver}")
+  conflicts=('shelly' 'shelly-bin' 'libpearl')
 
   cd "${_srcdir}"
 
   install -Dm755 "${srcdir}/out-ui/bin/Shelly_Ui_Gtk" "${pkgdir}/usr/bin/shelly-ui"
+  _install_libpearl
+  local ui_dynamic
+  ui_dynamic=$(LC_ALL=C readelf -d "${pkgdir}/usr/bin/shelly-ui") || return 1
+  if [[ ${ui_dynamic} != *'Shared library: [libpearl-1.so.0]'* ]]; then
+    printf 'Shelly UI must link the dynamic libpearl-1 core\n' >&2
+    return 1
+  fi
   install -Dm755 shelly-flatpak-integrate -t "${pkgdir}/usr/bin"
   install -Dm644 com.shellyorg.shelly.desktop -t "${pkgdir}/usr/share/applications"
   install -Dm644 assets/shellylogo.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/shelly.png"

@@ -2922,7 +2922,7 @@ test "update: automated update commits despite cache refresh failure" {
     defer std.testing.allocator.free(desktop);
     try std.testing.expect(std.mem.indexOf(u8, desktop, "Name=New Name\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, desktop, "Name=Old Name") == null);
-    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec=\"{s}\" %U\n", .{versioned_path});
+    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec={s} %U\n", .{versioned_path});
     defer std.testing.allocator.free(expected_exec);
     try std.testing.expect(std.mem.indexOf(u8, desktop, expected_exec) != null);
     try std.testing.expect(capture.saw_cache_warning);
@@ -3298,7 +3298,7 @@ test "update: preserves Exec= field codes" {
     defer std.testing.allocator.free(desktop);
     const versioned_path = try std.fs.path.join(std.testing.allocator, &.{ install_dir, "editor-2.0.0.AppImage" });
     defer std.testing.allocator.free(versioned_path);
-    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec=\"{s}\" %U\n", .{versioned_path});
+    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec={s} %U\n", .{versioned_path});
     defer std.testing.allocator.free(expected_exec);
     try std.testing.expect(std.mem.indexOf(u8, desktop, expected_exec) != null);
 }
@@ -3468,7 +3468,7 @@ test "update: no embedded desktop file uses fallback entry" {
     try std.testing.expect(std.mem.indexOf(u8, desktop, "Name=Editor\n") != null);
     const versioned_path = try std.fs.path.join(std.testing.allocator, &.{ install_dir, "editor-2.0.0.AppImage" });
     defer std.testing.allocator.free(versioned_path);
-    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec=\"{s}\"\n", .{versioned_path});
+    const expected_exec = try std.fmt.allocPrint(std.testing.allocator, "Exec={s}\n", .{versioned_path});
     defer std.testing.allocator.free(expected_exec);
     try std.testing.expect(std.mem.indexOf(u8, desktop, expected_exec) != null);
 }
