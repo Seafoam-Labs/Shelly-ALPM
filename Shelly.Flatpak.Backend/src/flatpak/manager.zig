@@ -1117,13 +1117,15 @@ pub const Manager = struct {
                 const ref_str = std.mem.span(ref_c);
 
                 for (ctx.list.items) |*item| {
-                    const id = item.id();
-                    if (std.mem.indexOf(u8, ref_str, id) != null) {
+                    const item_ref = flatpak.refToString(ctx.manager.allocator, item.ptr) catch continue;
+                    defer ctx.manager.allocator.free(item_ref);
+                    if (std.mem.eql(u8, ref_str, item_ref)) {
                         const new_kf = rawflatpak.flatpak_transaction_operation_get_metadata(operation_ptr);
                         const old_kf = rawflatpak.flatpak_transaction_operation_get_old_metadata(operation_ptr);
 
                         item.permissions = diffPermissions(ctx.manager, new_kf, old_kf) catch &.{};
                         item.download_size = rawflatpak.flatpak_transaction_operation_get_download_size(operation_ptr);
+                        item.new_commit = ctx.manager.allocator.dupe(u8, spanOrEmpty(rawflatpak.flatpak_transaction_operation_get_commit(operation_ptr))) catch "";
                         break;
                     }
                 }

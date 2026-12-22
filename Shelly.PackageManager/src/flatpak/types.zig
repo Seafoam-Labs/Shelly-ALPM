@@ -527,6 +527,7 @@ pub const AppstreamRelease = struct {
 pub const AppstreamApp = struct {
     type: []const u8,
     id: []const u8,
+    ref: []const u8 = "",
     name: []const u8,
     summary: []const u8,
     project_license: []const u8,
@@ -552,6 +553,8 @@ pub const AppstreamCatalog = struct {
     arch: []const u8,
     path: []const u8,
     apps: []AppstreamApp,
+    /// Newest version by full ref, runtimes and addons included.
+    versions: std.StringHashMapUnmanaged([]const u8) = .empty,
 
     pub fn deinit(self: *AppstreamCatalog) void {
         self.arena_state.deinit();
