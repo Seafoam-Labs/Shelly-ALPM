@@ -106,7 +106,7 @@ _install_libpearl() {
     printf 'libpearl build did not produce libpearl-1.so.0\n' >&2
     return 1
   fi
-  install -d "${pkgdir}/usr/lib/shelly" "${pkgdir}/usr/share"
+  install -d "${pkgdir}/usr/lib/shelly"
   install -Dm755 "${srcdir}/libpearl-out/lib/${libpearl_so}" \
     "${pkgdir}/usr/lib/shelly/${libpearl_so}"
   ln -s "${libpearl_so}" "${pkgdir}/usr/lib/shelly/libpearl-1.so.0"
@@ -115,7 +115,6 @@ _install_libpearl() {
     printf 'Staged libpearl differs from the built core\n' >&2
     return 1
   fi
-  cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
 }
 
 _patch_libpearl_ui() {
@@ -215,7 +214,7 @@ package_shelly() {
     'fwupd: Firmware page for device firmware updates'
     'libstarfish: dependency viewer for arch packages'
   )
-  conflicts=('shelly-git' 'shelly-bin' 'libpearl')
+  conflicts=('shelly-git' 'shelly-bin')
 
   cd "${_srcdir}"
 

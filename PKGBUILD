@@ -90,7 +90,7 @@ _install_libpearl() {
     printf 'libpearl build did not produce libpearl-1.so.0\n' >&2
     return 1
   fi
-  install -d "${pkgdir}/usr/lib/shelly" "${pkgdir}/usr/share"
+  install -d "${pkgdir}/usr/lib/shelly"
   install -Dm755 "${srcdir}/libpearl-out/lib/${libpearl_so}" \
     "${pkgdir}/usr/lib/shelly/${libpearl_so}"
   ln -s "${libpearl_so}" "${pkgdir}/usr/lib/shelly/libpearl-1.so.0"
@@ -99,7 +99,6 @@ _install_libpearl() {
     printf 'Staged libpearl differs from the built core\n' >&2
     return 1
   fi
-  cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
 }
 
 _patch_libpearl_ui() {
@@ -199,7 +198,7 @@ check() {
 package_shelly() {
   pkgdesc="Shelly: A Modern Arch Package Manager"
   provides=('shelly' "shelly-tui=${pkgver}")
-  conflicts=('shelly-git' 'shelly-bin' 'shelly-tui' 'shelly-tui-git' 'libpearl')
+  conflicts=('shelly-git' 'shelly-bin' 'shelly-tui' 'shelly-tui-git')
   backup=('etc/shellybuild.conf')
   depends=(
       "${_shelly_native_depends[@]}"
