@@ -259,7 +259,9 @@ pub const TransactionPage = extern struct {
         rows_box: *gtk.Box,
         terminal_scroll: *gtk.ScrolledWindow,
         terminal_view: *gtk.TextView,
+        content_body: *gtk.Box,
         question_layer: *gtk.Box,
+        question_scrim: *gtk.Box,
         status_label: *gtk.Label,
         overall_card: *gtk.Box,
         overall_title: *gtk.Label,
@@ -1683,11 +1685,11 @@ pub const TransactionPage = extern struct {
                 const dialog = ConfirmDialog.new(translations._("Confirm"), text_z, &on_yesno_response, pending);
                 dialog.setButtons(translations._("Yes"), translations._("No"));
 
-                gtk.Box.append(p.question_layer, dialog.as(gtk.Widget));
-                gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 1);
+                self.mountQuestionDialog(dialog.as(gtk.Widget));
                 gtk.Widget.setVisible(dialog.as(gtk.Widget), 1);
                 gtk.Widget.setHalign(p.question_layer.as(gtk.Widget), .center);
                 gtk.Widget.setValign(p.question_layer.as(gtk.Widget), .center);
+                dialog.focusConfirm();
                 log.debug("dialog widget: {*}, visible={}", .{ dialog, gtk.Widget.getVisible(dialog.as(gtk.Widget)) });
             },
             .select_many => |q| {
@@ -1703,8 +1705,8 @@ pub const TransactionPage = extern struct {
                     pending,
                 );
 
-                gtk.Box.append(p.question_layer, dialog.as(gtk.Widget));
-                gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 1);
+                self.mountQuestionDialog(dialog.as(gtk.Widget));
+                dialog.focusInitial();
             },
             .select_one => |q| {
                 log.debug("select_one: {s}", .{q.prompt});
@@ -1725,8 +1727,8 @@ pub const TransactionPage = extern struct {
                     pending,
                 );
 
-                gtk.Box.append(p.question_layer, dialog.as(gtk.Widget));
-                gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 1);
+                self.mountQuestionDialog(dialog.as(gtk.Widget));
+                dialog.focusInitial();
             },
             .pkgbuild => |q| {
                 var arena = std.heap.ArenaAllocator.init(std.heap.c_allocator);
@@ -1784,8 +1786,8 @@ pub const TransactionPage = extern struct {
                 pending.dismiss_ctx = self;
                 p.overall.seed_total = if (q.total_download_size) |size| @intCast(size) else 0;
                 const dialog = PlanDialog.new(q, &on_plan_response, pending);
-                gtk.Box.append(p.question_layer, dialog.as(gtk.Widget));
-                gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 1);
+                self.mountQuestionDialog(dialog.as(gtk.Widget));
+                dialog.focusConfirm();
             },
         }
     }
@@ -1873,6 +1875,17 @@ pub const TransactionPage = extern struct {
         pending.destroy();
     }
 
+    /// Makes the transaction page's question overlay modal: the content behind it
+    /// is disabled and dimmed so focus stays in the dialog, mirroring the window
+    /// lockout. The caller moves focus into `dialog` after mounting it.
+    fn mountQuestionDialog(self: *Self, dialog: *gtk.Widget) void {
+        const p = self.priv();
+        gtk.Box.append(p.question_layer, dialog);
+        gtk.Widget.setSensitive(p.content_body.as(gtk.Widget), 0);
+        gtk.Widget.setVisible(p.question_scrim.as(gtk.Widget), 1);
+        gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 1);
+    }
+
     fn dismiss_question(ctx: *anyopaque) void {
         const self: *Self = @ptrCast(@alignCast(ctx));
         const p = self.priv();
@@ -1881,6 +1894,12 @@ pub const TransactionPage = extern struct {
             gtk.Box.remove(p.question_layer, c);
         }
         gtk.Widget.setVisible(p.question_layer.as(gtk.Widget), 0);
+        gtk.Widget.setVisible(p.question_scrim.as(gtk.Widget), 0);
+        // Restore sensitivity before moving focus: an insensitive widget rejects it.
+        gtk.Widget.setSensitive(p.content_body.as(gtk.Widget), 1);
+        // Focus was on a control that just left the tree; without a move the
+        // keyboard has nowhere to land.
+        _ = a11y.focusFirst(self.as(gtk.Widget));
     }
 
     fn on_yesno_response(ctx: ?*anyopaque, confirmed: bool) void {
@@ -1907,7 +1926,9 @@ pub const TransactionPage = extern struct {
         .{ "terminal_scroll", @offsetOf(Private, "terminal_scroll") },
         .{ "terminal_view", @offsetOf(Private, "terminal_view") },
         .{ "close_button", @offsetOf(Private, "close_button") },
+        .{ "content_body", @offsetOf(Private, "content_body") },
         .{ "question_layer", @offsetOf(Private, "question_layer") },
+        .{ "question_scrim", @offsetOf(Private, "question_scrim") },
         .{ "status_label", @offsetOf(Private, "status_label") },
         .{ "overall_card", @offsetOf(Private, "overall_card") },
         .{ "overall_title", @offsetOf(Private, "overall_title") },
@@ -1978,6 +1999,72 @@ pub const TransactionPage = extern struct {
         gobject.Object.virtual_methods.finalize.call(parent_class, self.as(gobject.Object));
     }
 };
+
+fn pumpGtkEvents() void {
+    for (0..20) |_| {
+        _ = glib.MainContext.default().iteration(0);
+        glib.usleep(1_000);
+    }
+}
+
+test "transaction question overlay is modal and restores the page" {
+    try @import("../helpers/gtk_test.zig").requireDisplay();
+
+    const window = gtk.Window.new();
+    const page = TransactionPage.new();
+    gtk.Window.setChild(window, page.as(gtk.Widget));
+    gtk.Window.setDefaultSize(window, 640, 480);
+    gtk.Window.present(window);
+    defer gtk.Window.destroy(window);
+    pumpGtkEvents();
+
+    var pending = PendingQuestion{
+        .arena = std.heap.ArenaAllocator.init(std.heap.c_allocator),
+        .operation = undefined,
+        .request = .{ .transaction = .{
+            .question_id = "1",
+            .question_text = "Proceed with package installation?",
+            .action = "install",
+            .packages = &.{},
+            .total_download_size = 0,
+            .total_installed_size = 0,
+            .net_installed_size = 0,
+        } },
+    };
+    defer pending.arena.deinit();
+
+    const p = page.priv();
+    _ = a11y.focusFirst(page.as(gtk.Widget));
+    page.handle_question(&pending);
+    pumpGtkEvents();
+
+    try std.testing.expectEqual(@as(c_int, 1), gtk.Widget.getVisible(p.question_scrim.as(gtk.Widget)));
+    try std.testing.expectEqual(@as(c_int, 1), gtk.Widget.getVisible(p.question_layer.as(gtk.Widget)));
+    try std.testing.expectEqual(@as(c_int, 0), gtk.Widget.getSensitive(p.content_body.as(gtk.Widget)));
+
+    const initial = gtk.Window.getFocus(window) orelse return error.TestUnexpectedResult;
+    try std.testing.expect(gobject.ext.cast(gtk.Button, initial) != null);
+    try std.testing.expect(gtk.Widget.isAncestor(initial, p.question_layer.as(gtk.Widget)) != 0);
+
+    for (0..6) |_| {
+        _ = gtk.Widget.childFocus(window.as(gtk.Widget), .tab_forward);
+        const focus = gtk.Window.getFocus(window) orelse return error.TestUnexpectedResult;
+        try std.testing.expect(gtk.Widget.isAncestor(focus, p.question_layer.as(gtk.Widget)) != 0);
+    }
+    for (0..4) |_| {
+        _ = gtk.Widget.childFocus(window.as(gtk.Widget), .tab_backward);
+        const focus = gtk.Window.getFocus(window) orelse return error.TestUnexpectedResult;
+        try std.testing.expect(gtk.Widget.isAncestor(focus, p.question_layer.as(gtk.Widget)) != 0);
+    }
+
+    pending.on_dismiss.?(pending.dismiss_ctx.?);
+    pumpGtkEvents();
+
+    try std.testing.expectEqual(@as(c_int, 0), gtk.Widget.getVisible(p.question_scrim.as(gtk.Widget)));
+    try std.testing.expectEqual(@as(c_int, 0), gtk.Widget.getVisible(p.question_layer.as(gtk.Widget)));
+    try std.testing.expectEqual(@as(c_int, 1), gtk.Widget.getSensitive(p.content_body.as(gtk.Widget)));
+    try std.testing.expectEqual(@as(?*gtk.Widget, p.terminal_toggle.as(gtk.Widget)), gtk.Window.getFocus(window));
+}
 
 test "transaction failure preserves successful packages and identifies unfinished rows" {
     const upgraded = PackageResult.fromEvent("PackageUpgraded").?;

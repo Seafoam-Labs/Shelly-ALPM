@@ -12,7 +12,7 @@
         <property name="hexpand">true</property>
         <property name="vexpand">true</property>
         <child>
-          <object class="GtkBox">
+          <object class="GtkBox" id="content_body">
             <property name="orientation">vertical</property>
             <property name="hexpand">true</property>
             <property name="vexpand">true</property>
@@ -207,6 +207,10 @@
           <object class="GtkBox" id="question_scrim">
             <property name="visible">false</property>
             <property name="can-target">true</property>
+            <property name="hexpand">true</property>
+            <property name="vexpand">true</property>
+            <property name="halign">fill</property>
+            <property name="valign">fill</property>
             <style><class name="lockout-scrim"/></style>
           </object>
         </child>
@@ -217,6 +221,10 @@
             <property name="visible">false</property>
             <property name="halign">center</property>
             <property name="valign">center</property>
+            <property name="accessible-role">dialog</property>
+            <accessibility>
+              <property name="modal">true</property>
+            </accessibility>
             <style><class name="question-layer"/></style>
           </object>
         </child>
