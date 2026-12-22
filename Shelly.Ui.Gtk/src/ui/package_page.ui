@@ -6,7 +6,7 @@
         <property name="focus-on-click">false</property>
         <property name="accessible-role">group</property>
         <accessibility>
-            <property name="label" translatable="yes">Package</property>
+            <property name="label" translatable="yes">Packages</property>
         </accessibility>
         <property name="orientation">vertical</property>
         <property name="hexpand">true</property>

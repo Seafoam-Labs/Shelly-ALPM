@@ -9,7 +9,7 @@ pub const PackagePage = extern struct {
     const Self = @This();
     pub const Parent = gtk.Box;
 
-    pub const title: [:0]const u8 = "Package";
+    pub const title: [:0]const u8 = "Packages";
     pub const icon_name: [:0]const u8 = "package-x-generic-symbolic";
     const resource_path = "/com/shellyorg/shelly/devario/package_page.ui";
 
