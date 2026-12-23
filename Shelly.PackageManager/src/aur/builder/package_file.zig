@@ -221,7 +221,7 @@ pub fn assemblePackage(self: *PackageBuilder, package_build: *const PackageBuild
 
     var parent = try openPackageParent(self);
     defer parent.close(self.io);
-    var access: package_permissions.Access = .{ .allocator = self.allocator, .io = self.io, .operation = self.active_operation };
+    var access: package_permissions.Access = .{ .allocator = self.allocator, .io = self.io, .operation = self.active_operation, .include_files = true };
     defer {
         access.restore() catch |err| reportPackageAccessError(self, "restoring package permissions", pkgdir, err);
         access.deinit();

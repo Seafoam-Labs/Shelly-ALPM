@@ -1679,6 +1679,58 @@ test "PackageBuilder packages restrictive directories with original archive and 
     }
 }
 
+test "PackageBuilder packages files without owner read permission" {
+    if (std.os.linux.geteuid() == 0) return error.SkipZigTest;
+    const allocator = testing.allocator;
+    var fixture = try Fixture.create(allocator,
+        \\pkgname=unreadable
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=('any')
+        \\package() {
+        \\  echo secret > "$pkgdir/secret"
+        \\  chmod 000 "$pkgdir/secret"
+        \\  echo linked > "$pkgdir/first"
+        \\  ln "$pkgdir/first" "$pkgdir/second"
+        \\  chmod 111 "$pkgdir/first"
+        \\  install -m755 /usr/bin/true "$pkgdir/setuid"
+        \\  chmod 4311 "$pkgdir/setuid"
+        \\}
+    , null, null);
+    defer fixture.destroy();
+    const expected = [_]struct { path: []const u8, mode: u32, data: ?[]const u8 = null }{
+        .{ .path = "secret", .mode = 0, .data = "secret\n" },
+        .{ .path = "first", .mode = 0o111, .data = "linked\n" },
+        .{ .path = "second", .mode = 0o111, .data = "linked\n" },
+        .{ .path = "setuid", .mode = 0o4311 },
+    };
+    // The second build must clean up the restored unreadable files.
+    for (0..2) |_| {
+        const artifacts = try fixture.builder.run();
+        defer builder_mod.deinitArtifacts(allocator, artifacts);
+        var reader = try archive.Reader.init(allocator, artifacts[0].path);
+        defer reader.deinit();
+        var found: usize = 0;
+        while (try reader.next()) |entry| {
+            for (expected) |item| {
+                if (!std.mem.eql(u8, entry.path, item.path)) continue;
+                found += 1;
+                try testing.expectEqual(item.mode, entry.permissions);
+            }
+        }
+        try testing.expectEqual(expected.len, found);
+        for (expected) |item| {
+            const staged_path = try std.fs.path.join(allocator, &.{ "pkg/unreadable", item.path });
+            defer allocator.free(staged_path);
+            const stat = try fixture.temporary.dir.statFile(testing.io, staged_path, .{});
+            try testing.expectEqual(item.mode, stat.permissions.toMode() & 0o7777);
+            const data = try readPackageEntry(allocator, artifacts[0].path, item.path);
+            defer allocator.free(data);
+            if (item.data) |contents| try testing.expectEqualStrings(contents, data);
+        }
+    }
+}
+
 test "PackageBuilder retries a failed package step with restricted leftovers and logs the cause" {
     if (std.os.linux.geteuid() == 0) return error.SkipZigTest;
     const allocator = testing.allocator;
