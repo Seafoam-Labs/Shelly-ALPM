@@ -1580,6 +1580,33 @@ test "PackageBuilder rejects a legacy unwritable package tree" {
 }
 
 // These fixtures must run as an ordinary user: root would hide missing access.
+test "PackageBuilder replaces a .MTREE link instead of following it" {
+    const allocator = testing.allocator;
+    var fixture = try Fixture.create(allocator,
+        \\pkgname=mtree-link
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=('any')
+        \\package() {
+        \\  echo original > "$srcdir/target"
+        \\  ln -s "$srcdir/target" "$pkgdir/.MTREE"
+        \\}
+    , null, null);
+    defer fixture.destroy();
+    const artifacts = try fixture.builder.BuildPackage();
+    defer builder_mod.deinitArtifacts(allocator, artifacts);
+    const target = try fixture.temporary.dir.readFileAlloc(testing.io, "src/target", allocator, .limited(4096));
+    defer allocator.free(target);
+    try testing.expectEqualStrings("original\n", target);
+    var reader = try archive.Reader.init(allocator, artifacts[0].path);
+    defer reader.deinit();
+    while (try reader.next()) |entry| {
+        if (!std.mem.eql(u8, entry.path, ".MTREE")) continue;
+        return testing.expectEqual(archive.EntryKind.regular_file, entry.kind);
+    }
+    return error.TestUnexpectedResult;
+}
+
 test "PackageBuilder packages restrictive directories with original archive and MTREE modes" {
     if (std.os.linux.geteuid() == 0) return error.SkipZigTest;
     const allocator = testing.allocator;
