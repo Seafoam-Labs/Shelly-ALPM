@@ -1679,6 +1679,62 @@ test "PackageBuilder packages restrictive directories with original archive and 
     }
 }
 
+test "PackageBuilder writes through restrictive modes like makepkg" {
+    if (std.os.linux.geteuid() == 0) return error.SkipZigTest;
+    const allocator = testing.allocator;
+    const probe = std.process.run(allocator, testing.io, .{ .argv = &.{ "/usr/bin/unshare", "--map-current-user", "--keep-caps", "/usr/bin/true" } }) catch return error.SkipZigTest;
+    allocator.free(probe.stdout);
+    allocator.free(probe.stderr);
+    if (probe.term != .exited or probe.term.exited != 0) return error.SkipZigTest;
+    var fixture = try Fixture.create(allocator,
+        \\pkgname=modes
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=('any')
+        \\package() {
+        \\  mkdir -p "$srcdir/icons/hicolor"
+        \\  echo icon > "$srcdir/icons/hicolor/icon"
+        \\  install -dm644 "$pkgdir/usr/share/icons"
+        \\  cp -a "$srcdir/icons" "$pkgdir/usr/share"
+        \\  install -dm555 "$pkgdir/readonly"
+        \\  echo one > "$pkgdir/readonly/data"
+        \\  chmod 444 "$pkgdir/readonly/data"
+        \\  echo two >> "$pkgdir/readonly/data"
+        \\  install -dm644 "$pkgdir/noexec"
+        \\  touch "$pkgdir/noexec/file"
+        \\  chown 42:84 "$pkgdir/noexec/file"
+        \\}
+    , null, null);
+    defer fixture.destroy();
+    defer @import("package_permissions.zig").removeTree(allocator, testing.io, fixture.temporary.dir, "pkg") catch {};
+    const artifacts = try fixture.builder.run();
+    defer builder_mod.deinitArtifacts(allocator, artifacts);
+    const expected = [_]struct { path: []const u8, mode: u32, uid: i64 = 0, gid: i64 = 0 }{
+        .{ .path = "usr/share/icons", .mode = 0o755 },
+        .{ .path = "usr/share/icons/hicolor/icon", .mode = 0o644 },
+        .{ .path = "readonly", .mode = 0o555 },
+        .{ .path = "readonly/data", .mode = 0o444 },
+        .{ .path = "noexec", .mode = 0o644 },
+        .{ .path = "noexec/file", .mode = 0o644, .uid = 42, .gid = 84 },
+    };
+    var reader = try archive.Reader.init(allocator, artifacts[0].path);
+    defer reader.deinit();
+    var found: usize = 0;
+    while (try reader.next()) |entry| {
+        for (expected) |item| {
+            if (!std.mem.eql(u8, std.mem.trimEnd(u8, entry.path, "/"), item.path)) continue;
+            found += 1;
+            try testing.expectEqual(item.mode, entry.permissions);
+            try testing.expectEqual(item.uid, entry.uid);
+            try testing.expectEqual(item.gid, entry.gid);
+        }
+    }
+    try testing.expectEqual(expected.len, found);
+    const data = try readPackageEntry(allocator, artifacts[0].path, "readonly/data");
+    defer allocator.free(data);
+    try testing.expectEqualStrings("one\ntwo\n", data);
+}
+
 test "PackageBuilder packages files without owner read permission" {
     if (std.os.linux.geteuid() == 0) return error.SkipZigTest;
     const allocator = testing.allocator;
