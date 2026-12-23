@@ -21,6 +21,7 @@ const a11y = @import("../helpers/a11y.zig");
 const sorters = @import("../helpers/sorters.zig");
 const appendAurInstalledNames = @import("../helpers/installed.zig").appendAurInstalledNames;
 const aurInstalledContains = @import("../helpers/installed.zig").aurInstalledContains;
+const installed_helpers = @import("../helpers/installed.zig");
 const table_columns = @import("../helpers/table_columns.zig");
 
 pub const AurPage = extern struct {
@@ -476,6 +477,20 @@ pub const AurPage = extern struct {
         return count;
     }
 
+    fn selection_action(self: *Self) installed_helpers.SelectionAction {
+        const model = self.priv().list_store.as(gio.ListModel);
+        const n = gio.ListModel.getNItems(model);
+        var installed: u32 = 0;
+        var i: u32 = 0;
+        while (i < n) : (i += 1) {
+            const obj = gio.ListModel.getObject(model, i) orelse continue;
+            defer obj.unref();
+            const pkg = gobject.ext.cast(AurPackageObject, obj) orelse continue;
+            if (pkg.isSelected() and pkg.isInstalled()) installed += 1;
+        }
+        return installed_helpers.selectionAction(self.selection_count(), installed);
+    }
+
     fn collect_selected(self: *Self, list: *std.ArrayListUnmanaged([]const u8)) void {
         const p = self.priv();
         const model = p.list_store.as(gio.ListModel);
@@ -517,7 +532,12 @@ pub const AurPage = extern struct {
         var buf: [64]u8 = undefined;
         // the button is hidden with nothing selected.
         if (count == 0) return;
-        if (p.installed_mode) {
+        const action = self.selection_action();
+        if (action == .mixed) {
+            gtk.Button.setLabel(p.install_button, translations._("Mixed selection"));
+            gtk.Widget.setSensitive(btn, 0);
+            gtk.Widget.setTooltipText(btn, translations._("Select only installed packages to remove, or only available ones to install."));
+        } else if (action == .remove) {
             gtk.Button.setLabel(
                 p.install_button,
                 std.fmt.bufPrintSentinel(&buf, "{s} {d} {s}", .{ translations._("Remove"), count, translations._("Package(s)") }, 0) catch translations._("Remove Selected"),
@@ -844,10 +864,10 @@ pub const AurPage = extern struct {
     }
 
     fn on_install_clicked(self: *Self) callconv(.c) void {
-        const p = self.priv();
-        if (self.selection_count() == 0) return;
+        const action = self.selection_action();
+        if (action == .none or action == .mixed) return;
 
-        if (p.installed_mode) {
+        if (action == .remove) {
             const dialog = ConfirmDialog.new(
                 translations._("Remove Packages"),
                 translations._("Remove the selected AUR packages?"),
@@ -1001,3 +1021,37 @@ pub const AurPage = extern struct {
         }
     };
 };
+
+test "AUR page toolbar action follows the installed state of the selection" {
+    try @import("../helpers/gtk_test.zig").requireDisplay();
+    const page = AurPage.new();
+    _ = page.as(gobject.Object).refSink();
+    defer page.as(gobject.Object).unref();
+    const p = page.priv();
+
+    var rows: [2]*AurPackageObject = undefined;
+    for (&rows, [_][:0]const u8{ "foo", "bar" }) |*row, package_name| {
+        row.* = try AurPackageObject.new(.{ .Id = 1, .Name = package_name, .PackageBaseId = 1, .PackageBase = package_name, .Version = "1-1", .NumVotes = 0, .Popularity = 0, .FirstSubmitted = 0, .LastModified = 0, .UrlPath = "" });
+        gio.ListStore.append(p.list_store, row.*.as(gobject.Object));
+    }
+    defer for (rows) |row| row.as(gobject.Object).unref();
+    rows[0].setInstalled(true);
+    const button = p.install_button.as(gtk.Widget);
+
+    // Search results, not the Installed view.
+    rows[0].setSelected(true);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Remove 1 Package(s)", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.hasCssClass(button, "destructive-action") != 0);
+
+    rows[1].setSelected(true);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Mixed selection", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.getSensitive(button) == 0);
+
+    rows[0].setSelected(false);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Install 1 Package(s)", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.getSensitive(button) != 0);
+    try std.testing.expect(gtk.Widget.hasCssClass(button, "suggested-action") != 0);
+}

@@ -21,6 +21,16 @@ pub fn flatpakInstalledContains(installed_ids: []const []const u8, id: []const u
     return false;
 }
 
+/// What a list page's selection toolbar offers. It follows the selected rows, not
+/// the Installed filter, and one transaction either installs or removes.
+pub const SelectionAction = enum { none, install, remove, mixed };
+
+pub fn selectionAction(selected: u32, installed: u32) SelectionAction {
+    if (selected == 0) return .none;
+    if (installed == 0) return .install;
+    return if (installed == selected) .remove else .mixed;
+}
+
 /// Appends each installed AUR package's name as an owned sentinel string.
 pub fn appendAurInstalledNames(
     allocator: std.mem.Allocator,
@@ -68,6 +78,13 @@ test "flatpakInstalledContains matches application IDs only" {
     try std.testing.expect(!flatpakInstalledContains(&installed, "Kate"));
     try std.testing.expect(!flatpakInstalledContains(&installed, ""));
     try std.testing.expect(!flatpakInstalledContains(&.{}, "org.kde.kate"));
+}
+
+test "selectionAction follows the installed state of the selection" {
+    try std.testing.expectEqual(SelectionAction.none, selectionAction(0, 0));
+    try std.testing.expectEqual(SelectionAction.install, selectionAction(2, 0));
+    try std.testing.expectEqual(SelectionAction.remove, selectionAction(2, 2));
+    try std.testing.expectEqual(SelectionAction.mixed, selectionAction(2, 1));
 }
 
 test "appendAurInstalledNames adds one name per installed package" {

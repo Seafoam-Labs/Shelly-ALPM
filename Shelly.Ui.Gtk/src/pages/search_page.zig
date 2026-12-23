@@ -32,6 +32,7 @@ const sorters = @import("../helpers/sorters.zig");
 const appendAurInstalledNames = @import("../helpers/installed.zig").appendAurInstalledNames;
 const appendFlatpakInstalledIds = @import("../helpers/installed.zig").appendFlatpakInstalledIds;
 const aurInstalledContains = @import("../helpers/installed.zig").aurInstalledContains;
+const installed_helpers = @import("../helpers/installed.zig");
 const flatpakInstalledContains = @import("../helpers/installed.zig").flatpakInstalledContains;
 const table_columns = @import("../helpers/table_columns.zig");
 
@@ -628,6 +629,20 @@ pub const ShellySearchPage = extern struct {
         return count;
     }
 
+    fn selection_action(self: *Self) installed_helpers.SelectionAction {
+        const model = self.priv().list_store.as(gio.ListModel);
+        const n = gio.ListModel.getNItems(model);
+        var installed: u32 = 0;
+        var i: u32 = 0;
+        while (i < n) : (i += 1) {
+            const obj = gio.ListModel.getObject(model, i) orelse continue;
+            defer obj.unref();
+            const pkg = gobject.ext.cast(SearchResultObject, obj) orelse continue;
+            if (pkg.isSelected() and pkg.isInstalled()) installed += 1;
+        }
+        return installed_helpers.selectionAction(self.selection_count(), installed);
+    }
+
     fn clear_selection(self: *Self) void {
         const p = self.priv();
         const model = p.list_store.as(gio.ListModel);
@@ -647,7 +662,8 @@ pub const ShellySearchPage = extern struct {
         const p = self.priv();
         const count = self.selection_count();
         const btn = p.install_button.as(gtk.Widget);
-        const removing = p.installed_only;
+        const action = self.selection_action();
+        const removing = action == .remove;
 
         gtk.Widget.removeCssClass(btn, "suggested-action");
         gtk.Widget.removeCssClass(btn, "destructive-action");
@@ -661,9 +677,11 @@ pub const ShellySearchPage = extern struct {
         }
 
         var buf: [64]u8 = undefined;
-        if (removing) {
-            // With Installed Only on, the offered action is removal, like the
-            // AUR page does for its installed view.
+        if (action == .mixed) {
+            gtk.Button.setLabel(p.install_button, translations._("Mixed selection"));
+            gtk.Widget.setSensitive(btn, 0);
+            gtk.Widget.setTooltipText(btn, translations._("Select only installed packages to remove, or only available ones to install."));
+        } else if (removing) {
             gtk.Button.setLabel(
                 p.install_button,
                 std.fmt.bufPrintSentinel(&buf, "{s} {d} {s}", .{ translations._("Remove"), count, translations._("Package(s)") }, 0) catch translations._("Remove Selected"),
@@ -1400,9 +1418,10 @@ pub const ShellySearchPage = extern struct {
     fn on_install_clicked(self: *Self) callconv(.c) void {
         const p = self.priv();
         if (p.install_running) return;
-        if (self.selection_count() == 0) return;
+        const action = self.selection_action();
+        if (action == .none or action == .mixed) return;
 
-        if (p.installed_only) {
+        if (action == .remove) {
             const dialog = ConfirmDialog.new(
                 translations._("Remove Packages"),
                 translations._("Remove the selected packages?"),
@@ -1455,7 +1474,7 @@ pub const ShellySearchPage = extern struct {
             const pkg = gobject.ext.cast(SearchResultObject, obj) orelse continue;
             if (!pkg.isSelected()) continue;
 
-            const target = std.heap.c_allocator.dupeSentinel(u8, pkg.getInstallTarget(), 0) catch continue;
+            const target = std.heap.c_allocator.dupeSentinel(u8, transaction_target(pkg, kind), 0) catch continue;
             switch (pkg.getSource()) {
                 .standard => standard.append(std.heap.c_allocator, target) catch {
                     std.heap.c_allocator.free(target);
@@ -1498,6 +1517,13 @@ pub const ShellySearchPage = extern struct {
         p.install_running = true;
         self.update_selection_ui();
         self.runNextInstall();
+    }
+
+    /// `remove standard` looks names up in the local database, so it must not
+    /// get the `repository/name` form that picks a copy to install.
+    fn transaction_target(pkg: *SearchResultObject, kind: Operation) [:0]const u8 {
+        if (kind == .remove and pkg.getSource() == .standard) return pkg.getName();
+        return pkg.getInstallTarget();
     }
 
     fn enqueueGroup(self: *Self, source: Source, kind: Operation, list: *std.ArrayListUnmanaged([]const u8)) bool {
@@ -2012,4 +2038,45 @@ test "installAurArgv appends --check only when run checks are enabled" {
         &[_][]const u8{ "install", "aur", "pkg-a", "--check" },
         checked,
     );
+}
+
+test "removing a standard result uses the bare package name" {
+    const pkg = try SearchResultObject.new(.{ .source = .standard, .name = "foo", .install_target = "extra/foo", .installed = true });
+    defer pkg.as(gobject.Object).unref();
+
+    try std.testing.expectEqualStrings("foo", ShellySearchPage.transaction_target(pkg, .remove));
+    try std.testing.expectEqualStrings("extra/foo", ShellySearchPage.transaction_target(pkg, .install));
+}
+
+test "selection toolbar action follows the installed state of the selection" {
+    try @import("../helpers/gtk_test.zig").requireDisplay();
+    const page = ShellySearchPage.new();
+    _ = page.as(gobject.Object).refSink();
+    defer page.as(gobject.Object).unref();
+    const p = page.priv();
+
+    const installed = try SearchResultObject.new(.{ .source = .standard, .name = "foo", .install_target = "extra/foo", .installed = true });
+    defer installed.as(gobject.Object).unref();
+    const available = try SearchResultObject.new(.{ .source = .standard, .name = "bar", .install_target = "extra/bar" });
+    defer available.as(gobject.Object).unref();
+    gio.ListStore.append(p.list_store, installed.as(gobject.Object));
+    gio.ListStore.append(p.list_store, available.as(gobject.Object));
+    const button = p.install_button.as(gtk.Widget);
+
+    // Installed Only is off throughout.
+    installed.setSelected(true);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Remove 1 Package(s)", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.hasCssClass(button, "destructive-action") != 0);
+
+    available.setSelected(true);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Mixed selection", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.getSensitive(button) == 0);
+
+    installed.setSelected(false);
+    page.update_selection_ui();
+    try std.testing.expectEqualStrings("Install 1 Package(s)", std.mem.span(gtk.Button.getLabel(p.install_button).?));
+    try std.testing.expect(gtk.Widget.getSensitive(button) != 0);
+    try std.testing.expect(gtk.Widget.hasCssClass(button, "suggested-action") != 0);
 }
