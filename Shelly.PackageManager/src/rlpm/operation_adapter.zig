@@ -98,6 +98,7 @@ fn question(data: ?*anyopaque, borrowed: *rlpm.Callbacks.Question) !void {
     const a = owned.arena.allocator();
     const q = &owned.question;
     var request: op.QuestionRequest = .{ .kind = .confirmation, .prompt = "", .default_response = .declined, .cancellation = .{ .data = self.owner, .check = cancelled } };
+    var positions: std.ArrayList(usize) = .empty;
     switch (q.*) {
         .install_ignored => |value| request.prompt = try std.fmt.allocPrint(a, "Install ignored package {s}?", .{try name(a, q.*, value.package)}),
         .replace => |value| request.prompt = try std.fmt.allocPrint(a, "Replace {s} with {s}?", .{ try name(a, q.*, value.old), try name(a, q.*, value.new) }),
@@ -116,13 +117,21 @@ fn question(data: ?*anyopaque, borrowed: *rlpm.Callbacks.Question) !void {
             request.kind = .select_provider;
             request.prompt = try std.fmt.allocPrint(a, "Select a provider for {s}", .{value.dependency.name});
             request.dependency_name = value.dependency.name;
-            const options = try a.alloc(op.QuestionOption, value.candidates.len);
-            for (options, value.candidates, 0..) |*option, ref, index| {
+            // Candidates follow repository priority, so the first copy of a name wins.
+            var options: std.ArrayList(op.QuestionOption) = .empty;
+            next: for (value.candidates, 0..) |ref, index| {
                 const label = try name(a, q.*, ref);
-                option.* = .{ .id = try std.fmt.allocPrint(a, "{d}", .{index}), .label = label, .is_selected = index == value.selected };
+                for (options.items) |option| if (std.mem.eql(u8, option.label, label)) continue :next;
+                const id = try std.fmt.allocPrint(a, "{d}", .{options.items.len});
+                try options.append(a, .{ .id = id, .label = label, .is_selected = options.items.len == 0 });
+                try positions.append(a, index);
             }
-            request.options = options;
-            request.default_response = .{ .choice = value.selected };
+            if (positions.items.len == 1) {
+                borrowed.select_provider.selected = positions.items[0];
+                return;
+            }
+            request.options = options.items;
+            request.default_response = .{ .choice = 0 };
         },
         .import_key => |value| {
             request.kind = .import_pgp_key;
@@ -136,8 +145,8 @@ fn question(data: ?*anyopaque, borrowed: *rlpm.Callbacks.Question) !void {
     try self.owner.checkCancelled();
     const answer = if (response.response == .default) request.default_response else response.response;
     if (q.* == .select_provider) {
-        if (answer != .choice) return error.InvalidAnswer;
-        q.select_provider.selected = answer.choice;
+        if (answer != .choice or answer.choice >= positions.items.len) return error.InvalidAnswer;
+        q.select_provider.selected = positions.items[answer.choice];
     } else {
         const accepted = switch (answer) {
             .accepted => true,
@@ -553,24 +562,26 @@ test "adapter owns all seven deferred question payloads and copies only answers"
     const Handler = struct {
         fn answer(data: ?*anyopaque, q: op.Question) op.QuestionResponse {
             const ctx: *op.OperationContext = @ptrCast(@alignCast(data.?));
-            ctx.respond(q.question_id, if (q.kind == .select_provider) .{ .choice = 0 } else .accepted) catch unreachable;
+            ctx.respond(q.question_id, if (q.kind == .select_provider) .{ .choice = 1 } else .accepted) catch unreachable;
             return .deferred;
         }
     };
     context.setQuestionHandler(.{ .function = Handler.answer, .data = &context });
     const ref: rlpm.PackageRef = .{ .database = .{ .owner = @fromBackingInt(@intCast(1)), .id = .local }, .generation = 1, .id = @fromBackingInt(@intCast(0)) };
+    var other = ref;
+    other.id = @fromBackingInt(@intCast(1));
     var questions = [_]rlpm.Callbacks.Question{
         .{ .install_ignored = .{ .package = ref } },
         .{ .replace = .{ .old = ref, .new = ref, .database = ref.database } },
         .{ .conflict = .{ .first = ref, .second = ref, .reason = try rlpm.PackageRelation.parse("virtual>=1") } },
         .{ .corrupted = .{ .path = "cached.tar", .reason = error.ChecksumMismatch } },
         .{ .remove_packages = .{ .packages = &.{ref} } },
-        .{ .select_provider = .{ .dependency = try rlpm.PackageRelation.parse("virtual"), .candidates = &.{ref} } },
+        .{ .select_provider = .{ .dependency = try rlpm.PackageRelation.parse("virtual"), .candidates = &.{ ref, other } } },
         .{ .import_key = .{ .key = .{ .fingerprint = "0123456789" } } },
     };
     for (&questions) |*q| try owner.ask(q);
     try std.testing.expect(questions[0].install_ignored.install and questions[1].replace.replace and questions[2].conflict.remove and questions[3].corrupted.remove and questions[4].remove_packages.skip and questions[6].import_key.import);
-    try std.testing.expectEqual(0, questions[5].select_provider.selected);
+    try std.testing.expectEqual(1, questions[5].select_provider.selected);
 }
 
 test "deferred answers survive the handler and both cancellation sources wake the wait" {
