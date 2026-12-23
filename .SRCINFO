@@ -68,7 +68,6 @@ pkgname = shelly
 	conflicts = shelly-bin
 	conflicts = shelly-tui
 	conflicts = shelly-tui-git
-	conflicts = libpearl
 	backup = etc/shellybuild.conf
 
 pkgname = shelly-flatpak-backend
