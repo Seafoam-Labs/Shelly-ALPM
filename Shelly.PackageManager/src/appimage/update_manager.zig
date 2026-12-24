@@ -2664,6 +2664,9 @@ test "update: downloads real AppImage and returns true" {
     const db_path = try std.fs.path.join(std.testing.allocator, &.{ dir_path, "apps.db" });
     defer std.testing.allocator.free(db_path);
 
+    var environ = try appimage_manager.createTestAppImageEnviron(std.testing.allocator, dir_path);
+    defer environ.block.deinit(std.testing.allocator);
+
     const app_name = "appimagetool";
     const download_url = "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage";
 
@@ -2681,7 +2684,8 @@ test "update: downloads real AppImage and returns true" {
         f.close(std.testing.io);
     }
 
-    const um = makeUpdateManager(std.testing.allocator, dir_path, db_path);
+    var um = makeUpdateManager(std.testing.allocator, dir_path, db_path);
+    um.environ = environ;
     var dto = appimage.AppImageUpdate{
         .name = app_name,
         .version = "continuous",
@@ -2694,7 +2698,7 @@ test "update: downloads real AppImage and returns true" {
     const manager = appimage_manager.AppImageManager{
         .allocator = std.testing.allocator,
         .io = std.testing.io,
-        .environ = std.testing.environ,
+        .environ = environ,
         .install_directory = dir_path,
         .local_db_path = db_path,
     };
@@ -2709,6 +2713,9 @@ test "update: downloads real AppImage and returns true" {
     );
     defer std.testing.allocator.free(expected_path);
     try std.testing.expectEqualStrings(expected_path, apps[0].path);
+    const desktop_path = try std.fs.path.join(std.testing.allocator, &.{ dir_path, "data", "applications", "appimagetool.desktop" });
+    defer std.testing.allocator.free(desktop_path);
+    try std.Io.Dir.cwd().access(std.testing.io, desktop_path, .{});
     const installed_stat = try std.Io.Dir.cwd().statFile(std.testing.io, expected_path, .{});
     try std.testing.expect(installed_stat.permissions.toMode() & 0o111 != 0);
     try std.testing.expect(
