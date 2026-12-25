@@ -15,6 +15,7 @@ pub const GenerateOptions = struct {
     dynamic_unsets: ?*const std.StringHashMap(void) = null,
     dynamic_array_overrides: ?*const std.StringHashMap([]const []const u8) = null,
     dynamic_array_unsets: ?*const std.StringHashMap(void) = null,
+    dynamic_assoc_overrides: ?*const std.StringHashMap([][]const u8) = null,
 };
 
 const global_single_fields = [_][]const u8{
@@ -177,6 +178,7 @@ fn parserFor(
         .dynamic_unsets = options.dynamic_unsets,
         .dynamic_array_overrides = options.dynamic_array_overrides,
         .dynamic_array_unsets = options.dynamic_array_unsets,
+        .dynamic_assoc_overrides = options.dynamic_assoc_overrides,
     };
 }
 
