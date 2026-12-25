@@ -43,3 +43,9 @@ pub fn ngettextCount(singular: [:0]const u8, plural: [:0]const u8, n: usize) [:0
     const limit: usize = std.math.maxInt(c_ulong);
     return ngettext(singular, plural, @intCast(@min(n, limit)));
 }
+
+/// Substitute the count into a plural template ("{d} devices").
+pub fn fillCount(buf: []u8, template: [:0]const u8, n: usize) [:0]const u8 {
+    const at = std.mem.indexOf(u8, template, "{d}") orelse return template;
+    return std.fmt.bufPrintSentinel(buf, "{s}{d}{s}", .{ template[0..at], n, template[at + "{d}".len ..] }, 0) catch template;
+}
