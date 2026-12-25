@@ -114,6 +114,7 @@ pub const Assignment = struct {
     offset: usize,
     deferred: bool,
     indexed: bool = false,
+    associative: bool = false,
 };
 
 /// Walk simple assignments in command order, excluding function/subshell bodies.
@@ -128,6 +129,11 @@ pub const Assignments = struct {
     /// Element writes are unsupported by the dense static array resolver.
     /// Expose them to callers that must reject stale element selections.
     include_indexed: bool = false,
+    /// Also walk top-level `declare -A`/`typeset -A` declarations. A
+    /// declaration with an array initializer is attributed to the compound
+    /// assignment that reuses the existing array-body scan.
+    include_associative: bool = false,
+    associative_offset: ?usize = null,
 
     pub fn next(self: *Assignments, allocator: std.mem.Allocator) !?Assignment {
         while (self.pos < self.input.len) {
@@ -260,7 +266,7 @@ pub const Assignments = struct {
                         if (name_end < self.input.len and self.input[name_end] == '+') name_end += 1;
                         temporary_scope = name_end == tail or name_end == self.input.len or self.input[name_end] != '=';
                     }
-                    return .{ .name = name, .raw = self.input[value_start..self.pos], .append = append, .offset = start, .deferred = self.conditional_depth != 0 or self.conditional_command or temporary_scope, .indexed = indexed };
+                    return .{ .name = name, .raw = self.input[value_start..self.pos], .append = append, .offset = start, .deferred = self.conditional_depth != 0 or self.conditional_command or temporary_scope, .indexed = indexed, .associative = self.associative_offset == start };
                 }
             }
             const token = try read(allocator, self.input, start);
@@ -270,6 +276,28 @@ pub const Assignments = struct {
                 continue;
             }
             const raw = self.input[start..token.end];
+            if (self.include_associative and self.command_start and self.group_depth == 0 and
+                (std.mem.eql(u8, raw, "declare") or std.mem.eql(u8, raw, "typeset")))
+            {
+                if (associativeDeclarationNamesStart(self.input, token.end)) |name_start| {
+                    const name_end = scan.scan_word_chars(self.input, name_start);
+                    self.associative_offset = name_start;
+                    if (std.mem.startsWith(u8, self.input[name_end..], "=(")) {
+                        self.pos = name_start;
+                        continue;
+                    }
+                    self.pos = name_end;
+                    self.command_start = false;
+                    return .{
+                        .name = self.input[name_start..name_end],
+                        .raw = "",
+                        .append = false,
+                        .offset = name_start,
+                        .deferred = self.conditional_depth != 0 or self.conditional_command,
+                        .associative = true,
+                    };
+                }
+            }
             if (self.command_start and self.group_depth == 0) {
                 var function_name = raw;
                 if (std.mem.eql(u8, raw, "function")) {
@@ -307,6 +335,43 @@ pub const Assignments = struct {
         return null;
     }
 };
+
+/// True when `content` declares `name` with a top-level `declare -A` or
+/// `typeset -A` command. Function bodies and heredocs are skipped by the
+/// same walker that finds scalar assignments.
+pub fn declaresAssociative(allocator: std.mem.Allocator, content: []const u8, name: []const u8) !bool {
+    var declarations = Assignments{ .input = content, .include_associative = true };
+    while (try declarations.next(allocator)) |assignment| {
+        if (assignment.associative and std.mem.eql(u8, assignment.name, name)) return true;
+    }
+    return false;
+}
+
+fn declarationTokenEnd(c: u8) bool {
+    return std.ascii.isWhitespace(c) or std.mem.indexOfScalar(u8, ";&|()<>", c) != null;
+}
+
+/// Start of the first declared name when `declare`/`typeset` flags include
+/// `-A`; null when the declaration is indexed or has no following name.
+fn associativeDeclarationNamesStart(input: []const u8, start: usize) ?usize {
+    var pos = start;
+    var associative = false;
+    while (true) {
+        while (pos < input.len and (input[pos] == ' ' or input[pos] == '\t')) pos += 1;
+        if (pos >= input.len or input[pos] != '-') break;
+        const flag_start = pos;
+        pos += 1;
+        while (pos < input.len and !declarationTokenEnd(input[pos])) pos += 1;
+        const flag = input[flag_start..pos];
+        if (std.mem.eql(u8, flag, "--")) break;
+        if (std.mem.indexOfScalar(u8, flag[1..], 'A') != null) associative = true;
+    }
+    if (!associative) return null;
+    while (pos < input.len and (input[pos] == ' ' or input[pos] == '\t')) pos += 1;
+    if (pos >= input.len or declarationTokenEnd(input[pos]) or input[pos] == '#') return null;
+    if (!std.ascii.isAlphabetic(input[pos]) and input[pos] != '_') return null;
+    return pos;
+}
 
 fn skipHeredocCommand(allocator: std.mem.Allocator, input: []const u8, start: usize) !usize {
     var declarations: std.ArrayList(scan.heredoc_declaration) = .empty;

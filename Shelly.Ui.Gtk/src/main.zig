@@ -232,6 +232,7 @@ fn tryStartTray(io: std.Io, alloc: std.mem.Allocator) void {
 }
 
 test {
+    _ = @import("services/icon_fetcher.zig");
     _ = @import("services/icon_resolver.zig");
     _ = @import("services/ui_config_resolver.zig");
     _ = @import("services/desktop_palette.zig");

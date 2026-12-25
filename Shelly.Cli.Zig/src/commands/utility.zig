@@ -30,17 +30,6 @@ const Selection = union(enum) {
     conflicting,
 };
 
-const Real = struct {
-    fn run(
-        _: @This(),
-        context: *runtime.RuntimeContext,
-        user: []const u8,
-        path: []const u8,
-    ) !u8 {
-        return runChown(context, user, path);
-    }
-};
-
 pub fn dispatch(
     context: *runtime.RuntimeContext,
     invocation: *const parser.Invocation,
@@ -63,7 +52,7 @@ pub fn dispatch(
         if (elevated_exit) |exit_code| return exit_code;
     }
 
-    return try execute(context, invocation, operation, Real{});
+    return try execute(context, invocation, operation);
 }
 
 /// docs and completions need no config, so packaging can run them in a
@@ -86,10 +75,9 @@ fn execute(
     context: *runtime.RuntimeContext,
     invocation: *const parser.Invocation,
     operation: Operation,
-    permission_runner: anytype,
 ) anyerror!u8 {
     return switch (operation) {
-        .fix_permissions => fixPermissions(context, invocation, permission_runner),
+        .fix_permissions => fixPermissions(context, invocation),
         .repair_db => repairConfiguredDb(context, invocation),
         .docs => generateDocs(context),
         .completions => |shell| generateCompletions(context, shell),
@@ -165,51 +153,243 @@ fn writeSelectionError(context: *runtime.RuntimeContext, selection: Selection) !
     return 1;
 }
 
+const RepairTarget = struct {
+    components: []const []const u8,
+};
+
+/// The repair targets are fixed paths below the invoking account's home.
+/// Environment-provided XDG paths are deliberately not used here: this runs
+/// as root and must not let the caller redirect an ownership change.
+const repair_targets = [_]RepairTarget{
+    .{ .components = &.{ ".config", "shelly" } },
+    .{ .components = &.{ ".cache", "Shelly" } },
+    .{ .components = &.{ ".local", "share", "Shelly" } },
+};
+
+const RepairUser = struct {
+    home: []const u8,
+    uid: std.Io.File.Uid,
+    gid: std.Io.File.Gid,
+};
+
 fn fixPermissions(
     context: *runtime.RuntimeContext,
     invocation: *const parser.Invocation,
-    runner: anytype,
 ) anyerror!u8 {
-    const user = try invokingUser(context) orelse {
+    const account = (try invokingUserAccount(context)) orelse {
         const message = "Could not identify the regular user whose Shelly directories need repair. Run this command from your regular user session and approve authorization when requested.";
         try writeResponseMessage(context, invocation, false, message);
         return 1;
     };
+    defer account.deinit(context.allocator);
+    return fixPermissionsForAccount(context, invocation, .{
+        .home = account.home,
+        .uid = @intCast(account.uid),
+        .gid = @intCast(account.gid),
+    });
+}
 
-    const paths = [_][]const u8{
-        try std.fs.path.join(context.allocator, &.{ try xdg.configHome(context), "shelly" }),
-        try xdg.shellyCache(context, &.{}),
-        try xdg.shellyData(context, &.{}),
+fn fixPermissionsForAccount(
+    context: *runtime.RuntimeContext,
+    invocation: *const parser.Invocation,
+    user: RepairUser,
+) !u8 {
+    const home = std.Io.Dir.cwd().openDir(context.io, user.home, .{
+        .iterate = true,
+        .follow_symlinks = false,
+    }) catch |err| {
+        const message = try std.fmt.allocPrint(
+            context.allocator,
+            "Could not open the Shelly home directory {0f} for permission repair. {1s}\n\nTechnical details: {2s}",
+            .{ diagnostics.safe(user.home), diagnostics.cause(err), @errorName(err) },
+        );
+        try writeResponseMessage(context, invocation, false, message);
+        return 1;
     };
+    defer home.close(context.io);
+
     var found = false;
     var failed = false;
-    for (paths) |path| {
-        std.Io.Dir.accessAbsolute(context.io, path, .{}) catch continue;
+    for (repair_targets) |target| {
+        const leaf = openRepairTarget(context, home, target.components) catch |err| switch (err) {
+            error.FileNotFound => continue,
+            else => {
+                failed = true;
+                try reportRepairFailure(context, invocation, user.home, target.components, err);
+                continue;
+            },
+        };
+        defer leaf.close(context.io);
         found = true;
-        const exit_code = runner.run(context, user, path) catch |err| {
+
+        restoreOwnership(context, leaf, user.uid, user.gid) catch |err| {
             failed = true;
-            const message = try std.fmt.allocPrint(context.allocator, "Could not restore ownership of {0f} to the invoking user. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(path), diagnostics.cause(err), @errorName(err) });
-            try writeResponseMessage(context, invocation, false, message);
+            try reportRepairFailure(context, invocation, user.home, target.components, err);
             continue;
         };
-        if (exit_code == 0) {
-            const message = try std.fmt.allocPrint(context.allocator, "Fixed ownership: {s}", .{path});
-            try writeResponseMessage(context, invocation, true, message);
-        } else {
-            failed = true;
-            const message = try std.fmt.allocPrint(
-                context.allocator,
-                "Could not restore ownership of {0f} to the invoking user.\n\nTechnical details: {1d}",
-                .{ diagnostics.safe(path), exit_code },
-            );
-            try writeResponseMessage(context, invocation, false, message);
-        }
+
+        const path = try targetPath(context.allocator, user.home, target.components);
+        defer context.allocator.free(path);
+        const message = try std.fmt.allocPrint(context.allocator, "Fixed ownership: {s}", .{path});
+        defer context.allocator.free(message);
+        try writeResponseMessage(context, invocation, true, message);
     }
 
-    if (!found) {
+    if (!found and !failed) {
         try writeResponseMessage(context, invocation, true, "No Shelly directories need permission repair.");
     }
     return if (failed) 1 else 0;
+}
+
+fn targetPath(
+    allocator: std.mem.Allocator,
+    home: []const u8,
+    components: []const []const u8,
+) ![]const u8 {
+    var parts: std.ArrayList([]const u8) = .empty;
+    defer parts.deinit(allocator);
+    try parts.append(allocator, home);
+    try parts.appendSlice(allocator, components);
+    return std.fs.path.join(allocator, parts.items);
+}
+
+/// Opens a repair target below an already-open home directory. Every path
+/// component is checked with a no-follow stat and opened with O_NOFOLLOW, so
+/// a symlinked parent cannot redirect the ownership change elsewhere.
+fn openRepairTarget(
+    context: *runtime.RuntimeContext,
+    home: std.Io.Dir,
+    components: []const []const u8,
+) !std.Io.Dir {
+    if (components.len == 0) return error.RepairPathNotDirectory;
+    var current = home;
+    var owns_current = false;
+    errdefer if (owns_current) current.close(context.io);
+
+    for (components) |component| {
+        const stat = current.statFile(context.io, component, .{ .follow_symlinks = false }) catch |err| switch (err) {
+            error.FileNotFound => return error.FileNotFound,
+            error.NotDir => return error.RepairPathNotDirectory,
+            else => return err,
+        };
+        switch (stat.kind) {
+            .sym_link => return error.SymbolicLinkRefused,
+            .directory => {},
+            else => return error.RepairPathNotDirectory,
+        }
+        const next = current.openDir(context.io, component, .{
+            .iterate = true,
+            .follow_symlinks = false,
+        }) catch |err| switch (err) {
+            error.FileNotFound => return error.FileNotFound,
+            error.NotDir, error.SymLinkLoop => return error.RepairPathNotDirectory,
+            else => return err,
+        };
+        if (owns_current) current.close(context.io);
+        current = next;
+        owns_current = true;
+    }
+    return current;
+}
+
+/// Changes ownership through open directory/file descriptors. Paths are never
+/// followed; special entries and symlinks are changed through fchownat with
+/// AT_SYMLINK_NOFOLLOW so their targets are untouched.
+fn restoreOwnership(
+    context: *runtime.RuntimeContext,
+    directory: std.Io.Dir,
+    uid: std.Io.File.Uid,
+    gid: std.Io.File.Gid,
+) !void {
+    var iterator = directory.iterate();
+    while (try iterator.next(context.io)) |entry| {
+        if (std.mem.eql(u8, entry.name, ".") or std.mem.eql(u8, entry.name, "..")) continue;
+        const stat = directory.statFile(context.io, entry.name, .{ .follow_symlinks = false }) catch |err| switch (err) {
+            error.FileNotFound => continue,
+            else => return err,
+        };
+        switch (stat.kind) {
+            .directory => {
+                const child = directory.openDir(context.io, entry.name, .{
+                    .iterate = true,
+                    .follow_symlinks = false,
+                }) catch |err| switch (err) {
+                    error.FileNotFound => continue,
+                    error.NotDir, error.SymLinkLoop => return error.RepairTargetChanged,
+                    else => return err,
+                };
+                defer child.close(context.io);
+                try restoreOwnership(context, child, uid, gid);
+            },
+            .file => {
+                const file = directory.openFile(context.io, entry.name, .{
+                    .follow_symlinks = false,
+                    .allow_directory = false,
+                }) catch |err| switch (err) {
+                    error.FileNotFound => continue,
+                    error.SymLinkLoop, error.IsDir => return error.RepairTargetChanged,
+                    else => return err,
+                };
+                defer file.close(context.io);
+                if ((try file.stat(context.io)).kind != .file) return error.RepairTargetChanged;
+                try file.setOwner(context.io, uid, gid);
+            },
+            .unknown => return error.UnsupportedRepairEntry,
+            else => setEntryOwnerNoFollow(directory, entry.name, uid, gid) catch |err| switch (err) {
+                error.FileNotFound => continue,
+                else => return err,
+            },
+        }
+    }
+    try directory.setOwner(context.io, uid, gid);
+}
+
+fn setEntryOwnerNoFollow(
+    directory: std.Io.Dir,
+    name: []const u8,
+    uid: std.Io.File.Uid,
+    gid: std.Io.File.Gid,
+) !void {
+    var name_buffer: [std.Io.Dir.max_name_bytes + 1]u8 = undefined;
+    const name_z = try std.mem.printSentinel(&name_buffer, "{s}", .{name}, 0);
+    while (true) {
+        switch (std.c.errno(std.c.fchownat(directory.handle, name_z.ptr, uid, gid, std.c.AT.SYMLINK_NOFOLLOW))) {
+            .SUCCESS => return,
+            .INTR => continue,
+            .ACCES => return error.AccessDenied,
+            .PERM => return error.PermissionDenied,
+            .ROFS => return error.ReadOnlyFileSystem,
+            .NOENT => return error.FileNotFound,
+            .NOMEM => return error.SystemResources,
+            .LOOP => return error.SymLinkLoop,
+            else => return error.OwnerChangeFailed,
+        }
+    }
+}
+
+fn reportRepairFailure(
+    context: *runtime.RuntimeContext,
+    invocation: *const parser.Invocation,
+    home: []const u8,
+    components: []const []const u8,
+    err: anyerror,
+) !void {
+    const path = try targetPath(context.allocator, home, components);
+    defer context.allocator.free(path);
+    const detail = switch (err) {
+        error.SymbolicLinkRefused => "Refusing to traverse a symbolic link in the Shelly directory path.",
+        error.RepairPathNotDirectory => "A Shelly directory path component is not a directory.",
+        error.RepairTargetChanged => "A Shelly directory entry changed while its ownership was being repaired.",
+        error.UnsupportedRepairEntry => "A Shelly directory contains an entry type that cannot be repaired safely.",
+        else => diagnostics.cause(err),
+    };
+    const message = try std.fmt.allocPrint(
+        context.allocator,
+        "Could not restore ownership of {0f} to the invoking user. {1s}\n\nTechnical details: {2s}",
+        .{ diagnostics.safe(path), detail, @errorName(err) },
+    );
+    defer context.allocator.free(message);
+    try writeResponseMessage(context, invocation, false, message);
 }
 
 fn repairConfiguredDb(context: *runtime.RuntimeContext, invocation: *const parser.Invocation) !u8 {
@@ -295,60 +475,45 @@ fn writeResponseMessage(
     }
 }
 
-fn runChown(
-    context: *runtime.RuntimeContext,
-    user: []const u8,
-    path: []const u8,
-) !u8 {
-    const owner = try std.fmt.allocPrint(context.allocator, "{s}:", .{user});
-    var child = try std.process.spawn(context.io, .{
-        .argv = &.{ "chown", "-R", "--", owner, path },
-        .stdin = .ignore,
-        .stdout = .ignore,
-        .stderr = .ignore,
-    });
-    errdefer child.kill(context.io);
-    return switch (try child.wait(context.io)) {
-        .exited => |code| code,
-        .signal => |signal| @truncate(128 + @backingInt(signal)),
-        .stopped, .unknown => 1,
-    };
-}
-
-fn invokingUser(context: *const runtime.RuntimeContext) !?[]const u8 {
-    const environment = context.environment orelse return null;
-    if (environment.get("SUDO_USER")) |user| {
-        if (validInvokingUser(user)) return user;
-    }
-    if (environment.get("DOAS_USER")) |user| {
-        if (validInvokingUser(user)) return user;
-    }
-    const uid = environment.get("PKEXEC_UID") orelse return null;
-    if (uid.len == 0) return null;
-    return try usernameForUid(context, uid);
-}
-
 fn validInvokingUser(user: []const u8) bool {
     return user.len > 0 and !std.mem.eql(u8, user, "root");
 }
 
-fn usernameForUid(context: *const runtime.RuntimeContext, wanted_uid: []const u8) !?[]const u8 {
-    const account = (try user_account.byUidText(context.allocator, wanted_uid)) orelse return null;
-    defer account.deinit(context.allocator);
-    if (account.uid == 0 or !validInvokingUser(account.username)) return null;
-    return try context.allocator.dupe(u8, account.username);
+fn invokingUserAccount(context: *const runtime.RuntimeContext) !?user_account.Account {
+    const account = user_account.callerFor(
+        context.allocator,
+        std.c.geteuid(),
+        xdg.getEnv(context, "SUDO_USER"),
+        xdg.getEnv(context, "DOAS_USER"),
+        xdg.getEnv(context, "PKEXEC_UID"),
+    ) catch |err| switch (err) {
+        error.InvokingUserUnavailable => return null,
+        else => return err,
+    };
+    if (account.uid == 0 or !validInvokingUser(account.username)) {
+        account.deinit(context.allocator);
+        return null;
+    }
+    return account;
 }
 
-test "NSS utility ownership lookup resolves UIDs and rejects root" {
+test "utility permission repair resolves the invoking account and rejects root" {
     var context: test_support.TestContext = .{};
     context.init();
     defer context.deinit();
     const allocator = context.context.allocator;
-    const account = (try user_account.byName(allocator, "nobody")) orelse return error.SkipZigTest;
-    const uid = try std.fmt.allocPrint(allocator, "{d}", .{account.uid});
-    try std.testing.expectEqualStrings(account.username, (try usernameForUid(&context.context, uid)).?);
-    try std.testing.expect(try usernameForUid(&context.context, "0") == null);
-    try std.testing.expect(try usernameForUid(&context.context, "invalid") == null);
+    if (elevation.isRoot()) {
+        try std.testing.expect(try invokingUserAccount(&context.context) == null);
+    } else {
+        const expected = (try user_account.byUid(allocator, std.c.geteuid())) orelse return error.SkipZigTest;
+        defer expected.deinit(allocator);
+        const account = (try invokingUserAccount(&context.context)) orelse return error.ExpectedInvokingAccount;
+        defer account.deinit(allocator);
+        try std.testing.expectEqual(expected.uid, account.uid);
+        try std.testing.expectEqual(expected.gid, account.gid);
+        try std.testing.expectEqualStrings(expected.username, account.username);
+        try std.testing.expectEqualStrings(expected.home, account.home);
+    }
 }
 
 fn parseInvocation(
@@ -443,58 +608,193 @@ test "docs and completion operations write generated output" {
     try std.testing.expect(std.mem.indexOf(u8, tc.stdout.writer.buffered(), "complete -F _shelly shelly") != null);
 }
 
+fn testRepairUser(home: []const u8) RepairUser {
+    return .{
+        .home = home,
+        .uid = @intCast(std.c.geteuid()),
+        .gid = @intCast(std.c.getegid()),
+    };
+}
+
 test "permission repair targets only existing Shelly user directories" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    var anchor: u8 = 0;
-    const root = try std.fmt.allocPrint(allocator, "/tmp/shelly-utility-test-{x}", .{@intFromPtr(&anchor)});
-    std.Io.Dir.cwd().deleteTree(std.testing.io, root) catch {};
-    defer std.Io.Dir.cwd().deleteTree(std.testing.io, root) catch {};
-    const config_root = try std.fs.path.join(allocator, &.{ root, "config" });
-    const cache_root = try std.fs.path.join(allocator, &.{ root, "cache" });
-    const data_root = try std.fs.path.join(allocator, &.{ root, "data" });
-    try std.Io.Dir.cwd().createDirPath(std.testing.io, try std.fs.path.join(allocator, &.{ config_root, "shelly" }));
-    try std.Io.Dir.cwd().createDirPath(std.testing.io, try std.fs.path.join(allocator, &.{ cache_root, "Shelly" }));
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+
+    try temporary.dir.createDirPath(io, "home/.config/shelly/nested");
+    try temporary.dir.createDirPath(io, "home/.cache/Shelly");
+    try temporary.dir.writeFile(io, .{ .sub_path = "home/.config/shelly/nested/config.json", .data = "{}" });
+
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 0), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+
+    const reported = tc.stdout.writer.buffered();
+    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, reported, "Fixed ownership:"));
+    const config_path = try std.fs.path.join(allocator, &.{ home, ".config", "shelly" });
+    const cache_path = try std.fs.path.join(allocator, &.{ home, ".cache", "Shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, reported, config_path) != null);
+    try std.testing.expect(std.mem.indexOf(u8, reported, cache_path) != null);
+    try std.testing.expect(std.mem.indexOf(u8, reported, ".local") == null);
+    try temporary.dir.access(io, "home/.config/shelly/nested/config.json", .{});
+}
+
+test "permission repair ignores XDG directory overrides" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+    const xdg_config = try std.fs.path.join(allocator, &.{ root, "xdg-config" });
+    const xdg_cache = try std.fs.path.join(allocator, &.{ root, "xdg-cache" });
+    const xdg_data = try std.fs.path.join(allocator, &.{ root, "xdg-data" });
+
+    try temporary.dir.createDirPath(io, "home/.config/shelly");
+    try temporary.dir.createDirPath(io, "xdg-config/shelly");
+    try temporary.dir.createDirPath(io, "xdg-cache/Shelly");
+    try temporary.dir.createDirPath(io, "xdg-data/Shelly");
 
     var environment = std.process.Environ.Map.init(allocator);
-    try environment.put("SUDO_USER", "tester");
-    try environment.put("XDG_CONFIG_HOME", config_root);
-    try environment.put("XDG_CACHE_HOME", cache_root);
-    try environment.put("XDG_DATA_HOME", data_root);
-    var stdout = std.Io.Writer.Allocating.init(std.testing.allocator);
-    defer stdout.deinit();
-    var stderr = std.Io.Writer.Allocating.init(std.testing.allocator);
-    defer stderr.deinit();
-    var context: runtime.RuntimeContext = .{
-        .allocator = allocator,
-        .io = std.testing.io,
-        .stdout = &stdout.writer,
-        .stderr = &stderr.writer,
-        .environment = &environment,
-    };
-    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try environment.put("XDG_CONFIG_HOME", xdg_config);
+    try environment.put("XDG_CACHE_HOME", xdg_cache);
+    try environment.put("XDG_DATA_HOME", xdg_data);
+    tc.context.environment = &environment;
 
-    const Capture = struct {
-        calls: usize = 0,
-        fn run(self: *@This(), _: *runtime.RuntimeContext, user: []const u8, path: []const u8) !u8 {
-            try std.testing.expectEqualStrings("tester", user);
-            if (self.calls == 0)
-                try std.testing.expect(std.mem.endsWith(u8, path, "/config/shelly"))
-            else
-                try std.testing.expect(std.mem.endsWith(u8, path, "/cache/Shelly"));
-            self.calls += 1;
-            return 0;
-        }
-    };
-    var capture: Capture = .{};
-    try std.testing.expectEqual(@as(u8, 0), try fixPermissions(
-        &context,
-        &invocation,
-        &capture,
-    ));
-    try std.testing.expectEqual(@as(usize, 2), capture.calls);
-    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, stdout.writer.buffered(), "Fixed ownership:"));
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 0), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+
+    const reported = tc.stdout.writer.buffered();
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, reported, "Fixed ownership:"));
+    const config_path = try std.fs.path.join(allocator, &.{ home, ".config", "shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, reported, config_path) != null);
+    try std.testing.expect(std.mem.indexOf(u8, reported, "xdg-config") == null);
+    try std.testing.expect(std.mem.indexOf(u8, reported, "xdg-cache") == null);
+    try std.testing.expect(std.mem.indexOf(u8, reported, "xdg-data") == null);
+}
+
+test "permission repair refuses a symlinked Shelly path component" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+    const system_path = try std.fs.path.join(allocator, &.{ root, "system" });
+
+    try temporary.dir.createDirPath(io, "home");
+    try temporary.dir.createDirPath(io, "system/shelly/nested");
+    try temporary.dir.writeFile(io, .{ .sub_path = "system/shelly/nested/file", .data = "system" });
+    try temporary.dir.createDirPath(io, "home/.cache/Shelly");
+    try temporary.dir.symLink(io, system_path, "home/.config", .{ .is_directory = true });
+
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 1), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+
+    const reported = tc.stdout.writer.buffered();
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, reported, "Fixed ownership:"));
+    const cache_path = try std.fs.path.join(allocator, &.{ home, ".cache", "Shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, reported, cache_path) != null);
+
+    const errors = tc.stderr.writer.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, errors, "symbolic link") != null);
+    const refused_path = try std.fs.path.join(allocator, &.{ home, ".config", "shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, errors, refused_path) != null);
+    try temporary.dir.access(io, "system/shelly/nested/file", .{});
+}
+
+test "permission repair refuses a symlinked Shelly leaf directory" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+    const system_cache = try std.fs.path.join(allocator, &.{ root, "system", "Shelly" });
+
+    try temporary.dir.createDirPath(io, "home/.config/shelly");
+    try temporary.dir.createDirPath(io, "home/.cache");
+    try temporary.dir.createDirPath(io, "system/Shelly/nested");
+    try temporary.dir.writeFile(io, .{ .sub_path = "system/Shelly/nested/file", .data = "system" });
+    try temporary.dir.symLink(io, system_cache, "home/.cache/Shelly", .{ .is_directory = true });
+
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 1), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+
+    const reported = tc.stdout.writer.buffered();
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, reported, "Fixed ownership:"));
+    const config_path = try std.fs.path.join(allocator, &.{ home, ".config", "shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, reported, config_path) != null);
+    const errors = tc.stderr.writer.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, errors, "symbolic link") != null);
+    const refused_path = try std.fs.path.join(allocator, &.{ home, ".cache", "Shelly" });
+    try std.testing.expect(std.mem.indexOf(u8, errors, refused_path) != null);
+    try temporary.dir.access(io, "system/Shelly/nested/file", .{});
+}
+
+test "permission repair does not follow symlinks inside a Shelly directory" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+    const outside = try std.fs.path.join(allocator, &.{ root, "outside" });
+
+    try temporary.dir.createDirPath(io, "outside/nested");
+    try temporary.dir.writeFile(io, .{ .sub_path = "outside/nested/keep", .data = "keep" });
+    try temporary.dir.createDirPath(io, "home/.config/shelly/real/nested");
+    try temporary.dir.writeFile(io, .{ .sub_path = "home/.config/shelly/real/nested/file", .data = "data" });
+    try temporary.dir.symLink(io, outside, "home/.config/shelly/linked", .{ .is_directory = true });
+    try temporary.dir.symLink(io, "missing-target", "home/.config/shelly/dangling", .{});
+
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 0), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, tc.stdout.writer.buffered(), "Fixed ownership:"));
+
+    const link_buffer = try allocator.alloc(u8, 1024);
+    const linked_length = try temporary.dir.readLink(io, "home/.config/shelly/linked", link_buffer);
+    try std.testing.expectEqualStrings(outside, link_buffer[0..linked_length]);
+    const dangling_length = try temporary.dir.readLink(io, "home/.config/shelly/dangling", link_buffer);
+    try std.testing.expectEqualStrings("missing-target", link_buffer[0..dangling_length]);
+    try temporary.dir.access(io, "outside/nested/keep", .{});
+}
+
+test "permission repair rejects non-directory path components" {
+    var tc: test_support.TestContext = .{};
+    tc.init();
+    defer tc.deinit();
+    const allocator = tc.arena.allocator();
+    const io = tc.context.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const root = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    const home = try std.fs.path.join(allocator, &.{ root, "home" });
+
+    try temporary.dir.createDirPath(io, "home/.config");
+    try temporary.dir.writeFile(io, .{ .sub_path = "home/.config/shelly", .data = "not a directory" });
+
+    const invocation = try parseInvocation(allocator, &.{ "utility", "--fix-permissions" });
+    try std.testing.expectEqual(@as(u8, 1), try fixPermissionsForAccount(&tc.context, &invocation, testRepairUser(home)));
+    try std.testing.expect(std.mem.indexOf(u8, tc.stderr.writer.buffered(), "not a directory") != null);
+    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, tc.stdout.writer.buffered(), "Fixed ownership:"));
 }
 
 test "selectOperation selects repair-db from flag" {
@@ -574,7 +874,7 @@ test "repairDb uses the selected configuration database" {
     try temporary.dir.writeFile(io, .{ .sub_path = "shelly.conf", .data = config });
     tc.context.config_path = try std.fs.path.join(allocator, &.{ root, "shelly.conf" });
     const invocation = try parseInvocation(allocator, &.{ "utility", "--repair-db" });
-    try std.testing.expectEqual(@as(u8, 0), try execute(&tc.context, &invocation, .repair_db, Real{}));
+    try std.testing.expectEqual(@as(u8, 0), try execute(&tc.context, &invocation, .repair_db));
     try std.testing.expectError(error.FileNotFound, temporary.dir.access(io, "selected-db/db.lck", .{}));
     try std.testing.expectError(error.FileNotFound, temporary.dir.access(io, "cache/Shelly/db/db.lck", .{}));
     try temporary.dir.access(io, "db.lck", .{});
@@ -592,10 +892,10 @@ test "repairDb rejects invalid explicit configuration before touching a lock" {
     try temporary.dir.writeFile(io, .{ .sub_path = "db.lck", .data = "untouched" });
     tc.context.config_path = try std.fs.path.join(allocator, &.{ root, "shelly.conf" });
     const invocation = try parseInvocation(allocator, &.{ "utility", "--repair-db" });
-    try std.testing.expectError(error.ConfigReadFailed, execute(&tc.context, &invocation, .repair_db, Real{}));
+    try std.testing.expectError(error.ConfigReadFailed, execute(&tc.context, &invocation, .repair_db));
     const invalid = try std.fmt.allocPrint(allocator, "[options]\nDBPath = {s}\nHookDirMode = invalid\n", .{root});
     try temporary.dir.writeFile(io, .{ .sub_path = "shelly.conf", .data = invalid });
-    try std.testing.expectError(error.InvalidHookDirMode, execute(&tc.context, &invocation, .repair_db, Real{}));
+    try std.testing.expectError(error.InvalidHookDirMode, execute(&tc.context, &invocation, .repair_db));
     try temporary.dir.access(io, "db.lck", .{});
 }
 
@@ -643,7 +943,7 @@ test "repairDb clears a stale update-check cache lock without a system lock" {
 
     try std.testing.expect(!repairDbRequiresElevation(&tc.context));
     const invocation = try parseInvocation(allocator, &.{ "utility", "--repair-db" });
-    try std.testing.expectEqual(@as(u8, 0), try execute(&tc.context, &invocation, .repair_db, Real{}));
+    try std.testing.expectEqual(@as(u8, 0), try execute(&tc.context, &invocation, .repair_db));
     try std.testing.expectError(error.FileNotFound, temporary.dir.access(io, "cache/Shelly/db/db.lck", .{}));
     const reported = tc.stdout.writer.buffered();
     try std.testing.expect(std.mem.indexOf(u8, reported, "Database lock is not present at") != null);
