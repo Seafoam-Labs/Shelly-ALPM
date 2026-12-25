@@ -114,7 +114,25 @@ pub const Assignment = struct {
     offset: usize,
     deferred: bool,
     indexed: bool = false,
+    associative: bool = false,
 };
+
+/// Start of the first name after `declare` flags that include -A. Flags that
+/// transform values, such as -l, are not recognized.
+fn associativeName(input: []const u8, start: usize) ?usize {
+    var associative = false;
+    var pos = start;
+    while (true) {
+        while (pos < input.len and (input[pos] == ' ' or input[pos] == '\t')) pos += 1;
+        if (pos == input.len or input[pos] != '-') break;
+        pos += 1;
+        while (pos < input.len and std.ascii.isAlphabetic(input[pos])) : (pos += 1) {
+            if (std.mem.indexOfScalar(u8, "Agrx", input[pos]) == null) return null;
+            associative = associative or input[pos] == 'A';
+        }
+    }
+    return if (associative and scan.scan_word_chars(input, pos) > pos) pos else null;
+}
 
 /// Walk simple assignments in command order, excluding function/subshell bodies.
 /// Conditional assignments are returned as deferred, never executed statically.
@@ -128,6 +146,9 @@ pub const Assignments = struct {
     /// Element writes are unsupported by the dense static array resolver.
     /// Expose them to callers that must reject stale element selections.
     include_indexed: bool = false,
+    /// Also return top-level `declare -A` arrays; `raw` is empty without a value.
+    include_associative: bool = false,
+    associative_offset: ?usize = null,
 
     pub fn next(self: *Assignments, allocator: std.mem.Allocator) !?Assignment {
         while (self.pos < self.input.len) {
@@ -260,7 +281,7 @@ pub const Assignments = struct {
                         if (name_end < self.input.len and self.input[name_end] == '+') name_end += 1;
                         temporary_scope = name_end == tail or name_end == self.input.len or self.input[name_end] != '=';
                     }
-                    return .{ .name = name, .raw = self.input[value_start..self.pos], .append = append, .offset = start, .deferred = self.conditional_depth != 0 or self.conditional_command or temporary_scope, .indexed = indexed };
+                    return .{ .name = name, .raw = self.input[value_start..self.pos], .append = append, .offset = start, .deferred = self.conditional_depth != 0 or self.conditional_command or temporary_scope, .indexed = indexed, .associative = self.associative_offset == start };
                 }
             }
             const token = try read(allocator, self.input, start);
@@ -288,6 +309,21 @@ pub const Assignments = struct {
                 }
             }
             self.pos = token.end;
+            if (self.include_associative and self.group_depth == 0 and self.command_start and
+                (std.mem.eql(u8, raw, "declare") or std.mem.eql(u8, raw, "typeset")))
+            {
+                if (associativeName(self.input, token.end)) |name_start| {
+                    const name_end = scan.scan_word_chars(self.input, name_start);
+                    self.associative_offset = name_start;
+                    self.pos = name_start;
+                    if (std.mem.startsWith(u8, self.input[name_end..], "=(")) continue;
+                    self.pos = name_end;
+                    self.command_start = false;
+                    // `declare -A name[key]=value` and `name+=(...)` are not bare.
+                    const bare = name_end == self.input.len or std.mem.indexOfScalar(u8, " \t\r\n;&|", self.input[name_end]) != null;
+                    return .{ .name = self.input[name_start..name_end], .raw = "", .append = false, .offset = name_start, .deferred = !bare or self.conditional_depth != 0 or self.conditional_command, .associative = true };
+                }
+            }
             if (self.group_depth == 0 and self.command_start) {
                 inline for (.{ "if", "for", "while", "until", "case", "select" }) |keyword| {
                     if (std.mem.eql(u8, raw, keyword)) {

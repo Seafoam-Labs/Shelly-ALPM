@@ -88,6 +88,7 @@ fn resolve_scoped_scalar(
     self.dynamic_overrides = null;
     self.dynamic_unsets = null;
     self.array_reference_content = content;
+    self.package_body = body;
     var scoped = std.StringHashMap([]const u8).init(self.allocator);
     defer variables.free_vars(self.allocator, &scoped);
     var it = vars.iterator();
@@ -397,6 +398,8 @@ pub fn resolve_package_array_field(
     self.allocator.free(global);
     global_owned = false;
 
+    var package_parser = self;
+    package_parser.package_body = body;
     var scoped_vars = try package_scoped_vars(self, vars);
     defer scoped_vars.deinit();
     var search_from: usize = 0;
@@ -411,7 +414,7 @@ pub fn resolve_package_array_field(
 
         const raw_items = try arrays.parse_array_body_syntax(self.allocator, scanned.body);
         defer variables.freeStringSlice(self.allocator, raw_items);
-        const resolved = try resolve_array_values(self, content, &scoped_vars, var_name, raw_items);
+        const resolved = try resolve_array_values(package_parser, content, &scoped_vars, var_name, raw_items);
         defer self.allocator.free(resolved);
         try values.appendSlice(self.allocator, resolved);
     }

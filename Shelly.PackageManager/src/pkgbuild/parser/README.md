@@ -50,6 +50,7 @@ execution plans copy them and invoke the selected function in Bash.
 | `arithmetic.zig` | **`$((…))` evaluator.** Recursive-descent arithmetic with correct precedence, parentheses, and `$var` substitution of integer variables. |
 | `expansion.zig` | **The expansion engine.** Resolves bash parameter expansions against the variable map: plain `$var`/`${var}`, case conversion `${v,}`/`${v,,}`/`${v^}`/`${v^^}`, trim `${v#p}`/`${v##p}`/`${v%p}`/`${v%%p}`, replacement `${v/a/b}` (+ `//`, `/#`, `/%`), substring `${v:o:l}`, arithmetic, and command substitution (stripped for metadata, preserved for step bodies). Two modes: `.metadata` (destructive — unknowns fail later validation) and `.execution` (lossless — the shell resolves the rest at runtime). Honors quoting and heredoc semantics via `shell_scan`. |
 | `arrays.zig` | **Array parsing.** `parse_array` with quoted words, escapes, per-line comments, `+=` appends, brace expansion (`pkg-{a,b}.tar` cartesian product, bounded), conditional-block skipping, and scoped `package_<name>` arrays. |
+| `associative.zig` | **Associative elements.** Resolves `${name[key]}` against a `declare -A` array with one literal compound assignment and rejects arrays that are written any other way. |
 | `variables.zig` | **Variable map.** `build_var_hashmap` evaluates supported scalar assignments in declaration order, including empty replacements and appends, preserves unresolved-state flags, and seeds sandbox-captured values without re-expanding them; `inject_array_pkgname` overlays the first split-package name; `parse_variable`, `resolve_or_parse`, and the string-freeing helpers. |
 | `dependencies.zig` | **Dependency handling.** `parse_dependencies` splits `name>=version` into `parsed_dep`; `resolve_variable_references` expands `$var`/`${arr[@]}` items and strips dangling constraints on unresolvable variables (with a warning). |
 | `sources.zig` | **Local source handling.** Classifies resolved `source=()` entries (remote vs local, `name::url` renames), ignores deferred command-substitution entries until the sandboxed reparse, reads local files for review (32 MB cap), and labels binary content. |
@@ -152,7 +153,14 @@ subset and restrictions as whole-array transformations below. Unknown or
 command-dependent elements remain deferred; substituted bytes are never expanded
 again.
 
-Arithmetic or variable subscripts, negative indices, explicit
+Elements of associative arrays, such as `${_modules[eigen]}` or `${_arch[$CARCH]}`,
+resolve in the same places when `declare -A` or `typeset -A` is followed by one
+unconditional compound assignment of `[key]=value` entries that are statically
+known. A missing key produces an empty string. Any other mention of the array
+before the reference, apart from reads and full-line comments, could change it
+and is rejected.
+
+For indexed arrays, arithmetic or variable subscripts, negative indices, explicit
 subscript assignments (including sparse initializers), and scalar/array mutation
 forms outside the dense resolver are unsupported. Unquoted element references
 inside arrays are rejected because they would require word splitting and globbing.

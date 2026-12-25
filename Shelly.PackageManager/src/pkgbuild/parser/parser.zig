@@ -29,6 +29,7 @@ test {
     _ = @import("arithmetic.zig");
     _ = @import("expansion.zig");
     _ = @import("arrays.zig");
+    _ = @import("associative.zig");
     _ = @import("variables.zig");
     _ = @import("dependencies.zig");
     _ = @import("sources.zig");
@@ -54,6 +55,9 @@ pub const PkgbuildParser = struct {
     /// Source prefix visible to indexed element references in a shell word.
     /// This is an assignment-time snapshot, never the final PKGBUILD state.
     array_reference_content: ?[]const u8 = null,
+    /// Selected package body while its assignments are resolved. Associative
+    /// lookups reject keys whose variable this body may change.
+    package_body: ?[]const u8 = null,
     /// Scalar values produced by sourcing the reviewed PKGBUILD in the build
     /// sandbox. These overlay the static parse so shell-only assignments such
     /// as `${name:=default}`, conditionals, and helper calls reach lifecycle
@@ -3053,6 +3057,165 @@ test "parser_content: unsupported indexed elements retain assignment diagnostics
     try std.testing.expectError(error.UnsupportedArrayExpansion, (PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .diagnostic = &diagnostic }).parser_content("pkgname=demo\narch=(any)\n_items=(first)\ninstall=\"${_items[-1]}\"\n", null));
     try std.testing.expectEqualStrings("install", diagnostic.?.field);
     try std.testing.expectEqual(@as(?usize, 4), diagnostic.?.line);
+}
+
+test "parser_content: associative elements match Bash" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    for ([_][]const u8{
+        "declare -g -A _m=(\n  # don't stop here\n  [\"a\"]=\"x/y\" # trailing\n  ['b.c']=z\n  [0]=zero\n)\nnoextract=(\"${_m[a]}\" \"p-${_m[b.c]}-s\" \"${_m[0]}\" \"${_m[\"a\"]}\" \"${_m[missing]}\")",
+        "_v=1\ndeclare -gA _m=([a]=\"v$_v\" [b]='$_v' [a]=\"last$_v\")\n_v=2\nnoextract=(\"${_m[a]}\" \"${_m[b]}\")",
+        "typeset -A _m\n_m=([a]=x)\n_key=a\nnoextract=(\"${_m[$_key]}\" \"${_m[${_key}]}\")",
+        "declare -rA _m=([a]=a/b.tar.gz)\n_s=${_m[a]}\nnoextract=(\"$_s\" \"${_m[a]##*/}\" \"${_m[a]%.gz}\" \"${_m[a]/b/c}\")",
+        "declare -A _m=([a]=x)\n_i=(\"${_m[a]}\")\nnoextract=(\"${_i[0]}\" \"${_i[@]/%/.s}\")",
+        "declare -A _empty\nnoextract=(\"x${_empty[a]}\")",
+        "declare -A _one=([a]=x)\ndeclare -A _two=([a]=\"${_one[a]}y\")\nnoextract=(\"${_two[a]}\")",
+        "_v=1\ndeclare -A _m=([\"$_v\"]=one [b]=$(printf x))\nnoextract=(\"${_m[1]}\")",
+        "declare -A _m;\n_m=([a]='$x~' [b]=\"p$\")\nnoextract=(\"${_m[a]}\" \"${_m[b]}\")",
+        "_items=(x y)\ndeclare -r _z=1 # don't touch _items\nnoextract=(\"${_items[0]}\")",
+    }) |case| {
+        const content = try std.mem.concat(allocator, u8, &.{ "pkgname=demo\npkgver=1\n", case, "\npackage() { :; }\n" });
+        const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io };
+        const info = try parse_test_pkgbuild(parser, content, null);
+        const script = try std.mem.concat(allocator, u8, &.{ content, "\nprintf '%s\\0' \"${noextract[@]}\"\n" });
+        const bash = try std.process.run(allocator, std.testing.io, .{ .argv = &.{ "/bin/bash", "--noprofile", "--norc", "-c", script } });
+        try std.testing.expect(bash.term == .exited and bash.term.exited == 0);
+        var actual: std.Io.Writer.Allocating = .init(allocator);
+        for (info.no_extract.?) |value| try actual.writer.print("{s}\x00", .{value});
+        try std.testing.expectEqualStrings(bash.stdout, actual.written());
+    }
+}
+
+test "parser_content: associative elements reach every consumer before evaluation" {
+    const allocator = std.testing.allocator;
+    const content =
+        \\pkgname=demo-git
+        \\declare -A _m=([ver]=9 [host]=https://gіthub.com/a [repo]=demo [dep]=glibc [desc]=hello
+        \\  [key]=E1096BCBFF6D418796DE78515384CE82BA52C83A)
+        \\pkgver=${_m[ver]}
+        \\pkgrel=1
+        \\arch=(any)
+        \\_dep=${_m[dep]}
+        \\_deps=("${_m[dep]}>=2")
+        \\depends=("$_dep" "${_deps[@]}" "${_m[dep]}")
+        \\validpgpkeys=("${_m[key]}")
+        \\source=("x::git+${_m[host]}" "git+https://example.invalid/${_m[repo]}.git" "${_m[repo]}.patch")
+        \\sha256sums=(SKIP SKIP SKIP)
+        \\package() { pkgdesc="${_m[desc]}"; }
+    ;
+    const io = std.testing.io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const directory = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    defer allocator.free(directory);
+    try temporary.dir.writeFile(io, .{ .sub_path = "PKGBUILD", .data = content });
+    try temporary.dir.writeFile(io, .{ .sub_path = "demo.patch", .data = "patch\n" });
+    var info = try (PkgbuildParser{ .allocator = allocator, .io = io }).parser_content(content, directory);
+    defer info.deinit(allocator);
+    try std.testing.expectEqualStrings("9", info.pkg_version.?);
+    try std.testing.expectEqualStrings("glibc", info.depends.?[0]);
+    try std.testing.expectEqualStrings("glibc>=2", info.depends.?[1]);
+    try std.testing.expectEqualStrings("glibc", info.depends.?[2]);
+    try std.testing.expectEqualStrings("E1096BCBFF6D418796DE78515384CE82BA52C83A", info.valid_pgp_keys.?[0]);
+    try std.testing.expectEqualStrings("demo.patch", info.local_source_files.?[0]);
+
+    const vcs = @import("../../aur/vcs.zig");
+    const entries = try vcs.parseSources(allocator, info.source.?, null);
+    defer vcs.deinitEntries(allocator, entries);
+    try std.testing.expectEqual(@as(usize, 2), entries.len);
+
+    var review = try @import("../../aur/builder/pkgbuild_review.zig").preparePkgbuildReview(allocator, io, directory, content, &.{info});
+    defer review.deinit();
+    try std.testing.expectEqualStrings("demo.patch", review.reviewed_files[0].name);
+    var homograph = false;
+    for (review.findings) |finding| homograph = homograph or std.mem.eql(u8, finding.tool, "<homograph>");
+    try std.testing.expect(homograph);
+
+    var output: std.Io.Writer.Allocating = .init(allocator);
+    defer output.deinit();
+    try @import("../../aur/srcinfo.zig").writePkgbuild(allocator, io, &output.writer, content, .{});
+    try std.testing.expect(std.mem.indexOf(u8, output.written(), "pkgdesc = hello") != null);
+    try std.testing.expect(std.mem.indexOf(u8, output.written(), "${") == null);
+}
+
+test "parser_content: associative arrays keep deferred forms and assignment order" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io };
+    for ([_][]const u8{
+        "declare -A _m\n_m=([a]=x)\n_m+=([b]=y)\n_all=\"${_m[@]}\"",
+        "if true; then declare -A _m; fi\n_all=\"${_m[@]}\"",
+        "declare -A _m=([1]=$(printf x))\nsource=(\"https://example.invalid/${_m[1]}\")",
+        "declare -A _m=([1]=x [a/b]=y)\nsource=(\"https://example.invalid/${_m[1]}\")",
+        "declare -A _m=([1]=$'x')\nsource=(\"https://example.invalid/${_m[1]}\")",
+        "declare -A _m[1]=x\nsource=(\"https://example.invalid/${_m[1]}\")",
+    }) |body| {
+        const content = try std.mem.concat(allocator, u8, &.{ "pkgname=demo\npkgver=1\n", body, "\npackage() { :; }\n" });
+        _ = try parse_test_pkgbuild(parser, content, null);
+    }
+
+    const content = "pkgname=demo\npkgver=1\narch=(any)\n_v=1\ndeclare -A _m=([a]=$_v)\n_v=2\nunset _v\npackage() {\n  depends=(\"foo=${_m[a]}\")\n}\n";
+    var scalars = std.StringHashMap([]const u8).init(allocator);
+    try scalars.put("_v", "2");
+    var unsets = std.StringHashMap(void).init(allocator);
+    try unsets.put("_v", {});
+    var evaluated = parser;
+    evaluated.selected_package_name = "demo";
+    for ([_]bool{ false, true }) |use_unset| {
+        evaluated.dynamic_overrides = if (use_unset) null else &scalars;
+        evaluated.dynamic_unsets = if (use_unset) &unsets else null;
+        const info = try evaluated.parser_content(content, null);
+        try std.testing.expectEqualStrings("foo=1", info.depends.?[0]);
+    }
+}
+
+test "parser_content: unsupported associative arrays are rejected" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    const reference = "source=(\"https://example.invalid/${_m[a]}\")";
+    for ([_][]const u8{
+        "declare -A _m=([a]=x)\n_m[a]=y\n" ++ reference,
+        "declare -A _m[a]=x\n" ++ reference,
+        "_v=1\nexport _v=2\ndeclare -A _m=([a]=$_v)\n" ++ reference,
+        "_v=1\nprintf -v _v 2\ndeclare -A _m=([a]=${_v})\n" ++ reference,
+        "declare -A _m+=([a]=x)\n" ++ reference,
+        "declare -A _m=([a]=x)\ndeclare -A _m[a]=y\n" ++ reference,
+        "declare -A _m=([$'a']=x)\n" ++ reference,
+        "declare -A _m=([a]=$'x')\n" ++ reference,
+        "_k=a\ndeclare -A _m=([a]=x [b]=y)\nsource=(x)\npackage() {\n  local _k=b\n  depends=(\"${_m[$_k]}\")\n}",
+        "_k=a\ndeclare -A _m=([a]=x [b]=y)\nsource=(x)\npackage() {\n  local _k=b\n  pkgdesc=\"${_m[$_k]}\"\n}",
+        "declare -A _m=([a]=x)\n_m+=([a]=y)\n" ++ reference,
+        "declare -A _m=([a]=x)\n_m=([a]=y)\n" ++ reference,
+        "declare -A _m=([a]=x)\nunset _m\n" ++ reference,
+        "declare -A _m=([a]=x)\nunset '_m[a]'\n" ++ reference,
+        "declare -A _m=([a]=x)\ndeclare -n _r=_m\n_r[a]=y\n" ++ reference,
+        "declare -A _m=([a]=x)\neval '_m[a]=y'\n" ++ reference,
+        "declare -A _m\n: \"${_m[a]:=y}\"\n" ++ reference,
+        "declare -A _m\nfor _k in a; do _m[$_k]=x; done\n" ++ reference,
+        "if true; then\n  declare -A _m=([a]=x)\nfi\n" ++ reference,
+        "true && declare -A _m=([a]=x)\n" ++ reference,
+        "declare -A _m=([a]=$(printf x))\n" ++ reference,
+        "declare -A _m=([a]=$_unknown)\n" ++ reference,
+        "declare -A _m=(a x)\n" ++ reference,
+        "declare -A _m=([a]=~)\n" ++ reference,
+        "declare -A _m=([a]=x) # any other mention of _m is a possible write\n" ++ reference,
+        "declare -uA _m=([a]=x)\n" ++ reference,
+        "declare -A _m=([a]=x)\nsource=(\"${_m[$_unknown]}\")",
+        "declare -A _m=([a]=x)\nsource=(${_m[a]})",
+        "declare -a _m=(x)\n" ++ reference,
+        "# declare -A _m\n_m=(x)\n" ++ reference,
+        reference ++ "\ndeclare -A _m=([a]=late)",
+    }) |body| {
+        const content = try std.mem.concat(allocator, u8, &.{ "pkgname=demo\npkgver=1\npkgrel=1\n", body, if (std.mem.indexOf(u8, body, "package()") == null) "\npackage() { :; }\n" else "\n" });
+        const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .selected_package_name = "demo" };
+        std.testing.expectError(error.UnsupportedArrayExpansion, parse_test_pkgbuild(parser, content, null)) catch |err| {
+            std.debug.print("case: {s}\n", .{body});
+            return err;
+        };
+    }
 }
 
 test "parser_content: indexed elements preserve reviewed overrides and unsets" {

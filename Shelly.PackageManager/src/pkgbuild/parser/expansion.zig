@@ -6,6 +6,7 @@ const diagnostics = @import("diagnostics");
 const shell_scan = @import("shell_scan.zig");
 const arithmetic = @import("arithmetic.zig");
 const fields = @import("fields.zig");
+const associative = @import("associative.zig");
 const PkgbuildParser = @import("parser.zig").PkgbuildParser;
 
 pub fn resolve_string(self: PkgbuildParser, input: []const u8, vars: *std.StringHashMap([]const u8)) ![]const u8 {
@@ -135,6 +136,14 @@ pub fn resolve_word(self: PkgbuildParser, input: []const u8, vars: *std.StringHa
 fn resolve_word_parameter(self: PkgbuildParser, text: []const u8, vars: *std.StringHashMap([]const u8)) !WordValue {
     if (std.mem.startsWith(u8, text, "$(("))
         return .{ .value = try replace_arithmetic(self, text, vars) };
+    if (self.array_reference_content) |content| if (try associative.match_element(self, content, text)) |element| {
+        const transform = try parse_array_transform(element.operation);
+        const value = try associative.resolve_element(self, content, vars, element) orelse
+            return .{ .value = try self.allocator.dupe(u8, text), .unresolved = true };
+        if (!transform.isActive()) return .{ .value = value };
+        defer self.allocator.free(value);
+        return .{ .value = try transform.apply(self.allocator, value) };
+    };
     if (try match_array_element(text)) |element| {
         if (try fields.resolve_array_element(self, vars, element.name, element.index)) |value| {
             if (!element.transform.isActive()) return .{ .value = value };
