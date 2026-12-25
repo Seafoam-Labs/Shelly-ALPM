@@ -43,12 +43,12 @@ execution plans copy them and invoke the selected function in Bash.
 |---|---|
 | `parser.zig` | **Orchestrator.** `PkgbuildParser` with the four entry points: `parser` (from disk), `parser_content`, `package_names`, `package_names_content`. Sequences the stages above into the `Pkgbuild` result. Also carries the 56 end-to-end fixture tests (real-world PKGBUILDs incl. split packages, scx, flutter-bin) and the `test {}` block that aggregates every module's unit tests. |
 | `types.zig` | **Result types.** `Pkgbuild`, `PackageNames`, dynamic scalar/source assignment records, dependency and execution-plan types, their `deinit`s, and shared helpers. |
-| `word.zig` | **Shared shell-word scanner.** Retains literal/parameter/unquoted segments, joins adjacent quotes, handles escapes and continuations, and walks ordered assignments while excluding function and heredoc bodies. Arrays retain syntax through brace expansion and use the same word evaluator. |
+| `word.zig` | **Shared shell-word scanner.** Retains literal/parameter/unquoted segments, joins adjacent quotes, handles escapes and continuations, and walks ordered assignments while excluding function and heredoc bodies. Arrays retain syntax through brace expansion and use the same word evaluator; top-level `declare -A`/`typeset -A` declarations can also be enumerated. |
 | `diagnostic.zig` | **Owned preparation diagnostic.** Keeps package, PKGBUILD path/line, field expression and selected filename; control characters are escaped in the human-readable message. |
 | `shell_scan.zig` | **Shell text primitives.** Quote-aware comment stripping, `if/fi` conditional tracking, heredoc declaration parsing, `$(…)` detection, and `split_shell_segments` — tags every slice of a snippet as expandable or literal (single-quoted/escaped) exactly like bash. Foundation of the expansion engine. |
 | `function_body.zig` | **Function extraction.** `extract_function_body` pulls a named function's body out of the PKGBUILD, supporting brace (`name() { … }`) and subshell (`name() ( … )`) compound commands plus the optional `function` keyword. Subshell scanning accounts for nesting, quotes, comments, arithmetic, `case` patterns, and heredocs; `selected_package_body` picks `package_<name>()` with fallback to `package()`. Public entry kept on `PkgbuildParser` via alias for the install-script validators. |
 | `arithmetic.zig` | **`$((…))` evaluator.** Recursive-descent arithmetic with correct precedence, parentheses, and `$var` substitution of integer variables. |
-| `expansion.zig` | **The expansion engine.** Resolves bash parameter expansions against the variable map: plain `$var`/`${var}`, case conversion `${v,}`/`${v,,}`/`${v^}`/`${v^^}`, trim `${v#p}`/`${v##p}`/`${v%p}`/`${v%%p}`, replacement `${v/a/b}` (+ `//`, `/#`, `/%`), substring `${v:o:l}`, arithmetic, and command substitution (stripped for metadata, preserved for step bodies). Two modes: `.metadata` (destructive — unknowns fail later validation) and `.execution` (lossless — the shell resolves the rest at runtime). Honors quoting and heredoc semantics via `shell_scan`. |
+| `expansion.zig` | **The expansion engine.** Resolves bash parameter expansions against the variable map: plain `$var`/`${var}`, case conversion `${v,}`/`${v,,}`/`${v^}`/`${v^^}`, trim `${v#p}`/`${v##p}`/`${v%p}`/`${v%%p}`, replacement `${v/a/b}` (+ `//`, `/#`, `/%`), substring `${v:o:l}`, arithmetic, and command substitution (stripped for metadata, preserved for step bodies). Top-level associative element lookups resolve from the reviewed `assoc_arrays` snapshot and stay unresolved without one. Two modes: `.metadata` (destructive — unknowns fail later validation) and `.execution` (lossless — the shell resolves the rest at runtime). Honors quoting and heredoc semantics via `shell_scan`. |
 | `arrays.zig` | **Array parsing.** `parse_array` with quoted words, escapes, per-line comments, `+=` appends, brace expansion (`pkg-{a,b}.tar` cartesian product, bounded), conditional-block skipping, and scoped `package_<name>` arrays. |
 | `variables.zig` | **Variable map.** `build_var_hashmap` evaluates supported scalar assignments in declaration order, including empty replacements and appends, preserves unresolved-state flags, and seeds sandbox-captured values without re-expanding them; `inject_array_pkgname` overlays the first split-package name; `parse_variable`, `resolve_or_parse`, and the string-freeing helpers. |
 | `dependencies.zig` | **Dependency handling.** `parse_dependencies` splits `name>=version` into `parsed_dep`; `resolve_variable_references` expands `$var`/`${arr[@]}` items and strips dangling constraints on unresolvable variables (with a warning). |
@@ -156,6 +156,21 @@ Arithmetic or variable subscripts, negative indices, explicit
 subscript assignments (including sparse initializers), and scalar/array mutation
 forms outside the dense resolver are unsupported. Unquoted element references
 inside arrays are rejected because they would require word splitting and globbing.
+
+## Associative-array elements
+
+Quoted element lookups such as `${_modules[NeuralAudio]}` resolve against
+top-level associative arrays declared with `declare -A` or `typeset -A`. During
+static analysis the lookup stays unresolved; reviewed sandbox evaluation
+captures the final associative arrays as `assoc_arrays` and the evaluated
+reparse resolves element values from that snapshot. Keys support scalar and
+variable expansions, and the same `#`, `##`, `%`, `%%` and
+`/pattern/replacement` transforms as indexed elements. Missing keys produce an
+empty string. Static-only callers keep the original expression unresolved.
+
+Function-local or `local -A` maps remain unsupported, as do unquoted element
+references and whole-array `${name[@]}`/`${!name[@]}` references on associative
+arrays.
 
 Standalone double-quoted indexed-array references support elementwise prefix
 and suffix removal: `"${items[@]#pattern}"`, `"${items[@]##pattern}"`,

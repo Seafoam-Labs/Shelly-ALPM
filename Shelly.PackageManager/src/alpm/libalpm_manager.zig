@@ -3128,12 +3128,21 @@ pub const Manager = struct {
         defer names.deinit(self.allocator);
         var providers: std.ArrayList(events.ProviderOption) = .empty;
         defer providers.deinit(self.allocator);
+        var positions: std.ArrayList(c_int) = .empty;
+        defer positions.deinit(self.allocator);
 
+        // Providers follow repository priority, so the first copy of a name wins.
         var node = q.ptr.providers;
-        while (node != null) : (node = node.*.next) {
+        var position: c_int = 0;
+        next: while (node != null) : ({
+            node = node.*.next;
+            position += 1;
+        }) {
             const item = node.*.data orelse continue;
             const pkg = libalpm.Package{ .ptr = @ptrCast(@alignCast(item)) };
             const pkg_name = pkg.name() orelse continue;
+            for (names.items) |seen| if (std.mem.eql(u8, seen, pkg_name)) continue :next;
+            positions.append(self.allocator, position) catch break;
             names.append(self.allocator, pkg_name) catch break;
             providers.append(self.allocator, .{
                 .name = pkg_name,
@@ -3141,6 +3150,7 @@ pub const Manager = struct {
                 .is_installed = false,
             }) catch break;
         }
+        if (positions.items.len == 1) return q.selected_choice(positions.items[0]);
 
         var dep_string: [*c]u8 = null;
         defer if (dep_string != null) std.c.free(dep_string);
@@ -3157,7 +3167,8 @@ pub const Manager = struct {
             .dependency_name = dependency_name,
         });
 
-        q.selected_choice(@intCast(resp.choice orelse 0));
+        const choice = resp.choice orelse 0;
+        q.selected_choice(if (choice >= 0 and choice < positions.items.len) positions.items[@intCast(choice)] else choice);
     }
 
     fn handleErrorMessage(self: *Manager, error_number: c_int, data_ptr: bindings.libalpm.List) !void {

@@ -1318,6 +1318,71 @@ test "native backend declined combined upgrade preserves packages and releases t
     }
 }
 
+fn writeProviderRepositories(fixture: *Fixture, second_provider: bool) !void {
+    const a = fixture.arena.allocator();
+    try fixture.temp.dir.createDirPath(t.io, "db/sync");
+    try fixture.temp.dir.createDirPath(t.io, "mirror");
+    try fixture.temp.dir.writeFile(t.io, .{ .sub_path = "pacman.conf", .data = "[options]\nArchitecture = auto\nSigLevel = Never\nLocalFileSigLevel = Never\n[first]\nServer = https://invalid.example\n[second]\nServer = https://invalid.example\n" });
+    for ([_][2][]const u8{ .{ "first", "1-1" }, .{ "second", "2-1" } }) |repository| {
+        const packages = [_]UpgradePackage{
+            .{ .name = "app", .version = repository[1], .depends = "virtual" },
+            .{ .name = "provider-a", .version = repository[1], .provides = "virtual" },
+            .{ .name = "provider-b", .version = repository[1], .provides = "virtual" },
+        };
+        try upgradeRepository(fixture, repository[0], if (second_provider) &packages else packages[0..2]);
+        const database = try fixture.temp.dir.readFileAlloc(t.io, try std.fmt.allocPrint(a, "mirror/{s}.db", .{repository[0]}), a, .limited(64 * 1024));
+        try fixture.temp.dir.writeFile(t.io, .{ .sub_path = try std.fmt.allocPrint(a, "db/sync/{s}.db", .{repository[0]}), .data = database });
+    }
+}
+
+test "native backend offers each provider once and only asks between different packages" {
+    const Capture = struct {
+        prompts: usize = 0,
+        names_match: bool = false,
+        provider: enum { none, a, b } = .none,
+        from_first: bool = false,
+
+        fn answer(data: ?*anyopaque, question: pm.operation.Question) pm.operation.QuestionResponse {
+            const self: *@This() = @ptrCast(@alignCast(data.?));
+            if (question.kind == .select_provider) {
+                self.prompts += 1;
+                self.names_match = question.options.len == 2 and
+                    std.mem.eql(u8, question.options[0].label, "provider-a") and
+                    std.mem.eql(u8, question.options[1].label, "provider-b");
+                return .{ .choice = 1 };
+            }
+            if (question.transaction_plan) |plan| for (plan.packages) |package| {
+                if (!std.mem.startsWith(u8, package.name, "provider-")) continue;
+                self.provider = if (std.mem.eql(u8, package.name, "provider-a")) .a else .b;
+                self.from_first = std.mem.eql(u8, package.version orelse "", "1-1");
+            };
+            return .declined;
+        }
+    };
+    for ([_]pm.Manager.Backend{ .libalpm, .rlpm }) |backend| {
+        if (!backend.available()) continue;
+        for ([_]bool{ false, true }) |second_provider| {
+            var fixture = try Fixture.init(backend);
+            defer fixture.deinit();
+            try writeProviderRepositories(&fixture, second_provider);
+            const manager = try fixture.manager();
+            defer manager.deinit();
+            var context = pm.OperationContext.init(t.allocator, t.io);
+            defer context.deinit();
+            var capture: Capture = .{};
+            context.setQuestionHandler(.{ .function = Capture.answer, .data = &capture });
+            manager.setOperationContext(&context);
+            defer manager.setOperationContext(null);
+            var targets = [_][:0]const u8{"app"};
+            try t.expectError(error.Cancelled, manager.install_packages(&targets, .{ .nohooks = true, .noscriptlet = true }));
+            try t.expectEqual(@as(usize, @intFromBool(second_provider)), capture.prompts);
+            try t.expectEqual(second_provider, capture.names_match);
+            try t.expect(if (second_provider) capture.provider == .b else capture.provider == .a);
+            try t.expect(capture.from_first);
+        }
+    }
+}
+
 const RlpmDiagnosticCapture = struct {
     failures: usize = 0,
     legacy_failures: usize = 0,
