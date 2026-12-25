@@ -54,6 +54,11 @@ pub const PkgbuildParser = struct {
     /// Source prefix visible to indexed element references in a shell word.
     /// This is an assignment-time snapshot, never the final PKGBUILD state.
     array_reference_content: ?[]const u8 = null,
+    /// Top-level PKGBUILD content for package-body references built by
+    /// concatenating a body prefix. Associative declaration detection scans
+    /// only this top-level scope, so function-local declarations stay
+    /// unsupported.
+    array_reference_global: ?[]const u8 = null,
     /// Scalar values produced by sourcing the reviewed PKGBUILD in the build
     /// sandbox. These overlay the static parse so shell-only assignments such
     /// as `${name:=default}`, conditionals, and helper calls reach lifecycle
@@ -67,6 +72,9 @@ pub const PkgbuildParser = struct {
     /// Each map value owns an ordered list of already-expanded Bash array
     /// elements. Null during the initial static analysis parse.
     dynamic_array_overrides: ?*const std.StringHashMap([]const []const u8) = null,
+    /// Sandboxed associative-array pairs produced after the initial review.
+    /// Each map value holds flat key/value pairs in Bash iteration order.
+    dynamic_assoc_overrides: ?*const std.StringHashMap([][]const u8) = null,
     /// Authoritative function definitions from the reviewed Bash evaluation.
     /// Null means static analysis; an empty snapshot means no user functions.
     /// Borrowed for parsing only; execution plans own their copied definitions.
@@ -3322,4 +3330,240 @@ test "parser_content: build dependencies preserve globals across package overrid
     try std.testing.expectEqual(@as(usize, 0), info.depends.?.len);
     try std.testing.expectEqualStrings("compiler", info.parsed_make_depends.?[0].name);
     try std.testing.expectEqualStrings("tester", info.parsed_check_depends.?[0].name);
+}
+
+test "parser_content: associative element lookups defer and resolve from evaluated state" {
+    const allocator = std.testing.allocator;
+    const content =
+        \\pkgname=neural-amp-modeler-lv2
+        \\pkgver=0.2.5
+        \\pkgrel=1
+        \\pkgdesc='Neural Amp Modeler (NAM) LV2 plugin'
+        \\arch=(aarch64 x86_64)
+        \\declare -g -A _modules=(
+        \\  ["NeuralAudio"]="5ccca52f92bc0ec96142f40e0df53a17c461d3cb"
+        \\  ["RTNeural"]="5909c44909cd6100367f62cd04b348de85d57dbf"
+        \\) # _modules pins module revisions
+        \\_key=NeuralAudio
+        \\source=(
+        \\  "$pkgname-$pkgver.tar.gz::https://example.invalid/$pkgname/v$pkgver.tar.gz"
+        \\  "NeuralAudio-${_modules[NeuralAudio]}.tar.gz::https://example.invalid/NeuralAudio/${_modules[NeuralAudio]}.tar.gz"
+        \\  "RTNeural-${_modules[RTNeural]}.tar.gz::https://example.invalid/RTNeural/${_modules[RTNeural]}.tar.gz"
+        \\)
+        \\sha256sums=(SKIP SKIP SKIP)
+        \\noextract=("${_modules[$_key]##*/}" "${_modules[missing]}")
+        \\prepare() {
+        \\  local mod
+        \\  for mod in NeuralAudio RTNeural; do
+        \\    ln -s "$srcdir/$mod-${_modules[$mod]}" "$mod"
+        \\  done
+        \\}
+        \\package() { :; }
+    ;
+    const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .selected_package_name = "neural-amp-modeler-lv2" };
+    var initial = try parser.parser_content(content, null);
+    defer initial.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 3), initial.source.?.len);
+    try std.testing.expectEqualStrings("NeuralAudio-${_modules[NeuralAudio]}.tar.gz::https://example.invalid/NeuralAudio/${_modules[NeuralAudio]}.tar.gz", initial.source.?[1]);
+    try std.testing.expectEqual(@as(usize, 2), initial.no_extract.?.len);
+    try std.testing.expectEqualStrings("${_modules[$_key]##*/}", initial.no_extract.?[0]);
+    try std.testing.expectEqualStrings("${_modules[missing]}", initial.no_extract.?[1]);
+    try std.testing.expect(initial.local_source_files == null or initial.local_source_files.?.len == 0);
+
+    var assoc = std.StringHashMap([][]const u8).init(allocator);
+    defer assoc.deinit();
+    const modules = [_][]const u8{
+        "NeuralAudio", "5ccca52f92bc0ec96142f40e0df53a17c461d3cb",
+        "RTNeural",    "5909c44909cd6100367f62cd04b348de85d57dbf",
+    };
+    try assoc.put("_modules", @constCast(&modules));
+    var resolved = try (PkgbuildParser{
+        .allocator = allocator,
+        .io = std.testing.io,
+        .selected_package_name = "neural-amp-modeler-lv2",
+        .dynamic_assoc_overrides = &assoc,
+    }).parser_content(content, null);
+    defer resolved.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "NeuralAudio-5ccca52f92bc0ec96142f40e0df53a17c461d3cb.tar.gz::https://example.invalid/NeuralAudio/5ccca52f92bc0ec96142f40e0df53a17c461d3cb.tar.gz",
+        resolved.source.?[1],
+    );
+    try std.testing.expectEqualStrings(
+        "RTNeural-5909c44909cd6100367f62cd04b348de85d57dbf.tar.gz::https://example.invalid/RTNeural/5909c44909cd6100367f62cd04b348de85d57dbf.tar.gz",
+        resolved.source.?[2],
+    );
+    try std.testing.expectEqualStrings("5ccca52f92bc0ec96142f40e0df53a17c461d3cb", resolved.no_extract.?[0]);
+    try std.testing.expectEqualStrings("", resolved.no_extract.?[1]);
+}
+
+test "parser_content: associative lookups resolve in scalar assignments and transforms" {
+    const allocator = std.testing.allocator;
+    const content =
+        \\pkgname=demo
+        \\declare -A _m=([ver]=9 [path]=a/b.tar.gz)
+        \\pkgver=${_m[ver]}
+        \\pkgrel=1
+        \\arch=(any)
+        \\noextract=("${_m[path]##*/}" "${_m[path]%.gz}" "${_m[path]/b/c}")
+        \\package() { :; }
+    ;
+    const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .selected_package_name = "demo" };
+    var initial = try parser.parser_content(content, null);
+    defer initial.deinit(allocator);
+    try std.testing.expectEqualStrings("${_m[ver]}", initial.pkg_version.?);
+    try std.testing.expectEqualStrings("${_m[path]##*/}", initial.no_extract.?[0]);
+
+    var assoc = std.StringHashMap([][]const u8).init(allocator);
+    defer assoc.deinit();
+    const pairs = [_][]const u8{ "ver", "9", "path", "a/b.tar.gz" };
+    try assoc.put("_m", @constCast(&pairs));
+    var resolved = try (PkgbuildParser{
+        .allocator = allocator,
+        .io = std.testing.io,
+        .selected_package_name = "demo",
+        .dynamic_assoc_overrides = &assoc,
+    }).parser_content(content, null);
+    defer resolved.deinit(allocator);
+    try std.testing.expectEqualStrings("9", resolved.pkg_version.?);
+    try std.testing.expectEqualStrings("b.tar.gz", resolved.no_extract.?[0]);
+    try std.testing.expectEqualStrings("a/b.tar", resolved.no_extract.?[1]);
+    try std.testing.expectEqualStrings("a/c.tar.gz", resolved.no_extract.?[2]);
+}
+
+test "parser_content: package body resolves top-level associative lookups and rejects local maps" {
+    const allocator = std.testing.allocator;
+    const content =
+        \\pkgname=demo
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=(any)
+        \\declare -A _m=([desc]=hello [dep]=glibc [tool]=cmake)
+        \\package() {
+        \\  pkgdesc="${_m[desc]}"
+        \\  depends=("${_m[dep]}")
+        \\  optdepends=("${_m[tool]}")
+        \\}
+    ;
+    const parser = PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .selected_package_name = "demo" };
+    var initial = try parser.parser_content(content, null);
+    defer initial.deinit(allocator);
+    try std.testing.expectEqualStrings("${_m[desc]}", initial.pkg_desc.?);
+    try std.testing.expectEqualStrings("${_m[dep]}", initial.depends.?[0]);
+    try std.testing.expectEqualStrings("${_m[tool]}", initial.opt_depends.?[0]);
+
+    var assoc = std.StringHashMap([][]const u8).init(allocator);
+    defer assoc.deinit();
+    const pairs = [_][]const u8{ "desc", "hello", "dep", "glibc", "tool", "cmake" };
+    try assoc.put("_m", @constCast(&pairs));
+    var resolved = try (PkgbuildParser{
+        .allocator = allocator,
+        .io = std.testing.io,
+        .selected_package_name = "demo",
+        .dynamic_assoc_overrides = &assoc,
+    }).parser_content(content, null);
+    defer resolved.deinit(allocator);
+    try std.testing.expectEqualStrings("hello", resolved.pkg_desc.?);
+    try std.testing.expectEqualStrings("glibc", resolved.depends.?[0]);
+    try std.testing.expectEqualStrings("cmake", resolved.opt_depends.?[0]);
+
+    for ([_][]const u8{
+        "  local -A _local=([desc]=hello)",
+        "  declare -A _local=([desc]=hello)",
+    }) |declaration| {
+        var arena = std.heap.ArenaAllocator.init(allocator);
+        defer arena.deinit();
+        const scratch = arena.allocator();
+        const local_content = try std.mem.concat(scratch, u8, &.{
+            "pkgname=demo\npkgver=1\npkgrel=1\narch=(any)\npackage() {\n",
+            declaration,
+            "\n  pkgdesc=\"${_local[desc]}\"\n}\n",
+        });
+        try std.testing.expectError(
+            error.UnsupportedArrayExpansion,
+            (PkgbuildParser{ .allocator = scratch, .io = std.testing.io, .selected_package_name = "demo" }).parser_content(local_content, null),
+        );
+    }
+}
+
+test "parser_content: associative declarations support declare and typeset flags" {
+    const allocator = std.testing.allocator;
+    for ([_][]const u8{
+        "declare -A _m=([a]=x)",
+        "declare -g -A _m=([a]=x)",
+        "declare -gA _m=([a]=x)",
+        "declare -rA _m=([a]=x)",
+        "typeset -A _m=([a]=x)",
+    }) |declaration| {
+        const content = try std.mem.concat(allocator, u8, &.{
+            "pkgname=demo\npkgver=1\npkgrel=1\narch=(any)\n",
+            declaration,
+            "\nnoextract=(\"${_m[a]}\")\npackage() { :; }\n",
+        });
+        defer allocator.free(content);
+        var initial = try (PkgbuildParser{ .allocator = allocator, .io = std.testing.io, .selected_package_name = "demo" }).parser_content(content, null);
+        defer initial.deinit(allocator);
+        try std.testing.expectEqualStrings("${_m[a]}", initial.no_extract.?[0]);
+
+        var assoc = std.StringHashMap([][]const u8).init(allocator);
+        defer assoc.deinit();
+        const pairs = [_][]const u8{ "a", "x" };
+        try assoc.put("_m", @constCast(&pairs));
+        var resolved = try (PkgbuildParser{
+            .allocator = allocator,
+            .io = std.testing.io,
+            .selected_package_name = "demo",
+            .dynamic_assoc_overrides = &assoc,
+        }).parser_content(content, null);
+        defer resolved.deinit(allocator);
+        try std.testing.expectEqualStrings("x", resolved.no_extract.?[0]);
+    }
+}
+
+test "parser_content: unquoted associative element lookups remain unsupported" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const content =
+        \\pkgname=demo
+        \\pkgver=1
+        \\pkgrel=1
+        \\arch=(any)
+        \\declare -A _m=([a]=x)
+        \\source=(${_m[a]})
+        \\package() { :; }
+    ;
+    try std.testing.expectError(
+        error.UnsupportedArrayExpansion,
+        (PkgbuildParser{ .allocator = arena.allocator(), .io = std.testing.io, .selected_package_name = "demo" }).parser_content(content, null),
+    );
+}
+
+test "srcinfo writePkgbuild resolves associative lookups with evaluated state" {
+    const allocator = std.testing.allocator;
+    const content =
+        \\pkgname=demo
+        \\declare -A _m=([ver]=9 [desc]=hello [dep]=glibc)
+        \\pkgver=${_m[ver]}
+        \\pkgrel=1
+        \\arch=(any)
+        \\depends=("${_m[dep]}")
+        \\package() {
+        \\  pkgdesc="${_m[desc]}"
+        \\}
+    ;
+    var assoc = std.StringHashMap([][]const u8).init(allocator);
+    defer assoc.deinit();
+    const pairs = [_][]const u8{ "ver", "9", "desc", "hello", "dep", "glibc" };
+    try assoc.put("_m", @constCast(&pairs));
+    var output: std.Io.Writer.Allocating = .init(allocator);
+    defer output.deinit();
+    try @import("../../aur/srcinfo.zig").writePkgbuild(
+        allocator,
+        std.testing.io,
+        &output.writer,
+        content,
+        .{ .dynamic_assoc_overrides = &assoc },
+    );
+    try std.testing.expect(std.mem.indexOf(u8, output.written(), "pkgver = 9") != null);
+    try std.testing.expect(std.mem.indexOf(u8, output.written(), "depends = glibc") != null);
+    try std.testing.expect(std.mem.indexOf(u8, output.written(), "pkgdesc = hello") != null);
 }
