@@ -162,6 +162,8 @@ pub fn build(b: *std.Build) void {
 
     gresource.addFileInput(b.path("src/style.css"));
     gresource.addFileInput(b.path("src/themes/shelly-components.css"));
+    gresource.addFileInput(b.path("src/themes/shelly-gtk-colors.css"));
+    gresource.addFileInput(b.path("src/themes/shelly-system-gtk.css"));
     gresource.addFileInput(b.path("src/themes/shelly-dark.css"));
     gresource.addFileInput(b.path("src/themes/shelly-light.css"));
     gresource.addFileInput(b.path("src/themes/shelly-contrast.css"));

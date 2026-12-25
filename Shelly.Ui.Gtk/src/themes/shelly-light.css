@@ -6,6 +6,7 @@
  * Rules live in shelly-components.css.
  */
 
+@import url("resource:///com/shellyorg/shelly/themes/shelly-gtk-colors.css");
 @import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
 
 /* Surfaces */
