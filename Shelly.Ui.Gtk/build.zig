@@ -40,6 +40,7 @@ pub fn build(b: *std.Build) void {
     shelly_ui_gtk.addImport("pango1", gobject.module("pango1"));
     shelly_ui_gtk.addImport("gtk4", gobject.module("gtk4"));
     shelly_ui_gtk.addImport("gdk4", gobject.module("gdk4"));
+    shelly_ui_gtk.addImport("graphene1", gobject.module("graphene1"));
     shelly_ui_gtk.addImport("ShellyHttp", shelly_http.module("ShellyHttp"));
     shelly_ui_gtk.addImport("libpearl", libpearl.module("libpearl"));
 

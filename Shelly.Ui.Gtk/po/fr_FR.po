@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: shelly-ui 2.2.4.1\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
 "POT-Creation-Date: 2026-12-21 21:36-0500\n"
-"PO-Revision-Date: 2026-11-27 23:05+0100\n"
+"PO-Revision-Date: 2026-12-24 12:20+0100\n"
 "Last-Translator: Roxfr <roxfr-dev@outlook.com>\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -194,10 +194,10 @@ msgid "Launch Flags"
 msgstr "Options de lancement"
 
 msgid "e.g. --no-sandbox %U"
-msgstr ""
+msgstr "p. ex. --no-sandbox %U"
 
 msgid "Save Launch Flags"
-msgstr ""
+msgstr "Enregistrer les options de lancement"
 
 msgid "Environment Variables"
 msgstr "Variables d'environnement"
@@ -1552,7 +1552,7 @@ msgid "Saving AppImage environment"
 msgstr "Enregistrement de l'environnement de l'AppImage"
 
 msgid "Saving AppImage launch flags"
-msgstr ""
+msgstr "Enregistrement des options de lancement de l’AppImage"
 
 msgid "Saving update configuration"
 msgstr "Enregistrement de la configuration de mise à jour"
@@ -1576,13 +1576,13 @@ msgid "Discard environment changes?"
 msgstr "Abandonner les modifications de l'environnement ?"
 
 msgid "Discard launch flag changes?"
-msgstr ""
+msgstr "Abandonner les modifications des options de lancement ?"
 
 msgid "Your environment changes have not been saved."
 msgstr "Les modifications de votre environnement n'ont pas été enregistrées."
 
 msgid "Your launch flag changes have not been saved."
-msgstr ""
+msgstr "Vos modifications des options de lancement n’ont pas été enregistrées."
 
 msgid "Discard"
 msgstr "Abandonner"

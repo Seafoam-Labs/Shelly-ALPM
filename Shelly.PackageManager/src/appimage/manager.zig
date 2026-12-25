@@ -2021,7 +2021,7 @@ fn readTestAppImageDb(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
     return reader.interface.allocRemaining(allocator, .unlimited);
 }
 
-fn createTestAppImageEnviron(allocator: std.mem.Allocator, root: []const u8) !std.process.Environ {
+pub fn createTestAppImageEnviron(allocator: std.mem.Allocator, root: []const u8) !std.process.Environ {
     var environment = std.process.Environ.Map.init(allocator);
     defer environment.deinit();
     const data_home = try std.fs.path.join(allocator, &.{ root, "data" });
@@ -3647,10 +3647,13 @@ test "removeAppImage removes matching entry from db by name" {
     const db_path = try std.fs.path.join(std.testing.allocator, &.{ dir_path, "appimages.db" });
     defer std.testing.allocator.free(db_path);
 
+    var environ = try createTestAppImageEnviron(std.testing.allocator, dir_path);
+    defer environ.block.deinit(std.testing.allocator);
+
     const manager = AppImageManager{
         .allocator = std.testing.allocator,
         .io = std.testing.io,
-        .environ = std.testing.environ,
+        .environ = environ,
         .install_directory = dir_path,
         .local_db_path = db_path,
     };

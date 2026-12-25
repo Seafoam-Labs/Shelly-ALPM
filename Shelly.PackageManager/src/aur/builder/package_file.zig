@@ -283,6 +283,7 @@ pub fn assemblePackage(self: *PackageBuilder, package_build: *const PackageBuild
 
     const mtree_path = try std.fs.path.join(self.allocator, &.{ pkgdir, ".MTREE" });
     defer self.allocator.free(mtree_path);
+    try deleteFileIgnoreMissing(pkgdir_handle, self.io, ".MTREE");
     try archive.writeMtreeWithMetadata(self.allocator, self.io, pkgdir, mtree_path, virtual_metadata);
     var mtree_file = try pkgdir_handle.openFile(self.io, ".MTREE", .{});
     defer mtree_file.close(self.io);

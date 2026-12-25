@@ -98,6 +98,16 @@
 .overall-card.overall-warn .overall-pct { color: @shelly_warning; }
 .phase-arrow { color: @shelly_secondary_fg; }
 
+/* Recommended page. Cards are toggle buttons, so :checked is the selection. */
+.rec-card { background: @shelly_card_bg; border: 1px solid @shelly_hairline; border-radius: var(--pearl-radius-surface, 20px); padding: 16px; }
+button.rec-card:hover { background: mix(@shelly_card_bg, @shelly_fg, 0.05); }
+button.rec-card:checked, button.rec-card:checked:hover { background: mix(@shelly_card_bg, @shelly_accent, 0.14); color: @shelly_fg; border-color: @shelly_accent; }
+.rec-badge { min-width: 22px; min-height: 22px; border-radius: 999px; border: 1.5px solid @shelly_border; color: transparent; -gtk-icon-size: 12px; }
+button.rec-card:checked .rec-badge { background: @shelly_accent; border-color: @shelly_accent; color: @shelly_accent_fg; }
+button.rec-remove { color: @shelly_error; }
+button.rec-remove:hover { background: @shelly_destructive_bg; }
+.rec-selection-bar { background: @shelly_control_bg; border: 1px solid @shelly_border; border-radius: var(--pearl-radius-surface, 20px); padding: 8px 8px 8px 20px; box-shadow: 0 12px 32px alpha(black, 0.35); }
+
 /* tooltips are separate surfaces outside .shelly-root. */
 tooltip {
   background: @shelly_card_bg;
