@@ -632,7 +632,7 @@ pub const ShellyWindow = extern struct {
         }
 
         const pp = PackagePage.new();
-        const pp_page = gtk.Stack.addTitled(stack, pp.as(gtk.Widget), "package", translations._("Package"));
+        const pp_page = gtk.Stack.addTitled(stack, pp.as(gtk.Widget), "package", translations._(PackagePage.title));
         gtk.StackPage.setIconName(pp_page, PackagePage.icon_name);
 
         if (features.builtWithFlatpak) {

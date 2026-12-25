@@ -893,7 +893,8 @@ fn applyAvailableVersions(
         for (updates) |*target| {
             if (target.new_version.len != 0) continue;
             if (!std.mem.eql(u8, target.remote, update.remote)) continue;
-            const version = catalogVersion(catalog.apps, target.id) orelse continue;
+            const version = catalog.versions.get(target.ref) orelse
+                catalogVersion(catalog.apps, target.id) orelse continue;
             target.new_version = allocator.dupe(u8, version) catch "";
         }
     }

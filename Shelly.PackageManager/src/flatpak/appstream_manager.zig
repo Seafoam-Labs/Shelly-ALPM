@@ -160,9 +160,11 @@ pub const AppstreamManager = struct {
         arena_state.* = std.heap.ArenaAllocator.init(allocator);
         errdefer arena_state.deinit();
         const arena = arena_state.allocator();
+        var versions: std.StringHashMapUnmanaged([]const u8) = .empty;
         const appstream_parser = parser.AppstreamParser{
             .arena = arena,
             .io = io,
+            .versions = &versions,
         };
         const apps = try appstream_parser.parseFile(path);
         try operation_scope.checkCancelled();
@@ -174,6 +176,7 @@ pub const AppstreamManager = struct {
             .arch = try arena.dupe(u8, arch),
             .path = try arena.dupe(u8, path),
             .apps = apps,
+            .versions = versions,
         };
     }
 

@@ -274,7 +274,7 @@ pub const UpdatePage = extern struct {
         }
         if (flatpak_enabled) {
             for (response.Flatpak) |package| {
-                const new_version = if (package.NewVersion.len > 0) package.NewVersion else translations._("Unknown");
+                const new_version = if (package.NewVersion.len > 0) package.NewVersion else if (package.LatestCommit.len > 0) package.LatestCommit[0..@min(12, package.LatestCommit.len)] else translations._("Unknown");
                 updates[index] = .{ .source = .flatpak, .name = package.Name, .description = package.Id, .old_version = package.Version, .new_version = new_version, .size = package.DownloadSize };
                 index += 1;
             }

@@ -68,7 +68,7 @@ Process = subprocess.Popen[bytes]
 # announces the text it displays. GTK surfaces a plain button as "button" here,
 # not "push button", so both spellings are accepted.
 BUTTON_ROLES = ("button", "push button", "toggle button", "check box", "switch")
-NAV_PAGES = ("Recommended", "Package", "AUR", "Flatpak", "AppImage", "Search", "Update")
+NAV_PAGES = ("Recommended", "Packages", "AUR", "Flatpak", "AppImage", "Search", "Update")
 
 # Icons left in the tree on purpose. Each one is a decision, not an oversight.
 ICON_EXCEPTIONS = {
@@ -466,7 +466,7 @@ def check_main_window(rep: Report, nodes: Sequence[Node]) -> None:
         len(named) >= 2,
         f"{len(named)} named nav buttons",
     )
-    for label in ("Package", "Update"):
+    for label in ("Packages", "Update"):
         # These two are always enabled, so an unnamed one is a regression.
         rep.expect(
             f"nav button {label!r} is named",

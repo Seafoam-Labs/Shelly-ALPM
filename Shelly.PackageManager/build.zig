@@ -781,6 +781,7 @@ pub fn build(b: *std.Build) void {
             "parseStream parses a full component with description, icons, screenshots, releases, urls and verification",
             "parseComponent falls back to <developer><name> when developer_name is absent",
             "streaming parser skips localized payloads and associates addons by id",
+            "parseStream records versions by ref without listing runtimes",
             "parseFile reads gzip-compressed AppStream catalogs",
             "AppStream manager returns an owned typed catalog",
             "installed Flatpak resolution matches IDs and friendly names",

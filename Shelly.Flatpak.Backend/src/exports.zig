@@ -460,6 +460,7 @@ fn listUpdates(state: *State, request: wire.RequestEnvelope) ![]u8 {
     defer {
         for (values) |value| {
             value.deinitPermissions(allocator);
+            allocator.free(value.new_commit);
             raw.g_object_unref(value.ptr);
         }
         allocator.free(values);
@@ -498,7 +499,7 @@ fn listUpdates(state: *State, request: wire.RequestEnvelope) ![]u8 {
             .origin = value.origin(),
             .version = value.version(),
             .summary = value.summary(),
-            .latest_commit = value.last_commit(),
+            .latest_commit = value.new_commit,
             .installed_size = value.installed_size(),
             .kind = kindFromNative(value.kind()),
             .scope = scopeToWire(value.get_scope()),
