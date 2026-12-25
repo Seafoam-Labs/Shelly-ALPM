@@ -243,6 +243,7 @@ test {
     _ = @import("g_objects/appstream_app_object.zig");
     _ = @import("helpers/custom_ui_comps/carousel.zig");
     _ = @import("helpers/custom_ui_comps/carousel_indicator_dots.zig");
+    _ = @import("helpers/custom_ui_comps/wrap_layout.zig");
     _ = @import("pages/flatpak/flatpak_install_view.zig");
     _ = @import("pages/flatpak/installed_marks.zig");
     _ = @import("helpers/ui_decode.zig");
