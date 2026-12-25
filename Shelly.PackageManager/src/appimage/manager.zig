@@ -246,8 +246,11 @@ pub const AppImageManager = struct {
         for (stem) |character| {
             if (character < 0x20 or character == 0x7f) return null;
         }
-        const cleaned = try self.cleanInvalidNames(stem);
+        // Preserve ASCII case because Wayland app_id / desktop file ID matching
+        // is case-sensitive (e.g. md.obsidian.Obsidian).
+        const cleaned = try self.allocator.dupe(u8, stem);
         errdefer self.allocator.free(cleaned);
+        replaceSeparatorsInPlace(cleaned);
         if (cleaned.len == 0 or cleaned[0] == '.') return null;
         return cleaned;
     }
@@ -1767,13 +1770,15 @@ pub const AppImageManager = struct {
         return self.allocator.realloc(buf, len);
     }
 
-    pub fn cleanInvalidNames(self: AppImageManager, name: []const u8) ![]u8 {
-        const lower = try std.ascii.allocLowerString(self.allocator, name);
-        defer self.allocator.free(lower);
-        const buf = try self.allocator.dupe(u8, lower);
+    fn replaceSeparatorsInPlace(buf: []u8) void {
         for (buf) |*c| {
             if (c.* == ' ' or c.* == '/' or c.* == '\\') c.* = '-';
         }
+    }
+
+    pub fn cleanInvalidNames(self: AppImageManager, name: []const u8) ![]u8 {
+        const buf = try std.ascii.allocLowerString(self.allocator, name);
+        replaceSeparatorsInPlace(buf);
         return buf;
     }
 
@@ -2275,6 +2280,52 @@ test "installAppImage installs the entry under the desktop file name the AppImag
     try std.testing.expect(std.mem.indexOf(u8, contents, "Name=ZapZap\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, contents, "Categories=Utility;\n") != null);
     try std.testing.expectError(error.FileNotFound, readTestAppImageDb(allocator, legacy_path));
+}
+
+const mixedCaseReverseDnsTestAppImage =
+    \\#!/bin/sh
+    \\if [ "$1" = "--appimage-extract" ]; then
+    \\  mkdir -p squashfs-root
+    \\  printf '%s\n' '[Desktop Entry]' 'Name=MixedCaseApp' 'X-AppImage-Version=1.0.0' 'Exec=AppRun %U' 'StartupWMClass=org.example.MixedCaseApp' 'Categories=Utility;' > squashfs-root/org.example.MixedCaseApp.desktop
+    \\  exit 0
+    \\fi
+    \\exit 0
+;
+
+test "installAppImage preserves case of bundled desktop file name for Wayland app_id matching" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var path_buffer: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const root = path_buffer[0..try tmp.dir.realPath(std.testing.io, &path_buffer)];
+    const source = try std.fs.path.join(allocator, &.{ root, "MixedCaseApp-1.0.0.AppImage" });
+    const install_dir = try std.fs.path.join(allocator, &.{ root, "install" });
+    const database = try std.fs.path.join(allocator, &.{ root, "appimages.db" });
+    try writeTestAppImageDb(source, mixedCaseReverseDnsTestAppImage);
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    var manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = database,
+        .cache_command_run = successfulCacheCommand,
+    };
+
+    try std.testing.expect(try manager.installAppImage(source));
+
+    const shipped_path = try manager.installedDesktopPath("org.example.MixedCaseApp");
+    defer std.testing.allocator.free(shipped_path);
+    const lower_path = try manager.installedDesktopPath("org.example.mixedcaseapp");
+    defer std.testing.allocator.free(lower_path);
+
+    const contents = try readTestAppImageDb(allocator, shipped_path);
+    try std.testing.expect(std.mem.indexOf(u8, contents, "Name=MixedCaseApp\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, contents, "StartupWMClass=org.example.MixedCaseApp\n") != null);
+    try std.testing.expectError(error.FileNotFound, readTestAppImageDb(allocator, lower_path));
 }
 
 test "installAppImage leaves a desktop entry shipped by another application alone" {
