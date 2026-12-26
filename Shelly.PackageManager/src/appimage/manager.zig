@@ -2385,10 +2385,12 @@ test "installAppImage and syncAppImages remove legacy lowercased desktop entry w
 
     // Seed a legacy lowercased entry pointing to the same AppImage and verify plain sync clears it.
     const legacy_entry = try std.fmt.allocPrint(allocator, "[Desktop Entry]\nName=MixedCaseApp\nExec={s} --no-sandbox %U\n", .{installed_app});
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, install_dir);
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, std.fs.path.dirname(lower_path).?);
     try writeTestAppImageDb(installed_app, mixedCaseReverseDnsTestAppImage);
     try writeTestAppImageDb(lower_path, legacy_entry);
 
-    try std.testing.expect(try manager.syncAppImages());
+    try std.testing.expect(try manager.syncAppImageMeta(&.{"MixedCaseApp-1.0.0"}));
     _ = try readTestAppImageDb(allocator, shipped_path);
     try std.testing.expectError(error.FileNotFound, readTestAppImageDb(allocator, lower_path));
 
@@ -2400,7 +2402,7 @@ test "installAppImage and syncAppImages remove legacy lowercased desktop entry w
 
     // An unrelated application holding the lowercased name must be left alone.
     try writeTestAppImageDb(lower_path, "[Desktop Entry]\nName=OtherApp\nExec=/usr/bin/other-app %U\n");
-    try std.testing.expect(try manager.syncAppImages());
+    try std.testing.expect(try manager.syncAppImageMeta(&.{"MixedCaseApp-1.0.0"}));
     const preserved = try readTestAppImageDb(allocator, lower_path);
     try std.testing.expect(std.mem.indexOf(u8, preserved, "Exec=/usr/bin/other-app %U\n") != null);
 }
