@@ -419,7 +419,7 @@ pub const ShellySettingsPage = extern struct {
 
     fn onSaveClicked(_: *gtk.Button, self: *Self) callconv(.c) void {
         self.save() catch |err| {
-            std.log.err("Could not save settings to the configured file. {0s} Your latest changes were not saved.\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
+            logSaveFailure(err);
             self.priv().toast.show(.@"error", translations._("Could not save settings to the configured file. Your latest changes were not saved."));
             return;
         };
@@ -932,14 +932,14 @@ pub const ShellySettingsPage = extern struct {
         const p = self.priv();
         gtk.Button.setLabel(p.tray_icon_button, path_cstr);
 
-        updateConfigField(.TrayIconPath, path_slice);
+        _ = self.saveField(.TrayIconPath, path_slice);
     }
 
     fn onClearTrayIcon(_: *gtk.Button, self: *Self) callconv(.c) void {
         const p = self.priv();
         gtk.Button.setLabel(p.tray_icon_button, translations._("Select Icon"));
 
-        updateConfigField(.TrayIconPath, "");
+        _ = self.saveField(.TrayIconPath, "");
     }
 
     fn onPickTrayUpdatesIcon(_: *gtk.Button, self: *Self) callconv(.c) void {
@@ -987,14 +987,14 @@ pub const ShellySettingsPage = extern struct {
         const p = self.priv();
         gtk.Button.setLabel(p.tray_updates_icon_button, path_cstr);
 
-        updateConfigField(.TrayUpdatesIconPath, path_slice);
+        _ = self.saveField(.TrayUpdatesIconPath, path_slice);
     }
 
     fn onClearTrayUpdatesIcon(_: *gtk.Button, self: *Self) callconv(.c) void {
         const p = self.priv();
         gtk.Button.setLabel(p.tray_updates_icon_button, translations._("Select Icon"));
 
-        updateConfigField(.TrayUpdatesIconPath, "");
+        _ = self.saveField(.TrayUpdatesIconPath, "");
     }
 
     fn onPickAppImageInstallPath(_: *gtk.Button, self: *Self) callconv(.c) void {
@@ -1059,6 +1059,16 @@ pub const ShellySettingsPage = extern struct {
         };
     }
 
+    fn saveField(
+        self: *Self,
+        comptime field: std.meta.FieldEnum(ShellyConfig),
+        value: std.meta.fieldInfo(ShellyConfig, field).type,
+    ) bool {
+        if (updateConfigField(field, value)) return true;
+        self.priv().toast.show(.@"error", translations._("Could not save settings to the configured file. Your latest changes were not saved."));
+        return false;
+    }
+
     fn onScheduleNotify(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
         applyScheduleVisibility(self.priv());
         self.autosave();
@@ -1070,7 +1080,7 @@ pub const ShellySettingsPage = extern struct {
         // terminal rather than in the UI.
         applyScheduleVisibility(p);
         const active = gtk.Switch.getActive(p.use_ui) != 0;
-        updateConfigField(.UseUiForUpdate, active);
+        if (!p.save_guard) _ = self.saveField(.UseUiForUpdate, active);
     }
 
     fn onTerminalDropSelected(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
@@ -1097,11 +1107,10 @@ pub const ShellySettingsPage = extern struct {
 
         if (active) {
             tray_service.start(runtime.io, std.heap.c_allocator);
-            updateConfigField(.TrayEnabled, active);
-            p.toast.show(.success, translations._("Tray enabled"));
+            if (self.saveField(.TrayEnabled, active)) p.toast.show(.success, translations._("Tray enabled"));
         } else {
             const stopped = tray_service.end(runtime.io, std.heap.c_allocator);
-            updateConfigField(.TrayEnabled, active);
+            const saved = self.saveField(.TrayEnabled, active);
 
             systemd_tray.removeService(std.heap.c_allocator, runtime.io) catch |err| {
                 std.log.err("Could not disable the tray autostart service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
@@ -1109,10 +1118,10 @@ pub const ShellySettingsPage = extern struct {
                 return;
             };
 
-            p.toast.show(if (stopped) .success else .info, translations._("Tray disabled"));
+            if (saved) p.toast.show(if (stopped) .success else .info, translations._("Tray disabled"));
 
             gtk.Switch.setActive(p.tray_auto_switch, 0);
-            updateConfigField(.TrayAutoStart, active);
+            _ = updateConfigField(.TrayAutoStart, active);
         }
     }
 
@@ -1137,7 +1146,7 @@ pub const ShellySettingsPage = extern struct {
                 p.toast.show(.@"error", translations._("Could not enable the tray autostart service."));
                 return;
             };
-            p.toast.show(.success, translations._("Systemd startup service added."));
+            if (self.saveField(.TrayAutoStart, active)) p.toast.show(.success, translations._("Systemd startup service added."));
         } else {
             systemd_tray.removeService(arena.allocator(), threaded.io()) catch |err| {
                 std.log.err("Could not disable the tray autostart service. {0s}\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
@@ -1145,10 +1154,8 @@ pub const ShellySettingsPage = extern struct {
                 p.toast.show(.@"error", translations._("Could not disable the tray autostart service."));
                 return;
             };
-            p.toast.show(.success, translations._("Systemd startup service removed."));
+            if (self.saveField(.TrayAutoStart, active)) p.toast.show(.success, translations._("Systemd startup service removed."));
         }
-
-        updateConfigField(.TrayAutoStart, active);
     }
 
     fn onAurNotify(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
@@ -1210,7 +1217,7 @@ pub const ShellySettingsPage = extern struct {
         if (support.getWindow(ShellyWindow, self)) |win| win.hideLockout();
         if (!confirmed) return;
 
-        updateConfigField(.AurWarningConfirmed, true);
+        if (!self.saveField(.AurWarningConfirmed, true)) return;
 
         const p = self.priv();
         gtk.Switch.setActive(p.aur_switch, 1);
@@ -1627,18 +1634,24 @@ fn obtainConfigService() !*ConfigResolver {
 fn updateConfigField(
     comptime field: std.meta.FieldEnum(ShellyConfig),
     value: std.meta.fieldInfo(ShellyConfig, field).type,
-) void {
-    const svc = obtainConfigService() catch return;
-    const cfg = svc.get() catch return;
+) bool {
+    const svc = obtainConfigService() catch return false;
+    const cfg = svc.get() catch return false;
     var updated = cfg.*;
     @field(updated, @tagName(field)) = value;
     svc.set(updated) catch |set_err| {
         std.log.err("Could not update setting {0f}. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(@tagName(field)), diagnostics.cause(set_err), @errorName(set_err) });
-        return;
+        return false;
     };
     svc.save() catch |save_err| {
-        std.log.err("Could not save settings to the configured file. {0s} Your latest changes were not saved.\n\nTechnical details: {1s}", .{ diagnostics.cause(save_err), @errorName(save_err) });
+        logSaveFailure(save_err);
+        return false;
     };
+    return true;
+}
+
+fn logSaveFailure(err: anyerror) void {
+    std.log.err("Could not save settings to the configured file. {0s} Your latest changes were not saved.\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
 }
 
 fn persistFeatureEnabled(
