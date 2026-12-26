@@ -151,6 +151,8 @@ pub const Toast = extern struct {
         _ = gtk.GestureClick.signals.pressed.connect(click, *Self, &onClickPressed, self, .{});
         _ = gtk.GestureClick.signals.released.connect(click, *Self, &onClickReleased, self, .{});
         gtk.Widget.addController(card.as(gtk.Widget), click.as(gtk.EventController));
+
+        _ = gtk.Widget.signals.state_flags_changed.connect(self, *Self, &onStateFlagsChanged, self, .{});
     }
 
     pub fn show(self: *Self, kind: ToastKind, message: [:0]const u8) void {
@@ -263,6 +265,8 @@ pub const Toast = extern struct {
         if (p.remaining_ms == 0) return;
         if (p.timeout_inhibited_count > 0) return;
         if (p.hide_source != 0) return;
+        // The window disables its pages while an overlay covers them.
+        if (gtk.Widget.isSensitive(self.as(gtk.Widget)) == 0) return;
 
         p.started_monotonic_us = glib.getMonotonicTime();
         p.hide_source = glib.timeoutAdd(p.remaining_ms, &hideCallback, self);
@@ -276,22 +280,35 @@ pub const Toast = extern struct {
         }
     }
 
+    fn pauseHideTimeout(self: *Self) void {
+        const p = self.priv();
+        if (p.hide_source != 0 and p.started_monotonic_us != 0) {
+            const now = glib.getMonotonicTime();
+            const elapsed_us = if (now > p.started_monotonic_us) now - p.started_monotonic_us else 0;
+            const elapsed_ms: c_uint = @intCast(@min(@divFloor(elapsed_us, 1000), std.math.maxInt(c_uint)));
+            if (elapsed_ms >= p.remaining_ms) {
+                p.remaining_ms = 1;
+            } else {
+                p.remaining_ms -= elapsed_ms;
+            }
+        }
+        self.cancelHideTimeout();
+    }
+
+    fn onStateFlagsChanged(_: *Self, _: gtk.StateFlags, self: *Self) callconv(.c) void {
+        const p = self.priv();
+        if (p.disposed or !p.showing) return;
+        if (gtk.Widget.isSensitive(self.as(gtk.Widget)) != 0) {
+            self.startHideTimeoutIfNeeded();
+        } else {
+            self.pauseHideTimeout();
+        }
+    }
+
     fn inhibitHide(self: *Self) void {
         const p = self.priv();
         p.timeout_inhibited_count += 1;
-        if (p.timeout_inhibited_count == 1) {
-            if (p.hide_source != 0 and p.started_monotonic_us != 0) {
-                const now = glib.getMonotonicTime();
-                const elapsed_us = if (now > p.started_monotonic_us) now - p.started_monotonic_us else 0;
-                const elapsed_ms: c_uint = @intCast(@min(@divFloor(elapsed_us, 1000), std.math.maxInt(c_uint)));
-                if (elapsed_ms >= p.remaining_ms) {
-                    p.remaining_ms = 1;
-                } else {
-                    p.remaining_ms -= elapsed_ms;
-                }
-            }
-            self.cancelHideTimeout();
-        }
+        if (p.timeout_inhibited_count == 1) self.pauseHideTimeout();
     }
 
     fn uninhibitHide(self: *Self) void {
@@ -395,4 +412,27 @@ test "toast reveals on show and hides on dismiss" {
     toast.hide();
     try std.testing.expect(!toast.isShowing());
     try std.testing.expectEqual(@as(c_int, 0), gtk.Revealer.getRevealChild(revealer));
+}
+
+test "toast waits while its page is covered" {
+    try @import("../gtk_test.zig").requireDisplay();
+
+    const page = gtk.Box.new(.vertical, 0);
+    _ = page.as(gobject.Object).refSink();
+    defer page.as(gobject.Object).unref();
+    const toast = Toast.new();
+    gtk.Box.append(page, toast.as(gtk.Widget));
+
+    gtk.Widget.setSensitive(page.as(gtk.Widget), 0);
+    toast.show(.success, "Test message");
+    try std.testing.expect(toast.isShowing());
+    try std.testing.expectEqual(@as(c_uint, 0), toast.priv().hide_source);
+
+    gtk.Widget.setSensitive(page.as(gtk.Widget), 1);
+    try std.testing.expect(toast.priv().hide_source != 0);
+
+    gtk.Widget.setSensitive(page.as(gtk.Widget), 0);
+    try std.testing.expectEqual(@as(c_uint, 0), toast.priv().hide_source);
+    try std.testing.expect(toast.isShowing());
+    toast.hide();
 }
