@@ -122,13 +122,13 @@ run_case() {
   for _ in $(seq 1 400); do
     remaining=0
     for pid in "${observed_pids[@]}"; do
-      if kill -0 "$pid" 2>/dev/null; then remaining=1; fi
+      if [[ -d /proc/$pid ]]; then remaining=1; fi
     done
     ((remaining == 0)) && break
     sleep 0.05
   done
   for pid in "${observed_pids[@]}"; do
-    ! kill -0 "$pid" 2>/dev/null
+    [[ ! -d /proc/$pid ]]
   done
   observed_pids=()
 
