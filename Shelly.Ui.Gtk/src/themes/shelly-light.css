@@ -32,6 +32,7 @@
 @define-color shelly_error #b3261e;
 @define-color shelly_warning #7d5700;
 @define-color shelly_success #256b45;
+@define-color shelly_status_fg #ffffff;
 
 /* Derived roles */
 @define-color shelly_hairline alpha(@shelly_fg, 0.08);
