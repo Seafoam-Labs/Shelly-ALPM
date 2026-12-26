@@ -373,13 +373,13 @@ fn promptForCandidate(
     try context.stdout.print("Select Package: {s}\n", .{package_name});
     for (0..candidates.len) |index| {
         const candidate = candidates[candidates.len - 1 - index];
-        try context.stdout.print("  {d}) {s} ({s}", .{
+        try context.stdout.print("  {d}) {f} ({s}", .{
             index + 1,
-            candidate.filename,
+            diagnostics.visibleLine(candidate.filename),
             locationName(candidate),
         });
         if (candidate.source.is_remote()) {
-            if (uriHost(candidate.location)) |host| try context.stdout.print(": {s}", .{host});
+            if (uriHost(candidate.location)) |host| try context.stdout.print(": {f}", .{diagnostics.visibleLine(host)});
         }
         try context.stdout.writeAll(")\n");
     }

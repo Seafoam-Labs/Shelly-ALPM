@@ -300,10 +300,10 @@ fn renderAllUpgradePlan(context: *runtime.RuntimeContext, plan: *const UpgradePl
         if (updates.len != 0) {
             try context.stdout.print("AUR ({d}):\n", .{updates.len});
             for (updates) |update|
-                try context.stdout.print("  {s}: {s} -> {s}\n", .{
-                    update.name,
-                    update.version,
-                    update.new_version,
+                try context.stdout.print("  {f}: {f} -> {f}\n", .{
+                    diagnostics.visibleLine(update.name),
+                    diagnostics.visibleLine(update.version),
+                    diagnostics.visibleLine(update.new_version),
                 });
             try context.stdout.writeByte('\n');
         }
@@ -320,7 +320,7 @@ fn renderAllUpgradePlan(context: *runtime.RuntimeContext, plan: *const UpgradePl
             }.lessThan);
             try context.stdout.print("Flatpak ({d}):\n", .{sorted.len});
             for (sorted) |update|
-                try context.stdout.print("  {s} ({s})\n", .{ update.name, update.id });
+                try context.stdout.print("  {f} ({f})\n", .{ diagnostics.visibleLine(update.name), diagnostics.visibleLine(update.id) });
             try context.stdout.writeByte('\n');
         }
     }
@@ -329,7 +329,7 @@ fn renderAllUpgradePlan(context: *runtime.RuntimeContext, plan: *const UpgradePl
         if (updates.len != 0) {
             try context.stdout.print("AppImage ({d}):\n", .{updates.len});
             for (updates) |update|
-                try context.stdout.print("  {s} -> {s}\n", .{ update.name, update.version });
+                try context.stdout.print("  {f} -> {f}\n", .{ diagnostics.visibleLine(update.name), diagnostics.visibleLine(update.version) });
             try context.stdout.writeByte('\n');
         }
     }

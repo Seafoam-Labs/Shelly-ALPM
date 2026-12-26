@@ -325,20 +325,13 @@ pub const Document = struct {
             lines.incomplete = true;
             return translations._("[line omitted: invalid UTF-8]");
         }
-        var out: std.ArrayList(u8) = .empty;
-        for (text) |byte| {
-            if (byte == '\t') {
-                try out.appendSlice(alloc, "    ");
-            } else if (byte < 0x20 or byte == 0x7f) {
-                const hex = "0123456789abcdef";
-                try out.appendSlice(alloc, &.{ '\\', 'x', hex[byte >> 4], hex[byte & 15] });
-            } else try out.append(alloc, byte);
-            if (out.items.len > 8192) {
-                lines.incomplete = true;
-                return translations._("[line omitted: display limit]");
-            }
+        const escaped = try std.fmt.allocPrint(alloc, "{f}", .{@import("diagnostics").VisibleText{ .text = text, .newlines = false }});
+        const out = try std.mem.replaceOwned(u8, alloc, escaped, "\t", "    ");
+        if (out.len > 8192) {
+            lines.incomplete = true;
+            return translations._("[line omitted: display limit]");
         }
-        return out.toOwnedSlice(alloc);
+        return out;
     }
 };
 
@@ -646,7 +639,7 @@ test "detailed PKGBUILD failures keep backend cause and package detail" {
 
 test "PKGBUILD document owns source and preserves URLs and related files" {
     const json = try std.testing.allocator.dupe(u8,
-        \\[{"Name":"demo","PkgBuild":"source=(https://example.org/full/path?value=1)\n\techo hello","Scan":{"findings":[{"tool":"scanner","hook":"build","severity":"warning","message":"Inspect this","matched_line":"curl"}],"related_files":[{"name":"demo.install","content":"post_install() {}\n\u001b[31m"}]}}]
+        \\[{"Name":"demo","PkgBuild":"source=(https://example.org/full/path?value=1)\n\techo hello","Scan":{"findings":[{"tool":"scanner","hook":"build","severity":"warning","message":"Inspect this","matched_line":"curl"}],"related_files":[{"name":"demo.install\nforged","content":"post_install() {}\n\u001b[31m\u009b2K\u202e"}]}}]
     );
     const parsed = try std.json.parseFromSlice([]PkgBuild, std.testing.allocator, json, .{ .allocate = .alloc_always });
     var document = try Document.init(std.testing.allocator, parsed.value);
@@ -657,6 +650,7 @@ test "PKGBUILD document owns source and preserves URLs and related files" {
     defer std.testing.allocator.free(text);
     try std.testing.expect(std.mem.indexOf(u8, text, "https://example.org/full/path?value=1") != null);
     try std.testing.expect(std.mem.indexOf(u8, text, "demo.install") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "demo.install\\x0aforged") != null);
     try std.testing.expect(std.mem.indexOf(u8, text, "[warning]") != null);
     const finding_offset = std.mem.indexOf(u8, text, "[warning]").?;
     const source_offset = std.mem.indexOf(u8, text, "source=(https://example.org").?;
@@ -677,7 +671,7 @@ test "PKGBUILD document owns source and preserves URLs and related files" {
         }
     }
     try std.testing.expect(matched_found and source_found);
-    try std.testing.expect(std.mem.indexOf(u8, text, "\\x1b[31m") != null);
+    try std.testing.expect(std.mem.indexOf(u8, text, "\\x1b[31m\\u{9b}2K\\u{202e}") != null);
     try std.testing.expect(std.mem.indexOfScalar(u8, text, 0x1b) == null);
 }
 

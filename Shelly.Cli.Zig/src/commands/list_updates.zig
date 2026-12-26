@@ -589,8 +589,8 @@ fn writeAppImagePlain(context: *runtime.RuntimeContext, updates: []const AppImag
     for (updates) |update| {
         const message = try std.fmt.allocPrint(
             context.allocator,
-            "{s} {s} is available",
-            .{ update.name, update.version },
+            "{f} {f} is available",
+            .{ diagnostics.visibleLine(update.name), diagnostics.visibleLine(update.version) },
         );
         defer context.allocator.free(message);
         try writeColoredLine(context, .warning, message);
