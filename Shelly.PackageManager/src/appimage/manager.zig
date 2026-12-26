@@ -187,7 +187,7 @@ pub const AppImageManager = struct {
         // Entries used to be named after the AppImage file itself. Reinstalling
         // under the same file name would otherwise leave that entry beside the
         // one the application asks to be installed under, showing it twice.
-        self.removeSupersededDesktopEntry(metadata.name, integration.desktop_path, &.{dest_path}) catch |err|
+        self.removeSupersededDesktopEntry(metadata.name, integration.desktop_path, &.{ dest_path, if (replaced) |existing| existing.path else dest_path }) catch |err|
             self.emitStatusFmt(.warning, "Could not remove the superseded desktop entry for {0f}. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(app_name), diagnostics.cause(err), @errorName(err) });
         if (had_existing) std.Io.Dir.cwd().deleteFile(self.io, backup_path) catch |err| {
             self.emitStatusFmt(.warning, "Could not remove the backup for the requested package at the backup path. {0s} The backup remains on disk.\n\nTechnical details: {1s}", .{ diagnostics.cause(err), @errorName(err) });
@@ -2405,6 +2405,49 @@ test "installAppImage and syncAppImages remove legacy lowercased desktop entry w
     try std.testing.expect(try manager.syncAppImageMeta(&.{"MixedCaseApp-1.0.0"}));
     const preserved = try readTestAppImageDb(allocator, lower_path);
     try std.testing.expect(std.mem.indexOf(u8, preserved, "Exec=/usr/bin/other-app %U\n") != null);
+}
+
+test "installAppImage removes the legacy lowercased entry of the install it replaces" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var path_buffer: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const root = path_buffer[0..try tmp.dir.realPath(std.testing.io, &path_buffer)];
+    const source = try std.fs.path.join(allocator, &.{ root, "MixedCaseApp.AppImage" });
+    const install_dir = try std.fs.path.join(allocator, &.{ root, "install" });
+    const updated_app = try std.fs.path.join(allocator, &.{ install_dir, "mixedcaseapp-2.0.0.AppImage" });
+    const database = try std.fs.path.join(allocator, &.{ root, "appimages.db" });
+    var environ = try createTestAppImageEnviron(std.testing.allocator, root);
+    defer environ.block.deinit(std.testing.allocator);
+    var manager = AppImageManager{
+        .allocator = std.testing.allocator,
+        .io = std.testing.io,
+        .environ = environ,
+        .install_directory = install_dir,
+        .local_db_path = database,
+        .cache_command_run = successfulCacheCommand,
+    };
+
+    const shipped_path = try manager.installedDesktopPath("org.example.MixedCaseApp");
+    defer std.testing.allocator.free(shipped_path);
+    const lower_path = try manager.installedDesktopPath("org.example.mixedcaseapp");
+    defer std.testing.allocator.free(lower_path);
+
+    // An update moves the AppImage to a versioned path, so the legacy entry
+    // launches that path and not the one the reinstall writes.
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, install_dir);
+    try std.Io.Dir.cwd().createDirPath(std.testing.io, std.fs.path.dirname(lower_path).?);
+    try writeTestAppImageDb(source, mixedCaseReverseDnsTestAppImage);
+    try writeTestAppImageDb(updated_app, mixedCaseReverseDnsTestAppImage);
+    try writeTestAppImageDb(lower_path, try std.fmt.allocPrint(allocator, "[Desktop Entry]\nName=MixedCaseApp\nExec={s} %U\n", .{updated_app}));
+    try manager.addAppImageToLocalDb(.{ .name = "MixedCaseApp", .version = "2.0.0", .desktop_name = "MixedCaseApp", .path = updated_app });
+
+    try std.testing.expect(try manager.installAppImage(source));
+
+    _ = try readTestAppImageDb(allocator, shipped_path);
+    try std.testing.expectError(error.FileNotFound, readTestAppImageDb(allocator, lower_path));
 }
 
 test "installAppImage leaves a desktop entry shipped by another application alone" {
