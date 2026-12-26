@@ -556,7 +556,7 @@ test "shellybuild compression presets merge without changing omitted defaults" {
         defer allocator.free(user);
         const config = try ShellyBuildConfiguration.initFromBuffers(allocator, system, user);
         defer config.deinit();
-        try std.testing.expectEqual(level, @intFromEnum(config.package.compression_level.?));
+        try std.testing.expectEqual(level, @backingInt(config.package.compression_level.?));
         try std.testing.expectEqualStrings(".pkg.tar.zst", config.package.extension);
     }
 }
