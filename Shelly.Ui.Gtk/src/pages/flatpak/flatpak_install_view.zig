@@ -421,7 +421,6 @@ pub const FlatpakInstallView = extern struct {
     fn onAppActivated(_: *gtk.GridView, position: c_uint, self: *Self) callconv(.c) void {
         const selection = self.priv().selection orelse return;
         const item: *gobject.Object = @ptrCast(@alignCast(gio.ListModel.getItem(selection.as(gio.ListModel), position) orelse return));
-        std.debug.print("position: {}", .{position});
         defer item.unref();
         const app = gobject.ext.cast(AppstreamAppObject, item) orelse return;
         // the user picked another app, so a late refresh must not replace it.
