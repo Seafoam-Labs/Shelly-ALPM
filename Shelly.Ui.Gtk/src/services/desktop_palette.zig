@@ -525,8 +525,9 @@ pub fn systemGtk(
     return .{ .css = try out.toOwnedSlice(arena), .dark = dark };
 }
 
-/// Colors System GTK takes from the theme.
+/// Colors as the desktop theme resolves them.
 pub const ThemeRoles = struct {
+    surface: Rgb,
     card: Rgb,
     accent: Rgb,
     accent_fg: Rgb,
@@ -535,25 +536,29 @@ pub const ThemeRoles = struct {
     @"error": Rgb,
 };
 
-/// Overrides for the roles that are hard to see on `roles.card`. Themes such
-/// as GTK's dark Default offer only a selection background as the accent.
-pub fn readableRoles(arena: std.mem.Allocator, roles: ThemeRoles) ![]const u8 {
+/// Overrides for the roles that are hard to see on the card. Themes such as
+/// GTK's dark Default offer only a selection background as the accent.
+/// `accent_text` asks for an accent that is readable as text and under it.
+pub fn readableRoles(arena: std.mem.Allocator, roles: ThemeRoles, accent_text: bool) ![]const u8 {
     var out: std.ArrayListUnmanaged(u8) = .empty;
     const w = Writer{ .arena = arena, .out = &out };
-    if (readableColor(roles.accent, roles.card)) |accent| {
-        try w.color("shelly_accent", accent);
-        if (readableOnAccent(roles.accent_fg, accent)) |text| try w.color("shelly_accent_fg", text);
+    // libadwaita's dark card is a translucent white.
+    const card = roles.card.over(roles.surface);
+    const accent = readableColor(roles.accent, card, if (accent_text) min_contrast else min_icon_contrast);
+    if (accent) |color| try w.color("shelly_accent", color);
+    if (accent != null or accent_text) {
+        if (readableOnAccent(roles.accent_fg, accent orelse roles.accent)) |text| try w.color("shelly_accent_fg", text);
     }
     inline for (.{ "success", "warning", "error" }) |name| {
-        if (readableColor(@field(roles, name), roles.card)) |color| try w.color("shelly_" ++ name, color);
+        if (readableColor(@field(roles, name), card, min_icon_contrast)) |color| try w.color("shelly_" ++ name, color);
     }
     return out.toOwnedSlice(arena);
 }
 
 /// Returns `color` brighter on a dark `card` or darker on a light one, in the
-/// same hue, when it would be hard to see on its own tint.
-fn readableColor(color: Rgb, card: Rgb) ?Rgb {
-    if (tintContrast(color, card) >= min_icon_contrast) return null;
+/// same hue, when its contrast on its own tint is below `min`.
+fn readableColor(color: Rgb, card: Rgb, min: f64) ?Rgb {
+    if (tintContrast(color, card) >= min) return null;
     const on_dark = card.luminance() < 0.18;
     var shifted = color;
     for (1..41) |step| {
@@ -878,6 +883,34 @@ test "the portal accent beats a theme accent" {
     try std.testing.expect(std.mem.indexOf(u8, without.css, "@define-color shelly_accent #3584e4;") != null);
 }
 
+test "an accent hard to read as text is shifted in its own hue" {
+    const cases = [_]struct { accent: []const u8, text: []const u8, card: []const u8 }{
+        .{ .accent = "#3daee9", .text = "#ffffff", .card = "#e5e6e7" },
+        .{ .accent = "#3584e4", .text = "#ffffff", .card = "#ffffff" },
+        .{ .accent = "#3584e4", .text = "#ffffff", .card = "#343437" },
+    };
+    for (cases) |case| {
+        const accent = parseRgb(case.accent).?;
+        const card = parseRgb(case.card).?;
+        const shifted = readableColor(accent, card, min_contrast).?;
+        try std.testing.expect(tintContrast(shifted, card) >= min_contrast);
+        try std.testing.expect(shifted.b > shifted.g and shifted.g > shifted.r);
+        const text = parseRgb(case.text).?;
+        const on_accent = readableOnAccent(text, shifted) orelse text;
+        try std.testing.expect(contrastRatio(on_accent, shifted) >= min_contrast);
+    }
+}
+
+test "readable accents and their text are kept" {
+    const accent = parseRgb("#d0bcff").?;
+    try std.testing.expect(readableColor(accent, parseRgb("#232029").?, min_contrast) == null);
+    try std.testing.expect(readableOnAccent(parseRgb("#381e72").?, accent) == null);
+
+    const breeze = parseRgb("#3daee9").?;
+    const text = readableOnAccent(parseRgb("#ffffff").?, breeze).?;
+    try std.testing.expect(contrastRatio(text, breeze) >= min_contrast);
+}
+
 test "GTK_THEME splits at the last colon" {
     const plain = splitThemeVariable("adw-gtk3");
     try std.testing.expectEqualStrings("adw-gtk3", plain.name);
@@ -1013,14 +1046,14 @@ test "system gtk prefers user names and leaves built-in themes alone" {
 test "an accent hard to see as an icon is shifted in its own hue" {
     const dark_card = parseRgb("#3e3e3e").?;
     for ([_][]const u8{ "#15539e", "#0f3b71", "#000000" }) |hex| {
-        const lifted = readableColor(parseRgb(hex).?, dark_card).?;
+        const lifted = readableColor(parseRgb(hex).?, dark_card, min_icon_contrast).?;
         try std.testing.expect(tintContrast(lifted, dark_card) >= min_contrast);
         try std.testing.expect(lifted.b >= lifted.g and lifted.g >= lifted.r);
     }
-    try std.testing.expect(readableColor(parseRgb("#3daee9").?, dark_card) == null);
+    try std.testing.expect(readableColor(parseRgb("#3daee9").?, dark_card, min_icon_contrast) == null);
 
     const light_card = parseRgb("#ececea").?;
-    const lowered = readableColor(parseRgb("#3584e4").?, light_card).?;
+    const lowered = readableColor(parseRgb("#3584e4").?, light_card, min_icon_contrast).?;
     try std.testing.expect(tintContrast(lowered, light_card) >= min_contrast);
     try std.testing.expect(lowered.b > lowered.g and lowered.g > lowered.r);
 }
@@ -1057,16 +1090,38 @@ test "theme colors hard to see on a card are overridden with their text" {
     const arena = arena_state.allocator();
     var defines: Defines = .empty;
     const css = try readableRoles(arena, .{
+        .surface = parseRgb("#353535").?,
         .card = parseRgb("#3e3e3e").?,
         .accent = parseRgb("#15539e").?,
         .accent_fg = parseRgb("#ffffff").?,
         .success = parseRgb("#33d17a").?,
         .warning = parseRgb("#f57900").?,
         .@"error" = parseRgb("#cc0000").?,
-    });
+    }, false);
     try collectText(arena, &defines, css, "/cfg", &noRead, .{ .dark = true }, 0);
     try std.testing.expectEqual(@as(usize, 3), defines.count());
     const accent = parseRgb(defines.get("shelly_accent").?).?;
     try std.testing.expect(contrastRatio(parseRgb(defines.get("shelly_accent_fg").?).?, accent) >= min_contrast);
     try std.testing.expect(contrastRatio(parseRgb(defines.get("shelly_error").?).?, parseRgb("#3e3e3e").?) >= min_contrast);
+}
+
+test "a translucent card is measured over the window" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var defines: Defines = .empty;
+    const css = try readableRoles(arena, .{
+        .surface = parseRgb("#222226").?,
+        .card = .{ .r = 1, .g = 1, .b = 1, .a = 0.08 },
+        .accent = parseRgb("#3584e4").?,
+        .accent_fg = parseRgb("#ffffff").?,
+        .success = parseRgb("#8fd5a6").?,
+        .warning = parseRgb("#eac16a").?,
+        .@"error" = parseRgb("#f2b8b5").?,
+    }, true);
+    try collectText(arena, &defines, css, "/cfg", &noRead, .{ .dark = true }, 0);
+    try std.testing.expectEqual(@as(usize, 2), defines.count());
+    const accent = parseRgb(defines.get("shelly_accent").?).?;
+    try std.testing.expect(tintContrast(accent, parseRgb("#343437").?) >= min_contrast);
+    try std.testing.expect(contrastRatio(parseRgb(defines.get("shelly_accent_fg").?).?, accent) >= min_contrast);
 }

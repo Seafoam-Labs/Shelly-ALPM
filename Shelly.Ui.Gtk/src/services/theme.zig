@@ -228,7 +228,7 @@ pub fn applyWith(win: *gtk.Window, mode: ThemeMode, variant: ThemeVariant) void 
     applyCorners(widget);
     applyTitlebar(win);
     setDarkHint(hint orelse dark);
-    if (mode == .system_gtk) keepRolesReadable(display, desktop_css);
+    if (mode != .shelly) keepRolesReadable(display, desktop_css);
     ensureWatchers();
     if (mode != .shelly) ensureDesktopWatchers();
     notifyChanged();
@@ -522,8 +522,9 @@ fn buildDesktopPalette() DesktopResult {
     return .{ .css = css, .dark = palette.dark };
 }
 
-/// Runs once the theme is loaded, so built-in themes and computed colors
-/// count too.
+/// Runs once the theme is loaded, so built-in themes, portal accents and
+/// computed colors count too. System GTK stays closer to the theme: only
+/// icons have to stand out.
 fn keepRolesReadable(display: *gdk.Display, css: ?[:0]const u8) void {
     const probe = gtk.Label.new(null);
     _ = probe.as(gobject.Object).refSink();
@@ -533,13 +534,14 @@ fn keepRolesReadable(display: *gdk.Display, css: ?[:0]const u8) void {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const overrides = desktop_palette.readableRoles(arena, .{
+        .surface = roleRgb(widget, .surface),
         .card = roleRgb(widget, .card),
         .accent = roleRgb(widget, .accent),
         .accent_fg = roleRgb(widget, .accent_fg),
         .success = roleRgb(widget, .success),
         .warning = roleRgb(widget, .warning),
         .@"error" = roleRgb(widget, .@"error"),
-    }) catch return;
+    }, current_mode != .system_gtk) catch return;
     if (overrides.len == 0) return;
     const combined = std.fmt.allocPrintSentinel(arena, "{s}{s}", .{ css orelse "", overrides }, 0) catch return;
     applyDesktopCss(display, combined);
@@ -798,6 +800,7 @@ fn onDesktopRefresh(_: ?*anyopaque) callconv(.c) c_int {
         return 0;
     }
     applyDesktopCss(display, result.css);
+    keepRolesReadable(display, result.css);
     notifyChanged();
     return 0;
 }

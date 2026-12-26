@@ -59,6 +59,6 @@ tooltip {
 .role-muted { color: @shelly_secondary_fg; }
 .role-accent { color: @shelly_accent; }
 .role-accent-fg { color: @shelly_accent_fg; }
-/* the view background, read as a color for terminal text tags. */
-.role-surface { color: @shelly_view_bg; }
+/* the window background, which the terminal shows through. */
+.role-surface { color: @shelly_bg; }
 .role-card { color: @shelly_card_bg; }
