@@ -1,4 +1,5 @@
 const std = @import("std");
+const diagnostics = @import("diagnostics");
 
 const format = @import("format.zig");
 const output = @import("config.zig");
@@ -28,7 +29,7 @@ const FieldWriter = struct {
         if (self.label_width > label.len) try writer.splatByteAll(' ', self.label_width - label.len);
         if (use_color) try writer.writeAll(colors.reset);
         try writer.writeAll(separator);
-        try writer.writeAll(value);
+        try writer.print("{f}", .{diagnostics.visibleLine(value)});
         try writer.writeByte('\n');
     }
 
@@ -413,4 +414,17 @@ test "writeAurPackageDetail substitutes Orphaned, None and No for missing values
     try expectField(rendered, "Licenses", "None");
     try expectField(rendered, "Groups", "None");
     try expectField(rendered, "Keywords", "None");
+}
+
+test "package details escape control characters and line breaks" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var stdout = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer stdout.deinit();
+    var stderr = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer stderr.deinit();
+    var context = detailTestContext(&arena, &stdout, &stderr);
+    var fields = FieldWriter.init(&context, 0);
+    try fields.text("Description", "demo\x1b[2K\nMaintainer : trusted");
+    try std.testing.expectEqualStrings("Description : demo\\x1b[2K\\x0aMaintainer : trusted\n", stdout.writer.buffered());
 }

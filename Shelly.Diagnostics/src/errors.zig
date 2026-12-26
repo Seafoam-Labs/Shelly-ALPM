@@ -204,6 +204,58 @@ fn writeSafeByte(writer: *std.Io.Writer, byte: u8) std.Io.Writer.Error!void {
         try writer.writeByte(byte);
 }
 
+/// Untrusted text with the characters that could hide or reorder it escaped.
+/// Unlike `SafeText`, URLs stay complete.
+pub const VisibleText = struct {
+    text: []const u8,
+    newlines: bool = true,
+    /// Emoji and some scripts need joiners and direction marks.
+    joiners: bool = false,
+
+    pub fn format(self: VisibleText, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+        var index: usize = 0;
+        while (index < self.text.len) {
+            const rest = self.text[index..];
+            const length = std.unicode.utf8ByteSequenceLength(rest[0]) catch 0;
+            const codepoint = if (length == 0 or length > rest.len)
+                null
+            else
+                std.unicode.utf8Decode(rest[0..length]) catch null;
+            if (codepoint) |value| {
+                const keep = switch (value) {
+                    '\t' => true,
+                    '\n' => self.newlines,
+                    '\r' => self.newlines and std.mem.startsWith(u8, rest, "\r\n"),
+                    0...0x08, 0x0b, 0x0c, 0x0e...0x1f, 0x7f...0x9f => false,
+                    0x061c, 0x200c...0x200f => self.joiners,
+                    0x200b, 0x202a...0x202e, 0x2060...0x2064, 0x2066...0x2069, 0xfeff, 0xe0000...0xe007f => false,
+                    else => true,
+                };
+                if (keep)
+                    try writer.writeAll(rest[0..length])
+                else if (value < 0x80)
+                    try writer.print("\\x{x:0>2}", .{value})
+                else
+                    try writer.print("\\u{{{x}}}", .{value});
+                index += length;
+            } else {
+                try writer.print("\\x{x:0>2}", .{rest[0]});
+                index += 1;
+            }
+        }
+    }
+};
+
+/// Source text for review.
+pub fn visible(text: []const u8) VisibleText {
+    return .{ .text = text };
+}
+
+/// Package metadata shown on one line.
+pub fn visibleLine(text: []const u8) VisibleText {
+    return .{ .text = text, .newlines = false, .joiners = true };
+}
+
 pub const ShellArgument = struct {
     text: []const u8,
     pub fn format(self: ShellArgument, writer: *std.Io.Writer) std.Io.Writer.Error!void {
@@ -448,6 +500,24 @@ test "safe text strips URL secrets and escapes control bytes including native st
     const control = try sanitizeAlloc(std.testing.allocator, "filename\x1b[31m\r\x00\x7f");
     defer std.testing.allocator.free(control);
     try std.testing.expectEqualStrings("filename\\x1b[31m\\x0d\\x00\\x7f", control);
+}
+
+test "visible text escapes control, bidi and invisible characters and keeps the rest" {
+    const cases = [_]struct { VisibleText, []const u8 }{
+        .{ visible("cmd #\x1b[2K\x1b[1A"), "cmd #\\x1b[2K\\x1b[1A" },
+        .{ visible("a\rb\x08\x7f\x00"), "a\\x0db\\x08\\x7f\\x00" },
+        .{ visible("\u{9b}2K \u{202e}x\u{2066}"), "\\u{9b}2K \\u{202e}x\\u{2066}" },
+        .{ visible("a\u{200b}b\u{61c}c\u{feff}\u{e0041}\u{200d}"), "a\\u{200b}b\\u{61c}c\\u{feff}\\u{e0041}\\u{200d}" },
+        .{ visible("raw \x9b2K \xc3"), "raw \\x9b2K \\xc3" },
+        .{ visible("\tcurl https://user@example.org/a?b=1\r\né 日本\n"), "\tcurl https://user@example.org/a?b=1\r\né 日本\n" },
+        .{ visibleLine("a\r\nb\x1b[8m\u{202e}"), "a\\x0d\\x0ab\\x1b[8m\\u{202e}" },
+        .{ visibleLine("👩\u{200d}💻 é"), "👩\u{200d}💻 é" },
+    };
+    for (cases) |case| {
+        const actual = try std.fmt.allocPrint(std.testing.allocator, "{f}", .{case[0]});
+        defer std.testing.allocator.free(actual);
+        try std.testing.expectEqualStrings(case[1], actual);
+    }
 }
 
 test "specific child explanation keeps one details block and original native code" {

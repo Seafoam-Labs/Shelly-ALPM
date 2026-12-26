@@ -1,4 +1,5 @@
 const std = @import("std");
+const diagnostics = @import("diagnostics");
 const colors = @import("colors.zig");
 const output_config = @import("config.zig");
 const terminal = @import("terminal.zig");
@@ -9,6 +10,8 @@ const minimum_boxed_column_width: usize = 3;
 pub const Options = struct {
     color_headers: bool = false,
     max_width: ?usize = null,
+    /// The caller has escaped the text in these cells.
+    links_in_first_column: bool = false,
 };
 
 const Fragment = struct {
@@ -21,6 +24,25 @@ const Unit = struct {
     width: usize,
     is_space: bool = false,
 };
+
+/// Like `write`, but the first column holds links with escaped text.
+pub fn writeLinked(
+    context: *runtime.RuntimeContext,
+    headers: []const []const u8,
+    rows: []const []const []const u8,
+) !void {
+    return writeWithOptions(
+        context.allocator,
+        context.stdout,
+        headers,
+        rows,
+        .{
+            .color_headers = output_config.supportsAnsi(context),
+            .max_width = terminal.interactiveWidth(context),
+            .links_in_first_column = true,
+        },
+    );
+}
 
 /// Render a compact table which preserves its natural layout for redirected
 /// output and scales to the live terminal width for interactive output.
@@ -45,7 +67,7 @@ pub fn writeWithOptions(
     allocator: std.mem.Allocator,
     writer: *std.Io.Writer,
     headers: []const []const u8,
-    rows: []const []const []const u8,
+    raw_rows: []const []const []const u8,
     options: Options,
 ) !void {
     if (headers.len == 0) return;
@@ -53,6 +75,18 @@ pub fn writeWithOptions(
     var storage = std.heap.ArenaAllocator.init(allocator);
     defer storage.deinit();
     const scratch = storage.allocator();
+
+    const rows = try scratch.alloc([]const []const u8, raw_rows.len);
+    for (raw_rows, rows) |raw_row, *row| {
+        const cells = try scratch.alloc([]const u8, raw_row.len);
+        for (raw_row, cells, 0..) |raw_cell, *cell, column| {
+            cell.* = if (column == 0 and options.links_in_first_column)
+                raw_cell
+            else
+                try std.fmt.allocPrint(scratch, "{f}", .{diagnostics.VisibleText{ .text = raw_cell, .joiners = true }});
+        }
+        row.* = cells;
+    }
 
     const widths = try scratch.alloc(usize, headers.len);
     for (headers, 0..) |header, index| widths[index] = longestLineWidth(header);
@@ -469,6 +503,20 @@ test "responsive table honors newlines and Unicode display width" {
     while (lines.next()) |line| try std.testing.expect(displayWidth(line) <= 24);
     try std.testing.expect(std.mem.indexOf(u8, output.writer.buffered(), "network") != null);
     try std.testing.expect(std.mem.indexOf(u8, output.writer.buffered(), "wayland") != null);
+}
+
+test "table cells escape control sequences and keep requested links" {
+    var output = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer output.deinit();
+    const link = "\x1b]8;;https://example.org/\x1b\\demo\x1b]8;;\x1b\\";
+    const rows = [_][]const []const u8{&.{ link, "text\x1b[2K" ++ link }};
+    try writeWithOptions(std.testing.allocator, &output.writer, &.{ "Name", "Value" }, &rows, .{ .links_in_first_column = true });
+    const rendered = output.writer.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "│ " ++ link ++ " │ text\\x1b[2K\\x1b]8;;") != null);
+    try std.testing.expectEqual(@as(usize, 4), std.mem.count(u8, rendered, "\x1b"));
+    var lines = std.mem.splitScalar(u8, std.mem.trimEnd(u8, rendered, "\n"), '\n');
+    const width = displayWidth(lines.first());
+    while (lines.next()) |line| try std.testing.expectEqual(width, displayWidth(line));
 }
 
 test "very narrow tables fall back to stacked fields" {
