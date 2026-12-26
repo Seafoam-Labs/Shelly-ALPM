@@ -1414,7 +1414,7 @@ msgstr ""
 msgid "AppImage files"
 msgstr ""
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr ""
 
 msgid "Installing AppImage"

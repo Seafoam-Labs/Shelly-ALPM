@@ -1489,7 +1489,7 @@ msgstr "Eine AppImage-Datei auswählen"
 msgid "AppImage files"
 msgstr "AppImage-Datei"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Es können nur AppImage-Dateien installiert werden"
 
 msgid "Installing AppImage"
