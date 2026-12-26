@@ -414,7 +414,23 @@ pub const ShellySettingsPage = extern struct {
         if (p.save_source != 0) {
             _ = glib.Source.remove(p.save_source);
             p.save_source = 0;
+            self.savePending();
         }
+    }
+
+    /// Saves an edit whose autosave was still waiting. The page is going
+    /// away, so the window is left alone.
+    fn savePending(self: *Self) void {
+        const svc = obtainConfigService() catch return;
+        const cfg = svc.get() catch return;
+
+        var arena = std.heap.ArenaAllocator.init(std.heap.c_allocator);
+        defer arena.deinit();
+
+        var updated = cfg.*;
+        collectIntoConfig(self.priv(), arena.allocator(), &updated);
+        svc.set(updated) catch |err| return logSaveFailure(err);
+        svc.save() catch |err| return logSaveFailure(err);
     }
 
     fn onSaveClicked(_: *gtk.Button, self: *Self) callconv(.c) void {
