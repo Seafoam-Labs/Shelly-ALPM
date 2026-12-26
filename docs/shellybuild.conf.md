@@ -48,8 +48,8 @@ extension = ".pkg.tar.zst"
 # compression_level = 3
 options = ["strip", "docs", "emptydirs", "zipman", "purge", "lto"]
 strip_binaries = ["--strip-all"]
-strip_shared = ["--strip-debug"]
-strip_static = ["--strip-unneeded"]
+strip_shared = ["--strip-unneeded"]
+strip_static = ["--strip-debug"]
 sign = false
 sign_key = "0000000000000000000000000000000000000000"
 
