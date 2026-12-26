@@ -158,6 +158,10 @@ label:not(.dim-label):not(.accent):not(.success):not(.warning):not(.error) {
 .chip {
   font-weight: 600;
 }
+.chip:checked .dim-label,
+listview > row:selected .dim-label {
+  color: inherit;
+}
 
 /* Titles and action bar for the Updates page. */
 /* The Firmware detail pane holds plain labels, so unlike the Updates card
@@ -198,7 +202,10 @@ label:not(.dim-label):not(.accent):not(.success):not(.warning):not(.error) {
 
 /* Compact per-package transaction rows under the overall bar. */
 .urow.dim {
-  opacity: 0.55;
+  color: @shelly_secondary_fg;
+}
+.urow.dim .urow-icon {
+  opacity: 0.7;
 }
 .urow-icon {
   padding: 5px;

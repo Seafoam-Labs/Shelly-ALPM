@@ -30,6 +30,8 @@
 .overall-card.overall-err .overall-pct { color: @shelly_error; }
 .overall-card.overall-warn .overall-pct { color: @shelly_warning; }
 .phase-arrow { color: @shelly_secondary_fg; }
+/* the tint grows on hover and press, so the text has to keep up. */
+button.version-link:hover label, button.version-link:active label { color: mix(@shelly_accent, @shelly_fg, 0.25); }
 
 /* Recommended page. Cards are toggle buttons, so :checked is the selection. */
 .rec-card { background: @shelly_card_bg; border: 1px solid @shelly_hairline; border-radius: var(--pearl-radius-surface, 20px); padding: 16px; }
