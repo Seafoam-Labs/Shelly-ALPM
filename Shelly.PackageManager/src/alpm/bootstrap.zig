@@ -45,6 +45,8 @@ pub fn runInternal(
         stderr.print("Could not provision the isolated build root because the bootstrap request is invalid. {0s}\n\nTechnical details: {1s}\n", .{ diagnostics_module.cause(err), @errorName(err) }) catch {};
         return 2;
     };
+    // The unprivileged builder must be able to read the root.
+    _ = std.c.umask(0o022);
     _ = bootstrapReporting(allocator, io, environ, options, stderr) catch |err| {
         stderr.print("Could not provision the isolated build root. {0s}\n\nTechnical details: {1s}\n", .{ diagnostics_module.cause(err), @errorName(err) }) catch {};
         return if (err == error.DependencyPlanMismatch) plan_mismatch_exit_code else 1;
