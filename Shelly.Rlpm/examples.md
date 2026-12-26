@@ -91,9 +91,7 @@ list        → iteration in cache order
 buckets
 entries
 resize limit
-
-
-
+```
 
 ```zig
 
@@ -111,7 +109,7 @@ pub const Package = struct {
 
 ```
 
-
+```c
 struct _alpm_db_t {
     alpm_handle_t *handle;
     char *treename;
@@ -134,8 +132,9 @@ struct db_operations {
     int  (*populate)(alpm_db_t *);
     void (*unregister)(alpm_db_t *);
 };
+```
 
-
+```zig
 const std = @import("std");
 
 pub const Database = struct {
@@ -299,3 +298,4 @@ pub const SyncBackend = struct {
         self.* = undefined;
     }
 };
+```
