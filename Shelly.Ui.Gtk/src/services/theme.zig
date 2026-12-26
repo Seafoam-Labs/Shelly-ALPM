@@ -526,21 +526,17 @@ fn buildDesktopPalette() DesktopResult {
 /// computed colors count too. System GTK stays closer to the theme: only
 /// icons have to stand out.
 fn keepRolesReadable(display: *gdk.Display, css: ?[:0]const u8) void {
-    const probe = gtk.Label.new(null);
-    _ = probe.as(gobject.Object).refSink();
-    defer probe.as(gobject.Object).unref();
-    const widget = probe.as(gtk.Widget);
     var arena_state = std.heap.ArenaAllocator.init(std.heap.c_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const overrides = desktop_palette.readableRoles(arena, .{
-        .surface = roleRgb(widget, .surface),
-        .card = roleRgb(widget, .card),
-        .accent = roleRgb(widget, .accent),
-        .accent_fg = roleRgb(widget, .accent_fg),
-        .success = roleRgb(widget, .success),
-        .warning = roleRgb(widget, .warning),
-        .@"error" = roleRgb(widget, .@"error"),
+        .surface = roleRgb(.surface),
+        .card = roleRgb(.card),
+        .accent = roleRgb(.accent),
+        .accent_fg = roleRgb(.accent_fg),
+        .success = roleRgb(.success),
+        .warning = roleRgb(.warning),
+        .@"error" = roleRgb(.@"error"),
     }, current_mode != .system_gtk) catch return;
     if (overrides.len == 0) return;
     const combined = std.fmt.allocPrintSentinel(arena, "{s}{s}", .{ css orelse "", overrides }, 0) catch return;
@@ -1179,12 +1175,12 @@ pub const Role = enum { text, muted, accent, accent_fg, success, warning, @"erro
 
 /// Hex color for `role`, for Pango markup and text tags, which cannot use
 /// CSS colors.
-pub fn roleColor(widget: *gtk.Widget, role: Role, buf: *[8]u8) [:0]const u8 {
-    const rgb = roleRgb(widget, role);
+pub fn roleColor(role: Role, buf: *[8]u8) [:0]const u8 {
+    const rgb = roleRgb(role);
     return std.fmt.bufPrintSentinel(buf, "#{x:0>2}{x:0>2}{x:0>2}", .{ desktop_palette.channel(rgb.r), desktop_palette.channel(rgb.g), desktop_palette.channel(rgb.b) }, 0) catch "#808080";
 }
 
-fn roleRgb(widget: *gtk.Widget, role: Role) desktop_palette.Rgb {
+fn roleRgb(role: Role) desktop_palette.Rgb {
     const class: [:0]const u8 = switch (role) {
         .text => "role-text",
         .muted => "role-muted",
@@ -1196,11 +1192,13 @@ fn roleRgb(widget: *gtk.Widget, role: Role) desktop_palette.Rgb {
         .surface => "role-surface",
         .card => "role-card",
     };
-    const had_class = gtk.Widget.hasCssClass(widget, class) != 0;
-    if (!had_class) gtk.Widget.addCssClass(widget, class);
+    // Outside the window: libpearl's rule for text views beats these classes.
+    const probe = gtk.Label.new(null);
+    _ = probe.as(gobject.Object).refSink();
+    defer probe.as(gobject.Object).unref();
+    gtk.Widget.addCssClass(probe.as(gtk.Widget), class);
     var rgba: gdk.RGBA = undefined;
-    gtk.Widget.getColor(widget, &rgba);
-    if (!had_class) gtk.Widget.removeCssClass(widget, class);
+    gtk.Widget.getColor(probe.as(gtk.Widget), &rgba);
     return .{ .r = rgba.f_red, .g = rgba.f_green, .b = rgba.f_blue, .a = rgba.f_alpha };
 }
 
@@ -1216,7 +1214,7 @@ pub fn roleTag(view: *gtk.TextView, role: Role) *gtk.TextTag {
         _ = gtk.Widget.signals.destroy.connect(view.as(gtk.Widget), *gtk.TextView, &onRoleTagViewDestroy, view, .{});
     }
     const tag = gtk.TextBuffer.createTag(buffer, roleTagName(role), null);
-    colorRoleTag(view, tag, role);
+    colorRoleTag(tag, role);
     return tag;
 }
 
@@ -1241,9 +1239,9 @@ fn hasRoleTags(table: *gtk.TextTagTable) bool {
     return false;
 }
 
-fn colorRoleTag(view: *gtk.TextView, tag: *gtk.TextTag, role: Role) void {
+fn colorRoleTag(tag: *gtk.TextTag, role: Role) void {
     var hex: [8]u8 = undefined;
-    var value = gobject.ext.Value.newFrom(@as(?[*:0]const u8, roleColor(view.as(gtk.Widget), role, &hex).ptr));
+    var value = gobject.ext.Value.newFrom(@as(?[*:0]const u8, roleColor(role, &hex).ptr));
     defer value.unset();
     gobject.Object.setProperty(tag.as(gobject.Object), "foreground", &value);
 }
@@ -1253,7 +1251,7 @@ fn refreshRoleTags(data: ?*anyopaque) void {
     const table = gtk.TextBuffer.getTagTable(gtk.TextView.getBuffer(view));
     inline for (@typeInfo(Role).@"enum".field_names) |name| {
         if (gtk.TextTagTable.lookup(table, "shelly-role-" ++ name)) |tag| {
-            colorRoleTag(view, tag, @field(Role, name));
+            colorRoleTag(tag, @field(Role, name));
         }
     }
 }

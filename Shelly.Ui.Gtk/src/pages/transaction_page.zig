@@ -1497,15 +1497,13 @@ pub const TransactionPage = extern struct {
         if (colors.bg) |color| setTagString(tag, "background", hexColor(color, &hex));
     }
 
-    /// Reads every role at once: each read toggles a class on the
-    /// terminal view, which restyles its whole buffer.
+    /// Reads every role at once and keeps them until the palette changes.
     fn rolePalette(self: *Self) *const RolePalette {
         const p = self.priv();
         if (!p.role_rgb_ready) {
-            const view = p.terminal_view.as(gtk.Widget);
             for (&p.role_rgb, 0..) |*slot, index| {
                 var hex: [8]u8 = undefined;
-                slot.* = parseHex(theme.roleColor(view, @fromBackingInt(@intCast(index)), &hex));
+                slot.* = parseHex(theme.roleColor(@fromBackingInt(@intCast(index)), &hex));
             }
             p.role_rgb_ready = true;
         }
