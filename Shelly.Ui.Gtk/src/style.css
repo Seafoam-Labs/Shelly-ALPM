@@ -82,19 +82,22 @@ label:not(.dim-label):not(.accent):not(.success):not(.warning):not(.error) {
 }
 
 .toast-card button {
-  color: @shelly_fg;
+  color: inherit;
 }
 
 .toast-card.success {
   background-color: @shelly_success;
+  color: @shelly_status_fg;
 }
 
 .toast-card.error {
   background-color: @shelly_error;
+  color: @shelly_status_fg;
 }
 
 .toast-card.warning {
   background-color: @shelly_warning;
+  color: @shelly_status_fg;
 }
 
 .spec-expander {
