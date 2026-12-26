@@ -459,7 +459,6 @@ pub const ShellySettingsPage = extern struct {
 
         if (support.getWindow(ShellyWindow, self)) |win| {
             win.applyConfig();
-            win.applyDefaultPage();
         }
     }
 
