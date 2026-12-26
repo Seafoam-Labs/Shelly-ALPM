@@ -203,7 +203,6 @@ pub const FlatpakRemotesView = extern struct {
 
         if (index >= p.remotes.len) return;
         const remote = p.remotes[index];
-        std.debug.print("remove: {s}\n", .{remote.Name});
 
         const argv = ShellyCommands.remove_remote(std.heap.c_allocator, remote.Name, remote.Scope) catch return;
         defer std.mem.Allocator.free(std.heap.c_allocator, argv);
@@ -226,7 +225,6 @@ pub const FlatpakRemotesView = extern struct {
     }
 
     fn addRemoteConfirm(self: *Self) callconv(.c) void {
-        std.debug.print("test", .{});
         const p = self.priv();
 
         const name = std.mem.span(gtk.Editable.getText(p.overlay_add_remote_name_entry.as(gtk.Editable)));
@@ -237,8 +235,6 @@ pub const FlatpakRemotesView = extern struct {
         const item = gio.ListModel.getObject(model, selected) orelse return;
         const string_obj = gobject.ext.cast(gtk.StringObject, item) orelse return;
         const scope = std.mem.span(gtk.StringObject.getString(string_obj));
-
-        std.debug.print("name: {s}, url: {s}, scope: {s}\n", .{ name, url, scope });
 
         const argv = ShellyCommands.add_remote(std.heap.c_allocator, name, url, scope) catch return;
         defer std.mem.Allocator.free(std.heap.c_allocator, argv);

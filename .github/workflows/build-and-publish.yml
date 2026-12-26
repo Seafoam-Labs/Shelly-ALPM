@@ -322,9 +322,9 @@ jobs:
           for file in /usr/include/alpm.h /usr/include/alpm_list.h /usr/lib/libalpm.so* /usr/lib/pkgconfig/libalpm.pc; do
             mv "$file" /tmp/disabled-libalpm/
           done
-          ! pkg-config --exists libalpm
-          ! test -e /usr/include/alpm.h
-          ! test -e /usr/lib/libalpm.so
+          if pkg-config --exists libalpm; then exit 1; fi
+          test ! -e /usr/include/alpm.h
+          test ! -e /usr/lib/libalpm.so
       - name: Test loopback downloads and temporary-keyring signing
         working-directory: Shelly.PackageManager
         run: zig build native-environment-test -Dpath-profile=${{ matrix.profile }} -Dlibalpm=${{ matrix.libalpm }} -Doptimize=${{ matrix.optimize }} --summary all
