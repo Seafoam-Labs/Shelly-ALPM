@@ -124,6 +124,7 @@ pub const CheckOptions = struct {
     show_hidden: bool = false,
     no_devel: bool = false,
     aur_url: ?[]const u8 = null,
+    ignore_packages: []const []const u8 = &.{},
 };
 
 const Real = struct {
@@ -680,14 +681,14 @@ fn runReal(
     options: CheckOptions,
 ) !Result {
     return switch (backend) {
-        .standard => runStandard(context),
+        .standard => runStandard(context, options),
         .aur => runAur(context, options),
         .appimage => runAppImage(context),
         .flatpak => runFlatpak(context),
     };
 }
 
-fn runStandard(context: *runtime.RuntimeContext) !Result {
+fn runStandard(context: *runtime.RuntimeContext, options: CheckOptions) !Result {
     const database_path = try xdg.previewDatabase(context);
     defer context.allocator.free(database_path);
     try std.Io.Dir.cwd().createDirPath(context.io, database_path);
@@ -699,6 +700,7 @@ fn runStandard(context: *runtime.RuntimeContext) !Result {
             .config_path = context.config_path,
             .use_root = false,
             .temp_root_path = database_path,
+            .ignore_packages = options.ignore_packages,
         },
     );
     defer manager.deinit();
@@ -754,6 +756,7 @@ fn runAur(context: *runtime.RuntimeContext, options: CheckOptions) !Result {
         .use_temp_path = true,
         .temp_path = database_path,
         .show_hidden_packages = options.show_hidden,
+        .ignore_packages = options.ignore_packages,
     });
     defer manager.deinit();
     const native_updates = try manager.getPackagesNeedingUpdate(!options.no_devel);
