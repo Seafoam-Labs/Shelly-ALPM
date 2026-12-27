@@ -3,6 +3,7 @@ const bindings = @import("Shelly_Ui_Gtk");
 const gtk = bindings.gtk;
 const gobject = bindings.gobject;
 const c_string = @import("../helpers/c_string.zig");
+const linkMarkup = @import("../helpers/link_markup.zig").linkMarkup;
 const translations = @import("../helpers/translations.zig");
 const support = @import("support.zig");
 const Hit = @import("../models/flatpak.zig").Hit;
@@ -278,9 +279,9 @@ pub const FlatpakPackageDetail = extern struct {
         gtk.Widget.addCssClass(key.as(gtk.Widget), "dim-label");
         gtk.Box.append(row, key.as(gtk.Widget));
 
-        var mbuf: [256]u8 = undefined;
-        const markup = std.fmt.bufPrintSentinel(&mbuf, "<a href=\"{s}\">{s}</a>", .{ value, value }, 0) catch value;
         const val = gtk.Label.new(null);
+        const markup = linkMarkup(std.heap.c_allocator, value) catch return;
+        defer std.heap.c_allocator.free(markup);
         gtk.Label.setMarkup(val, markup);
         gtk.Widget.setHalign(val.as(gtk.Widget), .end);
         gtk.Widget.setHexpand(val.as(gtk.Widget), 1);

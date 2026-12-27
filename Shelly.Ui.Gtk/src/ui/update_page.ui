@@ -104,111 +104,125 @@
         </style>
         <child>
           <object class="GtkBox">
-            <property name="orientation">vertical</property>
+            <property name="orientation">horizontal</property>
             <property name="spacing">0</property>
             <style>
               <class name="updates-card"/>
             </style>
             <child>
-              <object class="GtkLabel">
-                <property name="label" translatable="yes">Available updates</property>
-                <property name="xalign">0</property>
-                <style>
-                  <class name="updates-card-title"/>
-                </style>
-              </object>
-            </child>
-            <child>
-              <object class="GtkLabel" id="download_label">
-                <property name="xalign">0</property>
-                <style>
-                  <class name="updates-card-sub"/>
-                </style>
-              </object>
-            </child>
-            <child>
-              <object class="GtkStack" id="updates_stack">
-                <property name="vexpand">true</property>
-                <property name="transition-type">crossfade</property>
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="hexpand">true</property>
                 <child>
-                  <object class="GtkBox" id="loading_page">
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">12</property>
-                    <property name="halign">center</property>
-                    <property name="valign">center</property>
-                    <child>
-                      <object class="GtkSpinner" id="loading_spinner">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="label" translatable="yes">Checking for updates…</property>
-                        <style><class name="dim-label"/></style>
-                      </object>
-                    </child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Available updates</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="updates-card-title"/>
+                    </style>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkScrolledWindow" id="list_page">
+                  <object class="GtkLabel" id="download_label">
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="updates-card-sub"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStack" id="updates_stack">
                     <property name="vexpand">true</property>
-                    <property name="hscrollbar-policy">never</property>
-                    <property name="min-content-height">260</property>
+                    <property name="transition-type">crossfade</property>
                     <child>
-                      <object class="GtkListView" id="content_list">
-                        <property name="margin-start">1</property>
-                        <property name="margin-end">1</property>
-                        <property name="margin-top">1</property>
-                        <property name="margin-bottom">8</property>
-                        <style><class name="rich-list"/></style>
+                      <object class="GtkBox" id="loading_page">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">12</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkSpinner" id="loading_spinner">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">Checking for updates…</property>
+                            <style><class name="dim-label"/></style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkScrolledWindow" id="list_page">
+                        <property name="vexpand">true</property>
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="min-content-height">260</property>
+                        <child>
+                          <object class="GtkListView" id="content_list">
+                            <property name="margin-start">1</property>
+                            <property name="margin-end">1</property>
+                            <property name="margin-top">1</property>
+                            <property name="margin-bottom">8</property>
+                            <style><class name="rich-list"/></style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="empty_page">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">10</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="accessible-role">presentation</property>
+                            <property name="icon-name">object-select-symbolic</property>
+                            <property name="pixel-size">48</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">Your system is up to date</property>
+                            <style><class name="title-3"/></style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="error_page">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">10</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="accessible-role">presentation</property>
+                            <property name="icon-name">dialog-error-symbolic</property>
+                            <property name="pixel-size">48</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="error_label">
+                            <property name="label" translatable="yes">Could not check for updates.</property>
+                            <property name="wrap">true</property>
+                            <property name="justify">center</property>
+                          </object>
+                        </child>
                       </object>
                     </child>
                   </object>
                 </child>
-                <child>
-                  <object class="GtkBox" id="empty_page">
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">10</property>
-                    <property name="halign">center</property>
-                    <property name="valign">center</property>
-                    <child>
-                      <object class="GtkImage">
-                        <property name="accessible-role">presentation</property>
-                        <property name="icon-name">object-select-symbolic</property>
-                        <property name="pixel-size">48</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="label" translatable="yes">Your system is up to date</property>
-                        <style><class name="title-3"/></style>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox" id="error_page">
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">10</property>
-                    <property name="halign">center</property>
-                    <property name="valign">center</property>
-                    <child>
-                      <object class="GtkImage">
-                        <property name="accessible-role">presentation</property>
-                        <property name="icon-name">dialog-error-symbolic</property>
-                        <property name="pixel-size">48</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel" id="error_label">
-                        <property name="label" translatable="yes">Could not check for updates.</property>
-                        <property name="wrap">true</property>
-                        <property name="justify">center</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="detail_revealer">
+                <property name="reveal-child">false</property>
+                <property name="transition-type">slide-left</property>
+                <property name="hexpand">false</property>
+                <property name="halign">end</property>
               </object>
             </child>
           </object>
