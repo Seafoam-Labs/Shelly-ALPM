@@ -13,7 +13,7 @@ msgstr ""
 "X-Generator: Poedit 3.10\n"
 
 msgid "updates available"
-msgstr "frissítések érhetők el"
+msgstr "frissítés érhető el"
 
 msgid "Updates available"
 msgstr "Frissítések érhetők el"
