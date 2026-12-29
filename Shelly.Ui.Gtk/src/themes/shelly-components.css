@@ -88,6 +88,8 @@
 
 /* Layout lives in libpearl's shelly layer. */
 
+.shelly-root headerbar windowcontrols > button > image { -gtk-icon-size: 16px; padding: 8px; }
+
 /* Label colors sit here, above style.css's label rule. */
 .pkg-status { color: @shelly_secondary_fg; background-color: @shelly_tint_bg; }
 .pkg-status.status-done { color: @shelly_success; background-color: @shelly_success_tint_bg; }
