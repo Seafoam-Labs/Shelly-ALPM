@@ -1,0 +1,2396 @@
+
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-12-04 15:26-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: momchil.nikolov@outlook.com\n"
+"Language-Team: Bulgarian momchil.nikolov@outlook.com\n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Language-Name: Български\n"
+
+msgid "View file"
+msgstr "Преглед на файл"
+
+msgid "Browse files"
+msgstr "Разглеждане на файлове"
+
+msgid "Previous"
+msgstr "Предишен"
+
+msgid "Previous update-source control"
+msgstr "Предишен контрол на източника за актуализация"
+
+msgid "Next"
+msgstr "Следващ"
+
+msgid "Next update-source control"
+msgstr "Следващ контрол на източника за актуализация"
+
+msgid "Select"
+msgstr "Избиране"
+
+msgid "Change the selected update-source control"
+msgstr "Промяна на избрания контрол на източника за актуализация"
+
+msgid "Cancel"
+msgstr "Отказ"
+
+msgid "Discard the update-source draft"
+msgstr "Отхвърляне на черновата за източника за актуализация"
+
+msgid "Hide hidden"
+msgstr "Скриване на скритите"
+
+msgid "Show hidden"
+msgstr "Показване на скритите"
+
+msgid "Toggle hidden files and folders in the AppImage browser"
+msgstr "Превключване на скритите файлове и папки в браузъра на AppImage"
+
+msgid "Open/Install"
+msgstr "Отваряне/Инсталиране"
+
+msgid "Open a folder or review AppImage installation"
+msgstr "Отваряне на папка или преглед на инсталирането на AppImage"
+
+msgid "Return to installed AppImages"
+msgstr "Връщане към инсталираните AppImage"
+
+msgid "Narrow panel"
+msgstr "Стесняване на панела"
+
+msgid "Reduce left panel width (package pages and Settings)"
+msgstr "Намаляване на ширината на левия панел (страници за пакети и Настройки)"
+
+msgid "Widen panel"
+msgstr "Разширяване на панела"
+
+msgid "Increase left panel width (package pages and Settings)"
+msgstr "Увеличаване на ширината на левия панел (страници за пакети и Настройки)"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Choose a category. All categories clears the filter"
+msgstr "Изберете категория. „Всички категории“ изчиства филтъра"
+
+msgid "Previous image"
+msgstr "Предишно изображение"
+
+msgid "Show the previous Flatpak screenshot"
+msgstr "Показване на предишната екранна снимка на Flatpak"
+
+msgid "Next image"
+msgstr "Следващо изображение"
+
+msgid "Show the next Flatpak screenshot"
+msgstr "Показване на следващата екранна снимка на Flatpak"
+
+msgid "Retry image"
+msgstr "Повторен опит за изображението"
+
+msgid "Retry loading the Flatpak screenshot"
+msgstr "Повторен опит за зареждане на екранната снимка на Flatpak"
+
+msgid "Refresh"
+msgstr "Обновяване"
+
+msgid "Reload available and installed packages"
+msgstr "Презареждане на наличните и инсталираните пакети"
+
+msgid "Sync"
+msgstr "Синхронизиране"
+
+msgid "Synchronize package databases and reload the list"
+msgstr "Синхронизиране на базите данни с пакети и презареждане на списъка"
+
+msgid "Sort by name"
+msgstr "Сортиране по име"
+
+msgid "Sort by package name or reverse the name order"
+msgstr "Сортиране по име на пакет или обръщане на реда по име"
+
+msgid "Sort by repository"
+msgstr "Сортиране по хранилище"
+
+msgid "Sort by repository or reverse the repository order"
+msgstr "Сортиране по хранилище или обръщане на реда по хранилище"
+
+msgid "Clear"
+msgstr "Изчистване"
+
+msgid "Clear all package selections, including entries hidden by filters"
+msgstr "Изчистване на всички избрани пакети, включително записите, скрити от филтрите"
+
+msgid "Browse"
+msgstr "Преглед"
+
+msgid "Move from search into the package list"
+msgstr "Преминаване от търсенето към списъка с пакети"
+
+msgid "Move from search into the package list (also Esc)"
+msgstr "Преминаване от търсенето към списъка с пакети (също Esc)"
+
+msgid "Toggle selection of the highlighted package"
+msgstr "Превключване на избора на маркирания пакет"
+
+msgid "Install"
+msgstr "Инсталиране"
+
+msgid "Install/reinstall selection, or the highlighted package (list focus)"
+msgstr "Инсталиране/преинсталиране на избора или маркирания пакет (фокус върху списъка)"
+
+msgid "Remove"
+msgstr "Премахване"
+
+msgid ""
+"Remove installed selections, or the highlighted installed package (list "
+"focus)"
+msgstr ""
+"Премахване на инсталираните избрани или маркирания инсталиран пакет (фокус "
+"върху списъка)"
+
+msgid "Previous package (also k); at the first row, return to search"
+msgstr "Предишен пакет (също k); на първия ред се връща към търсенето"
+
+msgid "Next package (also j)"
+msgstr "Следващ пакет (също j)"
+
+msgid "Details"
+msgstr "Подробности"
+
+msgid "Focus package details (also l); h returns to the list"
+msgstr "Фокус върху подробностите на пакета (също l); h се връща към списъка"
+
+msgid "Search"
+msgstr "Търсене"
+
+msgid "Return to editing the search field"
+msgstr "Връщане към редактиране на полето за търсене"
+
+msgid "Toggle selection (alternative to Enter)"
+msgstr "Превключване на избора (алтернатива на Enter)"
+
+msgid "All"
+msgstr "Всички"
+
+msgid "Installed"
+msgstr "Инсталирани"
+
+msgid "Toggle all / installed packages; selection survives filtering"
+msgstr "Превключване на всички / инсталирани пакети; изборът се запазва при филтриране"
+
+msgid "View PKGBUILD"
+msgstr "Преглед на PKGBUILD"
+
+msgid "Activate the PKGBUILD preview button"
+msgstr "Активиране на бутона за преглед на PKGBUILD"
+
+msgid "Scroll up"
+msgstr "Превъртане нагоре"
+
+msgid "Scroll package details up (also k)"
+msgstr "Превъртане на подробностите на пакета нагоре (също k)"
+
+msgid "Scroll down"
+msgstr "Превъртане надолу"
+
+msgid "Scroll package details down (also j)"
+msgstr "Превъртане на подробностите на пакета надолу (също j)"
+
+msgid "Install/reinstall selection, or the displayed package"
+msgstr "Инсталиране/преинсталиране на избора или показания пакет"
+
+msgid "Remove installed selections, or the displayed installed package"
+msgstr "Премахване на инсталираните избрани или показания инсталиран пакет"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Preview the PKGBUILD and supplied related files"
+msgstr "Преглед на PKGBUILD и предоставените свързани файлове"
+
+msgid "Packages"
+msgstr "Пакети"
+
+msgid "Return to the selected package"
+msgstr "Връщане към избрания пакет"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Close details and return to browsing"
+msgstr "Затваряне на подробностите и връщане към разглеждането"
+
+msgid "Toggle selection of the highlighted AUR package"
+msgstr "Превключване на избора на маркирания AUR пакет"
+
+msgid "Submit the AUR search; Enter on an unchanged query opens details"
+msgstr "Изпращане на търсенето в AUR; Enter при непроменена заявка отваря подробностите"
+
+msgid "Open details of the highlighted entry"
+msgstr "Отваряне на подробностите на маркирания запис"
+
+msgid "Clear all AUR selections, including other search results"
+msgstr "Изчистване на всички AUR избори, включително други резултати от търсенето"
+
+msgid "Install/reinstall selected AUR packages, or the highlighted package"
+msgstr "Инсталиране/преинсталиране на избраните AUR пакети или маркирания пакет"
+
+msgid "Remove installed AUR selections, or the highlighted installed package"
+msgstr "Премахване на инсталираните AUR избори или маркирания инсталиран пакет"
+
+msgid "Preview source in the details pane"
+msgstr "Преглед на източника в панела с подробности"
+
+msgid "Focus AUR package details"
+msgstr "Фокус върху подробностите на AUR пакета"
+
+msgid "Return to editing the AUR query"
+msgstr "Връщане към редактиране на AUR заявката"
+
+msgid "Focus Flatpak details"
+msgstr "Фокус върху подробностите на Flatpak"
+
+msgid "Return to editing the filter"
+msgstr "Връщане към редактиране на филтъра"
+
+msgid "Choose a remote and installation scope"
+msgstr "Избор на отдалечен източник и обхват на инсталиране"
+
+msgid "Remove the highlighted Flatpak"
+msgstr "Премахване на маркирания Flatpak"
+
+msgid "Previous page"
+msgstr "Предишна страница"
+
+msgid "Load the previous AUR catalog page"
+msgstr "Зареждане на предишната страница от AUR каталога"
+
+msgid "Next page"
+msgstr "Следваща страница"
+
+msgid "Load the next AUR catalog page"
+msgstr "Зареждане на следващата страница от AUR каталога"
+
+msgid "Previous result"
+msgstr "Предишен резултат"
+
+msgid "Next result"
+msgstr "Следващ резултат"
+
+msgid "Toggle browsing / installed packages"
+msgstr "Превключване между разглеждане / инсталирани пакети"
+
+msgid "Refresh the current package list"
+msgstr "Обновяване на текущия списък с пакети"
+
+msgid "Continue"
+msgstr "Продължаване"
+
+msgid "Advance through the repository fields or review the addition"
+msgstr "Преминаване през полетата на хранилището или преглед на добавянето"
+
+msgid "Back to the repository list"
+msgstr "Назад към списъка с хранилища"
+
+msgid "Repositories"
+msgstr "Хранилища"
+
+msgid "Focus the repository list"
+msgstr "Фокус върху списъка с хранилища"
+
+msgid "Select the previous Utility"
+msgstr "Избор на предишната помощна програма"
+
+msgid "Select the next Utility"
+msgstr "Избор на следващата помощна програма"
+
+msgid "Add"
+msgstr "Добавяне"
+
+msgid "Add a repository"
+msgstr "Добавяне на хранилище"
+
+msgid "Review removal of the selected repository"
+msgstr "Преглед на премахването на избраното хранилище"
+
+msgid "Reload configured repositories"
+msgstr "Презареждане на конфигурираните хранилища"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Focus the Utilities actions"
+msgstr "Фокус върху действията на помощните програми"
+
+msgid "Return to pacfile results"
+msgstr "Връщане към резултатите от pacfile"
+
+msgid "Scroll the diff up"
+msgstr "Превъртане на разликите нагоре"
+
+msgid "Scroll the diff down"
+msgstr "Превъртане на разликите надолу"
+
+msgid "Unwrap"
+msgstr "Без пренасяне"
+
+msgid "Wrap"
+msgstr "С пренасяне"
+
+msgid "Toggle diff wrapping"
+msgstr "Превключване на пренасянето на разликите"
+
+msgid "Rescan"
+msgstr "Повторно сканиране"
+
+msgid "Refresh the pacfile list"
+msgstr "Обновяване на списъка с pacfile"
+
+msgid "Diff"
+msgstr "Разлики"
+
+msgid "Compare the selected pacfile with the active configuration"
+msgstr "Сравняване на избрания pacfile с активната конфигурация"
+
+msgid "Move up in the active pane"
+msgstr "Преместване нагоре в активния панел"
+
+msgid "Move down in the active pane"
+msgstr "Преместване надолу в активния панел"
+
+msgid "Switch between actions and results"
+msgstr "Превключване между действия и резултати"
+
+msgid "Page up"
+msgstr "Страница нагоре"
+
+msgid "Move up by a page"
+msgstr "Преместване нагоре с една страница"
+
+msgid "Page down"
+msgstr "Страница надолу"
+
+msgid "Move down by a page"
+msgstr "Преместване надолу с една страница"
+
+msgid "Update all"
+msgstr "Актуализиране на всички"
+
+msgid "Upgrade all enabled package sources"
+msgstr "Надграждане на всички включени източници на пакети"
+
+msgid "System"
+msgstr "Система"
+
+msgid "Upgrade native system packages"
+msgstr "Надграждане на системните пакети"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Upgrade AUR packages with PKGBUILD review"
+msgstr "Надграждане на AUR пакети с преглед на PKGBUILD"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Upgrade system and user Flatpaks"
+msgstr "Надграждане на системните и потребителските Flatpak"
+
+msgid "AppImages"
+msgstr "AppImage"
+
+msgid "Upgrade all configured AppImages with available updates"
+msgstr "Надграждане на всички конфигурирани AppImage с налични актуализации"
+
+msgid "Check for updates again"
+msgstr "Проверка отново за актуализации"
+
+msgid "Up"
+msgstr "Нагоре"
+
+msgid "Scroll updates up"
+msgstr "Превъртане на актуализациите нагоре"
+
+msgid "Down"
+msgstr "Надолу"
+
+msgid "Scroll updates down"
+msgstr "Превъртане на актуализациите надолу"
+
+msgid "Scroll updates up half a page"
+msgstr "Превъртане на актуализациите нагоре с половин страница"
+
+msgid "Scroll updates down half a page"
+msgstr "Превъртане на актуализациите надолу с половин страница"
+
+msgid "Configure"
+msgstr "Конфигуриране"
+
+msgid "Configure the selected AppImage update source"
+msgstr "Конфигуриране на избрания източник за актуализация на AppImage"
+
+msgid "Configure updates"
+msgstr "Конфигуриране на актуализациите"
+
+msgid "Edit the selected AppImage update source"
+msgstr "Редактиране на избрания източник за актуализация на AppImage"
+
+msgid "Install an AppImage from a local path"
+msgstr "Инсталиране на AppImage от локален път"
+
+msgid "Remove the selected AppImage"
+msgstr "Премахване на избрания AppImage"
+
+msgid "Previous AppImage or scroll up"
+msgstr "Предишен AppImage или превъртане нагоре"
+
+msgid "Next AppImage or scroll down"
+msgstr "Следващ AppImage или превъртане надолу"
+
+msgid "Move between the list and details"
+msgstr "Преместване между списъка и подробностите"
+
+msgid "Reload installed AppImages"
+msgstr "Презареждане на инсталираните AppImage"
+
+msgid "Cancel key capture without changing the binding"
+msgstr "Отказване на улавянето на клавиш без промяна на обвързването"
+
+msgid "Previous header style"
+msgstr "Предишен стил на заглавието"
+
+msgid "Next header style"
+msgstr "Следващ стил на заглавието"
+
+msgid "Use this header style in the pending settings"
+msgstr "Използване на този стил на заглавието в чакащите настройки"
+
+msgid "Close the dropdown without changing the style"
+msgstr "Затваряне на падащото меню без промяна на стила"
+
+msgid "Previous setting or command"
+msgstr "Предишна настройка или команда"
+
+msgid "Next setting or command"
+msgstr "Следваща настройка или команда"
+
+msgid "Edit"
+msgstr "Редактиране"
+
+msgid "Focus the expanded editor (also l); Left or h returns to settings"
+msgstr "Фокус върху разширения редактор (също l); Left или h се връща към настройките"
+
+msgid "Save"
+msgstr "Запазване"
+
+msgid "Discard"
+msgstr "Отхвърляне"
+
+msgid "Toggle"
+msgstr "Превключване"
+
+msgid "Capture a replacement key"
+msgstr "Улавяне на клавиш за замяна"
+
+msgid "Activate the selected preference or action"
+msgstr "Активиране на избраната настройка или действие"
+
+msgid "Activate the selected setting or action (alternative)"
+msgstr "Активиране на избраната настройка или действие (алтернатива)"
+
+msgid "Default"
+msgstr "По подразбиране"
+
+msgid "Restore the selected command's default binding without saving"
+msgstr "Възстановяване на обвързването по подразбиране на избраната команда без запазване"
+
+msgid "Return to preferences, keeping pending edits"
+msgstr "Връщане към предпочитанията, запазвайки чакащите промени"
+
+msgid "Save and apply pending settings"
+msgstr "Запазване и прилагане на чакащите настройки"
+
+msgid "Reload"
+msgstr "Презареждане"
+
+msgid "Discard pending edits and reload saved preferences"
+msgstr "Отхвърляне на чакащите промени и презареждане на запазените предпочитания"
+
+msgid "Toggle refresh"
+msgstr "Превключване на обновяването"
+
+msgid "Toggle skipping the package database refresh"
+msgstr "Превключване на пропускането на обновяването на базата данни с пакети"
+
+msgid "Toggle removal of unused dependencies"
+msgstr "Превключване на премахването на неизползвани зависимости"
+
+msgid "Run"
+msgstr "Изпълняване"
+
+msgid "Confirm and run the operation"
+msgstr "Потвърждаване и изпълняване на операцията"
+
+msgid "Dismiss confirmation without starting the operation"
+msgstr "Отхвърляне на потвърждението без стартиране на операцията"
+
+msgid "Cancel auth"
+msgstr "Отказ на удостоверяването"
+
+msgid "Interrupt sudo authentication; typed credentials are sent without echo"
+msgstr "Прекъсване на sudo удостоверяването; въведените данни се изпращат без ехо"
+
+msgid "Close"
+msgstr "Затваряне"
+
+msgid "Dismiss the operation result"
+msgstr "Отхвърляне на резултата от операцията"
+
+msgid "Approve"
+msgstr "Одобряване"
+
+msgid "Approve the current transaction or PKGBUILD review"
+msgstr "Одобряване на текущата транзакция или прегледа на PKGBUILD"
+
+msgid "Decline"
+msgstr "Отказване"
+
+msgid "Decline the current review"
+msgstr "Отказване на текущия преглед"
+
+msgid "Decline the current review (alternative)"
+msgstr "Отказване на текущия преглед (алтернатива)"
+
+msgid "Toggle source wrapping (enabled by default)"
+msgstr "Превключване на пренасянето на източника (включено по подразбиране)"
+
+msgid "Left"
+msgstr "Наляво"
+
+msgid "Scroll source horizontally left"
+msgstr "Превъртане на източника хоризонтално наляво"
+
+msgid "Right"
+msgstr "Надясно"
+
+msgid "Scroll source horizontally right"
+msgstr "Превъртане на източника хоризонтално надясно"
+
+msgid "Retry"
+msgstr "Опитване отново"
+
+msgid "Fetch the PKGBUILD preview again"
+msgstr "Изтегляне отново на прегледа на PKGBUILD"
+
+msgid "Return to package details"
+msgstr "Връщане към подробностите на пакета"
+
+msgid "Highlight the previous dependency"
+msgstr "Маркиране на предишната зависимост"
+
+msgid "Highlight the next dependency"
+msgstr "Маркиране на следващата зависимост"
+
+msgid "Check or uncheck an optional dependency"
+msgstr "Отбелязване или премахване на отметка на незадължителна зависимост"
+
+msgid "Submit"
+msgstr "Изпращане"
+
+msgid "Submit checked dependencies; leave all unchecked to install none"
+msgstr "Изпращане на отбелязаните зависимости; оставете всички неотбелязани, за да не инсталирате нито една"
+
+msgid "Submit the highlighted provider"
+msgstr "Изпращане на маркирания доставчик"
+
+msgid "Previous choice"
+msgstr "Предишен избор"
+
+msgid "Next choice"
+msgstr "Следващ избор"
+
+msgid "Confirm"
+msgstr "Потвърждаване"
+
+msgid "Apply the highlighted category"
+msgstr "Прилагане на маркираната категория"
+
+msgid "Confirm the chosen remote and scope"
+msgstr "Потвърждаване на избрания отдалечен източник и обхват"
+
+msgid "Return without confirming"
+msgstr "Връщане без потвърждаване"
+
+msgid "Scroll up by a page"
+msgstr "Превъртане нагоре с една страница"
+
+msgid "Scroll down by a page"
+msgstr "Превъртане надолу с една страница"
+
+msgid "Scroll review/output up"
+msgstr "Превъртане на прегледа/изхода нагоре"
+
+msgid "Scroll review/output down"
+msgstr "Превъртане на прегледа/изхода надолу"
+
+msgid "{d} package"
+msgid_plural "{d} packages"
+msgstr[0] "{d} пакет"
+msgstr[1] "{d} пакета"
+
+msgid "Shelly's command line returned an error."
+msgstr "Командният ред на Shelly върна грешка."
+
+msgid "A required file or program was not found."
+msgstr "Не беше намерен необходим файл или програма."
+
+msgid "Shelly does not have permission to access it."
+msgstr "Shelly няма разрешение за достъп до него."
+
+msgid "The settings file contains invalid or unsupported values."
+msgstr "Файлът с настройки съдържа невалидни или неподдържани стойности."
+
+msgid "The settings file could not be initialized."
+msgstr "Файлът с настройки не можа да бъде инициализиран."
+
+msgid "A keybinding is reserved and cannot be changed."
+msgstr "Клавишната комбинация е запазена и не може да бъде променена."
+
+msgid "The TUI ran out of memory."
+msgstr "TUI изчерпа паметта."
+
+msgid "The system link opener is not available."
+msgstr "Системният инструмент за отваряне на връзки не е наличен."
+
+msgid "A required program could not be started."
+msgstr "Необходима програма не можа да бъде стартирана."
+
+msgid "Error: [{s0}] {s1}"
+msgstr "Грешка: [{s0}] {s1}"
+
+msgid "Cause: {s}"
+msgstr "Причина: {s}"
+
+msgid "Shelly reported: {s}"
+msgstr "Shelly съобщи: {s}"
+
+msgid "[Configure update source]"
+msgstr "[Конфигуриране на източник за актуализация]"
+
+msgid "The source cannot contain spaces or control characters."
+msgstr "Източникът не може да съдържа интервали или контролни символи."
+
+msgid "Enter the repository as owner/repo."
+msgstr "Въведете хранилището като owner/repo."
+
+msgid "Enter an HTTP or HTTPS source URL."
+msgstr "Въведете URL на източник с HTTP или HTTPS."
+
+msgid "Enter a Forgejo repository URL: https://host/owner/repo."
+msgstr "Въведете URL на Forgejo хранилище: https://host/owner/repo."
+
+msgid "Shelly did not confirm the update source save."
+msgstr "Shelly не потвърди запазването на източника за актуализация."
+
+msgid "The update source could not be saved."
+msgstr "Източникът за актуализация не можа да бъде запазен."
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "[PKGBUILD]"
+msgstr "[PKGBUILD]"
+
+msgid "All categories ▾"
+msgstr "Всички категории ▾"
+
+msgid "The Flatpak backend is unavailable. Refresh Flatpak before installing."
+msgstr "Flatpak backend-ът не е наличен. Обновете Flatpak преди инсталиране."
+
+msgid "No configured remote is available for this catalog entry."
+msgstr "Няма конфигуриран отдалечен източник, наличен за този запис в каталога."
+
+msgid "PKGBUILD changed."
+msgstr "PKGBUILD се промени."
+
+msgid "Security scan failed."
+msgstr "Проверката за сигурност се провали."
+
+msgid "Security scan: no findings reported by the CLI."
+msgstr "Проверка за сигурност: CLI не отчете находки."
+
+msgid "Security scan completed."
+msgstr "Проверката за сигурност приключи."
+
+msgid "Scanning cached PKGBUILD…"
+msgstr "Сканиране на кеширания PKGBUILD…"
+
+msgid ""
+"Could not start the security scan. Close and reopen the preview to retry."
+msgstr ""
+"Не можа да се стартира проверката за сигурност. Затворете и отворете отново "
+"прегледа, за да опитате."
+
+msgid "No installed packages selected for removal."
+msgstr "Няма избрани инсталирани пакети за премахване."
+
+msgid "No packages selected."
+msgstr "Няма избрани пакети."
+
+msgid "Reinstall"
+msgstr "Преинсталиране"
+
+msgid "{d} uninstalled selection excluded"
+msgid_plural "{d} uninstalled selections excluded"
+msgstr[0] "{d} неизбран инсталиран пакет е изключен"
+msgstr[1] "{d} неизбрани инсталирани пакета са изключени"
+
+msgid "Unused dependencies and configuration will be kept.\n"
+msgstr "Неизползваните зависимости и конфигурацията ще бъдат запазени.\n"
+
+msgid "No provider is available to select."
+msgstr "Няма наличен доставчик за избор."
+
+msgid "Could not send the answer. The operation may have ended."
+msgstr "Не можа да се изпрати отговорът. Операцията може да е приключила."
+
+msgid "unused Flatpak dependencies"
+msgstr "неизползвани Flatpak зависимости"
+
+msgid "standard packages"
+msgstr "стандартни пакети"
+
+msgid ""
+"Lock removal was blocked. Retry after the background database check finishes."
+msgstr ""
+"Премахването на заключването беше блокирано. Опитайте отново, след като "
+"фоновата проверка на базата данни приключи."
+
+msgid "Shelly directory ownership"
+msgstr "собственост на директориите на Shelly"
+
+msgid "database locks"
+msgstr "заключвания на базата данни"
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Signing key: {s2}\n"
+"Confirm only if this fingerprint matches the repository's official "
+"instructions. Shelly will import and locally sign this key if needed. This "
+"grants trust in the package keyring."
+msgstr ""
+"Да се добави ли хранилище {s0}?\n"
+"Сървър: {s1}\n"
+"Ключ за подписване: {s2}\n"
+"Потвърдете само ако този отпечатък съвпада с официалните инструкции на "
+"хранилището. Shelly ще импортира и локално ще подпише този ключ, ако е "
+"необходимо. Това дава доверие в ключовия пръстен на пакетите."
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Configure only: no signing key will be imported or trusted."
+msgstr ""
+"Да се добави ли хранилище {s0}?\n"
+"Сървър: {s1}\n"
+"Само конфигуриране: няма да бъде импортиран или доверен ключ за подписване."
+
+msgid ""
+"Remove repository {s}?\n"
+"\n"
+"Shelly edits the main configuration file. If this repository is defined in "
+"an included file, it may remain configured."
+msgstr ""
+"Да се премахне ли хранилище {s}?\n"
+"\n"
+"Shelly редактира основния конфигурационен файл. Ако това хранилище е дефинирано "
+"в включен файл, то може да остане конфигурирано."
+
+msgid "Could not interrupt sudo authentication."
+msgstr "Не можа да се прекъсне sudo удостоверяването."
+
+msgid "Could not send authentication input safely. No credentials were logged."
+msgstr "Не можа да се изпратят безопасно данните за удостоверяване. Никакви идентификационни данни не бяха записани."
+
+msgid "Operation"
+msgstr "Операция"
+
+msgid "The operation review could not be displayed."
+msgstr "Прегледът на операцията не можа да бъде показан."
+
+msgid "package databases"
+msgstr "бази данни с пакети"
+
+msgid ""
+"Could not load TUI settings; using system-only defaults. Open Settings for "
+"details."
+msgstr ""
+"Не можаха да се заредят настройките на TUI; използват се системните стойности "
+"по подразбиране. Отворете Настройки за подробности."
+
+msgid "Could not read the shared AUR source. Reload Settings to retry."
+msgstr "Не можа да се прочете споделеният AUR източник. Презаредете Настройки, за да опитате."
+
+msgid ""
+"Settings file changes could not be applied. Previous settings remain active; "
+"check Settings for details."
+msgstr ""
+"Промените във файла с настройки не можаха да бъдат приложени. Предишните "
+"настройки остават активни; проверете Настройки за подробности."
+
+msgid ""
+"Settings file changed. Changes will apply after the operation; for pending "
+"Settings edits, Reload uses the file and Save keeps your edits."
+msgstr ""
+"Файлът с настройки се промени. Промените ще се приложат след операцията; за "
+"чакащи редакции в Настройки, Презареждане използва файла, а Запазване запазва "
+"вашите редакции."
+
+msgid ""
+"Could not write all keybindings to the settings file. Check Settings for "
+"details."
+msgstr ""
+"Не можаха да се запишат всички клавишни комбинации във файла с настройки. "
+"Проверете Настройки за подробности."
+
+msgid "Settings could not be initialized"
+msgstr "Настройките не можаха да бъдат инициализирани"
+
+msgid "Text only"
+msgstr "Само текст"
+
+msgid "Flatpak applications and runtimes (system + user)"
+msgstr "Flatpak приложения и среди за изпълнение (системни + потребителски)"
+
+msgid "all enabled package sources"
+msgstr "всички включени източници на пакети"
+
+msgid "AUR packages"
+msgstr "AUR пакети"
+
+msgid "system packages"
+msgstr "системни пакети"
+
+msgid "The active configuration is missing and the pacfile is empty."
+msgstr "Активната конфигурация липсва и pacfile е празен."
+
+msgid "List pacfiles"
+msgstr "Изброяване на pacfile файлове"
+
+msgid "Clean standard packages"
+msgstr "Почистване на стандартните пакети"
+
+msgid "Clean unused Flatpaks"
+msgstr "Почистване на неизползваните Flatpak"
+
+msgid "Repair directory permissions"
+msgstr "Поправяне на разрешенията на директориите"
+
+msgid "Clear stale database locks"
+msgstr "Изчистване на остарели заключвания на базата данни"
+
+msgid "Repository"
+msgstr "Хранилище"
+
+msgid "Looking for pending configuration files…"
+msgstr "Търсене на чакащи конфигурационни файлове…"
+
+msgid "Could not list pending configuration files. Try again."
+msgstr "Не можаха да се изброят чакащите конфигурационни файлове. Опитайте отново."
+
+msgid "No pending configuration files."
+msgstr "Няма чакащи конфигурационни файлове."
+
+msgid "Waiting to scan for pacfiles…"
+msgstr "Изчакване за сканиране на pacfile файлове…"
+
+msgid "Previous preview is still finishing…"
+msgstr "Предишният преглед все още завършва…"
+
+msgid "Pacfile diff (active → pending)"
+msgstr "Разлики в pacfile (активен → чакащ)"
+
+msgid "Pacfile contents"
+msgstr "Съдържание на pacfile"
+
+msgid "Could not read the selected pacfile."
+msgstr "Не можа да се прочете избраният pacfile."
+
+msgid "A file disappeared or the diff command is unavailable."
+msgstr "Файл изчезна или командата diff не е налична."
+
+msgid ""
+"Could not compare the files. Check file access and ensure diff is installed."
+msgstr ""
+"Не можаха да се сравнят файловете. Проверете достъпа до файловете и се уверете, "
+"че diff е инсталиран."
+
+msgid "Comparing configuration files…"
+msgstr "Сравняване на конфигурационните файлове…"
+
+msgid "Reading pacfile…"
+msgstr "Четене на pacfile…"
+
+msgid "Checking repository configuration…"
+msgstr "Проверка на конфигурацията на хранилището…"
+
+msgid "Loading repositories…"
+msgstr "Зареждане на хранилищата…"
+
+msgid "Could not reload repositories."
+msgstr "Не можаха да се презаредят хранилищата."
+
+msgid "Repository is still configured. Check the included configuration files."
+msgstr "Хранилището все още е конфигурирано. Проверете включените конфигурационни файлове."
+
+msgid "The added repository is missing from the configuration."
+msgstr "Добавеното хранилище липсва от конфигурацията."
+
+msgid "Could not reload the repository list to verify the change."
+msgstr "Не можа да се презареди списъкът с хранилища, за да се провери промяната."
+
+msgid "Repository is configured."
+msgstr "Хранилището е конфигурирано."
+
+msgid "Repository is no longer configured."
+msgstr "Хранилището вече не е конфигурирано."
+
+msgid "Could not load repositories."
+msgstr "Не можаха да се заредят хранилищата."
+
+msgid "No repositories are configured."
+msgstr "Няма конфигурирани хранилища."
+
+msgid ""
+"Enter a repository name using letters, numbers, dots, underscores, or "
+"hyphens."
+msgstr ""
+"Въведете име на хранилище, използвайки букви, цифри, точки, долни черти или "
+"тирета."
+
+msgid "Enter an HTTPS, HTTP, or file URL."
+msgstr "Въведете HTTPS, HTTP или file URL."
+
+msgid "Server URLs must be a single line without spaces or comments."
+msgstr "URL адресите на сървъра трябва да са на един ред без интервали или коментари."
+
+msgid ""
+"Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it "
+"blank."
+msgstr ""
+"Въведете пълен отпечатък на ключ за подписване (40 или 64 шестнадесетични "
+"цифри) или го оставете празно."
+
+msgid "Updates"
+msgstr "Актуализации"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Utilities"
+msgstr "Помощни програми"
+
+msgid "Operation in progress. Wait for it to finish before quitting.  "
+msgstr "Операцията е в ход. Изчакайте да приключи, преди да излезете.  "
+
+msgid "Restart Shelly TUI to apply the language change."
+msgstr "Рестартирайте Shelly TUI, за да приложите промяната на езика."
+
+msgid "Could not open the link: install xdg-utils or gio."
+msgstr "Не можа да се отвори връзката: инсталирайте xdg-utils или gio."
+
+msgid "Could not open the link."
+msgstr "Не можа да се отвори връзката."
+
+msgid "Could not open the link: unsupported address."
+msgstr "Не можа да се отвори връзката: неподдържан адрес."
+
+msgid "Installed AppImages"
+msgstr "Инсталирани AppImage"
+
+msgid "Settings — source preferences are saved for future sessions"
+msgstr "Настройки — предпочитанията за източниците се запазват за бъдещи сесии"
+
+msgid "Upgrade"
+msgstr "Надграждане"
+
+msgid "Clean"
+msgstr "Почистване"
+
+msgid "Repair"
+msgstr "Поправяне"
+
+msgid "Clear stale"
+msgstr "Изчистване на остарели"
+
+msgid "Add repository"
+msgstr "Добавяне на хранилище"
+
+msgid "Remove repository"
+msgstr "Премахване на хранилище"
+
+msgid "Installation complete"
+msgstr "Инсталацията е завършена"
+
+msgid "Removal complete"
+msgstr "Премахването е завършено"
+
+msgid "Upgrade complete"
+msgstr "Надграждането е завършено"
+
+msgid "Synchronization complete"
+msgstr "Синхронизацията е завършена"
+
+msgid "Cleanup complete"
+msgstr "Почистването е завършено"
+
+msgid "Repair complete"
+msgstr "Поправката е завършена"
+
+msgid "Check complete"
+msgstr "Проверката е завършена"
+
+msgid "Repository added"
+msgstr "Хранилището е добавено"
+
+msgid "Repository removed"
+msgstr "Хранилището е премахнато"
+
+msgid "Applying cleanup…"
+msgstr "Прилагане на почистването…"
+
+msgid "Cancelling cleanup…"
+msgstr "Отменяне на почистването…"
+
+msgid "Installing…"
+msgstr "Инсталиране…"
+
+msgid ""
+"Removal currently supports system, AUR, Flatpak and AppImage packages only."
+msgstr ""
+"Премахването в момента поддържа само системни, AUR, Flatpak и AppImage пакети."
+
+msgid "Operations require an operation handle."
+msgstr "Операциите изискват манипулатор на операция."
+
+msgid "The operation was cancelled before startup."
+msgstr "Операцията беше отменена преди стартиране."
+
+msgid "Could not prepare the authorization environment."
+msgstr "Не можа да се подготви средата за оторизация."
+
+msgid "Could not prepare the requested package operation."
+msgstr "Не можа да се подготви заявената операция с пакети."
+
+msgid "Another operation is using the authorization session."
+msgstr "Друга операция използва сесията за оторизация."
+
+msgid "Could not locate the authorization launcher."
+msgstr "Не можа да се намери стартиращият файл за оторизация."
+
+msgid "Could not start the isolated authorization session."
+msgstr "Не можа да се стартира изолираната сесия за оторизация."
+
+msgid "Could not start the requested package operation."
+msgstr "Не можа да се стартира заявената операция с пакети."
+
+msgid ""
+"Could not collect the operation result for the requested package. Its final "
+"status could not be confirmed."
+msgstr ""
+"Не можа да се събере резултатът от операцията за заявения пакет. Окончателният "
+"му статус не можа да бъде потвърден."
+
+msgid "The operation was cancelled. Refresh package state before retrying."
+msgstr "Операцията беше отменена. Обновете състоянието на пакетите преди нов опит."
+
+msgid ""
+"Could not read operation output; the final status could not be confirmed."
+msgstr ""
+"Не можа да се прочете изходът от операцията; окончателният статус не можа да "
+"бъде потвърден."
+
+msgid ""
+"Operation output contained an invalid, incomplete, or unsupported message. "
+"Check package state before retrying."
+msgstr ""
+"Изходът от операцията съдържаше невалидно, непълно или неподдържано съобщение. "
+"Проверете състоянието на пакетите преди нов опит."
+
+msgid ""
+"The command exited without confirming completion. Check package state before "
+"retrying."
+msgstr ""
+"Командата приключи, без да потвърди завършване. Проверете състоянието на "
+"пакетите преди нов опит."
+
+msgid ""
+"The requested package operation failed. Shelly returned no error details."
+msgstr ""
+"Заявената операция с пакети се провали. Shelly не върна подробности за грешката."
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Version"
+msgstr "Версия"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "No description."
+msgstr "Няма описание."
+
+msgid "Update type"
+msgstr "Тип на актуализация"
+
+msgid "Update URL"
+msgstr "URL за актуализация"
+
+msgid "Prereleases"
+msgstr "Предварителни издания"
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "No"
+msgstr "Не"
+
+msgid "Install path"
+msgstr "Път за инсталиране"
+
+msgid "Size on disk"
+msgstr "Размер на диска"
+
+msgid "The installed AppImage list could not be loaded."
+msgstr "Списъкът с инсталирани AppImage не можа да бъде зареден."
+
+msgid "Loading AppImages…"
+msgstr "Зареждане на AppImage…"
+
+msgid "No installed AppImages."
+msgstr "Няма инсталирани AppImage."
+
+msgid "Configure update source"
+msgstr "Конфигуриране на източник за актуализация"
+
+msgid "AppImage details"
+msgstr "Подробности за AppImage"
+
+msgid "Select an AppImage to see details."
+msgstr "Изберете AppImage, за да видите подробности."
+
+msgid "Permission denied. Choose a readable file or folder."
+msgstr "Разрешението е отказано. Изберете четим файл или папка."
+
+msgid "This location no longer exists. Check the path and try again."
+msgstr "Това местоположение вече не съществува. Проверете пътя и опитайте отново."
+
+msgid "Part of this path is not a folder. Check the path."
+msgstr "Част от този път не е папка. Проверете пътя."
+
+msgid "Choose an AppImage file to install."
+msgstr "Изберете AppImage файл за инсталиране."
+
+msgid "Choose a file ending in .AppImage."
+msgstr "Изберете файл, завършващ на .AppImage."
+
+msgid "Enter a path or select an AppImage."
+msgstr "Въведете път или изберете AppImage."
+
+msgid "This path contains invalid characters. Correct it and try again."
+msgstr "Този път съдържа невалидни символи. Коригирайте го и опитайте отново."
+
+msgid "This path is too long. Try a shorter path."
+msgstr "Този път е твърде дълъг. Опитайте с по-кратък път."
+
+msgid "This path contains a link loop. Choose another path."
+msgstr "Този път съдържа цикъл от връзки. Изберете друг път."
+
+msgid "Not enough resources to open this location. Try again later."
+msgstr "Няма достатъчно ресурси за отваряне на това местоположение. Опитайте по-късно."
+
+msgid "Could not read this location. Check the path and try again."
+msgstr "Не можа да се прочете това местоположение. Проверете пътя и опитайте отново."
+
+msgid "Install AppImage"
+msgstr "Инсталиране на AppImage"
+
+msgid "Loading…"
+msgstr "Зареждане…"
+
+msgid "No matching AppImages or folders."
+msgstr "Няма съвпадащи AppImage или папки."
+
+msgid "Suggestions limited; type a longer path."
+msgstr "Предложенията са ограничени; въведете по-дълъг път."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Source: disabled"
+msgstr "Източник: изключен"
+
+msgid "Source:"
+msgstr "Източник:"
+
+msgid "Example: owner/repo (not a full URL)"
+msgstr "Пример: owner/repo (не пълен URL)"
+
+msgid "Example: https://example.org/Application.AppImage (direct download)"
+msgstr "Пример: https://example.org/Application.AppImage (директно изтегляне)"
+
+msgid "Example: https://forge.example.org/owner/repo"
+msgstr "Пример: https://forge.example.org/owner/repo"
+
+msgid "Example: https://example.org/Application.AppImage.zsync"
+msgstr "Пример: https://example.org/Application.AppImage.zsync"
+
+msgid "[x] Allow prereleases"
+msgstr "[x] Разрешаване на предварителни издания"
+
+msgid "[ ] Allow prereleases"
+msgstr "[ ] Разрешаване на предварителни издания"
+
+msgid "Saving…"
+msgstr "Запазване…"
+
+msgid "[Save]"
+msgstr "[Запазване]"
+
+msgid "[Cancel]"
+msgstr "[Отказ]"
+
+msgid "Help"
+msgstr "Помощ"
+
+msgid "Page"
+msgstr "Страница"
+
+msgid "AUR details"
+msgstr "Подробности за AUR"
+
+msgid "Waiting for search results…"
+msgstr "Изчакване на резултатите от търсенето…"
+
+msgid "Select a result to see details."
+msgstr "Изберете резултат, за да видите подробности."
+
+msgid "Loading installed AUR packages…"
+msgstr "Зареждане на инсталираните AUR пакети…"
+
+msgid "The installed AUR package list could not be loaded."
+msgstr "Списъкът с инсталирани AUR пакети не можа да бъде зареден."
+
+msgid "Loading AUR packages…"
+msgstr "Зареждане на AUR пакетите…"
+
+msgid "The AUR catalog page could not be loaded."
+msgstr "Страницата от AUR каталога не можа да бъде заредена."
+
+msgid "Searching AUR for '{s}'…"
+msgstr "Търсене в AUR за „{s}“…"
+
+msgid "The AUR search could not be completed."
+msgstr "Търсенето в AUR не можа да бъде завършено."
+
+msgid "No installed AUR packages match the filter."
+msgstr "Няма инсталирани AUR пакети, съвпадащи с филтъра."
+
+msgid "No AUR packages to display."
+msgstr "Няма AUR пакети за показване."
+
+msgid "Search the AUR to browse packages."
+msgstr "Търсете в AUR, за да разгледате пакети."
+
+msgid "No AUR packages matched."
+msgstr "Няма съвпадащи AUR пакети."
+
+msgid "Installed AUR query failed"
+msgstr "Заявката за инсталирани AUR пакети се провали"
+
+msgid "Could not load AUR packages. Refresh to retry."
+msgstr "Не можаха да се заредят AUR пакетите. Обновете, за да опитате."
+
+msgid "{d} installed AUR package"
+msgid_plural "{d} installed AUR packages"
+msgstr[0] "{d} инсталиран AUR пакет"
+msgstr[1] "{d} инсталирани AUR пакета"
+
+msgid "{d0} AUR result for '{s1}'"
+msgid_plural "{d0} AUR results for '{s1}'"
+msgstr[0] "{d0} AUR резултат за „{s1}“"
+msgstr[1] "{d0} AUR резултата за „{s1}“"
+
+msgid "Selected"
+msgstr "Избрани"
+
+msgid "Package"
+msgstr "Пакет"
+
+msgid "Package base"
+msgstr "База на пакета"
+
+msgid "Votes"
+msgstr "Гласове"
+
+msgid "Popularity"
+msgstr "Популярност"
+
+msgid "Maintainer"
+msgstr "Поддържащ"
+
+msgid "Out of date"
+msgstr "Остарял"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Licenses: "
+msgstr "Лицензи: "
+
+msgid "Dependencies"
+msgstr "Зависимости"
+
+msgid "Make deps"
+msgstr "Зависимости за изграждане"
+
+msgid "Submitted"
+msgstr "Подаден"
+
+msgid "Modified"
+msgstr "Променен"
+
+msgid "Atoll page"
+msgstr "Страница в Atoll"
+
+msgid "AUR page"
+msgstr "AUR страница"
+
+msgid "Licenses"
+msgstr "Лицензи"
+
+msgid "{d} selected package"
+msgid_plural "{d} selected packages"
+msgstr[0] "{d} избран пакет"
+msgstr[1] "{d} избрани пакета"
+
+msgid "[Install]"
+msgstr "[Инсталиране]"
+
+msgid "[Remove]"
+msgstr "[Премахване]"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Scope"
+msgstr "Обхват"
+
+msgid "Kind"
+msgstr "Вид"
+
+msgid "Architecture"
+msgstr "Архитектура"
+
+msgid "Branch"
+msgstr "Клон"
+
+msgid "Remote"
+msgstr "Отдалечен източник"
+
+msgid "Ref"
+msgstr "Референция"
+
+msgid "Full ref"
+msgstr "Пълна референция"
+
+msgid "Installed size"
+msgstr "Инсталиран размер"
+
+msgid "Developer"
+msgstr "Разработчик"
+
+msgid "License"
+msgstr "Лиценз"
+
+msgid "Verified"
+msgstr "Проверено"
+
+msgid "Remotes"
+msgstr "Отдалечени източници"
+
+msgid "Catalog metadata — permissions are not queried."
+msgstr "Метаданни на каталога — разрешенията не се запитват."
+
+msgid "Checking Flatpak backend…"
+msgstr "Проверка на Flatpak backend-а…"
+
+msgid "The Flatpak backend could not be checked."
+msgstr "Flatpak backend-ът не можа да бъде проверен."
+
+msgid "Loading Flatpaks…"
+msgstr "Зареждане на Flatpak…"
+
+msgid "The Flatpak catalog could not be refreshed."
+msgstr "Flatpak каталогът не можа да бъде обновен."
+
+msgid "{d} installed Flatpak"
+msgid_plural "{d} installed Flatpaks"
+msgstr[0] "{d} инсталиран Flatpak"
+msgstr[1] "{d} инсталирани Flatpak"
+
+msgid "{d} catalog app"
+msgid_plural "{d} catalog apps"
+msgstr[0] "{d} приложение в каталога"
+msgstr[1] "{d} приложения в каталога"
+
+msgid "All categories"
+msgstr "Всички категории"
+
+msgid "Installed Flatpaks"
+msgstr "Инсталирани Flatpak"
+
+msgid "Flatpak applications"
+msgstr "Flatpak приложения"
+
+msgid "Flatpak details"
+msgstr "Подробности за Flatpak"
+
+msgid ""
+"Flatpak is enabled, but its backend could not be used. Install the Shelly "
+"Flatpak backend to use this source."
+msgstr ""
+"Flatpak е включен, но backend-ът му не можа да бъде използван. Инсталирайте "
+"Shelly Flatpak backend, за да използвате този източник."
+
+msgid "Flatpak list not loaded yet."
+msgstr "Списъкът с Flatpak още не е зареден."
+
+msgid ""
+"No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
+msgstr ""
+"Няма съвпадащи Flatpak. Каталозите отразяват конфигурираните отдалечени "
+"източници и кешираните метаданни."
+
+msgid ""
+"Choose a remote and installation scope.\n"
+"\n"
+msgstr ""
+"Изберете отдалечен източник и обхват на инсталиране.\n"
+"\n"
+
+msgid "Install {s0} — {s1}"
+msgstr "Инсталиране на {s0} — {s1}"
+
+msgid "Install {s} — Remote"
+msgstr "Инсталиране на {s} — отдалечен източник"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Summary"
+msgstr "Обобщение"
+
+msgid "Homepage"
+msgstr "Начална страница"
+
+msgid "Bug tracker"
+msgstr "Проследяване на грешки"
+
+msgid "Donation"
+msgstr "Дарение"
+
+msgid "Translate"
+msgstr "Превод"
+
+msgid "Source code"
+msgstr "Изходен код"
+
+msgid "FAQ"
+msgstr "ЧЗВ"
+
+msgid "Contact"
+msgstr "Контакт"
+
+msgid "Contribute"
+msgstr "Принос"
+
+msgid "Media"
+msgstr "Медия"
+
+msgid "Scroll"
+msgstr "Превъртане"
+
+msgid " Quit"
+msgstr " Изход"
+
+msgid "Packages browsing"
+msgstr "Разглеждане на пакети"
+
+msgid "Packages list"
+msgstr "Списък с пакети"
+
+msgid "Package details"
+msgstr "Подробности за пакет"
+
+msgid "AUR browsing"
+msgstr "Разглеждане на AUR"
+
+msgid "Flatpak browsing"
+msgstr "Разглеждане на Flatpak"
+
+msgid "AppImage browsing"
+msgstr "Разглеждане на AppImage"
+
+msgid "Authentication"
+msgstr "Удостоверяване"
+
+msgid "Confirmation"
+msgstr "Потвърждение"
+
+msgid "Operation progress"
+msgstr "Напредък на операцията"
+
+msgid "Operation result"
+msgstr "Резултат от операцията"
+
+msgid "Operation review"
+msgstr "Преглед на операцията"
+
+msgid "PKGBUILD preview"
+msgstr "Преглед на PKGBUILD"
+
+msgid "Operation choices"
+msgstr "Избори за операцията"
+
+msgid "Remote and scope"
+msgstr "Отдалечен източник и обхват"
+
+msgid "Adding a repository"
+msgstr "Добавяне на хранилище"
+
+msgid ""
+"Use a mirror for your distro and architecture. Follow the repository's guide "
+"for the full fingerprint and any required keyring package. Leave the "
+"fingerprint blank to keep existing trust."
+msgstr ""
+"Използвайте огледален сървър за вашата дистрибуция и архитектура. Следвайте "
+"ръководството на хранилището за пълния отпечатък и необходимия пакет за "
+"ключовия пръстен. Оставете отпечатъка празен, за да запазите съществуващото "
+"доверие."
+
+msgid "After adding"
+msgstr "След добавяне"
+
+msgid ""
+"Installs and updates still use your signature policy. If refresh fails, the "
+"entry may be saved. Fix the error and refresh again."
+msgstr ""
+"Инсталирането и актуализациите все още използват вашата политика за подписи. "
+"Ако обновяването се провали, записът може да бъде запазен. Поправете грешката "
+"и обновете отново."
+
+msgid ""
+"Shelly edits its active config: /etc/shelly.conf by default on Devario or /"
+"etc/pacman.conf with the pacman profile."
+msgstr ""
+"Shelly редактира активната си конфигурация: /etc/shelly.conf по подразбиране "
+"на Devario или /etc/pacman.conf с профила pacman."
+
+msgid "Vim navigation"
+msgstr "Vim навигация"
+
+msgid "Esc: Leave search and focus the package list"
+msgstr "Esc: Напускане на търсенето и фокус върху списъка с пакети"
+
+msgid "j / k: Next / previous package, or scroll details down / up"
+msgstr "j / k: Следващ / предишен пакет или превъртане на подробностите надолу / нагоре"
+
+msgid "l: Open details from the package list"
+msgstr "l: Отваряне на подробностите от списъка с пакети"
+
+msgid "h: Return from details to the package list"
+msgstr "h: Връщане от подробностите към списъка с пакети"
+
+msgid "Return to search"
+msgstr "Връщане към търсенето"
+
+msgid "While editing search, h/j/k/l remain ordinary text."
+msgstr "Докато редактирате търсенето, h/j/k/l остават обикновен текст."
+
+msgid "The operation continues while help is open."
+msgstr "Операцията продължава, докато помощта е отворена."
+
+msgid "While editing search, letters and Left/Right edit the text."
+msgstr "Докато редактирате търсенето, буквите и Left/Right редактират текста."
+
+msgid ""
+"Enter starts sudo authentication in a private terminal. No password is "
+"collected before starting."
+msgstr ""
+"Enter стартира sudo удостоверяване в частен терминал. Преди стартиране не се "
+"събира парола."
+
+msgid ""
+"Follow sudo's password or fingerprint prompt. Password input is not echoed. "
+"{s0} or {s1} interrupts authentication; Backspace and Ctrl+u edit input."
+msgstr ""
+"Следвайте подканата на sudo за парола или пръстов отпечатък. Въвеждането на "
+"парола не се показва. {s0} или {s1} прекъсва удостоверяването; Backspace и "
+"Ctrl+u редактират входа."
+
+msgid "Application"
+msgstr "Приложение"
+
+msgid "Open/close help; return to the previous focus"
+msgstr "Отваряне/затваряне на помощта; връщане към предишния фокус"
+
+msgid "Next enabled page (while browsing)"
+msgstr "Следваща включена страница (при разглеждане)"
+
+msgid "Previous enabled page (while browsing)"
+msgstr "Предишна включена страница (при разглеждане)"
+
+msgid "Quit the application"
+msgstr "Изход от приложението"
+
+msgid "Quitting is disabled until the package operation finishes."
+msgstr "Изходът е деактивиран, докато операцията с пакети приключи."
+
+msgid "Alt+1…Alt+{d}: Select an enabled page (while browsing)"
+msgstr "Alt+1…Alt+{d}: Избор на включена страница (при разглеждане)"
+
+msgid "Screenshot"
+msgstr "Екранна снимка"
+
+msgid "The screenshot could not be loaded."
+msgstr "Екранната снимка не можа да бъде заредена."
+
+msgid "Loading screenshot…"
+msgstr "Зареждане на екранната снимка…"
+
+msgid "General"
+msgstr "Общи"
+
+msgid "AUR catalog"
+msgstr "AUR каталог"
+
+msgid "File picker"
+msgstr "Избор на файл"
+
+msgid "Settings are locked while an operation is running."
+msgstr "Настройките са заключени, докато операцията работи."
+
+msgid "Reserved for navigation, confirmation, or text editing."
+msgstr "Запазено за навигация, потвърждение или редактиране на текст."
+
+msgid "Already assigned to another action in this context."
+msgstr "Вече е назначено на друго действие в този контекст."
+
+msgid "This key is active in text fields."
+msgstr "Този клавиш е активен в текстовите полета."
+
+msgid "Unsupported key. Use ASCII or function keys."
+msgstr "Неподдържан клавиш. Използвайте ASCII или функционални клавиши."
+
+msgid "Keybindings"
+msgstr "Клавишни комбинации"
+
+msgid "The keybinding could not be saved."
+msgstr "Клавишната комбинация не можа да бъде запазена."
+
+msgid "Quit"
+msgstr "Изход"
+
+msgid "Next tab"
+msgstr "Следващ раздел"
+
+msgid "Previous tab"
+msgstr "Предишен раздел"
+
+msgid "Refresh / Reload"
+msgstr "Обновяване / Презареждане"
+
+msgid "Refresh package list"
+msgstr "Обновяване на списъка с пакети"
+
+msgid "All / Installed"
+msgstr "Всички / Инсталирани"
+
+msgid "Update system"
+msgstr "Актуализиране на системата"
+
+msgid "Update AUR"
+msgstr "Актуализиране на AUR"
+
+msgid "Update Flatpak"
+msgstr "Актуализиране на Flatpak"
+
+msgid "Update AppImages"
+msgstr "Актуализиране на AppImage"
+
+msgid "Previous AUR page"
+msgstr "Предишна AUR страница"
+
+msgid "Next AUR page"
+msgstr "Следваща AUR страница"
+
+msgid "Previous screenshot"
+msgstr "Предишна екранна снимка"
+
+msgid "Next screenshot"
+msgstr "Следваща екранна снимка"
+
+msgid "Clear selections"
+msgstr "Изчистване на изборите"
+
+msgid "Sync package databases"
+msgstr "Синхронизиране на базите данни с пакети"
+
+msgid "Sort by package name"
+msgstr "Сортиране по име на пакет"
+
+msgid "Compare pacfile"
+msgstr "Сравняване на pacfile"
+
+msgid "Toggle source wrapping"
+msgstr "Превключване на пренасянето на източника"
+
+msgid "Narrow left panel"
+msgstr "Стесняване на левия панел"
+
+msgid "Widen left panel"
+msgstr "Разширяване на левия панел"
+
+msgid "Show hidden files"
+msgstr "Показване на скритите файлове"
+
+msgid "Remove: {s}"
+msgstr "Премахване: {s}"
+
+msgid ""
+"[{s0}] Remove unused dependencies{s1}\n"
+"{s2}"
+msgstr ""
+"[{s0}] Премахване на неизползвани зависимости{s1}\n"
+"{s2}"
+
+msgid " (skips .pacsave backups)"
+msgstr " (пропуска .pacsave резервни копия)"
+
+msgid ""
+"[{s0}] Skip database refresh\n"
+"{s1}"
+msgstr ""
+"[{s0}] Пропускане на обновяването на базата данни\n"
+"{s1}"
+
+msgid ""
+"\n"
+"Scope: {s0}\n"
+"Remote: {s1}\n"
+"Branch: {s2}\n"
+"Architecture: {s3}"
+msgstr ""
+"\n"
+"Обхват: {s0}\n"
+"Отдалечен източник: {s1}\n"
+"Клон: {s2}\n"
+"Архитектура: {s3}"
+
+msgid "remote default"
+msgstr "по подразбиране на отдалечения източник"
+
+msgid ""
+"System packages, AUR, and system/user Flatpaks. PKGBUILDs require review."
+msgstr ""
+"Системни пакети, AUR и системни/потребителски Flatpak. PKGBUILD изискват преглед."
+
+msgid ""
+"System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require "
+"review."
+msgstr ""
+"Системни пакети и AUR. Flatpak е изключен или недостъпен. PKGBUILD изискват "
+"преглед."
+
+msgid "System packages and system/user Flatpaks. AUR excluded."
+msgstr "Системни пакети и системни/потребителски Flatpak. AUR е изключен."
+
+msgid "Full system upgrade. AUR and Flatpak excluded."
+msgstr "Пълно системно надграждане. AUR и Flatpak са изключени."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories. This requires administrator authorization."
+msgstr ""
+"Възстановяване на вашата собственост върху конфигурационните, кеш и данните "
+"директории на Shelly. Това изисква администраторска оторизация."
+
+msgid ""
+"Authenticate to prepare the cleanup plan. You can review the list before "
+"approving removal."
+msgstr ""
+"Удостоверете се, за да подготвите плана за почистване. Можете да прегледате "
+"списъка, преди да одобрите премахването."
+
+msgid ""
+"Continue only if no package manager or update check is running. Removing a "
+"system database lock requires administrator authorization."
+msgstr ""
+"Продължете само ако не работи друг мениджър на пакети или проверка за "
+"актуализации. Премахването на заключване на системната база данни изисква "
+"администраторска оторизация."
+
+msgid "Refreshes metadata from the configured system repositories."
+msgstr "Обновява метаданните от конфигурираните системни хранилища."
+
+msgid ""
+"Updates all configured AppImages with available updates as your user. "
+"Application configuration is kept."
+msgstr ""
+"Актуализира всички конфигурирани AppImage с налични актуализации като вашия "
+"потребител. Конфигурацията на приложенията се запазва."
+
+msgid ""
+"Updates system and user Flatpaks as the invoking user. System changes may "
+"require a Flatpak authorization agent."
+msgstr ""
+"Актуализира системните и потребителските Flatpak като потребителя, който "
+"изпълнява командата. Системните промени може да изискват Flatpak агент за "
+"оторизация."
+
+msgid "Configuration and unused dependencies will be kept."
+msgstr "Конфигурацията и неизползваните зависимости ще бъдат запазени."
+
+msgid ""
+"Uses the selected remote and scope. Shelly handles dependencies and review."
+msgstr ""
+"Използва избрания отдалечен източник и обхват. Shelly се грижи за "
+"зависимостите и прегледа."
+
+msgid "Unused dependencies and configuration will be kept."
+msgstr "Неизползваните зависимости и конфигурацията ще бъдат запазени."
+
+msgid ""
+"Upgrade AUR packages and required dependencies. PKGBUILDs require review."
+msgstr ""
+"Надгражда AUR пакети и необходимите зависимости. PKGBUILD изискват преглед."
+
+msgid "PKGBUILDs require review before installation."
+msgstr "PKGBUILD изискват преглед преди инсталиране."
+
+msgid " AppImages included."
+msgstr " AppImage са включени."
+
+msgid " AppImages excluded."
+msgstr " AppImage са изключени."
+
+msgid "{s0}: {s1}.{s2}"
+msgstr "{s0}: {s1}.{s2}"
+
+msgid ""
+"\n"
+"Refreshing package state…"
+msgstr ""
+"\n"
+"Обновяване на състоянието на пакетите…"
+
+msgid ""
+"Declined {s0} for {s1}.\n"
+"{s2}"
+msgstr ""
+"Отказано {s0} за {s1}.\n"
+"{s2}"
+
+msgid "Cleanup was cancelled."
+msgstr "Почистването беше отменено."
+
+msgid "Some dependency changes may already have completed."
+msgstr "Някои промени по зависимостите може вече да са завършени."
+
+msgid "Could not {s0} {s1}."
+msgstr "Не можа да се {s0} {s1}."
+
+msgid "repair"
+msgstr "поправи"
+
+msgid "add repository"
+msgstr "добави хранилище"
+
+msgid "remove repository"
+msgstr "премахни хранилище"
+
+msgid "Shelly returned no error details."
+msgstr "Shelly не върна подробности за грешката."
+
+msgid ""
+"Some sources may already have completed. Package state will be refreshed."
+msgstr ""
+"Някои източници може вече да са завършени. Състоянието на пакетите ще бъде "
+"обновено."
+
+msgid "Waiting for authentication…"
+msgstr "Изчакване на удостоверяване…"
+
+msgid "Waiting for progress…"
+msgstr "Изчакване на напредък…"
+
+msgid "Enlarge the terminal to view the operation."
+msgstr "Увеличете терминала, за да видите операцията."
+
+msgid "Confirm lock removal"
+msgstr "Потвърждаване на премахването на заключването"
+
+msgid "Confirm cleanup"
+msgstr "Потвърждаване на почистването"
+
+msgid "Running"
+msgstr "Изпълнява се"
+
+msgid "Complete"
+msgstr "Завършено"
+
+msgid "Failed"
+msgstr "Неуспешно"
+
+msgid "Declined"
+msgstr "Отказано"
+
+msgid "[Confirm]"
+msgstr "[Потвърждаване]"
+
+msgid "[Close]"
+msgstr "[Затваряне]"
+
+msgid "Loading packages…"
+msgstr "Зареждане на пакетите…"
+
+msgid "No packages match."
+msgstr "Няма съвпадащи пакети."
+
+msgid "Select a package to see details."
+msgstr "Изберете пакет, за да видите подробности."
+
+msgid "The package list could not be loaded."
+msgstr "Списъкът с пакети не можа да бъде зареден."
+
+msgid "{d} installed package"
+msgid_plural "{d} installed packages"
+msgstr[0] "{d} инсталиран пакет"
+msgstr[1] "{d} инсталирани пакета"
+
+msgid "{d} available package"
+msgid_plural "{d} available packages"
+msgstr[0] "{d} наличен пакет"
+msgstr[1] "{d} налични пакета"
+
+msgid "{d} installed match"
+msgid_plural "{d} installed matches"
+msgstr[0] "{d} съвпадение сред инсталираните"
+msgstr[1] "{d} съвпадения сред инсталираните"
+
+msgid "{d0} of {d1} package"
+msgid_plural "{d0} of {d1} packages"
+msgstr[0] "{d0} от {d1} пакет"
+msgstr[1] "{d0} от {d1} пакета"
+
+msgid "{s} (inferred)"
+msgstr "{s} (изведено)"
+
+msgid "Installed from"
+msgstr "Инсталирано от"
+
+msgid "Groups: "
+msgstr "Групи: "
+
+msgid "Download size"
+msgstr "Размер за изтегляне"
+
+msgid "Build date"
+msgstr "Дата на изграждане"
+
+msgid "Optional dependencies"
+msgstr "Незадължителни зависимости"
+
+msgid "Provides"
+msgstr "Предоставя"
+
+msgid "Conflicts"
+msgstr "Конфликти"
+
+msgid "Replaces"
+msgstr "Замества"
+
+msgid "Groups"
+msgstr "Групи"
+
+msgid "Disk usage"
+msgstr "Използване на диска"
+
+msgid "Optional"
+msgstr "Незадължително"
+
+msgid "Requested packages"
+msgstr "Заявени пакети"
+
+msgid "Runtime dependencies"
+msgstr "Зависимости по време на изпълнение"
+
+msgid "Build dependencies"
+msgstr "Зависимости за изграждане"
+
+msgid "Check dependencies"
+msgstr "Проверка на зависимостите"
+
+msgid ""
+"Some content could not be displayed. Review the full source before approving."
+msgstr ""
+"Част от съдържанието не можа да бъде показана. Прегледайте пълния източник, "
+"преди да одобрите."
+
+msgid "The files are identical."
+msgstr "Файловете са идентични."
+
+msgid "This file is empty."
+msgstr "Този файл е празен."
+
+msgid "PKGBUILD unavailable for {s}."
+msgstr "PKGBUILD не е наличен за {s}."
+
+msgid "[diff omitted: display limit]"
+msgstr "[разликите са пропуснати: лимит на показване]"
+
+msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr "Не са предоставени разлики; показва се предложеният PKGBUILD."
+
+msgid "Migration: {s0} → {s1} ({s2})"
+msgstr "Миграция: {s0} → {s1} ({s2})"
+
+msgid "Download: {d} bytes"
+msgstr "Изтегляне: {d} байта"
+
+msgid "Installed size change: {d} bytes"
+msgstr "Промяна на инсталирания размер: {d} байта"
+
+msgid " [installed]"
+msgstr " [инсталиран]"
+
+msgid " [selected]"
+msgstr " [избран]"
+
+msgid "{d} finding"
+msgid_plural "{d} findings"
+msgstr[0] "{d} находка"
+msgstr[1] "{d} находки"
+
+msgid "{d} critical finding"
+msgid_plural "{d} critical findings"
+msgstr[0] "{d} критична находка"
+msgstr[1] "{d} критични находки"
+
+msgid "Security scan"
+msgstr "Проверка за сигурност"
+
+msgid "Security scan: results not supplied by the CLI."
+msgstr "Проверка за сигурност: CLI не предостави резултати."
+
+msgid "Finding"
+msgstr "Находка"
+
+msgid "Scanner"
+msgstr "Скенер"
+
+msgid "Matched"
+msgstr "Съвпадение"
+
+msgid "[source omitted: display limit]"
+msgstr "[източникът е пропуснат: лимит на показване]"
+
+msgid "[text omitted: display limit]"
+msgstr "[текстът е пропуснат: лимит на показване]"
+
+msgid "[line omitted: invalid UTF-8]"
+msgstr "[редът е пропуснат: невалиден UTF-8]"
+
+msgid "[line omitted: display limit]"
+msgstr "[редът е пропуснат: лимит на показване]"
+
+msgid "The PKGBUILD preview could not be loaded."
+msgstr "Прегледът на PKGBUILD не можа да бъде зареден."
+
+msgid "Enlarge the pane to view this content."
+msgstr "Увеличете панела, за да видите това съдържание."
+
+msgid "[Approve]"
+msgstr "[Одобряване]"
+
+msgid "[Decline]"
+msgstr "[Отказване]"
+
+msgid "Fetching PKGBUILD for {s}…"
+msgstr "Изтегляне на PKGBUILD за {s}…"
+
+msgid "PKGBUILD review"
+msgstr "Преглед на PKGBUILD"
+
+msgid "Transaction review"
+msgstr "Преглед на транзакцията"
+
+msgid "Dependency selection"
+msgstr "Избор на зависимости"
+
+msgid "Unsaved changes"
+msgstr "Незапазени промени"
+
+msgid "Settings saved"
+msgstr "Настройките са запазени"
+
+msgid "Checking…"
+msgstr "Проверка…"
+
+msgid "Not checked"
+msgstr "Не е проверено"
+
+msgid "Available"
+msgstr "Налично"
+
+msgid "Unavailable or check failed"
+msgstr "Недостъпно или проверката се провали"
+
+msgid "Package sources"
+msgstr "Източници на пакети"
+
+msgid "Appearance and accessibility"
+msgstr "Външен вид и достъпност"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "Icons"
+msgstr "Икони"
+
+msgid "Language"
+msgstr "Език"
+
+msgid "Config: "
+msgstr "Конфигурация: "
+
+msgid " · Press a replacement key"
+msgstr " · Натиснете клавиш за замяна"
+
+msgid "System default"
+msgstr "Системно по подразбиране"
+
+msgid "[Save changes]"
+msgstr "[Запазване на промените]"
+
+msgid "[Discard changes]"
+msgstr "[Отхвърляне на промените]"
+
+msgid "[Configure keybindings]"
+msgstr "[Конфигуриране на клавишни комбинации]"
+
+msgid "Enable AUR"
+msgstr "Включване на AUR"
+
+msgid "Enable Flatpak"
+msgstr "Включване на Flatpak"
+
+msgid "Enable AppImage"
+msgstr "Включване на AppImage"
+
+msgid "Use Atoll-backed AUR"
+msgstr "Използване на AUR, задвижван от Atoll"
+
+msgid "Show Flatpak screenshots"
+msgstr "Показване на екранни снимки на Flatpak"
+
+msgid "Expanded Mouse Support"
+msgstr "Разширена поддръжка на мишката"
+
+msgid "Show footer shortcuts"
+msgstr "Показване на клавишните комбинации в долния колонтитул"
+
+msgid "Show page and file names without icons."
+msgstr "Показване на имената на страниците и файловете без икони."
+
+msgid "Nerd Font icons require a compatible font in your terminal."
+msgstr "Nerd Font иконите изискват съвместим шрифт в терминала ви."
+
+msgid "Use ASCII symbols in page headers and the AppImage browser."
+msgstr "Използване на ASCII символи в заглавията на страниците и браузъра на AppImage."
+
+msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgstr "Изберете езика на интерфейса. Рестартирайте Shelly TUI след промяна."
+
+msgid "Show AUR searches, installed packages, and updates."
+msgstr "Показване на AUR търсения, инсталирани пакети и актуализации."
+
+msgid "Show Flatpak applications and updates. Backend: {s}."
+msgstr "Показване на Flatpak приложения и актуализации. Backend: {s}."
+
+msgid "Show installed AppImages and their metadata."
+msgstr "Показване на инсталираните AppImage и техните метаданни."
+
+msgid "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."
+msgstr "Използване на споделения AUR огледален сървър на Shelly и сканиране на прегледите на Atoll PKGBUILD."
+
+msgid ""
+"Choose text-only, Nerd Font, or ASCII icons for page headers and the "
+"AppImage browser."
+msgstr ""
+"Изберете само текст, Nerd Font или ASCII икони за заглавията на страниците и "
+"браузъра на AppImage."
+
+msgid ""
+"Show mouse buttons for package actions, updates, previews, and operation "
+"dialogs."
+msgstr ""
+"Показване на бутоните на мишката за действия с пакети, актуализации, прегледи "
+"и диалози за операции."
+
+msgid "Show keyboard shortcuts at the bottom of each page."
+msgstr "Показване на клавишните комбинации в долната част на всяка страница."
+
+msgid "Show images in Flatpak details when the terminal supports them."
+msgstr "Показване на изображения в подробностите на Flatpak, когато терминалът ги поддържа."
+
+msgid ""
+"Configure shortcuts without changing navigation or authentication input."
+msgstr ""
+"Конфигуриране на клавишните комбинации без промяна на навигацията или входа за "
+"удостоверяване."
+
+msgid "Save and apply all pending preferences and keybinding edits."
+msgstr "Запазване и прилагане на всички чакащи предпочитания и редакции на клавишни комбинации."
+
+msgid "Discard pending edits and return to the currently active settings."
+msgstr "Отхвърляне на чакащите промени и връщане към текущо активните настройки."
+
+msgid "The TUI settings could not be loaded or saved."
+msgstr "Настройките на TUI не можаха да бъдат заредени или запазени."
+
+msgid "[Refresh]"
+msgstr "[Обновяване]"
+
+msgid "[Upgrade all]"
+msgstr "[Надграждане на всички]"
+
+msgid "[Upgrade system]"
+msgstr "[Надграждане на системата]"
+
+msgid "[Upgrade AUR]"
+msgstr "[Надграждане на AUR]"
+
+msgid "[Upgrade Flatpak]"
+msgstr "[Надграждане на Flatpak]"
+
+msgid "[Upgrade AppImage]"
+msgstr "[Надграждане на AppImage]"
+
+msgid "Checking for updates…"
+msgstr "Проверка за актуализации…"
+
+msgid "{d} update"
+msgid_plural "{d} updates"
+msgstr[0] "{d} актуализация"
+msgstr[1] "{d} актуализации"
+
+msgid "Updates have not been checked."
+msgstr "Актуализациите не са проверени."
+
+msgid "No update data received."
+msgstr "Не са получени данни за актуализации."
+
+msgid "No updates reported for checked sources."
+msgstr "Няма отчетени актуализации за проверените източници."
+
+msgid "Source"
+msgstr "Източник"
+
+msgid " · Flatpak unavailable"
+msgstr " · Flatpak е недостъпен"
+
+msgid "The update check could not be completed."
+msgstr "Проверката за актуализации не можа да бъде завършена."
+
+msgid "Update available"
+msgstr "Налична актуализация"
+
+msgid "Configuration files"
+msgstr "Конфигурационни файлове"
+
+msgid "Cleanup"
+msgstr "Почистване"
+
+msgid ""
+"Review orphaned packages and corrupted cache entries before removing them. "
+"Administrator authorization is required to build the cleanup plan."
+msgstr ""
+"Прегледайте осиротелите пакети и повредените записи в кеша, преди да ги "
+"премахнете. За изграждането на плана за почистване е необходима "
+"администраторска оторизация."
+
+msgid ""
+"Review unused Flatpak dependencies in system and user installations before "
+"removing them."
+msgstr ""
+"Прегледайте неизползваните Flatpak зависимости в системните и потребителските "
+"инсталации, преди да ги премахнете."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories."
+msgstr ""
+"Възстановяване на вашата собственост върху конфигурационните, кеш и данните "
+"директории на Shelly."
+
+msgid ""
+"Remove leftover db.lck files from the configured system database and "
+"Shelly’s update-check cache."
+msgstr ""
+"Премахване на остатъчни db.lck файлове от конфигурираната системна база данни "
+"и кеша за проверка на актуализации на Shelly."
+
+msgid "Preview .pacnew, .pacsave, and .pacorig files left by package changes."
+msgstr "Преглед на .pacnew, .pacsave и .pacorig файлове, останали от промени по пакетите."
+
+msgid "[Retry]"
+msgstr "[Опитване отново]"
+
+msgid "[Preview]"
+msgstr "[Преглед]"
+
+msgid "[Diff]"
+msgstr "[Разлики]"
+
+msgid "[Review]"
+msgstr "[Преглед]"
+
+msgid "Manage repositories. Some require separate keyring setup; see Help."
+msgstr "Управление на хранилища. Някои изискват отделна настройка на ключовия пръстен; вижте Помощ."
+
+msgid "[Add]"
+msgstr "[Добавяне]"
+
+msgid "Repository name"
+msgstr "Име на хранилището"
+
+msgid "Repository mirror URL"
+msgstr "URL на огледалния сървър на хранилището"
+
+msgid "Key fingerprint (optional)"
+msgstr "Отпечатък на ключа (по избор)"

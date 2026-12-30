@@ -5,20 +5,20 @@ msgstr ""
 "POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-05-16 11:00+EST\n"
 "Last-Translator: momchil.nikolov@outlook.com\n"
-"Language-Team: Bulgarian (Bulgaria) momchil.nikolov@outlook.com\n"
+"Language-Team: Bulgarian momchil.nikolov@outlook.com\n"
 "Language: bg\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "No installable addons available"
-msgstr ""
+msgstr "Няма налични добавки за инсталиране"
 
 msgid "Close"
-msgstr "Затвори"
+msgstr "Затваряне"
 
 msgid "Enable AUR?"
-msgstr "Активиране на AUR?"
+msgstr "Включване на AUR?"
 
 msgid ""
 "The Arch User Repository contains build scripts that are known as PKGBUILDs. "
@@ -26,61 +26,69 @@ msgid ""
 "way. Only enable this feature if you are comfortable in verifying the build "
 "scripts."
 msgstr ""
+"Arch User Repository съдържа скриптове за изграждане, известни като PKGBUILD. "
+"Тези скриптове се качват от потребители и не се проверяват или валидират "
+"по никакъв начин. Включете тази функция само ако сте готови да проверявате "
+"скриптовете за изграждане."
 
 msgid ""
 "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">AUR "
 "Safety Guide</a>"
 msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Ръководство "
+"за безопасност на AUR</a>"
 
 msgid "Enable"
-msgstr ""
+msgstr "Включване"
 
 msgid "Cancel"
 msgstr "Отказ"
 
 msgid "Keep configuration"
-msgstr ""
+msgstr "Запазване на конфигурацията"
 
 msgid "App data and settings will be kept."
-msgstr ""
+msgstr "Данните и настройките на приложението ще бъдат запазени."
 
 msgid "Remove configuration"
-msgstr ""
+msgstr "Премахване на конфигурацията"
 
 msgid "App data will be permanently removed."
-msgstr ""
+msgstr "Данните на приложението ще бъдат изтрити за постоянно."
 
 msgid "Confirm"
-msgstr "Потвърди"
+msgstr "Потвърждаване"
 
 msgid "Permissions unavailable"
-msgstr ""
+msgstr "Разрешенията не са налични"
 
 msgid "Shelly could not read the permissions for this app."
-msgstr ""
+msgstr "Shelly не можа да прочете разрешенията за това приложение."
 
 msgid "No special permissions requested"
-msgstr ""
+msgstr "Не са поискани специални разрешения"
 
 msgid "Review PKGBUILD changes"
-msgstr ""
+msgstr "Преглед на промените в PKGBUILD"
 
 msgid "Changes"
-msgstr ""
+msgstr "Промени"
 
 msgid "Warnings"
-msgstr ""
+msgstr "Предупреждения"
 
 msgid ""
 "These commands fetch and execute code outside of Shelly and libalpm's "
 "control. Review them before continuing."
 msgstr ""
+"Тези команди изтеглят и изпълняват код извън контрола на Shelly и libalpm. "
+"Прегледайте ги, преди да продължите."
 
 msgid "Source Files"
-msgstr ""
+msgstr "Файлове с източници"
 
 msgid "polkit is required"
-msgstr ""
+msgstr "Изисква се polkit"
 
 msgid ""
 "Shelly's GUI needs <b>polkit</b> installed and running to authorize "
@@ -91,18 +99,26 @@ msgid ""
 "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
 "labs.org/shelly-alpm/docs/polkit</a>"
 msgstr ""
+"Графичният интерфейс на Shelly се нуждае от инсталиран и работещ <b>polkit</b>, "
+"за да оторизира привилегировани действия, но той не беше намерен на системната "
+"шина.\n"
+"\n"
+"Инсталирайте го и го включете, след което опитайте отново.\n"
+"\n"
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/polkit/\">seafoam-"
+"labs.org/shelly-alpm/docs/polkit</a>"
 
 msgid "Review PKGBUILD"
-msgstr ""
+msgstr "Преглед на PKGBUILD"
 
 msgid "PKGBUILD"
-msgstr ""
+msgstr "PKGBUILD"
 
 msgid "Retry"
-msgstr ""
+msgstr "Опитване отново"
 
 msgid "Skip"
-msgstr ""
+msgstr "Пропускане"
 
 msgid "AppImage"
 msgstr "AppImage"
@@ -111,27 +127,25 @@ msgid "Search..."
 msgstr "Търсене..."
 
 msgid "Sync metadata for all AppImages. Useful if AppImage self updated."
-msgstr ""
-"Синхронизиране на метаданни за всички AppImages. Полезно, ако AppImage се е "
-"самоактуализирал."
+msgstr "Синхронизиране на метаданните за всички AppImage. Полезно, ако AppImage се е самообновил."
 
 msgid "Sync All"
-msgstr "Синхронизирай всички"
+msgstr "Синхронизиране на всички"
 
 msgid "Upgrade all AppImages to their latest versions"
-msgstr "Обновяване на всички AppImages до най-новите им версии"
+msgstr "Надграждане на всички AppImage до най-новите им версии"
 
 msgid "Upgrade All"
-msgstr "Обнови всички"
+msgstr "Надграждане на всички"
 
 msgid "Install a new AppImage from a file"
 msgstr "Инсталиране на нов AppImage от файл"
 
 msgid "Install AppImage"
-msgstr "Инсталирай AppImage"
+msgstr "Инсталиране на AppImage"
 
 msgid "Drop AppImage here to install"
-msgstr ""
+msgstr "Пуснете AppImage тук, за да го инсталирате"
 
 msgid "App Name"
 msgstr "Име на приложението"
@@ -140,7 +154,7 @@ msgid "Version"
 msgstr "Версия"
 
 msgid "Description goes here..."
-msgstr "Описанието идва тук..."
+msgstr "Описанието е тук..."
 
 msgid "Size on Disk"
 msgstr "Размер на диска"
@@ -149,84 +163,86 @@ msgid "Update Strategy"
 msgstr "Стратегия за актуализация"
 
 msgid "Update URL / Repository Info"
-msgstr "URL за актуализация / Информация за хранилището"
+msgstr "URL за актуализация / информация за хранилище"
 
 msgid "Get more information about Update URL / Repository Info"
-msgstr ""
+msgstr "Повече информация за URL за актуализация / информация за хранилище"
 
 msgid "e.g. owner/repo or https://..."
-msgstr ""
+msgstr "напр. owner/repo или https://..."
 
 msgid ""
 "Enter the repository as owner/repo, for example seafoam-labs/shelly-alpm."
 msgstr ""
+"Въведете хранилището като owner/repo, например seafoam-labs/shelly-alpm."
 
 msgid "Allow Prerelease"
-msgstr ""
+msgstr "Разрешаване на предварителни издания"
 
 msgid "Installation Path"
 msgstr "Път за инсталиране"
 
 msgid "Launch Flags"
-msgstr ""
+msgstr "Флагове за стартиране"
 
 msgid "e.g. --no-sandbox %U"
-msgstr ""
+msgstr "напр. --no-sandbox %U"
 
 msgid "Save Launch Flags"
-msgstr ""
+msgstr "Запазване на флаговете за стартиране"
 
 msgid "Environment Variables"
-msgstr ""
+msgstr "Променливи на средата"
 
 msgid ""
 "One KEY=value per line. Remove a line to restore the normal environment."
 msgstr ""
+"По един KEY=value на ред. Премахнете ред, за да възстановите нормалната среда."
 
 msgid "Save Environment"
-msgstr ""
+msgstr "Запазване на средата"
 
 msgid "Save"
-msgstr "Запази"
+msgstr "Запазване"
 
 msgid "Sync"
-msgstr "Синхронизирай"
+msgstr "Синхронизиране"
 
 msgid "Remove"
-msgstr "Премахни"
+msgstr "Премахване"
 
 msgid "AUR"
 msgstr "AUR"
 
 msgid "Search the AUR by name or keyword"
-msgstr ""
+msgstr "Търсене в AUR по име или ключова дума"
 
 msgid "Additional Options"
-msgstr ""
+msgstr "Допълнителни опции"
 
 msgid "Search By"
-msgstr ""
+msgstr "Търсене по"
 
 msgid "Installed Only"
-msgstr ""
+msgstr "Само инсталирани"
 
 msgid "Show only installed packages"
-msgstr ""
+msgstr "Показване само на инсталирани пакети"
 
 msgid "Page 1 of 1"
-msgstr ""
+msgstr "Страница 1 от 1"
 
 msgid "Previous page"
-msgstr ""
+msgstr "Предишна страница"
 
 msgid "Next page"
-msgstr ""
+msgstr "Следваща страница"
 
 msgid "Install Selected"
-msgstr "Инсталирай избраните"
+msgstr "Инсталиране на избраните"
 
 msgid "Select"
-msgstr ""
+msgstr "Избиране"
 
 msgid "Name"
 msgstr "Име"
@@ -238,117 +254,119 @@ msgid "Popularity"
 msgstr "Популярност"
 
 msgid "Loading the AUR index"
-msgstr ""
+msgstr "Зареждане на индекса на AUR"
 
 msgid "Powered by Atoll."
-msgstr ""
+msgstr "Задвижвано от Atoll."
 
 msgid "Run checks"
-msgstr "Изпълни проверки"
+msgstr "Изпълняване на проверки"
 
 msgid "Run the --check function during package build"
-msgstr ""
+msgstr "Изпълняване на функцията --check по време на изграждането на пакета"
 
 msgid "Hide Detail Pane"
-msgstr ""
+msgstr "Скриване на панела с подробности"
 
 msgid "Hide the detail pane on the right"
-msgstr ""
+msgstr "Скриване на панела с подробности отдясно"
 
 msgid "Information"
-msgstr ""
+msgstr "Информация"
 
 msgid "Preview PKGBUILD"
-msgstr ""
+msgstr "Преглед на PKGBUILD"
 
 msgid "Search the AUR"
-msgstr ""
+msgstr "Търсене в AUR"
 
 msgid "The AUR has no browsable index. Type a package name to begin."
-msgstr ""
+msgstr "AUR няма разглеждаем индекс. Въведете име на пакет, за да започнете."
 
 msgid "Firmware"
-msgstr ""
+msgstr "Фърмуер"
 
 msgid "Device firmware updates"
-msgstr ""
+msgstr "Актуализации на фърмуера на устройствата"
 
 msgid "Refresh metadata and check devices again"
-msgstr ""
+msgstr "Обновяване на метаданните и проверка на устройствата отново"
 
 msgid "Check Again"
-msgstr ""
+msgstr "Проверяване отново"
 
 msgid "Looking for devices…"
-msgstr ""
+msgstr "Търсене на устройства…"
 
 msgid "Installing firmware…"
-msgstr ""
+msgstr "Инсталиране на фърмуер…"
 
 msgid "Select a device to see its firmware releases"
-msgstr ""
+msgstr "Изберете устройство, за да видите неговите издания на фърмуера"
 
 msgid "Loading releases…"
-msgstr ""
+msgstr "Зареждане на изданията…"
 
 msgid "Current version"
-msgstr ""
+msgstr "Текуща версия"
 
 msgid "Minimum version"
-msgstr ""
+msgstr "Минимална версия"
 
 msgid "Latest update"
-msgstr ""
+msgstr "Последна актуализация"
 
 msgid "Branch"
-msgstr ""
+msgstr "Клон"
 
 msgid "No releases available"
-msgstr ""
+msgstr "Няма налични издания"
 
 msgid "No devices found"
-msgstr ""
+msgstr "Не са открити устройства"
 
 msgid "Devices that support firmware updates will appear here."
-msgstr ""
+msgstr "Устройствата, които поддържат актуализации на фърмуера, ще се появят тук."
 
 msgid "Could not load firmware devices."
-msgstr ""
+msgstr "Не можаха да се заредят устройствата за фърмуер."
 
 msgid "Try Again"
-msgstr ""
+msgstr "Опитване отново"
 
 msgid "Install a local Flatpak"
-msgstr ""
+msgstr "Инсталиране на локален Flatpak"
 
 msgid ""
 "Choose a .flatpak bundle from your system and install it for the current "
 "user or system-wide."
 msgstr ""
+"Изберете .flatpak пакет от системата си и го инсталирайте за текущия "
+"потребител или системно."
 
 msgid "Bundle"
-msgstr ""
+msgstr "Пакет (bundle)"
 
 msgid "Choose file…"
-msgstr ""
+msgstr "Избор на файл…"
 
 msgid "Install for"
-msgstr ""
+msgstr "Инсталиране за"
 
 msgid "System-wide"
-msgstr ""
+msgstr "Системно"
 
 msgid "Current user"
-msgstr ""
+msgstr "Текущ потребител"
 
 msgid "Install"
-msgstr "Инсталирай"
+msgstr "Инсталиране"
 
 msgid "No matching applications found"
-msgstr ""
+msgstr "Не са намерени съвпадащи приложения"
 
 msgid "Loading Flatpak Data..."
-msgstr "Зареждане на Flatpak данни..."
+msgstr "Зареждане на данните на Flatpak..."
 
 msgid "Back"
 msgstr "Назад"
@@ -357,7 +375,7 @@ msgid "Addons"
 msgstr "Добавки"
 
 msgid "Install source"
-msgstr ""
+msgstr "Източник на инсталиране"
 
 msgid "Author"
 msgstr "Автор"
@@ -375,10 +393,10 @@ msgid "Summary"
 msgstr "Обобщение"
 
 msgid "Show more"
-msgstr ""
+msgstr "Показване на повече"
 
 msgid "App Permissions"
-msgstr ""
+msgstr "Разрешения на приложението"
 
 msgid "Version History"
 msgstr "История на версиите"
@@ -393,31 +411,31 @@ msgid "Manage"
 msgstr "Управление"
 
 msgid "Manage Remote Refs"
-msgstr "Управление на отдалечени референции"
+msgstr "Управление на отдалечени препратки"
 
 msgid "Install Local"
-msgstr "Инсталирай локални"
+msgstr "Инсталиране на локален"
 
 msgid "Delete Selected Remote"
-msgstr "Изтриване на избрания отдалечен"
+msgstr "Изтриване на избрания отдалечен източник"
 
 msgid "Add Remote"
-msgstr "Добавяне на отдалечен"
+msgstr "Добавяне на отдалечен източник"
 
 msgid "Add New Flatpak Remote"
-msgstr "Добавяне на нов Flatpak отдалечен"
+msgstr "Добавяне на нов отдалечен източник за Flatpak"
 
 msgid "Add"
-msgstr "Добави"
+msgstr "Добавяне"
 
 msgid "Remote Name"
-msgstr "Име на отдалечения"
+msgstr "Име на отдалечения източник"
 
 msgid "e.g., flathub"
 msgstr "напр. flathub"
 
 msgid "Remote URL"
-msgstr "URL на отдалечения"
+msgstr "URL на отдалечения източник"
 
 msgid "e.g., https://flathub.org/repo/flathub.flatpakrepo"
 msgstr "напр. https://flathub.org/repo/flathub.flatpakrepo"
@@ -426,64 +444,64 @@ msgid "Scope"
 msgstr "Обхват"
 
 msgid "user"
-msgstr "потребителски"
+msgstr "потребител"
 
 msgid "system"
-msgstr "системен"
+msgstr "система"
 
 msgid "Show Runtimes"
-msgstr ""
+msgstr "Показване на средите за изпълнение"
 
 msgid "Flatpak Repair"
-msgstr ""
+msgstr "Поправяне на Flatpak"
 
 msgid "Repairs Flatpak Installation (Experimental)"
-msgstr ""
+msgstr "Поправя инсталацията на Flatpak (експериментално)"
 
 msgid "About"
-msgstr ""
+msgstr "Относно"
 
 msgid "Shelly"
-msgstr ""
+msgstr "Shelly"
 
 msgid "Install Optional Deps"
-msgstr ""
+msgstr "Инсталиране на незадължителни зависимости"
 
 msgid "Reinstall"
-msgstr ""
+msgstr "Преинсталиране"
 
 msgid "Add Ignore"
-msgstr ""
+msgstr "Добавяне към игнорирани"
 
 msgid "Add Hold"
-msgstr ""
+msgstr "Добавяне към задържани"
 
 msgid "Make Explicit"
-msgstr ""
+msgstr "Правене на явен"
 
 msgid "Mark Dependency"
-msgstr ""
+msgstr "Маркиране като зависимост"
 
 msgid "Package actions"
-msgstr ""
+msgstr "Действия с пакета"
 
 msgid "Package"
-msgstr ""
+msgstr "Пакет"
 
 msgid "Package Group Filter"
-msgstr "Филтър по група пакети"
+msgstr "Филтър за група пакети"
 
 msgid "Grid View"
-msgstr ""
+msgstr "Изглед в решетка"
 
 msgid "List View"
-msgstr ""
+msgstr "Изглед в списък"
 
 msgid "Selected Packages"
-msgstr ""
+msgstr "Избрани пакети"
 
 msgid "0 Selected"
-msgstr ""
+msgstr "0 избрани"
 
 msgid "Size"
 msgstr "Размер"
@@ -492,93 +510,95 @@ msgid "Repository"
 msgstr "Хранилище"
 
 msgid "Install Date"
-msgstr ""
+msgstr "Дата на инсталиране"
 
 msgid "No matching packages found"
-msgstr ""
+msgstr "Не са намерени съвпадащи пакети"
 
 msgid "Had an issue loading your packages. Check if you have a db lock."
-msgstr ""
+msgstr "Възникна проблем при зареждането на пакетите ви. Проверете дали има заключване на базата данни (db lock)."
 
 msgid "Perform Upgrade"
-msgstr "Извърши обновяване"
+msgstr "Извършване на надграждане"
 
 msgid "Perform a full system upgrade with install (-u)"
-msgstr "Извършване на пълно системно обновяване с инсталиране (-u)"
+msgstr "Извършване на пълно системно надграждане с инсталиране (-u)"
 
 msgid "Show Hidden"
-msgstr "Показване на скрити"
+msgstr "Показване на скритите"
 
 msgid "Show packages in the IgnorePkg list from pacman.conf"
-msgstr "Показване на пакети от списъка IgnorePkg в pacman.conf"
+msgstr "Показване на пакетите в списъка IgnorePkg от pacman.conf"
 
 msgid "Show Explicit Only"
-msgstr ""
+msgstr "Показване само на явните"
 
 msgid "Show only explicitly installed packages"
-msgstr ""
+msgstr "Показване само на изрично инсталираните пакети"
 
 msgid "Show Dependency Only"
-msgstr ""
+msgstr "Показване само на зависимостите"
 
 msgid "Show dependency packages only"
-msgstr ""
+msgstr "Показване само на пакетите-зависимости"
 
 msgid "Recommended"
 msgstr "Препоръчани"
 
 msgid "Clear selection"
-msgstr ""
+msgstr "Изчистване на избора"
 
 msgid "Deselect all recommended packages"
-msgstr ""
+msgstr "Премахване на избора на всички препоръчани пакети"
 
 msgid "Refresh the recommended packages list from the network"
-msgstr ""
+msgstr "Обновяване на списъка с препоръчани пакети от мрежата"
 
 msgid "Install all selected packages in one transaction"
-msgstr ""
+msgstr "Инсталиране на всички избрани пакети в една транзакция"
 
 msgid "Loading recommendations…"
-msgstr ""
+msgstr "Зареждане на препоръките…"
 
 msgid "No recommendations found"
-msgstr ""
+msgstr "Не са намерени препоръки"
 
 msgid "Check your internet connection and try again."
-msgstr ""
+msgstr "Проверете интернет връзката си и опитайте отново."
 
 msgid "Shelly Search"
 msgstr "Търсене в Shelly"
 
 msgid "Search standard repositories, AUR and Flatpak"
-msgstr ""
+msgstr "Търсене в стандартните хранилища, AUR и Flatpak"
 
 msgid "Search Sources"
-msgstr ""
+msgstr "Източници за търсене"
 
 msgid "Source"
-msgstr ""
+msgstr "Източник"
 
 msgid "Search everywhere"
-msgstr ""
+msgstr "Търсене навсякъде"
 
 msgid ""
 "Search the standard repositories, the AUR, and Flatpak all at once. Type a "
 "name to begin."
 msgstr ""
+"Търсене в стандартните хранилища, AUR и Flatpak наведнъж. Въведете име, за да "
+"започнете."
 
 msgid "Standard"
-msgstr ""
+msgstr "Стандартни"
 
 msgid "Show results from the configured ALPM sync databases"
-msgstr ""
+msgstr "Показване на резултати от конфигурираните синхронизирани бази данни на ALPM"
 
 msgid "Show results from the Arch User Repository"
-msgstr ""
+msgstr "Показване на резултати от Arch User Repository"
 
 msgid "Show results from the configured Flatpak remotes"
-msgstr ""
+msgstr "Показване на резултати от конфигурираните отдалечени източници на Flatpak"
 
 msgid "Settings"
 msgstr "Настройки"
@@ -587,88 +607,92 @@ msgid "General"
 msgstr "Общи"
 
 msgid "Language"
-msgstr ""
+msgstr "Език"
 
 msgid "Language for Shelly's menus and messages."
-msgstr ""
+msgstr "Език за менютата и съобщенията на Shelly."
 
 msgid "Software sources"
-msgstr ""
+msgstr "Източници на софтуер"
 
 msgid ""
 "Choose which kinds of software Shelly shows. You can change this at any time."
 msgstr ""
+"Изберете какви видове софтуер да показва Shelly. Можете да промените това по "
+"всяко време."
 
 msgid "Enable AUR"
-msgstr "Активиране на AUR"
+msgstr "Включване на AUR"
 
 msgid "Arch User Repository community packages"
-msgstr ""
+msgstr "Общностни пакети от Arch User Repository"
 
 msgid "Enable Flatpak"
-msgstr "Активиране на Flatpak"
+msgstr "Включване на Flatpak"
 
 msgid "Sandboxed universal Linux applications"
-msgstr ""
+msgstr "Универсални Linux приложения в пясъчник"
 
 msgid "Enable AppImage"
-msgstr "Активиране на AppImage"
+msgstr "Включване на AppImage"
 
 msgid "Portable self-contained application bundles"
-msgstr ""
+msgstr "Преносими самостоятелни пакети с приложения"
 
 msgid "Enable Firmware"
-msgstr ""
+msgstr "Включване на фърмуер"
 
 msgid "Update device firmware such as UEFI/BIOS and peripherals"
-msgstr ""
+msgstr "Актуализиране на фърмуера на устройства като UEFI/BIOS и периферни устройства"
 
 msgid "Enable Recommended"
-msgstr ""
+msgstr "Включване на препоръчаните"
 
 msgid "Curated picks from Shelly"
-msgstr ""
+msgstr "Подбрани препоръки от Shelly"
 
 msgid "Updates & Tray"
-msgstr ""
+msgstr "Актуализации и системна област"
 
 msgid "Update notifications"
-msgstr ""
+msgstr "Известия за актуализации"
 
 msgid ""
 "Shelly can check for updates in the background and let you know from the "
 "system tray."
 msgstr ""
+"Shelly може да проверява за актуализации във фонов режим и да ви уведомява "
+"от системната област."
 
 msgid "Enable Tray Icon"
-msgstr "Активиране на икона в системния трей"
+msgstr "Включване на иконата в системната област"
 
 msgid "Show a tray icon that checks for updates in the background."
-msgstr ""
+msgstr "Показване на икона в системната област, която проверява за актуализации във фонов режим."
 
 msgid "Add Tray To Auto Start"
-msgstr ""
+msgstr "Добавяне на системната област към автоматичното стартиране"
 
 msgid "Start the tray icon when you log in."
-msgstr ""
+msgstr "Стартиране на иконата в системната област при вход."
 
 msgid "Tray Check Interval (Hours)"
-msgstr "Интервал на проверка в трея (часове)"
+msgstr "Интервал за проверка в системната област (часове)"
 
 msgid "How often the tray looks for updates."
-msgstr ""
+msgstr "Колко често системната област търси актуализации."
 
 msgid "Use weekly schedule"
 msgstr "Използване на седмичен график"
 
 msgid "Check on chosen days at a set time instead of every few hours."
-msgstr ""
+msgstr "Проверка в избрани дни в зададено време вместо на всеки няколко часа."
 
 msgid "Weekly Schedule"
 msgstr "Седмичен график"
 
 msgid "Days and time when Shelly checks for updates."
-msgstr ""
+msgstr "Дни и час, когато Shelly проверява за актуализации."
 
 msgid "Sun"
 msgstr "Нед"
@@ -677,10 +701,10 @@ msgid "Mon"
 msgstr "Пон"
 
 msgid "Tue"
-msgstr "Вт"
+msgstr "Вто"
 
 msgid "Wed"
-msgstr "Ср"
+msgstr "Сря"
 
 msgid "Thu"
 msgstr "Чет"
@@ -692,242 +716,253 @@ msgid "Sat"
 msgstr "Съб"
 
 msgid "Update Time (24h):"
-msgstr "Време за актуализация (24ч):"
+msgstr "Час за актуализация (24ч):"
 
 msgid ":"
-msgstr ""
+msgstr ":"
 
 msgid "Run Tray as cron"
-msgstr ""
+msgstr "Изпълняване на системната област като cron"
 
 msgid "Check only at the scheduled time, not when the tray starts."
-msgstr ""
+msgstr "Проверка само в планираното време, не при стартиране на системната област."
 
 msgid "Tray update with UI"
-msgstr ""
+msgstr "Актуализация от системната област с интерфейс"
 
 msgid ""
 "Run updates started from the tray in the Shelly window instead of a terminal."
 msgstr ""
+"Изпълняване на актуализациите, стартирани от системната област, в прозореца на "
+"Shelly вместо в терминал."
 
 msgid "Update terminal"
-msgstr ""
+msgstr "Терминал за актуализации"
 
 msgid "Terminal that runs updates started from the tray."
-msgstr ""
+msgstr "Терминал, който изпълнява актуализации, стартирани от системната област."
 
 msgid "Terminal command"
-msgstr ""
+msgstr "Команда за терминала"
 
 msgid "Custom update terminal command"
-msgstr ""
+msgstr "Персонализирана команда за терминала за актуализации"
 
 msgid "Tray icon"
-msgstr ""
+msgstr "Икона в системната област"
 
 msgid "Use Symbolic Tray Icon"
-msgstr "Използване на символна икона в трея"
+msgstr "Използване на символична икона в системната област"
 
 msgid ""
 "If enabled, Shelly will use a symbolic SVG icon instead of the default image "
 "one."
 msgstr ""
+"Ако е включено, Shelly ще използва символична SVG икона вместо изображението "
+"по подразбиране."
 
 msgid "Tray Icon"
-msgstr "Икона в трея"
+msgstr "Икона в системната област"
 
 msgid "Use your own image for the tray icon."
-msgstr ""
+msgstr "Използване на собствено изображение за иконата в системната област."
 
 msgid "Select File"
 msgstr "Избор на файл"
 
 msgid "Clear"
-msgstr "Изчисти"
+msgstr "Изчистване"
 
 msgid "Tray Updates Icon"
-msgstr "Икона за актуализации в трея"
+msgstr "Икона за актуализации в системната област"
 
 msgid "Image the tray shows when updates are available."
-msgstr ""
+msgstr "Изображение, което системната област показва, когато има налични актуализации."
 
 msgid "Look & Feel"
-msgstr "Изглед и усещане"
+msgstr "Външен вид и усещане"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Външен вид"
 
 msgid "Theme"
-msgstr ""
+msgstr "Тема"
 
 msgid "Use Shelly's colors or your desktop's colors."
-msgstr ""
+msgstr "Използване на цветовете на Shelly или цветовете на работния плот."
 
 msgid "Color variant"
-msgstr ""
+msgstr "Цветови вариант"
 
 msgid "Light, dark, or follow your system."
-msgstr ""
+msgstr "Светъл, тъмен или следване на системата."
 
 msgid "Icons Enabled"
-msgstr "Иконите са активирани"
+msgstr "Иконите са включени"
 
 msgid ""
 "If enabled, Shelly will use appstream icons in the package list and details "
 "pages."
 msgstr ""
+"Ако е включено, Shelly ще използва appstream икони в списъка с пакети и "
+"страниците с подробности."
 
 msgid "Layout"
-msgstr ""
+msgstr "Оформление"
 
 msgid "Default page"
 msgstr "Страница по подразбиране"
 
 msgid "The page Shelly opens on."
-msgstr ""
+msgstr "Страницата, която Shelly отваря."
 
 msgid "Navigation style"
-msgstr ""
+msgstr "Стил на навигация"
 
 msgid "Sidebar on the left, or tabs across the top."
-msgstr ""
+msgstr "Странична лента отляво или раздели отгоре."
 
 msgid "Use System Title Bar"
-msgstr ""
+msgstr "Използване на системната лента за заглавие"
 
 msgid ""
 "If enabled, the desktop draws the window title bar and its buttons instead "
 "of Shelly."
 msgstr ""
+"Ако е включено, работният плот рисува лентата за заглавие на прозореца и "
+"бутоните ѝ вместо Shelly."
 
 msgid "Applies after restarting Shelly."
-msgstr ""
+msgstr "Прилага се след рестартиране на Shelly."
 
 msgid "Rounded Window Corners"
-msgstr ""
+msgstr "Закръглени ъгли на прозорците"
 
 msgid ""
 "If enabled, Shelly rounds the corners of the windows it draws. A desktop "
 "that draws the title bar sets its own corners."
 msgstr ""
+"Ако е включено, Shelly закръгля ъглите на прозорците, които рисува. Работният "
+"плот, който рисува лентата за заглавие, задава собствени ъгли."
 
 msgid "Advanced"
 msgstr "Разширени"
 
 msgid "Installing and removing"
-msgstr ""
+msgstr "Инсталиране и премахване"
 
 msgid "No Confirm"
 msgstr "Без потвърждение"
 
 msgid "Skip confirmation prompts when installing, updating, or removing."
-msgstr ""
+msgstr "Пропускане на подканите за потвърждение при инсталиране, актуализиране или премахване."
 
 msgid "Remove Configuration on Uninstall"
-msgstr ""
+msgstr "Премахване на конфигурацията при деинсталиране"
 
 msgid "Also delete an app's configuration files when you remove it."
-msgstr ""
+msgstr "Също изтриване на конфигурационните файлове на приложението при премахването му."
 
 msgid "Search and AUR"
-msgstr ""
+msgstr "Търсене и AUR"
 
 msgid "Enable Shelly Search"
-msgstr "Активиране на търсенето в Shelly"
+msgstr "Включване на търсенето в Shelly"
 
 msgid "Add a page that searches every source at once."
-msgstr ""
+msgstr "Добавяне на страница, която търси във всички източници наведнъж."
 
 msgid "Enable Atoll Powered AUR"
-msgstr ""
+msgstr "Включване на AUR, задвижван от Atoll"
 
 msgid "Browse the AUR through Seafoam Labs' Atoll service."
-msgstr ""
+msgstr "Разглеждане на AUR чрез услугата Atoll на Seafoam Labs."
 
 msgid "Always Recheck AppImage Updates on Upgrade All"
-msgstr ""
+msgstr "Винаги проверяване отново за актуализации на AppImage при надграждане на всички"
 
 msgid "When off, Upgrade All runs only when the AppImage page shows updates."
-msgstr ""
+msgstr "Когато е изключено, „Надграждане на всички“ се изпълнява само когато страницата на AppImage показва актуализации."
 
 msgid "AppImage Install Path"
-msgstr ""
+msgstr "Път за инсталиране на AppImage"
 
 msgid "Folder where new AppImages are saved."
-msgstr ""
+msgstr "Папка, където се записват новите AppImage."
 
 msgid "Select Directory"
-msgstr ""
+msgstr "Избор на директория"
 
 msgid "View Changelog"
-msgstr "Преглед на changelog"
+msgstr "Преглед на списъка с промени"
 
 msgid "Toggle output"
-msgstr ""
+msgstr "Превключване на изхода"
 
 msgid "Done"
-msgstr ""
+msgstr "Готово"
 
 msgid "1 · Download"
-msgstr ""
+msgstr "1 · Изтегляне"
 
 msgid "2 · Install"
-msgstr ""
+msgstr "2 · Инсталиране"
 
 msgid "Update"
-msgstr ""
+msgstr "Актуализиране"
 
 msgid "7 of 7 updates included"
-msgstr ""
+msgstr "7 от 7 актуализации включени"
 
 msgid "System"
 msgstr "Система"
 
 msgid "Check all enabled sources again"
-msgstr ""
+msgstr "Проверяване на всички включени източници отново"
 
 msgid "Available updates"
-msgstr ""
+msgstr "Налични актуализации"
 
 msgid "Checking for updates…"
-msgstr ""
+msgstr "Проверка за актуализации…"
 
 msgid "Your system is up to date"
-msgstr ""
+msgstr "Системата ви е актуална"
 
 msgid "Could not check for updates."
-msgstr ""
+msgstr "Не можа да се провери за актуализации."
 
 msgid "Upgrading may require administrator authorization."
-msgstr ""
+msgstr "Надграждането може да изисква администраторско разрешение."
 
 msgid "Upgrade"
-msgstr ""
+msgstr "Надграждане"
 
 msgid "Utilities"
-msgstr ""
+msgstr "Помощни програми"
 
 msgid "Maintenance and repair tools for your Shelly installation."
-msgstr ""
+msgstr "Инструменти за поддръжка и поправка на вашата инсталация на Shelly."
 
 msgid "Force Database Update"
-msgstr "Принудително актуализиране на базата данни"
+msgstr "Принудително обновяване на базата данни"
 
 msgid "Force a synchronization of the package database."
-msgstr ""
+msgstr "Принудителна синхронизация на базата данни с пакети."
 
 msgid "Run"
-msgstr ""
+msgstr "Изпълняване"
 
 msgid "Remove db.lck"
-msgstr ""
+msgstr "Премахване на db.lck"
 
 msgid ""
 "Removes the db.lck file if it was left behind by an interrupted ALPM process."
 msgstr ""
+"Премахва файла db.lck, ако е останал от прекъснат процес на ALPM."
 
 msgid "Fix Permissions"
-msgstr "Поправяне на права"
+msgstr "Поправяне на разрешенията"
 
 msgid ""
 "Restores correct user ownership of Shelly configuration and cache folders if "
@@ -937,426 +972,452 @@ msgstr ""
 "кеш папките на Shelly, ако са били случайно създадени от root."
 
 msgid "Purify Packages"
-msgstr "Пречистване на пакети"
+msgstr "Пречистване на пакетите"
 
 msgid "Remove corrupted/orphaned packages."
-msgstr ""
+msgstr "Премахване на повредени/осиротели пакети."
 
 msgid "Clean Package Cache"
-msgstr ""
+msgstr "Изчистване на кеша с пакети"
 
 msgid ""
 "Keeps the selected number of repository package versions and clears the "
 "entire Shelly cache, including AUR sources and build directories."
 msgstr ""
+"Запазва избрания брой версии на пакетите от хранилищата и изчиства целия кеш "
+"на Shelly, включително AUR източниците и директориите за изграждане."
 
 msgid "Keep"
-msgstr ""
+msgstr "Запазване"
 
 msgid ""
 "Number of repository package versions to keep; the Shelly cache is cleared "
 "completely"
 msgstr ""
+"Брой версии на пакетите от хранилищата за запазване; кешът на Shelly се "
+"изчиства напълно"
 
 msgid "Welcome to Shelly v3"
-msgstr ""
+msgstr "Добре дошли в Shelly v3"
 
 msgid ""
 "Shelly is a modern package manager for Arch Linux. Configure your sources "
 "and preferences to get started."
 msgstr ""
+"Shelly е модерен мениджър на пакети за Arch Linux. Конфигурирайте източниците "
+"и предпочитанията си, за да започнете."
 
 msgid "Select Your Sources"
-msgstr ""
+msgstr "Изберете вашите източници"
 
 msgid ""
 "Choose which package sources you want to browse. You can always change this "
 "later in settings."
 msgstr ""
+"Изберете кои източници на пакети искате да разглеждате. Винаги можете да "
+"промените това по-късно в настройките."
 
 msgid "Look and Feel"
-msgstr ""
+msgstr "Външен вид и усещане"
 
 msgid ""
 "Customize how Shelly looks and behaves. All of these can be changed later in "
 "preferences."
 msgstr ""
+"Персонализирайте как изглежда и се държи Shelly. Всичко това може да бъде "
+"променено по-късно в предпочитанията."
 
 msgid "Navigation Style"
-msgstr ""
+msgstr "Стил на навигация"
 
 msgid "Sidebar"
-msgstr ""
+msgstr "Странична лента"
 
 msgid "Vertical icon rail on the left"
-msgstr ""
+msgstr "Вертикална лента с икони отляво"
 
 msgid "Top Bar"
-msgstr ""
+msgstr "Горна лента"
 
 msgid "Horizontal tab switcher at the top"
-msgstr ""
+msgstr "Хоризонтален превключвател на раздели отгоре"
 
 msgid "System Tray"
-msgstr ""
+msgstr "Системна област"
 
 msgid "Run in system tray when minimized"
-msgstr ""
+msgstr "Работа в системната област при минимизиране"
 
 msgid "Next"
-msgstr ""
+msgstr "Напред"
 
 msgid "Start Shelly"
-msgstr ""
+msgstr "Стартиране на Shelly"
 
 msgid "Enable Atoll?"
-msgstr ""
+msgstr "Включване на Atoll?"
 
 msgid ""
 "Atoll contains build scripts that are known as PKGBUILDs. Those scripts are "
 "uploaded by users, and are not verified or vetted in any way. Only enable "
 "this feature if you are comfortable in verifying the build scripts."
 msgstr ""
+"Atoll съдържа скриптове за изграждане, известни като PKGBUILD. Тези скриптове "
+"се качват от потребители и не се проверяват или валидират по никакъв начин. "
+"Включете тази функция само ако сте готови да проверявате скриптовете за "
+"изграждане."
 
 msgid ""
 "<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Atoll "
 "Safety Guide</a>"
 msgstr ""
+"<a href=\"https://www.seafoam-labs.org/shelly-alpm/docs/aur-safety/\">Ръководство "
+"за безопасност на Atoll</a>"
 
 msgid "System files"
-msgstr ""
+msgstr "Системни файлове"
 
 msgid "Other folders"
-msgstr ""
+msgstr "Други папки"
 
 msgid "Running services"
-msgstr ""
+msgstr "Работещи услуги"
 
 msgid "Other apps' data"
-msgstr ""
+msgstr "Данни на други приложения"
 
 msgid "Home folder"
-msgstr ""
+msgstr "Домашна папка"
 
 msgid "User folders"
-msgstr ""
+msgstr "Потребителски папки"
 
 msgid "Persistent files"
-msgstr ""
+msgstr "Постоянни файлове"
 
 msgid "Devices"
-msgstr ""
+msgstr "Устройства"
 
 msgid "Session bus"
-msgstr ""
+msgstr "Шина за сесията"
 
 msgid "System bus"
-msgstr ""
+msgstr "Системна шина"
 
 msgid "Network access"
-msgstr ""
+msgstr "Мрежов достъп"
 
 msgid "Display server"
-msgstr ""
+msgstr "Сървър за дисплей"
 
 msgid "Sandbox features"
-msgstr ""
+msgstr "Функции на пясъчника"
 
 msgid "Environment"
-msgstr ""
+msgstr "Среда"
 
 msgid "Sound"
-msgstr ""
+msgstr "Звук"
 
 msgid "Printing"
-msgstr ""
+msgstr "Печат"
 
 msgid "Inter-process communication"
-msgstr ""
+msgstr "Междупроцесна комуникация"
 
 msgid "Other"
-msgstr ""
+msgstr "Други"
 
 msgid "No network access"
-msgstr ""
+msgstr "Без мрежов достъп"
 
 msgid "No device access"
-msgstr ""
+msgstr "Без достъп до устройства"
 
 msgid "No access to system files"
-msgstr ""
+msgstr "Без достъп до системни файлове"
 
 msgid "Review PKGBUILD changes for"
-msgstr ""
+msgstr "Преглед на промените в PKGBUILD за"
 
 msgid "Review Changes"
-msgstr ""
+msgstr "Преглед на промените"
 
 msgid "Security scan completed -"
-msgstr ""
+msgstr "Проверката за сигурност приключи -"
 
 msgid "warning(s) found."
-msgstr ""
+msgstr "намерени предупреждения."
 
 msgid "Security scan completed - warnings found."
-msgstr ""
+msgstr "Проверката за сигурност приключи - намерени предупреждения."
 
 msgid "Security scan completed - no issues found."
-msgstr ""
+msgstr "Проверката за сигурност приключи - не са намерени проблеми."
 
 msgid "used in"
-msgstr ""
+msgstr "използвано в"
 
 msgid "Install Anyway"
-msgstr ""
+msgstr "Инсталиране въпреки това"
 
 msgid "Unknown"
-msgstr "Неизвестен"
+msgstr "Неизвестно"
 
 msgid "package(s)"
-msgstr ""
+msgstr "пакет(а)"
 
 msgid "to"
-msgstr ""
+msgstr "към"
 
 msgid "removed size"
-msgstr ""
+msgstr "премахнат размер"
 
 msgid "download"
-msgstr ""
+msgstr "изтегляне"
 
 msgid "net"
-msgstr ""
+msgstr "мрежа"
 
 msgid "Scanning PKGBUILD…"
-msgstr ""
+msgstr "Сканиране на PKGBUILD…"
 
 msgid "Security scan unavailable."
-msgstr ""
+msgstr "Проверката за сигурност не е налична."
 
 msgid "Could not load the PKGBUILD preview."
-msgstr ""
+msgstr "Не можа да се зареди прегледът на PKGBUILD."
 
 msgid ""
 "PKGBUILD changed. Close and reopen the preview to scan the current version."
 msgstr ""
+"PKGBUILD се промени. Затворете и отворете отново прегледа, за да сканирате "
+"текущата версия."
 
 msgid "No related files."
-msgstr ""
+msgstr "Няма свързани файлове."
 
 msgid "Previous"
-msgstr ""
+msgstr "Предишна"
 
 msgid "Dismiss"
-msgstr ""
+msgstr "Отхвърляне"
 
 msgid "Reset Columns"
-msgstr ""
+msgstr "Нулиране на колоните"
 
 msgid "Internal error"
-msgstr ""
+msgstr "Вътрешна грешка"
 
 msgid "Installed newer firmware version"
-msgstr ""
+msgstr "Инсталирана по-нова версия на фърмуера"
 
 msgid "Installed same firmware version"
-msgstr ""
+msgstr "Инсталирана същата версия на фърмуера"
 
 msgid "Already set to be installed offline"
-msgstr ""
+msgstr "Вече е зададено да се инсталира офлайн"
 
 msgid "Failed to get authentication"
-msgstr ""
+msgstr "Неуспешно получаване на удостоверяване"
 
 msgid "Failed to read from device"
-msgstr ""
+msgstr "Неуспешно четене от устройството"
 
 msgid "Failed to write to the device"
-msgstr ""
+msgstr "Неуспешен запис към устройството"
 
 msgid "Invalid file format"
-msgstr ""
+msgstr "Невалиден файлов формат"
 
 msgid "No matching device exists"
-msgstr ""
+msgstr "Не съществува съвпадащо устройство"
 
 msgid "Nothing to do"
-msgstr ""
+msgstr "Няма нищо за правене"
 
 msgid "Action was not possible"
-msgstr ""
+msgstr "Действието не беше възможно"
 
 msgid "Signature was invalid"
-msgstr ""
+msgstr "Подписът беше невалиден"
 
 msgid "AC power was required"
-msgstr ""
+msgstr "Изискваше се захранване от мрежата"
 
 msgid "Permission was denied"
-msgstr ""
+msgstr "Разрешението беше отказано"
 
 msgid "User has configured their system in a broken way"
-msgstr ""
+msgstr "Потребителят е конфигурирал системата си по счупен начин"
 
 msgid "The system battery level is too low"
-msgstr ""
+msgstr "Нивото на батерията на системата е твърде ниско"
 
 msgid "User needs to do an action to complete the update"
-msgstr ""
+msgstr "Потребителят трябва да извърши действие, за да завърши актуализацията"
 
 msgid "Failed to get authentication: credentials expired"
-msgstr ""
+msgstr "Неуспешно получаване на удостоверяване: идентификационните данни са изтекли"
 
 msgid "The firmware data is invalid"
-msgstr ""
+msgstr "Данните за фърмуера са невалидни"
 
 msgid "The operation timed out"
-msgstr ""
+msgstr "Операцията изтече по време"
 
 msgid "The device is busy; try again in a moment"
-msgstr ""
+msgstr "Устройството е заето; опитайте отново след момент"
 
 msgid "The device could not be reached"
-msgstr ""
+msgstr "Устройството не можа да бъде достигнато"
 
 msgid "Unknown error"
-msgstr ""
+msgstr "Неизвестна грешка"
 
 msgid "Unknown state"
-msgstr ""
+msgstr "Неизвестно състояние"
 
 msgid "Idle"
-msgstr ""
+msgstr "Бездействие"
 
 msgid "Loading a resource"
-msgstr ""
+msgstr "Зареждане на ресурс"
 
 msgid "Decompressing firmware"
-msgstr ""
+msgstr "Декомпресиране на фърмуера"
 
 msgid "Restarting the device"
-msgstr ""
+msgstr "Рестартиране на устройството"
 
 msgid "Writing to a device"
-msgstr ""
+msgstr "Запис към устройство"
 
 msgid "Verifying (reading) a device"
-msgstr ""
+msgstr "Проверка (четене) на устройство"
 
 msgid "Scheduling an offline update"
-msgstr ""
+msgstr "Планиране на офлайн актуализация"
 
 msgid "A file is downloading"
-msgstr ""
+msgstr "Файл се изтегля"
 
 msgid "Reading from a device"
-msgstr ""
+msgstr "Четене от устройство"
 
 msgid "Erasing a device"
-msgstr ""
+msgstr "Изтриване на устройство"
 
 msgid "Waiting for authentication"
-msgstr ""
+msgstr "Изчакване на удостоверяване"
 
 msgid "The device is busy"
-msgstr ""
+msgstr "Устройството е заето"
 
 msgid "The daemon is shutting down"
-msgstr ""
+msgstr "Демонът се изключва"
 
 msgid "Waiting for user action"
-msgstr ""
+msgstr "Изчакване на действие от потребителя"
 
 msgid "requires"
-msgstr ""
+msgstr "изисква"
 
 msgid "The device has a problem that prevents updates"
-msgstr ""
+msgstr "Устройството има проблем, който пречи на актуализациите"
 
 msgid "System power is too low to perform the update"
-msgstr ""
+msgstr "Захранването на системата е твърде ниско за извършване на актуализацията"
 
 msgid "Device is unreachable, or out of wireless range"
-msgstr ""
+msgstr "Устройството е недостъпно или извън безжичния обхват"
 
 msgid "Device battery power is too low"
-msgstr ""
+msgstr "Зарядът на батерията на устройството е твърде нисък"
 
 msgid "Device is waiting for the update to be applied"
-msgstr ""
+msgstr "Устройството изчаква актуализацията да бъде приложена"
 
 msgid "Device requires AC power to be connected"
-msgstr ""
+msgstr "Устройството изисква свързване към захранване от мрежата"
 
 msgid "Device cannot be used while the lid is closed"
-msgstr ""
+msgstr "Устройството не може да се използва, докато капакът е затворен"
 
 msgid "Device is emulated"
-msgstr ""
+msgstr "Устройството е емулирано"
 
 msgid "The firmware license is missing"
-msgstr ""
+msgstr "Липсва лицензът за фърмуера"
 
 msgid "Another process is blocking firmware updates"
-msgstr ""
+msgstr "Друг процес блокира актуализациите на фърмуера"
 
 msgid "Device is already being updated"
-msgstr ""
+msgstr "Устройството вече се актуализира"
 
 msgid "Device is in use"
-msgstr ""
+msgstr "Устройството се използва"
 
 msgid "Device cannot be used while there are no displays plugged in"
-msgstr ""
+msgstr "Устройството не може да се използва, когато няма свързани дисплеи"
 
 msgid "A higher-priority connection to this device is in use"
-msgstr ""
+msgstr "Използва се връзка с по-висок приоритет към това устройство"
 
 msgid "The device is signed with an insecure key"
-msgstr ""
+msgstr "Устройството е подписано с несигурен ключ"
 
 msgid "Device firmware is locked"
-msgstr ""
+msgstr "Фърмуерът на устройството е заключен"
 
 msgid ""
 "The update will continue when the device USB cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Актуализацията ще продължи, когато USB кабелът на устройството бъде изключен "
+"и след това включен отново."
 
 msgid "Press unlock on the device to continue the update process."
-msgstr ""
+msgstr "Натиснете unlock на устройството, за да продължи процесът на актуализация."
 
 msgid "The update will continue when the device USB cable has been unplugged."
-msgstr ""
+msgstr "Актуализацията ще продължи, когато USB кабелът на устройството бъде изключен."
 
 msgid ""
 "The update will continue when the device USB cable has been re-inserted."
 msgstr ""
+"Актуализацията ще продължи, когато USB кабелът на устройството бъде включен "
+"отново."
 
 msgid ""
 "Do not turn off your computer or remove the AC adaptor until you are sure "
 "the update has completed."
 msgstr ""
+"Не изключвайте компютъра си и не премахвайте захранващия адаптор, докато не "
+"сте сигурни, че актуализацията е завършена."
 
 msgid "Unplug and replug the device, to continue the update process."
-msgstr ""
+msgstr "Изключете и включете отново устройството, за да продължи процесът на актуализация."
 
 msgid ""
 "The update will continue when the device power cable has been unplugged and "
 "then re-inserted."
 msgstr ""
+"Актуализацията ще продължи, когато захранващият кабел на устройството бъде "
+"изключен и след това включен отново."
 
 msgid "Please restart the fwupd service."
-msgstr ""
+msgstr "Моля, рестартирайте услугата fwupd."
 
 msgid "The device needs your attention to continue the update."
-msgstr ""
+msgstr "Устройството се нуждае от вашето внимание, за да продължи актуализацията."
 
 msgid "None"
 msgstr "Няма"
 
 msgid "Static URL"
-msgstr ""
+msgstr "Статичен URL"
 
 msgid "GitHub"
 msgstr "GitHub"
@@ -1371,160 +1432,166 @@ msgid "Forgejo"
 msgstr "Forgejo"
 
 msgid "Zsync"
-msgstr ""
+msgstr "Zsync"
 
 msgid "Update Available"
-msgstr ""
+msgstr "Налична актуализация"
 
 msgid "Version ?"
-msgstr ""
+msgstr "Версия ?"
 
 msgid "Enter a download URL beginning with http:// or https://."
-msgstr ""
+msgstr "Въведете URL за изтегляне, започващ с http:// или https://."
 
 msgid ""
 "Enter a Forgejo repository URL as http(s)://host/owner/repo or http(s)://"
 "host/owner/repo/releases."
 msgstr ""
+"Въведете URL на Forgejo хранилище като http(s)://host/owner/repo или "
+"http(s)://host/owner/repo/releases."
 
 msgid ""
 "Enter the http(s) URL of the .zsync control file, optionally as a zsync|"
 "<url> update information string."
 msgstr ""
+"Въведете http(s) URL на контролния файл .zsync, по избор като zsync|<url> "
+"низ с информация за актуализация."
 
 msgid "Choose an AppImage file"
-msgstr ""
+msgstr "Изберете AppImage файл"
 
 msgid "AppImage files"
-msgstr ""
+msgstr "AppImage файлове"
 
 msgid "Only.AppImage files can be installed"
-msgstr ""
+msgstr "Могат да се инсталират само .AppImage файлове"
 
 msgid "Installing AppImage"
-msgstr ""
+msgstr "Инсталиране на AppImage"
 
 msgid "Could not read the AppImage update setting."
-msgstr ""
+msgstr "Не можа да се прочете настройката за актуализация на AppImage."
 
 msgid "No AppImages need to be upgraded"
-msgstr "Няма AppImage, които да се нуждаят от обновяване"
+msgstr "Няма AppImage, които се нуждаят от надграждане"
 
 msgid "Upgrading AppImages"
-msgstr ""
+msgstr "Надграждане на AppImage"
 
 msgid "Syncing AppImages"
-msgstr ""
+msgstr "Синхронизиране на AppImage"
 
 msgid "Syncing AppImage"
-msgstr ""
+msgstr "Синхронизиране на AppImage"
 
 msgid ""
 "Use unique KEY=value lines. Keys must start with a letter or underscore and "
 "contain only letters, digits, or underscores."
 msgstr ""
+"Използвайте уникални редове KEY=value. Ключовете трябва да започват с буква "
+"или долна черта и да съдържат само букви, цифри или долни черти."
 
 msgid "Saving AppImage environment"
-msgstr ""
+msgstr "Запазване на средата на AppImage"
 
 msgid "Saving AppImage launch flags"
-msgstr ""
+msgstr "Запазване на флаговете за стартиране на AppImage"
 
 msgid "Saving update configuration"
-msgstr ""
+msgstr "Запазване на конфигурацията за актуализация"
 
 msgid "Remove this AppImage?"
-msgstr ""
+msgstr "Премахване на този AppImage?"
 
 msgid "Remove AppImage"
-msgstr ""
+msgstr "Премахване на AppImage"
 
 msgid "Removing AppImage"
-msgstr ""
+msgstr "Премахване на AppImage"
 
 msgid "Operation completed successfully"
-msgstr ""
+msgstr "Операцията приключи успешно"
 
 msgid "Could not complete the requested operation."
-msgstr ""
+msgstr "Не можа да се завърши заявената операция."
 
 msgid "Discard environment changes?"
-msgstr ""
+msgstr "Отхвърляне на промените в средата?"
 
 msgid "Discard launch flag changes?"
-msgstr ""
+msgstr "Отхвърляне на промените във флаговете за стартиране?"
 
 msgid "Your environment changes have not been saved."
-msgstr ""
+msgstr "Промените ви в средата не са запазени."
 
 msgid "Your launch flag changes have not been saved."
-msgstr ""
+msgstr "Промените ви във флаговете за стартиране не са запазени."
 
 msgid "Discard"
-msgstr ""
+msgstr "Отхвърляне"
 
 msgid "No packages found"
-msgstr ""
+msgstr "Не са намерени пакети"
 
 msgid "Try a shorter or more general keyword."
-msgstr ""
+msgstr "Опитайте с по-кратка или по-обща ключова дума."
 
 msgid "Could not reach Atoll"
-msgstr ""
+msgstr "Atoll не можа да бъде достигнат"
 
 msgid "Check your connection and try again."
-msgstr ""
+msgstr "Проверете връзката си и опитайте отново."
 
 msgid "Flagged out of date"
-msgstr ""
+msgstr "Маркиран като остарял"
 
 msgid "Installed"
-msgstr "Инсталиран"
+msgstr "Инсталирано"
 
 msgid "Package(s)"
-msgstr ""
+msgstr "Пакет(и)"
 
 msgid "Remove Selected"
-msgstr "Премахни избраните"
+msgstr "Премахване на избраните"
 
 msgid "Page"
-msgstr ""
+msgstr "Страница"
 
 msgid "of"
-msgstr ""
+msgstr "от"
 
 msgid "Remove Packages"
-msgstr ""
+msgstr "Премахване на пакети"
 
 msgid "Remove the selected AUR packages?"
-msgstr ""
+msgstr "Премахване на избраните AUR пакети?"
 
 msgid "Build from AUR"
-msgstr ""
+msgstr "Изграждане от AUR"
 
 msgid "Build and install the selected packages? This may take a while."
-msgstr ""
+msgstr "Изграждане и инсталиране на избраните пакети? Това може да отнеме време."
 
 msgid "Build"
-msgstr ""
+msgstr "Изграждане"
 
 msgid "Installing AUR packages"
-msgstr ""
+msgstr "Инсталиране на AUR пакети"
 
 msgid "Removing AUR packages"
-msgstr ""
+msgstr "Премахване на AUR пакети"
 
 msgid "Maintainer"
-msgstr "Поддръжник"
+msgstr "Поддържащ"
 
 msgid "Last Modified"
-msgstr "Последно модифициран"
+msgstr "Последна промяна"
 
 msgid "First Submitted"
-msgstr "Първоначално изпратен"
+msgstr "Първо подаване"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid "Licenses"
 msgstr "Лицензи"
@@ -1533,351 +1600,369 @@ msgid "Depends"
 msgstr "Зависимости"
 
 msgid "Optional Depends"
-msgstr ""
+msgstr "Незадължителни зависимости"
 
 msgid "Make Depends"
-msgstr "Зависимости при компилиране"
+msgstr "Зависимости за изграждане"
 
 msgid "Section"
-msgstr ""
+msgstr "Секция"
 
 msgid "The AUR has no browsable index — type a package name to begin."
-msgstr ""
+msgstr "AUR няма разглеждаем индекс — въведете име на пакет, за да започнете."
 
 msgid "Could not search the configured AUR service."
-msgstr ""
+msgstr "Не можа да се търси в конфигурираната AUR услуга."
 
 msgid "Downloading…"
-msgstr ""
+msgstr "Изтегляне…"
 
 msgid "{d} device"
 msgid_plural "{d} devices"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{d} устройство"
+msgstr[1] "{d} устройства"
 
 msgid "{d} update available"
 msgid_plural "{d} updates available"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{d} налична актуализация"
+msgstr[1] "{d} налични актуализации"
 
 msgid "Firmware devices"
-msgstr ""
+msgstr "Устройства с фърмуер"
 
 msgid "Battery too low: connect AC power before updating firmware"
-msgstr ""
+msgstr "Батерията е твърде слаба: свържете захранване от мрежата преди актуализиране на фърмуера"
 
 msgid "Firmware metadata is out of date. Use {s} to refresh."
-msgstr ""
+msgstr "Метаданните за фърмуера са остарели. Използвайте {s}, за да обновите."
 
 msgid "The firmware service stopped. Use Check Again to reconnect."
-msgstr ""
+msgstr "Услугата за фърмуер спря. Използвайте „Проверяване отново“, за да се свържете отново."
 
 msgid "Metadata refresh failed"
-msgstr ""
+msgstr "Обновяването на метаданните се провали"
 
 msgid ""
 "Could not refresh the firmware catalog. Check your network connection and "
 "try again."
 msgstr ""
+"Не можа да се обнови каталогът с фърмуера. Проверете мрежовата си връзка и "
+"опитайте отново."
 
 msgid "View on LVFS"
-msgstr ""
+msgstr "Преглед в LVFS"
 
 msgid "Update {s} to version {s}?"
-msgstr ""
+msgstr "Актуализиране на {s} до версия {s}?"
 
 msgid "Downgrade {s} to version {s}?"
-msgstr ""
+msgstr "Връщане на {s} до версия {s}?"
 
 msgid "Reinstall {s} version {s}?"
-msgstr ""
+msgstr "Преинсталиране на {s} версия {s}?"
 
 msgid "The device will remain usable for the duration of the update."
-msgstr ""
+msgstr "Устройството ще остане използваемо по време на актуализацията."
 
 msgid "The device will be unavailable during this action."
-msgstr ""
+msgstr "Устройството ще бъде недостъпно по време на това действие."
 
 msgid "Download size: {s}"
-msgstr ""
+msgstr "Размер за изтегляне: {s}"
 
 msgid "Estimated install time: {s} seconds"
-msgstr ""
+msgstr "Очаквано време за инсталиране: {s} секунди"
 
 msgid "Update device"
-msgstr ""
+msgstr "Актуализиране на устройството"
 
 msgid "Downgrade device"
-msgstr ""
+msgstr "Връщане на устройството"
 
 msgid "Reinstall device"
-msgstr ""
+msgstr "Преинсталиране на устройството"
 
 msgid "Install firmware"
-msgstr ""
+msgstr "Инсталиране на фърмуер"
 
 msgid "Switch firmware branch?"
-msgstr ""
+msgstr "Превключване на клона на фърмуера?"
 
 msgid ""
 "This firmware is not supplied by {s}. Installing it may damage your hardware "
 "or void your warranty."
 msgstr ""
+"Този фърмуер не се доставя от {s}. Инсталирането му може да повреди хардуера "
+"ви или да анулира гаранцията."
 
 msgid ""
 "This firmware comes from a different branch. Installing it may damage your "
 "hardware or void your warranty."
 msgstr ""
+"Този фърмуер идва от различен клон. Инсталирането му може да повреди хардуера "
+"ви или да анулира гаранцията."
 
 msgid "Switch Branch"
-msgstr ""
+msgstr "Превключване на клона"
 
 msgid "You may lose all your data without recovery keys"
-msgstr ""
+msgstr "Можете да загубите всичките си данни без ключове за възстановяване"
 
 msgid ""
 "Updating this firmware may invalidate the secrets that unlock your encrypted "
 "drives. Make sure you have the recovery keys for all your encrypted drives "
 "before continuing."
 msgstr ""
+"Актуализирането на този фърмуер може да обезсили тайните, които отключват "
+"шифрованите ви устройства. Уверете се, че имате ключовете за възстановяване "
+"за всичките си шифровани устройства, преди да продължите."
 
 msgid "I have recovery keys for all my encrypted drives"
-msgstr ""
+msgstr "Имам ключове за възстановяване за всичките си шифровани устройства"
 
 msgid "Continue"
-msgstr ""
+msgstr "Продължаване"
 
 msgid "Failed to install firmware"
-msgstr ""
+msgstr "Неуспешно инсталиране на фърмуер"
 
 msgid "Could not start the installation"
-msgstr ""
+msgstr "Не можа да се стартира инсталацията"
 
 msgid "Could not reach the firmware service"
-msgstr ""
+msgstr "Не можа да се достигне услугата за фърмуер"
 
 msgid "The firmware source for this release is unavailable"
-msgstr ""
+msgstr "Източникът на фърмуера за това издание е недостъпен"
 
 msgid "This release has no download location"
-msgstr ""
+msgstr "Това издание няма място за изтегляне"
 
 msgid "This release provides no checksums, so it cannot be verified"
-msgstr ""
+msgstr "Това издание не предоставя контролни суми, затова не може да бъде проверено"
 
 msgid "The release checksum is invalid"
-msgstr ""
+msgstr "Контролната сума на изданието е невалидна"
 
 msgid "The downloaded firmware failed verification"
-msgstr ""
+msgstr "Изтегленият фърмуер не премина проверката"
 
 msgid "The firmware download failed"
-msgstr ""
+msgstr "Изтеглянето на фърмуера се провали"
 
 msgid "Could not access the firmware cache"
-msgstr ""
+msgstr "Не можа да се осъществи достъп до кеша на фърмуера"
 
 msgid "Update complete"
-msgstr ""
+msgstr "Актуализацията е завършена"
 
 msgid "Device request"
-msgstr ""
+msgstr "Заявка от устройството"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 msgid "Restart to complete this update"
-msgstr ""
+msgstr "Рестартирайте, за да завършите тази актуализация"
 
 msgid "Shutdown to complete this update"
-msgstr ""
+msgstr "Изключете, за да завършите тази актуализация"
 
 msgid ""
 "You must restart your device to complete the update. Make sure your device "
 "is plugged in or fully charged. Save your files before you restart to avoid "
 "losing data."
 msgstr ""
+"Трябва да рестартирате устройството си, за да завършите актуализацията. "
+"Уверете се, че устройството е включено или напълно заредено. Запазете "
+"файловете си преди рестартиране, за да избегнете загуба на данни."
 
 msgid ""
 "You must shut down your device to complete the update. Save your files "
 "before you shut down to avoid losing data."
 msgstr ""
+"Трябва да изключите устройството си, за да завършите актуализацията. Запазете "
+"файловете си преди изключване, за да избегнете загуба на данни."
 
 msgid "Automatic restart is not available on this system."
-msgstr ""
+msgstr "Автоматичното рестартиране не е налично на тази система."
 
 msgid "Automatic shutdown is not available on this system."
-msgstr ""
+msgstr "Автоматичното изключване не е налично на тази система."
 
 msgid "Restart now"
-msgstr ""
+msgstr "Рестартиране сега"
 
 msgid "Shut down now"
-msgstr ""
+msgstr "Изключване сега"
 
 msgid "Restart later"
-msgstr ""
+msgstr "Рестартиране по-късно"
 
 msgid "Shut down later"
-msgstr ""
+msgstr "Изключване по-късно"
 
 msgid "Restart cancelled"
-msgstr ""
+msgstr "Рестартирането е отменено"
 
 msgid "Shutdown cancelled"
-msgstr ""
+msgstr "Изключването е отменено"
 
 msgid ""
 "The restart was cancelled. Restart later to complete the firmware update."
 msgstr ""
+"Рестартирането беше отменено. Рестартирайте по-късно, за да завършите "
+"актуализацията на фърмуера."
 
 msgid ""
 "The shutdown was cancelled. Shut down later to complete the firmware update."
 msgstr ""
+"Изключването беше отменено. Изключете по-късно, за да завършите актуализацията "
+"на фърмуера."
 
 msgid "Restart failed"
-msgstr ""
+msgstr "Рестартирането се провали"
 
 msgid "Shutdown failed"
-msgstr ""
+msgstr "Изключването се провали"
 
 msgid "The system did not accept the request. You can try again later."
-msgstr ""
+msgstr "Системата не прие заявката. Можете да опитате отново по-късно."
 
 msgid "End of life"
-msgstr ""
+msgstr "Край на живота"
 
 msgid "Unsigned payload"
-msgstr ""
+msgstr "Неподписан payload"
 
 msgid "Resolve the device problems before updating"
-msgstr ""
+msgstr "Отстранете проблемите с устройството преди актуализиране"
 
 msgid "An update is in progress"
-msgstr ""
+msgstr "Актуализацията е в ход"
 
 msgid "Locked"
-msgstr ""
+msgstr "Заключено"
 
 msgid "Needs bootloader"
-msgstr ""
+msgstr "Изисква bootloader"
 
 msgid "Needs restart"
-msgstr ""
+msgstr "Изисква рестартиране"
 
 msgid "Needs shutdown"
-msgstr ""
+msgstr "Изисква изключване"
 
 msgid "Needs activation"
-msgstr ""
+msgstr "Изисква активиране"
 
 msgid "Usable during the update"
-msgstr ""
+msgstr "Използваемо по време на актуализацията"
 
 msgid "Affects full-disk encryption"
-msgstr ""
+msgstr "Засяга пълното шифроване на диска"
 
 msgid "Low priority"
-msgstr ""
+msgstr "Нисък приоритет"
 
 msgid "Medium priority"
-msgstr ""
+msgstr "Среден приоритет"
 
 msgid "High priority"
-msgstr ""
+msgstr "Висок приоритет"
 
 msgid "Critical priority"
-msgstr ""
+msgstr "Критичен приоритет"
 
 msgid "Downgrade"
-msgstr ""
+msgstr "Връщане към предишна версия"
 
 msgid "Blocked"
-msgstr ""
+msgstr "Блокирано"
 
 msgid "This release requires approval before it can be installed"
-msgstr ""
+msgstr "Това издание изисква одобрение, преди да може да бъде инсталирано"
 
 msgid "This version is blocked on this device"
-msgstr ""
+msgstr "Тази версия е блокирана на това устройство"
 
 msgid "Community supported"
-msgstr ""
+msgstr "Поддържано от общността"
 
 msgid "Alternate branch"
-msgstr ""
+msgstr "Алтернативен клон"
 
 msgid "Choose a Flatpak file"
-msgstr ""
+msgstr "Изберете Flatpak файл"
 
 msgid "Flatpak files"
-msgstr ""
+msgstr "Flatpak файлове"
 
 msgid "Unsupported file type. Choose a.flatpak or.flatpakref file."
-msgstr ""
+msgstr "Неподдържан тип файл. Изберете .flatpak или .flatpakref файл."
 
 msgid "Installing local Flatpak"
-msgstr ""
+msgstr "Инсталиране на локален Flatpak"
 
 msgid "Could not install the selected packages."
-msgstr ""
+msgstr "Не можаха да се инсталират избраните пакети."
 
 msgid "Installation complete."
-msgstr ""
+msgstr "Инсталацията е завършена."
 
 msgid "Choose file..."
-msgstr ""
+msgstr "Избор на файл..."
 
 msgid "Verified"
-msgstr ""
+msgstr "Проверено"
 
 msgid "Show less"
-msgstr ""
+msgstr "Показване на по-малко"
 
 msgid "Installing Flatpak"
-msgstr ""
+msgstr "Инсталиране на Flatpak"
 
 msgid "Remove this Flatpak?"
-msgstr ""
+msgstr "Премахване на този Flatpak?"
 
 msgid "Remove Flatpak"
-msgstr ""
+msgstr "Премахване на Flatpak"
 
 msgid "Removing Flatpak"
-msgstr ""
+msgstr "Премахване на Flatpak"
 
 msgid "Permissions"
-msgstr ""
+msgstr "Разрешения"
 
 msgid "Available Addons"
 msgstr "Налични добавки"
 
 msgid "Installing Flatpak addon"
-msgstr ""
+msgstr "Инсталиране на добавка за Flatpak"
 
 msgid "Unknown developer"
-msgstr ""
+msgstr "Неизвестен разработчик"
 
 msgid "Version: Unknown"
-msgstr ""
+msgstr "Версия: Неизвестна"
 
 msgid "Size: Loading..."
-msgstr ""
+msgstr "Размер: Зареждане..."
 
 msgid "Size: Unknown"
-msgstr ""
+msgstr "Размер: Неизвестен"
 
 msgid "License"
-msgstr ""
+msgstr "Лиценз"
 
 msgid "License: Unknown"
-msgstr ""
+msgstr "Лиценз: Неизвестен"
 
 msgid "No summary available"
-msgstr ""
+msgstr "Няма налично обобщение"
 
 msgid "Size: Unavailable"
-msgstr ""
+msgstr "Размер: Недостъпен"
 
 msgid "Download"
 msgstr "Изтегляне"
@@ -1886,72 +1971,74 @@ msgid "No description available."
 msgstr "Няма налично описание."
 
 msgid "Could not load this application screenshot."
-msgstr ""
+msgstr "Не можа да се зареди тази екранна снимка на приложението."
 
 msgid "Could not download this application screenshot."
-msgstr ""
+msgstr "Не можа да се изтегли тази екранна снимка на приложението."
 
 msgid "Could not display the downloaded application screenshot."
-msgstr ""
+msgstr "Не можа да се покаже изтеглената екранна снимка на приложението."
 
 msgid "Open link in browser"
-msgstr ""
+msgstr "Отваряне на връзката в браузър"
 
 msgid "Homepage"
-msgstr ""
+msgstr "Начална страница"
 
 msgid "Bug tracker"
-msgstr ""
+msgstr "Проследяване на грешки"
 
 msgid "Donation"
-msgstr ""
+msgstr "Дарение"
 
 msgid "FAQ"
-msgstr ""
+msgstr "ЧЗВ"
 
 msgid "Help"
-msgstr ""
+msgstr "Помощ"
 
 msgid "Vcs-browser"
-msgstr ""
+msgstr "Браузър за версионен контрол"
 
 msgid "Contact"
-msgstr ""
+msgstr "Контакт"
 
 msgid "Translate"
-msgstr ""
+msgstr "Превод"
 
 msgid ""
 "Could not load Flatpak applications because Shelly ran out of memory. Close "
 "other applications and try again."
 msgstr ""
+"Не можаха да се заредят Flatpak приложенията, защото Shelly изчерпа паметта. "
+"Затворете други приложения и опитайте отново."
 
 msgid "Could not start loading Flatpak applications."
-msgstr ""
+msgstr "Не можа да се стартира зареждането на Flatpak приложенията."
 
 msgid "Could not load Flatpak applications from the selected remote."
-msgstr ""
+msgstr "Не можаха да се заредят Flatpak приложенията от избрания отдалечен източник."
 
 msgid "No Flatpak applications are available."
-msgstr ""
+msgstr "Няма налични Flatpak приложения."
 
 msgid "Discover"
-msgstr ""
+msgstr "Откриване"
 
 msgid "Categories"
-msgstr ""
+msgstr "Категории"
 
 msgid "All Applications"
 msgstr "Всички приложения"
 
 msgid "Most Wanted"
-msgstr "Най-желани"
+msgstr "Най-търсени"
 
 msgid "Recently Added"
-msgstr "Наскоро добавени"
+msgstr "Скорошни добавени"
 
 msgid "Recently Updated"
-msgstr "Наскоро актуализирани"
+msgstr "Скорошни актуализирани"
 
 msgid "Audio & Video"
 msgstr "Аудио и видео"
@@ -1963,7 +2050,7 @@ msgid "Education"
 msgstr "Образование"
 
 msgid "Game"
-msgstr "Игри"
+msgstr "Игра"
 
 msgid "Graphics"
 msgstr "Графика"
@@ -1978,31 +2065,31 @@ msgid "Science"
 msgstr "Наука"
 
 msgid "Utility"
-msgstr "Помощни"
+msgstr "Помощна програма"
 
 msgid "Removing Remote"
-msgstr ""
+msgstr "Премахване на отдалечения източник"
 
 msgid "Adding Remote"
-msgstr ""
+msgstr "Добавяне на отдалечен източник"
 
 msgid "App ID"
-msgstr ""
+msgstr "ID на приложението"
 
 msgid "Remote"
-msgstr ""
+msgstr "Отдалечен източник"
 
 msgid "Developer"
-msgstr ""
+msgstr "Разработчик"
 
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 msgid "Download Size"
-msgstr ""
+msgstr "Размер за изтегляне"
 
 msgid "Installed Size"
-msgstr ""
+msgstr "Инсталиран размер"
 
 msgid "Yes"
 msgstr "Да"
@@ -2011,28 +2098,28 @@ msgid "No"
 msgstr "Не"
 
 msgid "Keywords"
-msgstr ""
+msgstr "Ключови думи"
 
 msgid "Flathub"
-msgstr ""
+msgstr "Flathub"
 
 msgid "Loading..."
 msgstr "Зареждане..."
 
 msgid "inferred"
-msgstr ""
+msgstr "изведено"
 
 msgid "Installed From"
-msgstr ""
+msgstr "Инсталирано от"
 
 msgid "Build Date"
-msgstr ""
+msgstr "Дата на изграждане"
 
 msgid "Install Reason"
-msgstr ""
+msgstr "Причина за инсталиране"
 
 msgid "Available From"
-msgstr ""
+msgstr "Налично от"
 
 msgid "Provides"
 msgstr "Предоставя"
@@ -2041,473 +2128,486 @@ msgid "Conflicts"
 msgstr "Конфликти"
 
 msgid "Required By"
-msgstr ""
+msgstr "Изисквано от"
 
 msgid "Reinstalling package"
-msgstr ""
+msgstr "Преинсталиране на пакета"
 
 msgid "Adding to package ignore"
-msgstr ""
+msgstr "Добавяне към игнорираните пакети"
 
 msgid "Adding to package to hold"
-msgstr ""
+msgstr "Добавяне към задържаните пакети"
 
 msgid "Making Package Explicit"
-msgstr ""
+msgstr "Правене на пакета явен"
 
 msgid "Making Package Dependency"
-msgstr ""
+msgstr "Правене на пакета зависимост"
 
 msgid "Select Optional Dependencies to Install"
-msgstr ""
+msgstr "Изберете незадължителни зависимости за инсталиране"
 
 msgid "Installing optional dependencies"
-msgstr ""
+msgstr "Инсталиране на незадължителни зависимости"
 
 msgid "Package is already installed"
 msgstr "Пакетът вече е инсталиран"
 
 msgid "Remove from selection"
-msgstr ""
+msgstr "Премахване от избора"
 
 msgid "remove"
-msgstr ""
+msgstr "премахване"
 
 msgid "install"
-msgstr ""
+msgstr "инсталиране"
 
 msgid "No packages selected"
-msgstr ""
+msgstr "Няма избрани пакети"
 
 msgid "Selected"
-msgstr ""
+msgstr "Избрани"
 
 msgid "Mixed selection"
-msgstr ""
+msgstr "Смесен избор"
 
 msgid ""
 "Select only installed packages to remove, or only available ones to install."
 msgstr ""
+"Изберете само инсталирани пакети за премахване или само налични за инсталиране."
 
 msgid "Remove the selected packages?"
-msgstr ""
+msgstr "Премахване на избраните пакети?"
 
 msgid "Removing packages"
-msgstr ""
+msgstr "Премахване на пакети"
 
 msgid "Installing packages"
-msgstr ""
+msgstr "Инсталиране на пакети"
 
 msgid "Select package for batch installation"
-msgstr ""
+msgstr "Изберете пакет за групово инсталиране"
 
 msgid "Could not search the selected sources"
-msgstr ""
+msgstr "Не можа да се търси в избраните източници"
 
 msgid ""
 "Search the standard repositories, Atoll, and Flatpak all at once. Type a "
 "name to begin."
 msgstr ""
+"Търсене в стандартните хранилища, Atoll и Flatpak наведнъж. Въведете име, за "
+"да започнете."
 
 msgid "Search standard repositories, Atoll and Flatpak"
-msgstr ""
+msgstr "Търсене в стандартните хранилища, Atoll и Flatpak"
 
 msgid "Show results from Atoll"
-msgstr ""
+msgstr "Показване на резултати от Atoll"
 
 msgid "Installation in progress"
-msgstr ""
+msgstr "Инсталацията е в ход"
 
 msgid "Search Sources (some sources hidden)"
-msgstr ""
+msgstr "Източници за търсене (някои източници са скрити)"
 
 msgid "No sources selected"
-msgstr ""
+msgstr "Няма избрани източници"
 
 msgid "Enable at least one source filter above."
-msgstr ""
+msgstr "Включете поне един филтър за източник по-горе."
 
 msgid "Install Packages"
-msgstr ""
+msgstr "Инсталиране на пакети"
 
 msgid "Install the selected packages?"
-msgstr ""
+msgstr "Инсталиране на избраните пакети?"
 
 msgid "Enable Atoll"
-msgstr ""
+msgstr "Включване на Atoll"
 
 msgid ""
 "Could not save settings to the configured file. Your latest changes were not "
 "saved."
 msgstr ""
+"Не можаха да се запазят настройките във файла. Последните ви промени не са "
+"запазени."
 
 msgid "Settings saved"
-msgstr ""
+msgstr "Настройките са запазени"
 
 msgid "Installing Flatpak support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за Flatpak"
 
 msgid "Installing AppImage support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за AppImage"
 
 msgid "Installing Firmware support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за фърмуер"
 
 msgid "Could not start installing Flatpak support."
-msgstr ""
+msgstr "Не можа да се стартира инсталирането на поддръжка за Flatpak."
 
 msgid "Could not start installing AppImage support."
-msgstr ""
+msgstr "Не можа да се стартира инсталирането на поддръжка за AppImage."
 
 msgid "Could not start installing Firmware support."
-msgstr ""
+msgstr "Не можа да се стартира инсталирането на поддръжка за фърмуер."
 
 msgid "Could not install Flatpak support."
-msgstr ""
+msgstr "Не можа да се инсталира поддръжка за Flatpak."
 
 msgid "Could not install AppImage support."
-msgstr ""
+msgstr "Не можа да се инсталира поддръжка за AppImage."
 
 msgid "Could not install Firmware support."
-msgstr ""
+msgstr "Не можа да се инсталира поддръжка за фърмуер."
 
 msgid "Flatpak support enabled"
-msgstr ""
+msgstr "Поддръжката за Flatpak е включена"
 
 msgid "AppImage support enabled"
-msgstr ""
+msgstr "Поддръжката за AppImage е включена"
 
 msgid "Firmware support enabled"
-msgstr ""
+msgstr "Поддръжката за фърмуер е включена"
 
 msgid "No changelog entries found"
-msgstr "Няма открити записи в changelog"
+msgstr "Не са намерени записи в списъка с промени"
 
 msgid "No details for this release"
-msgstr "Няма детайли за тази версия"
+msgstr "Няма подробности за това издание"
 
 msgid "Could not load the release notes."
-msgstr ""
+msgstr "Не можаха да се заредят бележките за изданието."
 
 msgid "Changelog"
-msgstr ""
+msgstr "Списък с промени"
 
 msgid "Select Tray Icon"
-msgstr ""
+msgstr "Избор на икона в системната област"
 
 msgid "Select Icon"
-msgstr ""
+msgstr "Избор на икона"
 
 msgid "Select Tray Updates Icon"
-msgstr ""
+msgstr "Избор на икона за актуализации в системната област"
 
 msgid "Select AppImage Install Directory"
-msgstr ""
+msgstr "Избор на директория за инсталиране на AppImage"
 
 msgid "Tray enabled"
-msgstr ""
+msgstr "Системната област е включена"
 
 msgid ""
 "The tray is disabled, but its autostart service could not be removed. It may "
 "start again at the next login."
 msgstr ""
+"Системната област е изключена, но услугата ѝ за автоматично стартиране не можа "
+"да бъде премахната. Тя може да стартира отново при следващия вход."
 
 msgid "Tray disabled"
-msgstr ""
+msgstr "Системната област е изключена"
 
 msgid "Could not enable the tray autostart service."
-msgstr ""
+msgstr "Не можа да се включи услугата за автоматично стартиране на системната област."
 
 msgid "Systemd startup service added."
-msgstr ""
+msgstr "Systemd услугата за стартиране е добавена."
 
 msgid "Could not disable the tray autostart service."
-msgstr ""
+msgstr "Не можа да се изключи услугата за автоматично стартиране на системната област."
 
 msgid "Systemd startup service removed."
-msgstr ""
+msgstr "Systemd услугата за стартиране е премахната."
 
 msgid "AUR enabled"
-msgstr ""
+msgstr "AUR е включен"
 
 msgid "System colors"
-msgstr ""
+msgstr "Системни цветове"
 
 msgid "Follow system"
-msgstr ""
+msgstr "Следване на системата"
 
 msgid "Dark"
-msgstr ""
+msgstr "Тъмна"
 
 msgid "Light"
-msgstr ""
+msgstr "Светла"
 
 msgid "System Default"
-msgstr ""
+msgstr "Системна по подразбиране"
 
 msgid "English"
-msgstr ""
+msgstr "Английски"
 
 msgid "Bulgarian"
-msgstr ""
+msgstr "Български"
 
 msgid "Català"
-msgstr ""
+msgstr "Каталонски"
 
 msgid "Deutsch"
-msgstr ""
+msgstr "Немски"
 
 msgid "Español"
-msgstr ""
+msgstr "Испански"
 
 msgid "Français"
-msgstr ""
+msgstr "Френски"
 
 msgid "Magyar"
-msgstr ""
+msgstr "Унгарски"
 
 msgid "日本語"
-msgstr ""
+msgstr "Японски"
 
 msgid "Polski"
-msgstr ""
+msgstr "Полски"
 
 msgid "Português (Brasil)"
-msgstr ""
+msgstr "Португалски (Бразилия)"
 
 msgid "Português (Portugal)"
-msgstr ""
+msgstr "Португалски (Португалия)"
 
 msgid "Русский"
-msgstr ""
+msgstr "Руски"
 
 msgid "Türkçe"
-msgstr ""
+msgstr "Турски"
 
 msgid "中文（简体）"
-msgstr ""
+msgstr "Китайски (опростен)"
 
 msgid "Default (auto-detect)"
-msgstr ""
+msgstr "По подразбиране (автоматично откриване)"
 
 msgid "Custom…"
-msgstr ""
+msgstr "Персонализиран…"
 
 msgid "Packages"
 msgstr "Пакети"
 
 msgid "Pending"
-msgstr ""
+msgstr "Чакащи"
 
 msgid "Working"
-msgstr ""
+msgstr "В процес"
 
 msgid "Upgraded"
-msgstr ""
+msgstr "Надградени"
 
 msgid "Downgraded"
-msgstr ""
+msgstr "Върнати към предишна версия"
 
 msgid "Reinstalled"
-msgstr ""
+msgstr "Преинсталирани"
 
 msgid "Removed"
-msgstr ""
+msgstr "Премахнати"
 
 msgid "Failed"
-msgstr ""
+msgstr "Неуспешни"
 
 msgid "Not processed"
-msgstr ""
+msgstr "Необработени"
 
 msgid "Interrupted"
-msgstr ""
+msgstr "Прекъснати"
 
 msgid "Cancelled"
-msgstr ""
+msgstr "Отменени"
 
 msgid "Overall progress"
-msgstr ""
+msgstr "Общ напредък"
 
 msgid "Could not start the requested operation."
-msgstr ""
+msgstr "Не можа да се стартира заявената операция."
 
 msgid "Synchronizing databases"
-msgstr ""
+msgstr "Синхронизиране на базите данни"
 
 msgid "Building"
-msgstr ""
+msgstr "Изграждане"
 
 msgid "Downloading"
-msgstr ""
+msgstr "Изтегляне"
 
 msgid "Packaging"
-msgstr ""
+msgstr "Пакетиране"
 
 msgid "Installing"
-msgstr ""
+msgstr "Инсталиране"
 
 msgid "Upgrading"
-msgstr ""
+msgstr "Надграждане"
 
 msgid "Downgrading"
-msgstr ""
+msgstr "Връщане към предишна версия"
 
 msgid "Reinstalling"
-msgstr ""
+msgstr "Преинсталиране"
 
 msgid "Removing"
-msgstr ""
+msgstr "Премахване"
 
 msgid "Checking keyring"
-msgstr ""
+msgstr "Проверка на ключовете"
 
 msgid "Checking integrity"
-msgstr ""
+msgstr "Проверка на целостта"
 
 msgid "Loading packages"
-msgstr ""
+msgstr "Зареждане на пакетите"
 
 msgid "Checking conflicts"
-msgstr ""
+msgstr "Проверка за конфликти"
 
 msgid "Checking disk space"
-msgstr ""
+msgstr "Проверка на дисковото пространство"
 
 msgid "Preparing transaction"
-msgstr ""
+msgstr "Подготовка на транзакцията"
 
 msgid "Downloading packages"
-msgstr ""
+msgstr "Изтегляне на пакетите"
 
 msgid "about"
-msgstr ""
+msgstr "около"
 
 msgid "s left"
-msgstr ""
+msgstr "сек. остават"
 
 msgid "packages downloaded"
-msgstr ""
+msgstr "пакета изтеглени"
 
 msgid "packages processed"
-msgstr ""
+msgstr "пакета обработени"
 
 msgid "Completed"
-msgstr ""
+msgstr "Завършено"
 
 msgid "Transaction Completed"
-msgstr ""
+msgstr "Транзакцията е завършена"
 
 msgid "Operation failed"
-msgstr ""
+msgstr "Операцията се провали"
 
 msgid "Operation cancelled"
-msgstr ""
+msgstr "Операцията е отменена"
 
 msgid "Finished"
-msgstr ""
+msgstr "Приключило"
 
 msgid "exit"
-msgstr ""
+msgstr "изход"
 
 msgid "Operation cancelled."
-msgstr ""
+msgstr "Операцията е отменена."
 
 msgid "All operations finished successfully."
-msgstr ""
+msgstr "Всички операции приключиха успешно."
 
 msgid ""
 "Permission to manage packages was not granted. Try again and approve the "
 "authorization request to continue."
 msgstr ""
+"Разрешението за управление на пакети не беше дадено. Опитайте отново и "
+"одобрете заявката за оторизация, за да продължите."
 
 msgid ""
 "{package_one}-{version_one} conflicts with {package_two}-{version_two}. "
 "Remove {package_to_remove}?"
 msgstr ""
+"{package_one}-{version_one} конфликтува с {package_two}-{version_two}. "
+"Да се премахне ли {package_to_remove}?"
 
 msgid "Would you like to remove extra cache entries?"
-msgstr ""
+msgstr "Искате ли да премахнете допълнителните записи в кеша?"
 
 msgid "System package update"
-msgstr ""
+msgstr "Актуализация на системен пакет"
 
 msgid "Atoll package update"
-msgstr ""
+msgstr "Актуализация на пакет от Atoll"
 
 msgid "AUR package update"
-msgstr ""
+msgstr "Актуализация на AUR пакет"
 
 msgid "Include this update"
-msgstr ""
+msgstr "Включване на тази актуализация"
 
 msgid "Update this package"
-msgstr ""
+msgstr "Актуализиране на този пакет"
 
 msgid "updates included"
-msgstr ""
+msgstr "актуализации включени"
 
 msgid "Updates included"
-msgstr ""
+msgstr "Включени актуализации"
 
 msgid "No download required"
-msgstr ""
+msgstr "Не се изисква изтегляне"
 
 msgid "Total download:"
-msgstr ""
+msgstr "Общо за изтегляне:"
 
 msgid "Upgrade Selected"
-msgstr ""
+msgstr "Надграждане на избраните"
 
 msgid "Upgrading packages"
-msgstr ""
+msgstr "Надграждане на пакети"
 
 msgid "Refreshing package databases"
-msgstr ""
+msgstr "Обновяване на базите данни с пакети"
 
 msgid "Removing stale database lock"
-msgstr ""
+msgstr "Премахване на остарелия заключващ файл на базата данни"
 
 msgid "Fixing permissions"
-msgstr ""
+msgstr "Поправяне на разрешенията"
 
 msgid "Purifying packages"
-msgstr ""
+msgstr "Пречистване на пакетите"
 
 msgid "Cleaning package cache"
-msgstr ""
+msgstr "Изчистване на кеша с пакети"
 
 msgid "Welcome"
-msgstr ""
+msgstr "Добре дошли"
 
 msgid "Enable Recommended?"
-msgstr ""
+msgstr "Включване на препоръчаните?"
 
 msgid ""
 "Recommended shows curated package suggestions based on your installed "
 "software. Package data is fetched from external sources."
 msgstr ""
+"Препоръчани показва подбрани предложения за пакети въз основа на инсталирания "
+"ви софтуер. Данните за пакетите се изтеглят от външни източници."
 
 msgid "Installing Flatpak, AppImage and Firmware support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за Flatpak, AppImage и фърмуер"
 
 msgid "Installing Flatpak and AppImage support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за Flatpak и AppImage"
 
 msgid "Installing Flatpak and Firmware support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за Flatpak и фърмуер"
 
 msgid "Installing AppImage and Firmware support"
-msgstr ""
+msgstr "Инсталиране на поддръжка за AppImage и фърмуер"
 
 msgid "BROWSE"
-msgstr ""
+msgstr "ПРЕГЛЕД"
 
 msgid "SYSTEM"
-msgstr ""
+msgstr "СИСТЕМА"
 
 msgid "Expand sidebar"
-msgstr ""
+msgstr "Разгъване на страничната лента"
 
 msgid "Collapse sidebar"
-msgstr ""
+msgstr "Свиване на страничната лента"
