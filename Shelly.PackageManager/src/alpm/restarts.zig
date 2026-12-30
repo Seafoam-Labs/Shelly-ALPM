@@ -642,8 +642,12 @@ pub fn isSessionCriticalUnit(unit: []const u8) bool {
     for (exact) |candidate| {
         if (std.mem.eql(u8, unit, candidate)) return true;
     }
-    return (std.mem.startsWith(u8, unit, "user@") or std.mem.startsWith(u8, unit, "getty@")) and
-        std.mem.endsWith(u8, unit, ".service");
+    if (!std.mem.endsWith(u8, unit, ".service")) return false;
+    const templates = [_][]const u8{ "user@", "getty@", "ly@", "ly-kmsconvt@" };
+    for (templates) |prefix| {
+        if (std.mem.startsWith(u8, unit, prefix)) return true;
+    }
+    return false;
 }
 
 fn namesIncludeSessionCritical(names: []const u8) bool {
@@ -694,6 +698,8 @@ test "session-critical units are never restarted automatically" {
     try testing.expect(isSessionCriticalUnit("pearl-greeter.service"));
     try testing.expect(isSessionCriticalUnit("getty@tty1.service"));
     try testing.expect(isSessionCriticalUnit("user@1000.service"));
+    try testing.expect(isSessionCriticalUnit("ly@tty2.service"));
+    try testing.expect(isSessionCriticalUnit("ly-kmsconvt@tty2.service"));
     try testing.expect(!isSessionCriticalUnit("NetworkManager.service"));
 }
 

@@ -678,6 +678,13 @@ pub const Manager = struct {
         return self.repositoryTransaction(package_names, trans_flags_arg, build_request, false);
     }
 
+    fn missingTarget(self: *Manager, target: []const u8) TransactionError {
+        const message = diagnostics.missingPackage(self.allocator, target) catch return TransactionError.OutOfMemory;
+        defer self.allocator.free(message);
+        self.dispatcher.raiseError(.{ .message = message });
+        return TransactionError.PackageFetchFailed;
+    }
+
     fn repositoryTransaction(self: *Manager, package_names: [][:0]const u8, trans_flags_arg: TransFlag, build_request: ?build_transaction.Request, system_upgrade: bool) TransactionError!void {
         const sync_databases = rawLibalpm.alpm_get_syncdbs(self.handle);
         var packages: std.ArrayList(*rawLibalpm.alpm_pkg_t) = .empty;
@@ -689,7 +696,7 @@ pub const Manager = struct {
             const before = packages.items.len;
             const slash = std.mem.indexOfScalar(u8, target, '/');
             if (slash) |i| {
-                if (i == 0 or i + 1 >= target.len) return TransactionError.PackageFetchFailed;
+                if (i == 0 or i + 1 >= target.len) return self.missingTarget(target);
                 const repo = target[0..i];
                 const name = target[i + 1 ..];
                 var node = sync_databases;
@@ -702,7 +709,7 @@ pub const Manager = struct {
                     found = rawLibalpm.alpm_db_get_pkg(db_ptr, name.ptr);
                     break;
                 }
-                try packages.append(self.allocator, found orelse return TransactionError.PackageFetchFailed);
+                try packages.append(self.allocator, found orelse return self.missingTarget(target));
             } else {
                 var current_packages: std.ArrayList(*rawLibalpm.alpm_pkg_t) = .empty;
                 defer current_packages.deinit(self.allocator);
@@ -745,7 +752,7 @@ pub const Manager = struct {
                 return error.NoPackageFound;
             };
             // Never silently drop a missing target from a combined upgrade.
-            if (packages.items.len == before) return TransactionError.PackageFetchFailed;
+            if (packages.items.len == before) return self.missingTarget(target);
         }
         if (packages.items.len == 0 and !system_upgrade) return TransactionError.PackageFetchFailed;
 
@@ -3128,12 +3135,21 @@ pub const Manager = struct {
         defer names.deinit(self.allocator);
         var providers: std.ArrayList(events.ProviderOption) = .empty;
         defer providers.deinit(self.allocator);
+        var positions: std.ArrayList(c_int) = .empty;
+        defer positions.deinit(self.allocator);
 
+        // Providers follow repository priority, so the first copy of a name wins.
         var node = q.ptr.providers;
-        while (node != null) : (node = node.*.next) {
+        var position: c_int = 0;
+        next: while (node != null) : ({
+            node = node.*.next;
+            position += 1;
+        }) {
             const item = node.*.data orelse continue;
             const pkg = libalpm.Package{ .ptr = @ptrCast(@alignCast(item)) };
             const pkg_name = pkg.name() orelse continue;
+            for (names.items) |seen| if (std.mem.eql(u8, seen, pkg_name)) continue :next;
+            positions.append(self.allocator, position) catch break;
             names.append(self.allocator, pkg_name) catch break;
             providers.append(self.allocator, .{
                 .name = pkg_name,
@@ -3141,6 +3157,7 @@ pub const Manager = struct {
                 .is_installed = false,
             }) catch break;
         }
+        if (positions.items.len == 1) return q.selected_choice(positions.items[0]);
 
         var dep_string: [*c]u8 = null;
         defer if (dep_string != null) std.c.free(dep_string);
@@ -3157,7 +3174,8 @@ pub const Manager = struct {
             .dependency_name = dependency_name,
         });
 
-        q.selected_choice(@intCast(resp.choice orelse 0));
+        const choice = resp.choice orelse 0;
+        q.selected_choice(if (choice >= 0 and choice < positions.items.len) positions.items[@intCast(choice)] else choice);
     }
 
     fn handleErrorMessage(self: *Manager, error_number: c_int, data_ptr: bindings.libalpm.List) !void {

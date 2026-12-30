@@ -241,12 +241,15 @@ pub fn runStep(
     const sandbox_enabled = self.shellybuild_config.sandbox.enabled;
     const wrapped = if (sandbox_enabled) try wrapStepCommand(self, step_argv) else null;
     defer if (wrapped) |command| command.deinit(self.allocator);
+    const mode_prefix: []const []const u8 = if (package_step and try canIgnoreModes(self)) &ignore_modes_command else &.{};
+    const argv = try std.mem.concat(self.allocator, []const u8, &.{ mode_prefix, if (wrapped) |command| command.argv else step_argv });
+    defer self.allocator.free(argv);
     const exit_code = try process_runner.runStreamingWithBuildEnvironmentOperation(
         self.allocator,
         self.io,
         self.environ,
         buildEnvironment(self, effective_options),
-        if (wrapped) |command| command.argv else step_argv,
+        argv,
         runtime_working_directory,
         null,
         .{ .function = forwardStepLine, .data = &stream_context },
@@ -356,6 +359,26 @@ const WrappedStepCommand = struct {
         if (self.executable) |path| allocator.free(path);
     }
 };
+
+/// Lets package() write into paths it made read-only, which makepkg allows
+/// through fakeroot. The user namespace maps only the build user and its
+/// primary group, so CAP_DAC_OVERRIDE covers no other files.
+const ignore_modes_command = [_][]const u8{
+    "/usr/bin/unshare", "--map-current-user",            "--keep-caps",
+    "/usr/bin/setpriv", "--inh-caps=-all,+dac_override", "--ambient-caps=-all,+dac_override",
+};
+
+/// User namespaces can be disabled; package() then runs without the override.
+fn canIgnoreModes(self: *PackageBuilder) !bool {
+    var result = process_runner.runWithBuildEnvironment(self.allocator, self.io, self.environ, &(ignore_modes_command ++ .{"/usr/bin/true"}), null, 10) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return false,
+    };
+    defer result.deinit(self.allocator);
+    if (result.exit_code == 0) return true;
+    if (self.active_log) |log| try log.writeRecord("warning", "User namespaces are unavailable; package() cannot write into paths it made read-only.");
+    return false;
+}
 
 /// Wraps the step argv in the Landlock sandbox wrapper. The wrapper receives
 /// only the per-build paths; the fixed base allow-list is applied by the

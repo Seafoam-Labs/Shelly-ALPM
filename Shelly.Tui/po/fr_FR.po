@@ -1,0 +1,2489 @@
+# Shelly TUI translation template.
+# Copyright (C) 2026 Seafoam Labs.
+# This file is distributed under the same license as the Shelly-ALPM / Shelly: TUI package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
+"Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
+"POT-Creation-Date: 2026-12-04 15:26-0300\n"
+"PO-Revision-Date: 2026-12-24 13:20+0100\n"
+"Last-Translator: Roxfr <roxfr-dev@outlook.com>\n"
+"Language-Team: \n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Language-Name: LANGUAGE\n"
+"X-Generator: Poedit 3.10\n"
+
+msgid "View file"
+msgstr "Afficher le fichier"
+
+msgid "Browse files"
+msgstr "Parcourir les fichiers"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Previous update-source control"
+msgstr "Contrôle précédent de la source de mise à jour"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next update-source control"
+msgstr "Contrôle suivant de la source de mise à jour"
+
+msgid "Select"
+msgstr "Sélectionner"
+
+msgid "Change the selected update-source control"
+msgstr "Modifier le contrôle de la source de mise à jour sélectionné"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Discard the update-source draft"
+msgstr "Abandonner le brouillon de la source de mise à jour"
+
+msgid "Hide hidden"
+msgstr "Masquer les éléments cachés"
+
+msgid "Show hidden"
+msgstr "Afficher les éléments cachés"
+
+msgid "Toggle hidden files and folders in the AppImage browser"
+msgstr ""
+"Afficher ou masquer les fichiers et dossiers cachés dans le navigateur "
+"AppImage"
+
+msgid "Open/Install"
+msgstr "Ouvrir/Installer"
+
+msgid "Open a folder or review AppImage installation"
+msgstr "Ouvrir un dossier ou examiner l’installation d’un fichier AppImage"
+
+msgid "Return to installed AppImages"
+msgstr "Revenir aux AppImages installées"
+
+msgid "Narrow panel"
+msgstr "Réduire le panneau"
+
+msgid "Reduce left panel width (package pages and Settings)"
+msgstr "Réduire la largeur du panneau gauche (pages des paquets et Paramètres)"
+
+msgid "Widen panel"
+msgstr "Élargir le panneau"
+
+msgid "Increase left panel width (package pages and Settings)"
+msgstr ""
+"Augmenter la largeur du panneau gauche (pages des paquets et Paramètres)"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Choose a category. All categories clears the filter"
+msgstr "Choisir une catégorie. \"Toutes les catégories\" efface le filtre"
+
+msgid "Previous image"
+msgstr "Image précédente"
+
+msgid "Show the previous Flatpak screenshot"
+msgstr "Afficher la capture d’écran Flatpak précédente"
+
+msgid "Next image"
+msgstr "Image suivante"
+
+msgid "Show the next Flatpak screenshot"
+msgstr "Afficher la capture d’écran Flatpak suivante"
+
+msgid "Retry image"
+msgstr "Réessayer l’image"
+
+msgid "Retry loading the Flatpak screenshot"
+msgstr "Réessayer le chargement de la capture d’écran Flatpak"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Reload available and installed packages"
+msgstr "Recharger les paquets disponibles et installés"
+
+msgid "Sync"
+msgstr "Synchroniser"
+
+msgid "Synchronize package databases and reload the list"
+msgstr "Synchroniser les bases de données des paquets et recharger la liste"
+
+msgid "Sort by name"
+msgstr "Trier par nom"
+
+msgid "Sort by package name or reverse the name order"
+msgstr "Trier par nom de paquet ou inverser l’ordre des noms"
+
+msgid "Sort by repository"
+msgstr "Trier par dépôt"
+
+msgid "Sort by repository or reverse the repository order"
+msgstr "Trier par dépôt ou inverser l’ordre des dépôts"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Clear all package selections, including entries hidden by filters"
+msgstr ""
+"Effacer toutes les sélections de paquets, y compris celles masquées par les "
+"filtres"
+
+msgid "Browse"
+msgstr "Parcourir"
+
+msgid "Move from search into the package list"
+msgstr "Passer de la recherche à la liste des paquets"
+
+msgid "Move from search into the package list (also Esc)"
+msgstr "Passer de la recherche à la liste des paquets (aussi Échap)"
+
+msgid "Toggle selection of the highlighted package"
+msgstr "Activer ou désactiver la sélection du paquet surligné"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Install/reinstall selection, or the highlighted package (list focus)"
+msgstr ""
+"Installer/réinstaller la sélection ou le paquet surligné (liste active)"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid ""
+"Remove installed selections, or the highlighted installed package (list "
+"focus)"
+msgstr ""
+"Supprimer les paquets installés sélectionnés ou le paquet installé surligné "
+"(liste active)"
+
+msgid "Previous package (also k); at the first row, return to search"
+msgstr ""
+"Paquet précédent (aussi k) ; à la première ligne, revenir à la recherche"
+
+msgid "Next package (also j)"
+msgstr "Paquet suivant (aussi j)"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Focus package details (also l); h returns to the list"
+msgstr "Accéder aux détails du paquet (aussi l) ; h revient à la liste"
+
+msgid "Search"
+msgstr "Recherche"
+
+msgid "Return to editing the search field"
+msgstr "Revenir à la modification du champ de recherche"
+
+msgid "Toggle selection (alternative to Enter)"
+msgstr "Activer ou désactiver la sélection (alternative à Entrée)"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Installed"
+msgstr "Installés"
+
+msgid "Toggle all / installed packages; selection survives filtering"
+msgstr ""
+"Activer ou désactiver tous les paquets / les paquets installés ; la "
+"sélection est conservée lors du filtrage"
+
+msgid "View PKGBUILD"
+msgstr "Afficher le PKGBUILD"
+
+msgid "Activate the PKGBUILD preview button"
+msgstr "Activer le bouton d’aperçu du PKGBUILD"
+
+msgid "Scroll up"
+msgstr "Faire défiler vers le haut"
+
+msgid "Scroll package details up (also k)"
+msgstr "Faire défiler les détails du paquet vers le haut (aussi k)"
+
+msgid "Scroll down"
+msgstr "Faire défiler vers le bas"
+
+msgid "Scroll package details down (also j)"
+msgstr "Faire défiler les détails du paquet vers le bas (aussi j)"
+
+msgid "Install/reinstall selection, or the displayed package"
+msgstr "Installer/réinstaller la sélection ou le paquet affiché"
+
+msgid "Remove installed selections, or the displayed installed package"
+msgstr ""
+"Supprimer les paquets installés sélectionnés ou le paquet installé affiché"
+
+msgid "PKGBUILD"
+msgstr "PKGBUILD"
+
+msgid "Preview the PKGBUILD and supplied related files"
+msgstr "Aperçu du PKGBUILD et des fichiers associés fournis"
+
+msgid "Packages"
+msgstr "Paquets"
+
+msgid "Return to the selected package"
+msgstr "Revenir au paquet sélectionné"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Close details and return to browsing"
+msgstr "Fermer les détails et revenir à la navigation"
+
+msgid "Toggle selection of the highlighted AUR package"
+msgstr "Activer ou désactiver la sélection du paquet AUR surligné"
+
+msgid "Submit the AUR search; Enter on an unchanged query opens details"
+msgstr ""
+"Lancer la recherche AUR ; Entrée sur une requête inchangée ouvre les détails"
+
+msgid "Open details of the highlighted entry"
+msgstr "Ouvrir les détails de l’élément surligné"
+
+msgid "Clear all AUR selections, including other search results"
+msgstr ""
+"Effacer toutes les sélections AUR, y compris les autres résultats de "
+"recherche"
+
+msgid "Install/reinstall selected AUR packages, or the highlighted package"
+msgstr ""
+"Installer/réinstaller les paquets AUR sélectionnés ou le paquet surligné"
+
+msgid "Remove installed AUR selections, or the highlighted installed package"
+msgstr ""
+"Supprimer les paquets AUR installés sélectionnés ou le paquet installé "
+"surligné"
+
+msgid "Preview source in the details pane"
+msgstr "Aperçu du code source dans le volet de détails"
+
+msgid "Focus AUR package details"
+msgstr "Accéder aux détails du paquet AUR"
+
+msgid "Return to editing the AUR query"
+msgstr "Revenir à la modification de la requête AUR"
+
+msgid "Focus Flatpak details"
+msgstr "Accéder aux détails Flatpak"
+
+msgid "Return to editing the filter"
+msgstr "Revenir à la modification du filtre"
+
+msgid "Choose a remote and installation scope"
+msgstr "Choisir un dépôt distant et un périmètre d’installation"
+
+msgid "Remove the highlighted Flatpak"
+msgstr "Supprimer le Flatpak surligné"
+
+msgid "Previous page"
+msgstr "Page précédente"
+
+msgid "Load the previous AUR catalog page"
+msgstr "Charger la page précédente du catalogue AUR"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+msgid "Load the next AUR catalog page"
+msgstr "Charger la page suivante du catalogue AUR"
+
+msgid "Previous result"
+msgstr "Résultat précédent"
+
+msgid "Next result"
+msgstr "Résultat suivant"
+
+msgid "Toggle browsing / installed packages"
+msgstr "Basculer entre la navigation et les paquets installés"
+
+msgid "Refresh the current package list"
+msgstr "Actualiser la liste des paquets actuelle"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Advance through the repository fields or review the addition"
+msgstr "Passer aux champs du dépôt suivants ou examiner l’ajout"
+
+msgid "Back to the repository list"
+msgstr "Retour à la liste des dépôts"
+
+msgid "Repositories"
+msgstr "Dépôts"
+
+msgid "Focus the repository list"
+msgstr "Accéder à la liste des dépôts"
+
+msgid "Select the previous Utility"
+msgstr "Sélectionner l’utilitaire précédent"
+
+msgid "Select the next Utility"
+msgstr "Sélectionner l’utilitaire suivant"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add a repository"
+msgstr "Ajouter un dépôt"
+
+msgid "Review removal of the selected repository"
+msgstr "Examiner la suppression du dépôt sélectionné"
+
+msgid "Reload configured repositories"
+msgstr "Recharger les dépôts configurés"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Focus the Utilities actions"
+msgstr "Accéder aux actions des utilitaires"
+
+msgid "Return to pacfile results"
+msgstr "Revenir aux résultats des pacfiles"
+
+msgid "Scroll the diff up"
+msgstr "Faire défiler le diff vers le haut"
+
+msgid "Scroll the diff down"
+msgstr "Faire défiler le diff vers le bas"
+
+msgid "Unwrap"
+msgstr "Annuler le retour à la ligne"
+
+msgid "Wrap"
+msgstr "Retour à la ligne"
+
+msgid "Toggle diff wrapping"
+msgstr "Activer ou désactiver le retour à la ligne du diff"
+
+msgid "Rescan"
+msgstr "Analyser de nouveau"
+
+msgid "Refresh the pacfile list"
+msgstr "Actualiser la liste des pacfiles"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Compare the selected pacfile with the active configuration"
+msgstr "Comparer le pacfile sélectionné à la configuration active"
+
+msgid "Move up in the active pane"
+msgstr "Monter dans le volet actif"
+
+msgid "Move down in the active pane"
+msgstr "Descendre dans le volet actif"
+
+msgid "Switch between actions and results"
+msgstr "Basculer entre les actions et les résultats"
+
+msgid "Page up"
+msgstr "Page précédente"
+
+msgid "Move up by a page"
+msgstr "Monter d’une page"
+
+msgid "Page down"
+msgstr "Page suivante"
+
+msgid "Move down by a page"
+msgstr "Descendre d’une page"
+
+msgid "Update all"
+msgstr "Tout mettre à jour"
+
+msgid "Upgrade all enabled package sources"
+msgstr "Mettre à jour toutes les sources de paquets activées"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Upgrade native system packages"
+msgstr "Mettre à jour les paquets système natifs"
+
+msgid "AUR"
+msgstr "AUR"
+
+msgid "Upgrade AUR packages with PKGBUILD review"
+msgstr "Mettre à jour les paquets AUR avec examen des PKGBUILD"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Upgrade system and user Flatpaks"
+msgstr "Mettre à jour les Flatpaks système et utilisateur"
+
+msgid "AppImages"
+msgstr "AppImages"
+
+msgid "Upgrade all configured AppImages with available updates"
+msgstr ""
+"Mettre à jour toutes les AppImages configurées pour lesquelles des mises à "
+"jour sont disponibles"
+
+msgid "Check for updates again"
+msgstr "Rechercher à nouveau les mises à jour"
+
+msgid "Up"
+msgstr "Haut"
+
+msgid "Scroll updates up"
+msgstr "Faire défiler les mises à jour vers le haut"
+
+msgid "Down"
+msgstr "Bas"
+
+msgid "Scroll updates down"
+msgstr "Faire défiler les mises à jour vers le bas"
+
+msgid "Scroll updates up half a page"
+msgstr "Faire défiler les mises à jour d’une demi-page vers le haut"
+
+msgid "Scroll updates down half a page"
+msgstr "Faire défiler les mises à jour d’une demi-page vers le bas"
+
+msgid "Configure"
+msgstr "Configurer"
+
+msgid "Configure the selected AppImage update source"
+msgstr "Configurer la source de mise à jour de l’AppImage sélectionnée"
+
+msgid "Configure updates"
+msgstr "Configurer les mises à jour"
+
+msgid "Edit the selected AppImage update source"
+msgstr "Modifier la source de mise à jour de l’AppImage sélectionnée"
+
+msgid "Install an AppImage from a local path"
+msgstr "Installer un fichier AppImage depuis un chemin local"
+
+msgid "Remove the selected AppImage"
+msgstr "Supprimer l’AppImage sélectionnée"
+
+msgid "Previous AppImage or scroll up"
+msgstr "AppImage précédente ou défilement vers le haut"
+
+msgid "Next AppImage or scroll down"
+msgstr "AppImage suivante ou défilement vers le bas"
+
+msgid "Move between the list and details"
+msgstr "Passer de la liste aux détails et inversement"
+
+msgid "Reload installed AppImages"
+msgstr "Recharger les AppImages installées"
+
+msgid "Cancel key capture without changing the binding"
+msgstr "Annuler la capture d’une touche sans modifier le raccourci"
+
+msgid "Previous header style"
+msgstr "Style d’en-tête précédent"
+
+msgid "Next header style"
+msgstr "Style d’en-tête suivant"
+
+msgid "Use this header style in the pending settings"
+msgstr "Utiliser ce style d’en-tête dans les paramètres en attente"
+
+msgid "Close the dropdown without changing the style"
+msgstr "Fermer le menu déroulant sans modifier le style"
+
+msgid "Previous setting or command"
+msgstr "Paramètre ou commande précédent"
+
+msgid "Next setting or command"
+msgstr "Paramètre ou commande suivant"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Focus the expanded editor (also l); Left or h returns to settings"
+msgstr ""
+"Accéder à l’éditeur agrandi (aussi l) ; Gauche ou h revient aux paramètres"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Discard"
+msgstr "Abandonner"
+
+msgid "Toggle"
+msgstr "Activer/désactiver"
+
+msgid "Capture a replacement key"
+msgstr "Capturer une touche de remplacement"
+
+msgid "Activate the selected preference or action"
+msgstr "Activer la préférence ou l’action sélectionnée"
+
+msgid "Activate the selected setting or action (alternative)"
+msgstr "Activer le paramètre sélectionné ou l’action (alternative)"
+
+msgid "Default"
+msgstr "Par défaut"
+
+msgid "Restore the selected command's default binding without saving"
+msgstr ""
+"Restaurer le raccourci par défaut de la commande sélectionnée sans "
+"enregistrer"
+
+msgid "Return to preferences, keeping pending edits"
+msgstr "Revenir aux préférences en conservant les modifications en attente"
+
+msgid "Save and apply pending settings"
+msgstr "Enregistrer et appliquer les paramètres en attente"
+
+msgid "Reload"
+msgstr "Recharger"
+
+msgid "Discard pending edits and reload saved preferences"
+msgstr ""
+"Abandonner les modifications en attente et recharger les préférences "
+"enregistrées"
+
+msgid "Toggle refresh"
+msgstr "Activer ou désactiver l’actualisation"
+
+msgid "Toggle skipping the package database refresh"
+msgstr ""
+"Activer ou désactiver l’option permettant d’ignorer l’actualisation de la "
+"base de données des paquets"
+
+msgid "Toggle removal of unused dependencies"
+msgstr "Activer ou désactiver la suppression des dépendances inutilisées"
+
+msgid "Run"
+msgstr "Exécuter"
+
+msgid "Confirm and run the operation"
+msgstr "Confirmer et exécuter l’opération"
+
+msgid "Dismiss confirmation without starting the operation"
+msgstr "Fermer la confirmation sans démarrer l’opération"
+
+msgid "Cancel auth"
+msgstr "Annuler l’authentification"
+
+msgid "Interrupt sudo authentication; typed credentials are sent without echo"
+msgstr ""
+"Interrompre l’authentification sudo ; les identifiants saisis sont transmis "
+"sans affichage"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Dismiss the operation result"
+msgstr "Fermer le résultat de l’opération"
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Approve the current transaction or PKGBUILD review"
+msgstr "Approuver la transaction en cours ou la révision du PKGBUILD"
+
+msgid "Decline"
+msgstr "Refuser"
+
+msgid "Decline the current review"
+msgstr "Refuser la révision en cours"
+
+msgid "Decline the current review (alternative)"
+msgstr "Refuser la révision en cours (alternative)"
+
+msgid "Toggle source wrapping (enabled by default)"
+msgstr ""
+"Activer/désactiver le retour à la ligne de la source (activé par défaut)"
+
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Scroll source horizontally left"
+msgstr "Faire défiler la source horizontalement vers la gauche"
+
+msgid "Right"
+msgstr "Droite"
+
+msgid "Scroll source horizontally right"
+msgstr "Faire défiler la source horizontalement vers la droite"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Fetch the PKGBUILD preview again"
+msgstr "Récupérer à nouveau l'aperçu du PKGBUILD"
+
+msgid "Return to package details"
+msgstr "Revenir aux détails du paquet"
+
+msgid "Highlight the previous dependency"
+msgstr "Surligner la dépendance précédente"
+
+msgid "Highlight the next dependency"
+msgstr "Surligner la dépendance suivante"
+
+msgid "Check or uncheck an optional dependency"
+msgstr "Cocher ou décocher une dépendance facultative"
+
+msgid "Submit"
+msgstr "Valider"
+
+msgid "Submit checked dependencies; leave all unchecked to install none"
+msgstr ""
+"Valider les dépendances cochées ; laisser toutes les cases décochées pour "
+"n'en installer aucune"
+
+msgid "Submit the highlighted provider"
+msgstr "Valider le fournisseur surligné"
+
+msgid "Previous choice"
+msgstr "Choix précédent"
+
+msgid "Next choice"
+msgstr "Choix suivant"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Apply the highlighted category"
+msgstr "Appliquer la catégorie surlignée"
+
+msgid "Confirm the chosen remote and scope"
+msgstr "Confirmer le dépôt distant et le périmètre sélectionnés"
+
+msgid "Return without confirming"
+msgstr "Revenir sans confirmer"
+
+msgid "Scroll up by a page"
+msgstr "Faire défiler d'une page vers le haut"
+
+msgid "Scroll down by a page"
+msgstr "Faire défiler d'une page vers le bas"
+
+msgid "Scroll review/output up"
+msgstr "Faire défiler la révision/la sortie vers le haut"
+
+msgid "Scroll review/output down"
+msgstr "Faire défiler la révision/la sortie vers le bas"
+
+msgid "{d} package"
+msgid_plural "{d} packages"
+msgstr[0] "{d} paquet"
+msgstr[1] "{d} paquets"
+
+msgid "Shelly's command line returned an error."
+msgstr "La ligne de commande de Shelly a renvoyé une erreur."
+
+msgid "A required file or program was not found."
+msgstr "Un fichier ou programme requis est introuvable."
+
+msgid "Shelly does not have permission to access it."
+msgstr "Shelly n'a pas l'autorisation d'y accéder."
+
+msgid "The settings file contains invalid or unsupported values."
+msgstr ""
+"Le fichier de paramètres contient des valeurs non valides ou non prises en "
+"charge."
+
+msgid "The settings file could not be initialized."
+msgstr "Le fichier de paramètres n'a pas pu être initialisé."
+
+msgid "A keybinding is reserved and cannot be changed."
+msgstr "Un raccourci clavier est réservé et ne peut pas être modifié."
+
+msgid "The TUI ran out of memory."
+msgstr "La TUI a manqué de mémoire."
+
+msgid "The system link opener is not available."
+msgstr "L'ouvreur de liens système n'est pas disponible."
+
+msgid "A required program could not be started."
+msgstr "Un programme requis n'a pas pu démarrer."
+
+msgid "Error: [{s0}] {s1}"
+msgstr "Erreur : [{s0}] {s1}"
+
+msgid "Cause: {s}"
+msgstr "Cause : {s}"
+
+msgid "Shelly reported: {s}"
+msgstr "Shelly a signalé : {s}"
+
+msgid "[Configure update source]"
+msgstr "[Configurer la source de mise à jour]"
+
+msgid "The source cannot contain spaces or control characters."
+msgstr "La source ne peut pas contenir d'espaces ni de caractères de contrôle."
+
+msgid "Enter the repository as owner/repo."
+msgstr "Saisissez le dépôt au format owner/repo."
+
+msgid "Enter an HTTP or HTTPS source URL."
+msgstr "Saisissez une URL de source HTTP ou HTTPS."
+
+msgid "Enter a Forgejo repository URL: https://host/owner/repo."
+msgstr "Saisissez une URL de dépôt Forgejo : https://host/owner/repo."
+
+msgid "Shelly did not confirm the update source save."
+msgstr "Shelly n'a pas confirmé l'enregistrement de la source de mise à jour."
+
+msgid "The update source could not be saved."
+msgstr "La source de mise à jour n'a pas pu être enregistrée."
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "[PKGBUILD]"
+msgstr "[PKGBUILD]"
+
+msgid "All categories ▾"
+msgstr "Toutes les catégories ▾"
+
+msgid "The Flatpak backend is unavailable. Refresh Flatpak before installing."
+msgstr ""
+"Le backend Flatpak est indisponible. Actualisez Flatpak avant l'installation."
+
+msgid "No configured remote is available for this catalog entry."
+msgstr ""
+"Aucun dépôt distant configuré n'est disponible pour cette entrée du "
+"catalogue."
+
+msgid "PKGBUILD changed."
+msgstr "Le PKGBUILD a été modifié."
+
+msgid "Security scan failed."
+msgstr "L'analyse de sécurité a échoué."
+
+msgid "Security scan: no findings reported by the CLI."
+msgstr "Analyse de sécurité : aucun résultat signalé par la CLI."
+
+msgid "Security scan completed."
+msgstr "Analyse de sécurité terminée."
+
+msgid "Scanning cached PKGBUILD…"
+msgstr "Analyse du PKGBUILD en cache…"
+
+msgid ""
+"Could not start the security scan. Close and reopen the preview to retry."
+msgstr ""
+"Impossible de démarrer l'analyse de sécurité. Fermez puis rouvrez l'aperçu "
+"pour réessayer."
+
+msgid "No installed packages selected for removal."
+msgstr "Aucun paquet installé n'est sélectionné pour suppression."
+
+msgid "No packages selected."
+msgstr "Aucun paquet sélectionné."
+
+msgid "Reinstall"
+msgstr "Réinstaller"
+
+msgid "{d} uninstalled selection excluded"
+msgid_plural "{d} uninstalled selections excluded"
+msgstr[0] "{d} sélection non installée exclue"
+msgstr[1] "{d} sélections non installées exclues"
+
+msgid "Unused dependencies and configuration will be kept.\n"
+msgstr "Les dépendances inutilisées et la configuration seront conservées.\n"
+
+msgid "No provider is available to select."
+msgstr "Aucun fournisseur n'est disponible à sélectionner."
+
+msgid "Could not send the answer. The operation may have ended."
+msgstr "Impossible d'envoyer la réponse. L'opération est peut-être terminée."
+
+msgid "unused Flatpak dependencies"
+msgstr "dépendances Flatpak inutilisées"
+
+msgid "standard packages"
+msgstr "paquets standard"
+
+msgid ""
+"Lock removal was blocked. Retry after the background database check finishes."
+msgstr ""
+"La suppression du verrou a été bloquée. Réessayez après la fin de la "
+"vérification de la base de données en arrière-plan."
+
+msgid "Shelly directory ownership"
+msgstr "Propriété du répertoire Shelly"
+
+msgid "database locks"
+msgstr "verrous de la base de données"
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Signing key: {s2}\n"
+"Confirm only if this fingerprint matches the repository's official "
+"instructions. Shelly will import and locally sign this key if needed. This "
+"grants trust in the package keyring."
+msgstr ""
+"Ajouter le dépôt {s0} ?\n"
+"Serveur : {s1}\n"
+"Clé de signature : {s2}\n"
+"Confirmez uniquement si cette empreinte correspond aux instructions "
+"officielles du dépôt. Shelly importera et signera localement cette clé si "
+"nécessaire. Cela établit la confiance dans le trousseau de clés des paquets."
+
+msgid ""
+"Add repository {s0}?\n"
+"Server: {s1}\n"
+"Configure only: no signing key will be imported or trusted."
+msgstr ""
+"Ajouter le dépôt {s0} ?\n"
+"Serveur : {s1}\n"
+"Configuration uniquement : aucune clé de signature ne sera importée ni "
+"considérée comme fiable."
+
+msgid ""
+"Remove repository {s}?\n"
+"\n"
+"Shelly edits the main configuration file. If this repository is defined in "
+"an included file, it may remain configured."
+msgstr ""
+"Supprimer le dépôt {s} ?\n"
+"\n"
+"Shelly modifie le fichier de configuration principal. Si ce dépôt est défini "
+"dans un fichier inclus, il peut rester configuré."
+
+msgid "Could not interrupt sudo authentication."
+msgstr "Impossible d'interrompre l'authentification sudo."
+
+msgid "Could not send authentication input safely. No credentials were logged."
+msgstr ""
+"Impossible d'envoyer la saisie d'authentification en toute sécurité. Aucune "
+"donnée d'identification n'a été consignée."
+
+msgid "Operation"
+msgstr "Opération"
+
+msgid "The operation review could not be displayed."
+msgstr "L'examen de l'opération n'a pas pu être affiché."
+
+msgid "package databases"
+msgstr "bases de données de paquets"
+
+msgid ""
+"Could not load TUI settings; using system-only defaults. Open Settings for "
+"details."
+msgstr ""
+"Impossible de charger les paramètres de la TUI ; utilisation des valeurs par "
+"défaut du système uniquement. Ouvrez les Paramètres pour plus de détails."
+
+msgid "Could not read the shared AUR source. Reload Settings to retry."
+msgstr ""
+"Impossible de lire la source AUR partagée. Rechargez les Paramètres pour "
+"réessayer."
+
+msgid ""
+"Settings file changes could not be applied. Previous settings remain active; "
+"check Settings for details."
+msgstr ""
+"Impossible d'appliquer les modifications du fichier de paramètres. Les "
+"paramètres précédents restent actifs ; consultez les Paramètres pour plus de "
+"détails."
+
+msgid ""
+"Settings file changed. Changes will apply after the operation; for pending "
+"Settings edits, Reload uses the file and Save keeps your edits."
+msgstr ""
+"Le fichier de paramètres a été modifié. Les modifications seront appliquées "
+"après l'opération ; pour les modifications en attente dans les Paramètres, "
+"Recharger utilise le fichier et Enregistrer conserve vos modifications."
+
+msgid ""
+"Could not write all keybindings to the settings file. Check Settings for "
+"details."
+msgstr ""
+"Impossible d'écrire tous les raccourcis clavier dans le fichier de "
+"paramètres. Consultez les Paramètres pour plus de détails."
+
+msgid "Settings could not be initialized"
+msgstr "Les paramètres n'ont pas pu être initialisés"
+
+msgid "Text only"
+msgstr "Texte uniquement"
+
+msgid "Flatpak applications and runtimes (system + user)"
+msgstr ""
+"Applications et environnements d'exécution Flatpak (système + utilisateur)"
+
+msgid "all enabled package sources"
+msgstr "toutes les sources de paquets activées"
+
+msgid "AUR packages"
+msgstr "paquets AUR"
+
+msgid "system packages"
+msgstr "paquets système"
+
+msgid "The active configuration is missing and the pacfile is empty."
+msgstr "La configuration active est absente et le pacfile est vide."
+
+msgid "List pacfiles"
+msgstr "Lister les pacfiles"
+
+msgid "Clean standard packages"
+msgstr "Nettoyer les paquets standard"
+
+msgid "Clean unused Flatpaks"
+msgstr "Nettoyer les Flatpaks inutilisés"
+
+msgid "Repair directory permissions"
+msgstr "Réparer les permissions du répertoire"
+
+msgid "Clear stale database locks"
+msgstr "Effacer les verrous de base de données obsolètes"
+
+msgid "Repository"
+msgstr "Dépôt"
+
+msgid "Looking for pending configuration files…"
+msgstr "Recherche de fichiers de configuration en attente…"
+
+msgid "Could not list pending configuration files. Try again."
+msgstr ""
+"Impossible de lister les fichiers de configuration en attente. Réessayez."
+
+msgid "No pending configuration files."
+msgstr "Aucun fichier de configuration en attente."
+
+msgid "Waiting to scan for pacfiles…"
+msgstr "En attente de la recherche de pacfiles…"
+
+msgid "Previous preview is still finishing…"
+msgstr "L'aperçu précédent est encore en cours de finalisation…"
+
+msgid "Pacfile diff (active → pending)"
+msgstr "Pacfile diff (active → en attente)"
+
+msgid "Pacfile contents"
+msgstr "Contenu du pacfile"
+
+msgid "Could not read the selected pacfile."
+msgstr "Impossible de lire le pacfile sélectionné."
+
+msgid "A file disappeared or the diff command is unavailable."
+msgstr "Un fichier a disparu ou la commande diff est indisponible."
+
+msgid ""
+"Could not compare the files. Check file access and ensure diff is installed."
+msgstr ""
+"Impossible de comparer les fichiers. Vérifiez l'accès aux fichiers et "
+"assurez-vous que diff est installé."
+
+msgid "Comparing configuration files…"
+msgstr "Comparaison des fichiers de configuration…"
+
+msgid "Reading pacfile…"
+msgstr "Lecture du pacfile…"
+
+msgid "Checking repository configuration…"
+msgstr "Vérification de la configuration du dépôt…"
+
+msgid "Loading repositories…"
+msgstr "Chargement des dépôts…"
+
+msgid "Could not reload repositories."
+msgstr "Impossible de recharger les dépôts."
+
+msgid "Repository is still configured. Check the included configuration files."
+msgstr ""
+"Le dépôt est toujours configuré. Vérifiez les fichiers de configuration "
+"inclus."
+
+msgid "The added repository is missing from the configuration."
+msgstr "Le dépôt ajouté est absent de la configuration."
+
+msgid "Could not reload the repository list to verify the change."
+msgstr ""
+"Impossible de recharger la liste des dépôts pour vérifier la modification."
+
+msgid "Repository is configured."
+msgstr "Le dépôt est configuré."
+
+msgid "Repository is no longer configured."
+msgstr "Le dépôt n'est plus configuré."
+
+msgid "Could not load repositories."
+msgstr "Impossible de charger les dépôts."
+
+msgid "No repositories are configured."
+msgstr "Aucun dépôt n'est configuré."
+
+msgid ""
+"Enter a repository name using letters, numbers, dots, underscores, or "
+"hyphens."
+msgstr ""
+"Saisissez un nom de dépôt utilisant des lettres, des chiffres, des points, "
+"des traits de soulignement ou des tirets."
+
+msgid "Enter an HTTPS, HTTP, or file URL."
+msgstr "Saisissez une URL HTTPS, HTTP ou file."
+
+msgid "Server URLs must be a single line without spaces or comments."
+msgstr ""
+"Les URL du serveur doivent tenir sur une seule ligne, sans espaces ni "
+"commentaires."
+
+msgid ""
+"Enter a full signing-key fingerprint (40 or 64 hex digits), or leave it "
+"blank."
+msgstr ""
+"Saisissez l'empreinte complète de la clé de signature (40 ou 64 chiffres "
+"hexadécimaux), ou laissez le champ vide."
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Utilities"
+msgstr "Utilitaires"
+
+msgid "Operation in progress. Wait for it to finish before quitting.  "
+msgstr "Opération en cours. Attendez sa fin avant de quitter.  "
+
+msgid "Restart Shelly TUI to apply the language change."
+msgstr "Redémarrez Shelly TUI pour appliquer le changement de langue."
+
+msgid "Could not open the link: install xdg-utils or gio."
+msgstr "Impossible d'ouvrir le lien : installez xdg-utils ou gio."
+
+msgid "Could not open the link."
+msgstr "Impossible d'ouvrir le lien."
+
+msgid "Could not open the link: unsupported address."
+msgstr "Impossible d'ouvrir le lien : adresse non prise en charge."
+
+msgid "Installed AppImages"
+msgstr "AppImages installées"
+
+msgid "Settings — source preferences are saved for future sessions"
+msgstr ""
+"Paramètres — les préférences de source sont enregistrées pour les sessions "
+"futures"
+
+msgid "Upgrade"
+msgstr "Mettre à niveau"
+
+msgid "Clean"
+msgstr "Nettoyer"
+
+msgid "Repair"
+msgstr "Réparer"
+
+msgid "Clear stale"
+msgstr "Effacer les obsolètes"
+
+msgid "Add repository"
+msgstr "Ajouter un dépôt"
+
+msgid "Remove repository"
+msgstr "Supprimer un dépôt"
+
+msgid "Installation complete"
+msgstr "Installation terminée"
+
+msgid "Removal complete"
+msgstr "Suppression terminée"
+
+msgid "Upgrade complete"
+msgstr "Mise à niveau terminée"
+
+msgid "Synchronization complete"
+msgstr "Synchronisation terminée"
+
+msgid "Cleanup complete"
+msgstr "Nettoyage terminé"
+
+msgid "Repair complete"
+msgstr "Réparation terminée"
+
+msgid "Check complete"
+msgstr "Vérification terminée"
+
+msgid "Repository added"
+msgstr "Dépôt ajouté"
+
+msgid "Repository removed"
+msgstr "Dépôt supprimé"
+
+msgid "Applying cleanup…"
+msgstr "Application du nettoyage…"
+
+msgid "Cancelling cleanup…"
+msgstr "Annulation du nettoyage…"
+
+msgid "Installing…"
+msgstr "Installation…"
+
+msgid ""
+"Removal currently supports system, AUR, Flatpak and AppImage packages only."
+msgstr ""
+"La suppression prend actuellement en charge uniquement les paquets système, "
+"AUR, Flatpak et AppImage."
+
+msgid "Operations require an operation handle."
+msgstr "Les opérations nécessitent un identifiant d'opération."
+
+msgid "The operation was cancelled before startup."
+msgstr "L'opération a été annulée avant le démarrage."
+
+msgid "Could not prepare the authorization environment."
+msgstr "Impossible de préparer l'environnement d'autorisation."
+
+msgid "Could not prepare the requested package operation."
+msgstr "Impossible de préparer l'opération demandée sur le paquet."
+
+msgid "Another operation is using the authorization session."
+msgstr "Une autre opération utilise la session d'autorisation."
+
+msgid "Could not locate the authorization launcher."
+msgstr "Impossible de localiser le lanceur d'autorisation."
+
+msgid "Could not start the isolated authorization session."
+msgstr "Impossible de démarrer la session d'autorisation isolée."
+
+msgid "Could not start the requested package operation."
+msgstr "Impossible de démarrer l'opération demandée sur le paquet."
+
+msgid ""
+"Could not collect the operation result for the requested package. Its final "
+"status could not be confirmed."
+msgstr ""
+"Impossible de recueillir le résultat de l'opération pour le paquet demandé. "
+"Son statut final n'a pas pu être confirmé."
+
+msgid "The operation was cancelled. Refresh package state before retrying."
+msgstr ""
+"L'opération a été annulée. Actualisez l'état des paquets avant de réessayer."
+
+msgid ""
+"Could not read operation output; the final status could not be confirmed."
+msgstr ""
+"Impossible de lire la sortie de l'opération ; le statut final n'a pas pu "
+"être confirmé."
+
+msgid ""
+"Operation output contained an invalid, incomplete, or unsupported message. "
+"Check package state before retrying."
+msgstr ""
+"La sortie de l'opération contenait un message non valide, incomplet ou non "
+"pris en charge. Vérifiez l'état des paquets avant de réessayer."
+
+msgid ""
+"The command exited without confirming completion. Check package state before "
+"retrying."
+msgstr ""
+"La commande s'est terminée sans confirmer l'achèvement. Vérifiez l'état des "
+"paquets avant de réessayer."
+
+msgid ""
+"The requested package operation failed. Shelly returned no error details."
+msgstr ""
+"L'opération sur le paquet demandé a échoué. Shelly n'a fourni aucun détail "
+"d'erreur."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "No description."
+msgstr "Aucune description."
+
+msgid "Update type"
+msgstr "Type de mise à jour"
+
+msgid "Update URL"
+msgstr "URL de mise à jour"
+
+msgid "Prereleases"
+msgstr "Versions préliminaires"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "No"
+msgstr "Non"
+
+msgid "Install path"
+msgstr "Chemin d'installation"
+
+msgid "Size on disk"
+msgstr "Taille sur le disque"
+
+msgid "The installed AppImage list could not be loaded."
+msgstr "Impossible de charger la liste des AppImages installées."
+
+msgid "Loading AppImages…"
+msgstr "Chargement des AppImages…"
+
+msgid "No installed AppImages."
+msgstr "Aucune AppImage installée."
+
+msgid "Configure update source"
+msgstr "Configurer la source de mise à jour"
+
+msgid "AppImage details"
+msgstr "Détails AppImage"
+
+msgid "Select an AppImage to see details."
+msgstr "Sélectionnez un fichier AppImage pour voir les détails."
+
+msgid "Permission denied. Choose a readable file or folder."
+msgstr "Permission refusée. Choisissez un fichier ou un dossier lisible."
+
+msgid "This location no longer exists. Check the path and try again."
+msgstr "Cet emplacement n’existe plus. Vérifiez le chemin et réessayez."
+
+msgid "Part of this path is not a folder. Check the path."
+msgstr "Une partie de ce chemin n’est pas un dossier. Vérifiez le chemin."
+
+msgid "Choose an AppImage file to install."
+msgstr "Choisissez un fichier AppImage à installer."
+
+msgid "Choose a file ending in .AppImage."
+msgstr "Choisissez un fichier dont le nom se termine par .AppImage."
+
+msgid "Enter a path or select an AppImage."
+msgstr "Saisissez un chemin ou sélectionnez un fichier AppImage."
+
+msgid "This path contains invalid characters. Correct it and try again."
+msgstr ""
+"Ce chemin contient des caractères non valides. Corrigez-le et réessayez."
+
+msgid "This path is too long. Try a shorter path."
+msgstr "Ce chemin est trop long. Essayez un chemin plus court."
+
+msgid "This path contains a link loop. Choose another path."
+msgstr "Ce chemin contient une boucle de liens. Choisissez un autre chemin."
+
+msgid "Not enough resources to open this location. Try again later."
+msgstr ""
+"Ressources insuffisantes pour ouvrir cet emplacement. Réessayez plus tard."
+
+msgid "Could not read this location. Check the path and try again."
+msgstr "Impossible de lire cet emplacement. Vérifiez le chemin et réessayez."
+
+msgid "Install AppImage"
+msgstr "Installer un fichier AppImage"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "No matching AppImages or folders."
+msgstr "Aucun fichier AppImage ni dossier correspondant."
+
+msgid "Suggestions limited; type a longer path."
+msgstr "Suggestions limitées ; saisissez un chemin plus long."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Source: disabled"
+msgstr "Source : désactivée"
+
+msgid "Source:"
+msgstr "Source :"
+
+msgid "Example: owner/repo (not a full URL)"
+msgstr "Exemple : owner/repo (pas une URL complète)"
+
+msgid "Example: https://example.org/Application.AppImage (direct download)"
+msgstr ""
+"Exemple : https://example.org/Application.AppImage (téléchargement direct)"
+
+msgid "Example: https://forge.example.org/owner/repo"
+msgstr "Exemple : https://forge.example.org/owner/repo"
+
+msgid "Example: https://example.org/Application.AppImage.zsync"
+msgstr "Exemple : https://example.org/Application.AppImage.zsync"
+
+msgid "[x] Allow prereleases"
+msgstr "[x] Autoriser les versions préliminaires"
+
+msgid "[ ] Allow prereleases"
+msgstr "[ ] Autoriser les versions préliminaires"
+
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+msgid "[Save]"
+msgstr "[Enregistrer]"
+
+msgid "[Cancel]"
+msgstr "[Annuler]"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Page"
+msgstr "Page"
+
+msgid "AUR details"
+msgstr "Détails AUR"
+
+msgid "Waiting for search results…"
+msgstr "En attente des résultats de recherche…"
+
+msgid "Select a result to see details."
+msgstr "Sélectionnez un résultat pour voir les détails."
+
+msgid "Loading installed AUR packages…"
+msgstr "Chargement des paquets AUR installés…"
+
+msgid "The installed AUR package list could not be loaded."
+msgstr "Impossible de charger la liste des paquets AUR installés."
+
+msgid "Loading AUR packages…"
+msgstr "Chargement des paquets AUR…"
+
+msgid "The AUR catalog page could not be loaded."
+msgstr "Impossible de charger la page du catalogue AUR."
+
+msgid "Searching AUR for '{s}'…"
+msgstr "Recherche dans l’AUR de '{s}'…"
+
+msgid "The AUR search could not be completed."
+msgstr "Impossible de terminer la recherche AUR."
+
+msgid "No installed AUR packages match the filter."
+msgstr "Aucun paquet AUR installé ne correspond au filtre."
+
+msgid "No AUR packages to display."
+msgstr "Aucun paquet AUR à afficher."
+
+msgid "Search the AUR to browse packages."
+msgstr "Recherchez dans l’AUR pour parcourir les paquets."
+
+msgid "No AUR packages matched."
+msgstr "Aucun paquet AUR ne correspond."
+
+msgid "Installed AUR query failed"
+msgstr "Échec de la requête des paquets AUR installés"
+
+msgid "Could not load AUR packages. Refresh to retry."
+msgstr "Impossible de charger les paquets AUR. Actualisez pour réessayer."
+
+msgid "{d} installed AUR package"
+msgid_plural "{d} installed AUR packages"
+msgstr[0] "{d} paquet AUR installé"
+msgstr[1] "{d} paquets AUR installés"
+
+msgid "{d0} AUR result for '{s1}'"
+msgid_plural "{d0} AUR results for '{s1}'"
+msgstr[0] "{d0} résultat AUR pour '{s1}'"
+msgstr[1] "{d0} résultats AUR pour '{s1}'"
+
+msgid "Selected"
+msgstr "Sélectionné"
+
+msgid "Package"
+msgstr "Paquet"
+
+msgid "Package base"
+msgstr "Paquet de base"
+
+msgid "Votes"
+msgstr "Votes"
+
+msgid "Popularity"
+msgstr "Popularité"
+
+msgid "Maintainer"
+msgstr "Mainteneur"
+
+msgid "Out of date"
+msgstr "Non à jour"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Licenses: "
+msgstr "Licences : "
+
+msgid "Dependencies"
+msgstr "Dépendances"
+
+msgid "Make deps"
+msgstr "Dépendances de compilation"
+
+msgid "Submitted"
+msgstr "Soumis"
+
+msgid "Modified"
+msgstr "Modifié"
+
+msgid "Atoll page"
+msgstr "Page Atoll"
+
+msgid "AUR page"
+msgstr "Page AUR"
+
+msgid "Licenses"
+msgstr "Licences"
+
+msgid "{d} selected package"
+msgid_plural "{d} selected packages"
+msgstr[0] "{d} paquet sélectionné"
+msgstr[1] "{d} paquets sélectionnés"
+
+msgid "[Install]"
+msgstr "[Installer]"
+
+msgid "[Remove]"
+msgstr "[Supprimer]"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Scope"
+msgstr "Périmètre"
+
+msgid "Kind"
+msgstr "Type"
+
+msgid "Architecture"
+msgstr "Architecture"
+
+msgid "Branch"
+msgstr "Branche"
+
+msgid "Remote"
+msgstr "Dépôt distant"
+
+msgid "Ref"
+msgstr "Ref"
+
+msgid "Full ref"
+msgstr "Ref complète"
+
+msgid "Installed size"
+msgstr "Taille installée"
+
+msgid "Developer"
+msgstr "Développeur"
+
+msgid "License"
+msgstr "Licence"
+
+msgid "Verified"
+msgstr "Vérifié"
+
+msgid "Remotes"
+msgstr "Dépôts distants"
+
+msgid "Catalog metadata — permissions are not queried."
+msgstr "Métadonnées du catalogue — les permissions ne sont pas vérifiées."
+
+msgid "Checking Flatpak backend…"
+msgstr "Vérification du backend Flatpak…"
+
+msgid "The Flatpak backend could not be checked."
+msgstr "Impossible de vérifier le backend Flatpak."
+
+msgid "Loading Flatpaks…"
+msgstr "Chargement des Flatpaks…"
+
+msgid "The Flatpak catalog could not be refreshed."
+msgstr "Impossible d’actualiser le catalogue Flatpak."
+
+msgid "{d} installed Flatpak"
+msgid_plural "{d} installed Flatpaks"
+msgstr[0] "{d} Flatpak installé"
+msgstr[1] "{d} Flatpaks installés"
+
+msgid "{d} catalog app"
+msgid_plural "{d} catalog apps"
+msgstr[0] "{d} application du catalogue"
+msgstr[1] "{d} applications du catalogue"
+
+msgid "All categories"
+msgstr "Toutes les catégories"
+
+msgid "Installed Flatpaks"
+msgstr "Flatpaks installés"
+
+msgid "Flatpak applications"
+msgstr "Applications Flatpak"
+
+msgid "Flatpak details"
+msgstr "Détails Flatpak"
+
+msgid ""
+"Flatpak is enabled, but its backend could not be used. Install the Shelly "
+"Flatpak backend to use this source."
+msgstr ""
+"Flatpak est activé, mais son backend ne peut pas être utilisé. Installez le "
+"backend Flatpak de Shelly pour utiliser cette source."
+
+msgid "Flatpak list not loaded yet."
+msgstr "La liste Flatpak n’est pas encore chargée."
+
+msgid ""
+"No Flatpaks match. Catalogs reflect configured remotes and cached metadata."
+msgstr ""
+"Aucun Flatpak ne correspond. Les catalogues tiennent compte des dépôts "
+"distants configurés et des métadonnées en cache."
+
+msgid ""
+"Choose a remote and installation scope.\n"
+"\n"
+msgstr ""
+"Choisissez un dépôt distant et le périmètre d’installation.\n"
+"\n"
+
+msgid "Install {s0} — {s1}"
+msgstr "Installer {s0} — {s1}"
+
+msgid "Install {s} — Remote"
+msgstr "Installer {s} — Dépôt distant"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "Homepage"
+msgstr "Page d’accueil"
+
+msgid "Bug tracker"
+msgstr "Suivi des bogues"
+
+msgid "Donation"
+msgstr "Don"
+
+msgid "Translate"
+msgstr "Traduire"
+
+msgid "Source code"
+msgstr "Code source"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Contribute"
+msgstr "Contribuer"
+
+msgid "Media"
+msgstr "Médias"
+
+msgid "Scroll"
+msgstr "Défiler"
+
+msgid " Quit"
+msgstr " Quitter"
+
+msgid "Packages browsing"
+msgstr "Parcours des paquets"
+
+msgid "Packages list"
+msgstr "Liste des paquets"
+
+msgid "Package details"
+msgstr "Détails du paquet"
+
+msgid "AUR browsing"
+msgstr "Parcours AUR"
+
+msgid "Flatpak browsing"
+msgstr "Parcours Flatpak"
+
+msgid "AppImage browsing"
+msgstr "Parcours AppImage"
+
+msgid "Authentication"
+msgstr "Authentification"
+
+msgid "Confirmation"
+msgstr "Confirmation"
+
+msgid "Operation progress"
+msgstr "Progression de l’opération"
+
+msgid "Operation result"
+msgstr "Résultat de l’opération"
+
+msgid "Operation review"
+msgstr "Examen de l’opération"
+
+msgid "PKGBUILD preview"
+msgstr "Aperçu du PKGBUILD"
+
+msgid "Operation choices"
+msgstr "Choix de l’opération"
+
+msgid "Remote and scope"
+msgstr "Dépôt distant et périmètre"
+
+msgid "Adding a repository"
+msgstr "Ajout d’un dépôt"
+
+msgid ""
+"Use a mirror for your distro and architecture. Follow the repository's guide "
+"for the full fingerprint and any required keyring package. Leave the "
+"fingerprint blank to keep existing trust."
+msgstr ""
+"Utilisez un miroir pour votre distribution et votre architecture. Consultez "
+"le guide du dépôt pour obtenir l’empreinte complète et, si nécessaire, le "
+"paquet requis pour le trousseau de clés. Laissez l’empreinte vide pour "
+"conserver la confiance existante."
+
+msgid "After adding"
+msgstr "Après l’ajout"
+
+msgid ""
+"Installs and updates still use your signature policy. If refresh fails, the "
+"entry may be saved. Fix the error and refresh again."
+msgstr ""
+"Les installations et mises à jour utilisent toujours votre politique de "
+"signature. Si l’actualisation échoue, l’entrée peut être enregistrée. "
+"Corrigez l’erreur et actualisez à nouveau."
+
+msgid ""
+"Shelly edits its active config: /etc/shelly.conf by default on Devario or /"
+"etc/pacman.conf with the pacman profile."
+msgstr ""
+"Shelly modifie sa configuration active : /etc/shelly.conf par défaut sur "
+"Devario ou /etc/pacman.conf avec le profil pacman."
+
+msgid "Vim navigation"
+msgstr "Navigation Vim"
+
+msgid "Esc: Leave search and focus the package list"
+msgstr "Esc : quitter la recherche et donner le focus à la liste des paquets"
+
+msgid "j / k: Next / previous package, or scroll details down / up"
+msgstr ""
+"j / k : paquet suivant / précédent, ou faire défiler les détails vers le "
+"bas / le haut"
+
+msgid "l: Open details from the package list"
+msgstr "l : ouvrir les détails depuis la liste des paquets"
+
+msgid "h: Return from details to the package list"
+msgstr "h : revenir des détails à la liste des paquets"
+
+msgid "Return to search"
+msgstr "Revenir à la recherche"
+
+msgid "While editing search, h/j/k/l remain ordinary text."
+msgstr ""
+"Pendant la modification de la recherche, h/j/k/l restent du texte ordinaire."
+
+msgid "The operation continues while help is open."
+msgstr "L’opération continue pendant que l’aide est ouverte."
+
+msgid "While editing search, letters and Left/Right edit the text."
+msgstr ""
+"Pendant la modification de la recherche, les lettres et les touches Left/"
+"Right modifient le texte."
+
+msgid ""
+"Enter starts sudo authentication in a private terminal. No password is "
+"collected before starting."
+msgstr ""
+"Enter lance l’authentification sudo dans un terminal privé. Aucun mot de "
+"passe n’est collecté avant le lancement."
+
+msgid ""
+"Follow sudo's password or fingerprint prompt. Password input is not echoed. "
+"{s0} or {s1} interrupts authentication; Backspace and Ctrl+u edit input."
+msgstr ""
+"Suivez l’invite de sudo pour le mot de passe ou l’empreinte. La saisie du "
+"mot de passe n’est pas affichée. {s0} ou {s1} interrompt "
+"l’authentification ; Backspace et Ctrl+u modifient la saisie."
+
+msgid "Application"
+msgstr "Application"
+
+msgid "Open/close help; return to the previous focus"
+msgstr "Ouvrir/fermer l’aide ; revenir au focus précédent"
+
+msgid "Next enabled page (while browsing)"
+msgstr "Page activée suivante (pendant la navigation)"
+
+msgid "Previous enabled page (while browsing)"
+msgstr "Page activée précédente (pendant la navigation)"
+
+msgid "Quit the application"
+msgstr "Quitter l’application"
+
+msgid "Quitting is disabled until the package operation finishes."
+msgstr ""
+"La fermeture de l’application est désactivée jusqu’à la fin de l’opération "
+"sur les paquets."
+
+msgid "Alt+1…Alt+{d}: Select an enabled page (while browsing)"
+msgstr "Alt+1…Alt+{d} : sélectionner une page activée (pendant la navigation)"
+
+msgid "Screenshot"
+msgstr "Capture d’écran"
+
+msgid "The screenshot could not be loaded."
+msgstr "Impossible de charger la capture d’écran."
+
+msgid "Loading screenshot…"
+msgstr "Chargement de la capture d’écran…"
+
+msgid "General"
+msgstr "Général"
+
+msgid "AUR catalog"
+msgstr "Catalogue AUR"
+
+msgid "File picker"
+msgstr "Sélecteur de fichiers"
+
+msgid "Settings are locked while an operation is running."
+msgstr "Les paramètres sont verrouillés pendant l’exécution d’une opération."
+
+msgid "Reserved for navigation, confirmation, or text editing."
+msgstr ""
+"Réservé à la navigation, à la confirmation ou à la modification de texte."
+
+msgid "Already assigned to another action in this context."
+msgstr "Déjà affecté à une autre action dans ce contexte."
+
+msgid "This key is active in text fields."
+msgstr "Cette touche est active dans les champs de texte."
+
+msgid "Unsupported key. Use ASCII or function keys."
+msgstr ""
+"Touche non prise en charge. Utilisez une touche ASCII ou une touche de "
+"fonction."
+
+msgid "Keybindings"
+msgstr "Raccourcis clavier"
+
+msgid "The keybinding could not be saved."
+msgstr "Impossible d’enregistrer le raccourci clavier."
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Next tab"
+msgstr "Onglet suivant"
+
+msgid "Previous tab"
+msgstr "Onglet précédent"
+
+msgid "Refresh / Reload"
+msgstr "Actualiser / Recharger"
+
+msgid "Refresh package list"
+msgstr "Actualiser la liste des paquets"
+
+msgid "All / Installed"
+msgstr "Tous / Installés"
+
+msgid "Update system"
+msgstr "Mettre à jour le système"
+
+msgid "Update AUR"
+msgstr "Mettre à jour l’AUR"
+
+msgid "Update Flatpak"
+msgstr "Mettre à jour Flatpak"
+
+msgid "Update AppImages"
+msgstr "Mettre à jour les AppImages"
+
+msgid "Previous AUR page"
+msgstr "Page AUR précédente"
+
+msgid "Next AUR page"
+msgstr "Page AUR suivante"
+
+msgid "Previous screenshot"
+msgstr "Capture d’écran précédente"
+
+msgid "Next screenshot"
+msgstr "Capture d’écran suivante"
+
+msgid "Clear selections"
+msgstr "Effacer les sélections"
+
+msgid "Sync package databases"
+msgstr "Synchroniser les bases de données des paquets"
+
+msgid "Sort by package name"
+msgstr "Trier par nom de paquet"
+
+msgid "Compare pacfile"
+msgstr "Comparer le pacfile"
+
+msgid "Toggle source wrapping"
+msgstr "Activer ou désactiver le retour à la ligne de la source"
+
+msgid "Narrow left panel"
+msgstr "Réduire le panneau gauche"
+
+msgid "Widen left panel"
+msgstr "Élargir le panneau gauche"
+
+msgid "Show hidden files"
+msgstr "Afficher les fichiers cachés"
+
+msgid "Remove: {s}"
+msgstr "Supprimer : {s}"
+
+msgid ""
+"[{s0}] Remove unused dependencies{s1}\n"
+"{s2}"
+msgstr ""
+"[{s0}] Supprimer les dépendances inutilisées{s1}\n"
+"{s2}"
+
+msgid " (skips .pacsave backups)"
+msgstr " (ignore les sauvegardes .pacsave)"
+
+msgid ""
+"[{s0}] Skip database refresh\n"
+"{s1}"
+msgstr ""
+"[{s0}] Ignorer l’actualisation de la base de données\n"
+"{s1}"
+
+msgid ""
+"\n"
+"Scope: {s0}\n"
+"Remote: {s1}\n"
+"Branch: {s2}\n"
+"Architecture: {s3}"
+msgstr ""
+"\n"
+"Périmètre : {s0}\n"
+"Dépôt distant : {s1}\n"
+"Branche : {s2}\n"
+"Architecture : {s3}"
+
+msgid "remote default"
+msgstr "dépôt distant par défaut"
+
+msgid ""
+"System packages, AUR, and system/user Flatpaks. PKGBUILDs require review."
+msgstr ""
+"Paquets système, AUR et Flatpaks système/utilisateur. Les PKGBUILD "
+"nécessitent une vérification."
+
+msgid ""
+"System packages and AUR. Flatpak disabled or unavailable. PKGBUILDs require "
+"review."
+msgstr ""
+"Paquets système et AUR. Flatpak est désactivé ou indisponible. Les PKGBUILD "
+"nécessitent une vérification."
+
+msgid "System packages and system/user Flatpaks. AUR excluded."
+msgstr "Paquets système et Flatpaks système/utilisateur. AUR est exclu."
+
+msgid "Full system upgrade. AUR and Flatpak excluded."
+msgstr "Mise à niveau complète du système. AUR et Flatpak sont exclus."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories. This requires administrator authorization."
+msgstr ""
+"Restaurer la propriété des répertoires de configuration, de cache et de "
+"données de Shelly. Une autorisation d’administrateur est requise."
+
+msgid ""
+"Authenticate to prepare the cleanup plan. You can review the list before "
+"approving removal."
+msgstr ""
+"Authentifiez-vous pour préparer le plan de nettoyage. Vous pouvez examiner "
+"la liste avant d’approuver la suppression."
+
+msgid ""
+"Continue only if no package manager or update check is running. Removing a "
+"system database lock requires administrator authorization."
+msgstr ""
+"Ne continuez que si aucun gestionnaire de paquets ou contrôle de mises à "
+"jour n’est en cours. La suppression d’un verrou de base de données système "
+"nécessite une autorisation d’administrateur."
+
+msgid "Refreshes metadata from the configured system repositories."
+msgstr "Actualise les métadonnées des dépôts système configurés."
+
+msgid ""
+"Updates all configured AppImages with available updates as your user. "
+"Application configuration is kept."
+msgstr ""
+"Met à jour toutes les AppImages configurées pour votre utilisateur lorsque "
+"des mises à jour sont disponibles. La configuration des applications est "
+"conservée."
+
+msgid ""
+"Updates system and user Flatpaks as the invoking user. System changes may "
+"require a Flatpak authorization agent."
+msgstr ""
+"Met à jour les Flatpaks système et utilisateur pour l’utilisateur ayant "
+"lancé l’opération. Les modifications système peuvent nécessiter un agent "
+"d’autorisation Flatpak."
+
+msgid "Configuration and unused dependencies will be kept."
+msgstr "La configuration et les dépendances inutilisées seront conservées."
+
+msgid ""
+"Uses the selected remote and scope. Shelly handles dependencies and review."
+msgstr ""
+"Utilise le dépôt distant et le périmètre sélectionnés. Shelly gère les "
+"dépendances et la vérification."
+
+msgid "Unused dependencies and configuration will be kept."
+msgstr "Les dépendances inutilisées et la configuration seront conservées."
+
+msgid ""
+"Upgrade AUR packages and required dependencies. PKGBUILDs require review."
+msgstr ""
+"Met à niveau les paquets AUR et les dépendances requises. Les PKGBUILD "
+"nécessitent une vérification."
+
+msgid "PKGBUILDs require review before installation."
+msgstr "Les PKGBUILD doivent être vérifiés avant l’installation."
+
+msgid " AppImages included."
+msgstr " AppImages incluses."
+
+msgid " AppImages excluded."
+msgstr " AppImages exclues."
+
+msgid "{s0}: {s1}.{s2}"
+msgstr "{s0}: {s1}.{s2}"
+
+msgid ""
+"\n"
+"Refreshing package state…"
+msgstr ""
+"\n"
+"Actualisation de l’état des paquets…"
+
+msgid ""
+"Declined {s0} for {s1}.\n"
+"{s2}"
+msgstr ""
+"Refusé {s0} pour {s1}.\n"
+"{s2}"
+
+msgid "Cleanup was cancelled."
+msgstr "Le nettoyage a été annulé."
+
+msgid "Some dependency changes may already have completed."
+msgstr ""
+"Certaines modifications des dépendances ont peut-être déjà été appliquées."
+
+msgid "Could not {s0} {s1}."
+msgstr "Impossible de {s0} {s1}."
+
+msgid "repair"
+msgstr "réparer"
+
+msgid "add repository"
+msgstr "ajouter un dépôt"
+
+msgid "remove repository"
+msgstr "supprimer un dépôt"
+
+msgid "Shelly returned no error details."
+msgstr "Shelly n’a fourni aucun détail d’erreur."
+
+msgid ""
+"Some sources may already have completed. Package state will be refreshed."
+msgstr ""
+"Certaines sources ont peut-être déjà été traitées. L’état des paquets sera "
+"actualisé."
+
+msgid "Waiting for authentication…"
+msgstr "En attente d’authentification…"
+
+msgid "Waiting for progress…"
+msgstr "En attente de la progression…"
+
+msgid "Enlarge the terminal to view the operation."
+msgstr "Agrandissez le terminal pour voir l’opération."
+
+msgid "Confirm lock removal"
+msgstr "Confirmer la suppression du verrou"
+
+msgid "Confirm cleanup"
+msgstr "Confirmer le nettoyage"
+
+msgid "Running"
+msgstr "En cours"
+
+msgid "Complete"
+msgstr "Terminé"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Declined"
+msgstr "Refusé"
+
+msgid "[Confirm]"
+msgstr "[Confirmer]"
+
+msgid "[Close]"
+msgstr "[Fermer]"
+
+msgid "Loading packages…"
+msgstr "Chargement des paquets…"
+
+msgid "No packages match."
+msgstr "Aucun paquet ne correspond."
+
+msgid "Select a package to see details."
+msgstr "Sélectionnez un paquet pour voir les détails."
+
+msgid "The package list could not be loaded."
+msgstr "Impossible de charger la liste des paquets."
+
+msgid "{d} installed package"
+msgid_plural "{d} installed packages"
+msgstr[0] "{d} paquet installé"
+msgstr[1] "{d} paquets installés"
+
+msgid "{d} available package"
+msgid_plural "{d} available packages"
+msgstr[0] "{d} paquet disponible"
+msgstr[1] "{d} paquets disponibles"
+
+msgid "{d} installed match"
+msgid_plural "{d} installed matches"
+msgstr[0] "{d} paquet installé correspondant"
+msgstr[1] "{d} paquets installés correspondants"
+
+msgid "{d0} of {d1} package"
+msgid_plural "{d0} of {d1} packages"
+msgstr[0] "{d0} sur {d1} paquet"
+msgstr[1] "{d0} sur {d1} paquets"
+
+msgid "{s} (inferred)"
+msgstr "{s} (déduit)"
+
+msgid "Installed from"
+msgstr "Installé depuis"
+
+msgid "Groups: "
+msgstr "Groupes : "
+
+msgid "Download size"
+msgstr "Taille du téléchargement"
+
+msgid "Build date"
+msgstr "Date de compilation"
+
+msgid "Optional dependencies"
+msgstr "Dépendances facultatives"
+
+msgid "Provides"
+msgstr "Fournit"
+
+msgid "Conflicts"
+msgstr "Conflits"
+
+msgid "Replaces"
+msgstr "Remplace"
+
+msgid "Groups"
+msgstr "Groupes"
+
+msgid "Disk usage"
+msgstr "Espace disque utilisé"
+
+msgid "Optional"
+msgstr "Facultatif"
+
+msgid "Requested packages"
+msgstr "Paquets demandés"
+
+msgid "Runtime dependencies"
+msgstr "Dépendances d’exécution"
+
+msgid "Build dependencies"
+msgstr "Dépendances de compilation"
+
+msgid "Check dependencies"
+msgstr "Vérifier les dépendances"
+
+msgid ""
+"Some content could not be displayed. Review the full source before approving."
+msgstr ""
+"Certains contenus n’ont pas pu être affichés. Examinez la source complète "
+"avant d’approuver."
+
+msgid "The files are identical."
+msgstr "Les fichiers sont identiques."
+
+msgid "This file is empty."
+msgstr "Ce fichier est vide."
+
+msgid "PKGBUILD unavailable for {s}."
+msgstr "PKGBUILD indisponible pour {s}."
+
+msgid "[diff omitted: display limit]"
+msgstr "[diff omis : limite d’affichage]"
+
+msgid "No diff supplied; showing the proposed PKGBUILD."
+msgstr "Aucune différence fournie ; affichage du PKGBUILD proposé."
+
+msgid "Migration: {s0} → {s1} ({s2})"
+msgstr "Migration : {s0} → {s1} ({s2})"
+
+msgid "Download: {d} bytes"
+msgstr "Téléchargement : {d} octets"
+
+msgid "Installed size change: {d} bytes"
+msgstr "Variation de la taille installée : {d} octets"
+
+msgid " [installed]"
+msgstr " [installé]"
+
+msgid " [selected]"
+msgstr " [sélectionné]"
+
+msgid "{d} finding"
+msgid_plural "{d} findings"
+msgstr[0] "{d} anomalie"
+msgstr[1] "{d} anomalies"
+
+msgid "{d} critical finding"
+msgid_plural "{d} critical findings"
+msgstr[0] "{d} anomalie critique"
+msgstr[1] "{d} anomalies critiques"
+
+msgid "Security scan"
+msgstr "Analyse de sécurité"
+
+msgid "Security scan: results not supplied by the CLI."
+msgstr "Analyse de sécurité : résultats non fournis par le CLI."
+
+msgid "Finding"
+msgstr "Anomalie"
+
+msgid "Scanner"
+msgstr "Analyseur"
+
+msgid "Matched"
+msgstr "Correspondances"
+
+msgid "[source omitted: display limit]"
+msgstr "[source omise : limite d’affichage]"
+
+msgid "[text omitted: display limit]"
+msgstr "[texte omis : limite d’affichage]"
+
+msgid "[line omitted: invalid UTF-8]"
+msgstr "[ligne omise : UTF-8 non valide]"
+
+msgid "[line omitted: display limit]"
+msgstr "[ligne omise : limite d’affichage]"
+
+msgid "The PKGBUILD preview could not be loaded."
+msgstr "Impossible de charger l’aperçu du PKGBUILD."
+
+msgid "Enlarge the pane to view this content."
+msgstr "Agrandissez le panneau pour voir ce contenu."
+
+msgid "[Approve]"
+msgstr "[Approuver]"
+
+msgid "[Decline]"
+msgstr "[Refuser]"
+
+msgid "Fetching PKGBUILD for {s}…"
+msgstr "Récupération du PKGBUILD pour {s}…"
+
+msgid "PKGBUILD review"
+msgstr "Vérification du PKGBUILD"
+
+msgid "Transaction review"
+msgstr "Vérification de la transaction"
+
+msgid "Dependency selection"
+msgstr "Sélection des dépendances"
+
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+msgid "Settings saved"
+msgstr "Paramètres enregistrés"
+
+msgid "Checking…"
+msgstr "Vérification…"
+
+msgid "Not checked"
+msgstr "Non vérifié"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Unavailable or check failed"
+msgstr "Indisponible ou échec de la vérification"
+
+msgid "Package sources"
+msgstr "Sources de paquets"
+
+msgid "Appearance and accessibility"
+msgstr "Apparence et accessibilité"
+
+msgid "Keyboard"
+msgstr "Clavier"
+
+msgid "Icons"
+msgstr "Icônes"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Config: "
+msgstr "Configuration : "
+
+msgid " · Press a replacement key"
+msgstr " · Appuyez sur une nouvelle touche"
+
+msgid "System default"
+msgstr "Valeur par défaut du système"
+
+msgid "[Save changes]"
+msgstr "[Enregistrer les modifications]"
+
+msgid "[Discard changes]"
+msgstr "[Abandonner les modifications]"
+
+msgid "[Configure keybindings]"
+msgstr "[Configurer les raccourcis clavier]"
+
+msgid "Enable AUR"
+msgstr "Activer AUR"
+
+msgid "Enable Flatpak"
+msgstr "Activer Flatpak"
+
+msgid "Enable AppImage"
+msgstr "Activer AppImage"
+
+msgid "Use Atoll-backed AUR"
+msgstr "Utiliser l’AUR via Atoll"
+
+msgid "Show Flatpak screenshots"
+msgstr "Afficher les captures d’écran Flatpak"
+
+msgid "Expanded Mouse Support"
+msgstr "Prise en charge étendue de la souris"
+
+msgid "Show footer shortcuts"
+msgstr "Afficher les raccourcis du pied de page"
+
+msgid "Show page and file names without icons."
+msgstr "Afficher les noms des pages et des fichiers sans icônes."
+
+msgid "Nerd Font icons require a compatible font in your terminal."
+msgstr ""
+"Les icônes Nerd Font nécessitent une police compatible dans votre terminal."
+
+msgid "Use ASCII symbols in page headers and the AppImage browser."
+msgstr ""
+"Utiliser des symboles ASCII dans les en-têtes des pages et le navigateur "
+"AppImage."
+
+msgid "Choose the interface language. Restart Shelly TUI after changing it."
+msgstr ""
+"Choisissez la langue de l’interface. Redémarrez Shelly TUI après l’avoir "
+"modifiée."
+
+msgid "Show AUR searches, installed packages, and updates."
+msgstr ""
+"Afficher les recherches AUR, les paquets installés et les mises à jour."
+
+msgid "Show Flatpak applications and updates. Backend: {s}."
+msgstr "Afficher les applications Flatpak et les mises à jour. Moteur : {s}."
+
+msgid "Show installed AppImages and their metadata."
+msgstr "Afficher les AppImages installées et leurs métadonnées."
+
+msgid "Use Shelly's shared AUR mirror and scan Atoll PKGBUILD previews."
+msgstr ""
+"Utiliser le miroir AUR partagé de Shelly et analyser les aperçus PKGBUILD "
+"Atoll."
+
+msgid ""
+"Choose text-only, Nerd Font, or ASCII icons for page headers and the "
+"AppImage browser."
+msgstr ""
+"Choisissez des icônes en texte seul, Nerd Font ou ASCII pour les en-têtes "
+"des pages et le navigateur AppImage."
+
+msgid ""
+"Show mouse buttons for package actions, updates, previews, and operation "
+"dialogs."
+msgstr ""
+"Afficher les boutons de la souris pour les actions sur les paquets, les "
+"mises à jour, les aperçus et les boîtes de dialogue des opérations."
+
+msgid "Show keyboard shortcuts at the bottom of each page."
+msgstr "Afficher les raccourcis clavier en bas de chaque page."
+
+msgid "Show images in Flatpak details when the terminal supports them."
+msgstr ""
+"Afficher les images dans les détails Flatpak lorsque le terminal les prend "
+"en charge."
+
+msgid ""
+"Configure shortcuts without changing navigation or authentication input."
+msgstr ""
+"Configurez les raccourcis sans modifier la navigation ni la saisie "
+"d’authentification."
+
+msgid "Save and apply all pending preferences and keybinding edits."
+msgstr ""
+"Enregistrer et appliquer toutes les préférences en attente et les "
+"modifications des raccourcis clavier."
+
+msgid "Discard pending edits and return to the currently active settings."
+msgstr ""
+"Abandonner les modifications en attente et revenir aux paramètres "
+"actuellement actifs."
+
+msgid "The TUI settings could not be loaded or saved."
+msgstr "Impossible de charger ou d’enregistrer les paramètres de la TUI."
+
+msgid "[Refresh]"
+msgstr "[Actualiser]"
+
+msgid "[Upgrade all]"
+msgstr "[Tout mettre à jour]"
+
+msgid "[Upgrade system]"
+msgstr "[Mettre le système à jour]"
+
+msgid "[Upgrade AUR]"
+msgstr "[Mettre AUR à jour]"
+
+msgid "[Upgrade Flatpak]"
+msgstr "[Mettre Flatpak à jour]"
+
+msgid "[Upgrade AppImage]"
+msgstr "[Mettre à jour AppImage]"
+
+msgid "Checking for updates…"
+msgstr "Recherche de mises à jour…"
+
+msgid "{d} update"
+msgid_plural "{d} updates"
+msgstr[0] "{d} mise à jour"
+msgstr[1] "{d} mises à jour"
+
+msgid "Updates have not been checked."
+msgstr "Les mises à jour n’ont pas été vérifiées."
+
+msgid "No update data received."
+msgstr "Aucune donnée de mise à jour reçue."
+
+msgid "No updates reported for checked sources."
+msgstr "Aucune mise à jour signalée pour les sources vérifiées."
+
+msgid "Source"
+msgstr "Source"
+
+msgid " · Flatpak unavailable"
+msgstr " · Flatpak indisponible"
+
+msgid "The update check could not be completed."
+msgstr "La vérification des mises à jour n’a pas pu aboutir."
+
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+msgid "Configuration files"
+msgstr "Fichiers de configuration"
+
+msgid "Cleanup"
+msgstr "Nettoyage"
+
+msgid ""
+"Review orphaned packages and corrupted cache entries before removing them. "
+"Administrator authorization is required to build the cleanup plan."
+msgstr ""
+"Examinez les paquets orphelins et les entrées de cache corrompues avant de "
+"les supprimer. Une autorisation d’administrateur est requise pour établir le "
+"plan de nettoyage."
+
+msgid ""
+"Review unused Flatpak dependencies in system and user installations before "
+"removing them."
+msgstr ""
+"Examinez les dépendances Flatpak inutilisées dans les installations système "
+"et utilisateur avant de les supprimer."
+
+msgid ""
+"Restore your ownership of Shelly’s configuration, cache, and data "
+"directories."
+msgstr ""
+"Restaurer la propriété des répertoires de configuration, de cache et de "
+"données de Shelly."
+
+msgid ""
+"Remove leftover db.lck files from the configured system database and "
+"Shelly’s update-check cache."
+msgstr ""
+"Supprimer les fichiers db.lck restants de la base de données système "
+"configurée et du cache de vérification des mises à jour de Shelly."
+
+msgid "Preview .pacnew, .pacsave, and .pacorig files left by package changes."
+msgstr ""
+"Aperçu des fichiers .pacnew, .pacsave et .pacorig laissés par les "
+"modifications de paquets."
+
+msgid "[Retry]"
+msgstr "[Réessayer]"
+
+msgid "[Preview]"
+msgstr "[Aperçu]"
+
+msgid "[Diff]"
+msgstr "[Diff]"
+
+msgid "[Review]"
+msgstr "[Vérifier]"
+
+msgid "Manage repositories. Some require separate keyring setup; see Help."
+msgstr ""
+"Gérer les dépôts. Certains nécessitent une configuration distincte du "
+"trousseau de clés ; voir Aide."
+
+msgid "[Add]"
+msgstr "[Ajouter]"
+
+msgid "Repository name"
+msgstr "Nom du dépôt"
+
+msgid "Repository mirror URL"
+msgstr "URL du miroir du dépôt"
+
+msgid "Key fingerprint (optional)"
+msgstr "Empreinte de la clé (facultative)"

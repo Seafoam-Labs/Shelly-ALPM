@@ -349,7 +349,6 @@ pub const ShellyWindow = extern struct {
         gtk.Widget.addCssClass(chevron.as(gtk.Widget), "flat");
         gtk.Widget.addCssClass(chevron.as(gtk.Widget), "nav-chevron");
         const chevron_img = gtk.Image.newFromIconName(if (p.collapsed) "go-next-symbolic" else "go-previous-symbolic");
-        gtk.Widget.setSizeRequest(chevron_img.as(gtk.Widget), ICON_SLOT, -1);
         gtk.Widget.setHalign(chevron_img.as(gtk.Widget), .center);
         gtk.Button.setChild(chevron, chevron_img.as(gtk.Widget));
         setChevronName(chevron, p.collapsed);
@@ -633,7 +632,7 @@ pub const ShellyWindow = extern struct {
         }
 
         const pp = PackagePage.new();
-        const pp_page = gtk.Stack.addTitled(stack, pp.as(gtk.Widget), "package", translations._("Package"));
+        const pp_page = gtk.Stack.addTitled(stack, pp.as(gtk.Widget), "package", translations._(PackagePage.title));
         gtk.StackPage.setIconName(pp_page, PackagePage.icon_name);
 
         if (features.builtWithFlatpak) {

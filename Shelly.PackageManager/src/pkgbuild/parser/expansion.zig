@@ -132,9 +132,70 @@ pub fn resolve_word(self: PkgbuildParser, input: []const u8, vars: *std.StringHa
     return .{ .value = try out.toOwnedSlice(self.allocator), .unresolved = unresolved };
 }
 
+const AssociativeLookup = struct {
+    name: []const u8,
+    key: []const u8,
+    operation: []const u8,
+};
+
+fn matchAssociativeLookup(text: []const u8) ?AssociativeLookup {
+    if (!std.mem.startsWith(u8, text, "${") or !std.mem.endsWith(u8, text, "}")) return null;
+    const end = shell_scan.scan_word_chars(text, 2);
+    if (end == 2 or end >= text.len or text[end] != '[') return null;
+    const close = std.mem.indexOfScalarPos(u8, text, end + 1, ']') orelse return null;
+    if (close == end + 1) return null;
+    const key = text[end + 1 .. close];
+    if (std.mem.eql(u8, key, "@") or std.mem.eql(u8, key, "*")) return null;
+    return .{ .name = text[2..end], .key = key, .operation = text[close + 1 .. text.len - 1] };
+}
+
+/// True when `text` is an element lookup into a top-level associative array.
+pub fn isAssociativeElement(allocator: std.mem.Allocator, content: []const u8, text: []const u8) !bool {
+    const lookup = matchAssociativeLookup(text) orelse return false;
+    return try shell_word.declaresAssociative(allocator, content, lookup.name);
+}
+
+fn associativeLookup(self: PkgbuildParser, text: []const u8) !?AssociativeLookup {
+    const content = self.array_reference_global orelse self.array_reference_content orelse return null;
+    const lookup = matchAssociativeLookup(text) orelse return null;
+    if (!try shell_word.declaresAssociative(self.allocator, content, lookup.name)) return null;
+    return lookup;
+}
+
+/// Resolve an element from the reviewed sandbox snapshot. Null means the
+/// lookup still needs reviewed evaluation.
+fn resolveAssociativeElement(
+    self: PkgbuildParser,
+    lookup: AssociativeLookup,
+    vars: *std.StringHashMap([]const u8),
+) anyerror!?WordValue {
+    const transform = try parse_array_transform(lookup.operation);
+    const overrides = self.dynamic_assoc_overrides orelse return null;
+    const pairs = overrides.get(lookup.name) orelse return null;
+    const key = try resolve_word(self, lookup.key, vars);
+    defer self.allocator.free(key.value);
+    if (key.unresolved) return null;
+    var found: []const u8 = "";
+    var index: usize = 0;
+    while (index + 1 < pairs.len) : (index += 2) {
+        if (std.mem.eql(u8, pairs[index], key.value)) {
+            found = pairs[index + 1];
+            break;
+        }
+    }
+    const value = try self.allocator.dupe(u8, found);
+    if (!transform.isActive()) return .{ .value = value };
+    defer self.allocator.free(value);
+    return .{ .value = try transform.apply(self.allocator, value) };
+}
+
 fn resolve_word_parameter(self: PkgbuildParser, text: []const u8, vars: *std.StringHashMap([]const u8)) !WordValue {
     if (std.mem.startsWith(u8, text, "$(("))
         return .{ .value = try replace_arithmetic(self, text, vars) };
+    if (try associativeLookup(self, text)) |lookup| {
+        if (try resolveAssociativeElement(self, lookup, vars)) |resolved| return resolved;
+        return .{ .value = try self.allocator.dupe(u8, text), .unresolved = true };
+    }
     if (try match_array_element(text)) |element| {
         if (try fields.resolve_array_element(self, vars, element.name, element.index)) |value| {
             if (!element.transform.isActive()) return .{ .value = value };

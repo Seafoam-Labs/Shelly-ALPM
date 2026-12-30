@@ -615,6 +615,7 @@ pub const PackageBuilder = struct {
                 .dynamic_unsets = if (evaluated.unset_scalars.count() > 0) &evaluated.unset_scalars else null,
                 .dynamic_array_overrides = &evaluated.arrays,
                 .dynamic_array_unsets = if (evaluated.unset_arrays.count() > 0) &evaluated.unset_arrays else null,
+                .dynamic_assoc_overrides = &evaluated.assoc_arrays,
             },
         ), &returned_error);
     }
@@ -904,6 +905,7 @@ pub const PackageBuilder = struct {
             if (evaluated.unset_scalars.count() > 0) &evaluated.unset_scalars else null,
             &evaluated.arrays,
             if (evaluated.unset_arrays.count() > 0) &evaluated.unset_arrays else null,
+            &evaluated.assoc_arrays,
         );
         try self.reparseEvaluatedBuilds(
             &evaluated.functions,
@@ -911,6 +913,7 @@ pub const PackageBuilder = struct {
             if (evaluated.unset_scalars.count() > 0) &evaluated.unset_scalars else null,
             &evaluated.arrays,
             if (evaluated.unset_arrays.count() > 0) &evaluated.unset_arrays else null,
+            &evaluated.assoc_arrays,
         );
         try self.applyShellOptionDelta(evaluated.shell_options);
         try self.applyAssociativeArrayOverrides(&evaluated.assoc_arrays);
@@ -1022,6 +1025,7 @@ pub const PackageBuilder = struct {
         unset_overrides: ?*const steps.DynamicScalarUnsets,
         array_overrides: ?*const steps.DynamicArrayOverrides,
         unset_array_overrides: ?*const steps.DynamicArrayUnsets,
+        assoc_overrides: ?*const steps.DynamicAssocArrayOverrides,
     ) !void {
         const pkgbuild_path = self.options.pkgbuild_path orelse
             return error.UnreviewedBuilderRequest;
@@ -1047,6 +1051,7 @@ pub const PackageBuilder = struct {
             .dynamic_unsets = unset_overrides,
             .dynamic_array_overrides = array_overrides,
             .dynamic_array_unsets = unset_array_overrides,
+            .dynamic_assoc_overrides = assoc_overrides,
         }).package_names_content(content);
         defer evaluated_names.deinit(self.allocator);
         const target_count = if (self.options.build_all_members)
@@ -1105,6 +1110,7 @@ pub const PackageBuilder = struct {
         unset_overrides: ?*const steps.DynamicScalarUnsets,
         array_overrides: ?*const steps.DynamicArrayOverrides,
         unset_array_overrides: ?*const steps.DynamicArrayUnsets,
+        assoc_overrides: ?*const steps.DynamicAssocArrayOverrides,
     ) !void {
         const pkgbuild_path = self.options.pkgbuild_path orelse
             return error.UnreviewedBuilderRequest;
@@ -1128,6 +1134,7 @@ pub const PackageBuilder = struct {
                     .dynamic_unsets = unset_overrides,
                     .dynamic_array_overrides = array_overrides,
                     .dynamic_array_unsets = unset_array_overrides,
+                    .dynamic_assoc_overrides = assoc_overrides,
                 }).parser_content(content, self.options.start_directory);
                 package_build.deinit(self.allocator);
                 package_build.* = reparsed;
@@ -1153,6 +1160,7 @@ pub const PackageBuilder = struct {
                 .dynamic_unsets = unset_overrides,
                 .dynamic_array_overrides = array_overrides,
                 .dynamic_array_unsets = unset_array_overrides,
+                .dynamic_assoc_overrides = assoc_overrides,
             }).parser_content(content, self.options.start_directory);
             parsed_count += 1;
         }

@@ -113,6 +113,7 @@ fn resolve_variable_references_mode(self: PkgbuildParser, content: []const u8, v
         var reference: ?ArrayExpansion = null;
         if (!shell_scan.contains_command_substitution(item)) for (word.parts) |part| {
             if (part.kind != .parameter) continue;
+            if (part.quoted and try expansion.isAssociativeElement(self.allocator, content, item[part.start..part.end])) continue;
             if (try expansion.match_array_element(item[part.start..part.end]) != null and !part.quoted)
                 return error.UnsupportedArrayExpansion;
             if (try match_array_expansion(item[part.start..part.end])) |matched| {

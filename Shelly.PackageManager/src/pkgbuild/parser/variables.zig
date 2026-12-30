@@ -50,6 +50,7 @@ pub fn apply_assignments(self: PkgbuildParser, content: []const u8, vars: *std.S
         defer if (prefix) |owned| self.allocator.free(owned);
         var at_assignment = self;
         at_assignment.array_reference_content = prefix orelse content[0..assignment.offset];
+        at_assignment.array_reference_global = if (prefix != null) self.array_reference_content else null;
         if (std.mem.startsWith(u8, assignment.raw, "(")) {
             if (self.dynamic_array_overrides) |overrides| if (overrides.contains(assignment.name)) continue;
             if (self.dynamic_array_unsets) |unsets| if (unsets.contains(assignment.name)) continue;

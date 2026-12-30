@@ -221,7 +221,7 @@ pub fn assemblePackage(self: *PackageBuilder, package_build: *const PackageBuild
 
     var parent = try openPackageParent(self);
     defer parent.close(self.io);
-    var access: package_permissions.Access = .{ .allocator = self.allocator, .io = self.io, .operation = self.active_operation };
+    var access: package_permissions.Access = .{ .allocator = self.allocator, .io = self.io, .operation = self.active_operation, .include_files = true };
     defer {
         access.restore() catch |err| reportPackageAccessError(self, "restoring package permissions", pkgdir, err);
         access.deinit();
@@ -283,6 +283,7 @@ pub fn assemblePackage(self: *PackageBuilder, package_build: *const PackageBuild
 
     const mtree_path = try std.fs.path.join(self.allocator, &.{ pkgdir, ".MTREE" });
     defer self.allocator.free(mtree_path);
+    try deleteFileIgnoreMissing(pkgdir_handle, self.io, ".MTREE");
     try archive.writeMtreeWithMetadata(self.allocator, self.io, pkgdir, mtree_path, virtual_metadata);
     var mtree_file = try pkgdir_handle.openFile(self.io, ".MTREE", .{});
     defer mtree_file.close(self.io);

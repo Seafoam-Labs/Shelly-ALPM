@@ -2,12 +2,12 @@
 # Maintainer: Caroline Snyder <hirpeng@gmail.com>
 pkgbase=shelly
 pkgname=('shelly' 'shelly-flatpak-backend')
-pkgver=3.4.4
+pkgver=3.4.5
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url="https://github.com/Seafoam-Labs/Shelly-ALPM"
 license=('GPL-3.0-only')
-makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'libpng' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
+makedepends=('libarchive' 'curl' 'sqlite' 'gnupg' 'git' 'pkgconf' 'gtk4' 'libpng' 'patchelf' 'zig>=0.17.1' 'gettext' 'flatpak' 'go-md2man')
 
 # Keep package metadata tied to the compiled native backend variant.
 _shelly_libalpm=${SHELLY_LIBALPM:-true}
@@ -84,9 +84,30 @@ _use_libpearl() {
 }
 
 _install_libpearl() {
-  install -d "${pkgdir}/usr/lib" "${pkgdir}/usr/share"
-  cp -a "${srcdir}/libpearl-out/lib/"libpearl-1.so* "${pkgdir}/usr/lib/"
-  cp -a "${srcdir}/libpearl-out/share/libpearl" "${pkgdir}/usr/share/"
+  local libpearl_so
+  libpearl_so=$(basename "$(readlink -f "${srcdir}/libpearl-out/lib/libpearl-1.so.0")") || return 1
+  if [[ ! -f "${srcdir}/libpearl-out/lib/${libpearl_so}" ]]; then
+    printf 'libpearl build did not produce libpearl-1.so.0\n' >&2
+    return 1
+  fi
+  install -d "${pkgdir}/usr/lib/shelly"
+  install -Dm755 "${srcdir}/libpearl-out/lib/${libpearl_so}" \
+    "${pkgdir}/usr/lib/shelly/${libpearl_so}"
+  ln -s "${libpearl_so}" "${pkgdir}/usr/lib/shelly/libpearl-1.so.0"
+  if ! cmp -s "${srcdir}/libpearl-out/lib/${libpearl_so}" \
+      "${pkgdir}/usr/lib/shelly/${libpearl_so}"; then
+    printf 'Staged libpearl differs from the built core\n' >&2
+    return 1
+  fi
+}
+
+_patch_libpearl_ui() {
+  local binary="$1"
+  patchelf --set-rpath '$ORIGIN/../lib/shelly' "${binary}" || return 1
+  if [[ "$(patchelf --print-rpath "${binary}")" != '$ORIGIN/../lib/shelly' ]]; then
+    printf 'Installed Shelly UI has an unexpected private-library search path\n' >&2
+    return 1
+  fi
 }
 
 build() {
@@ -176,8 +197,8 @@ check() {
 
 package_shelly() {
   pkgdesc="Shelly: A Modern Arch Package Manager"
-  provides=('shelly' "shelly-tui=${pkgver}" "libpearl=${_libpearl_ver}")
-  conflicts=('shelly-git' 'shelly-bin' 'shelly-tui' 'shelly-tui-git' 'libpearl')
+  provides=('shelly' "shelly-tui=${pkgver}")
+  conflicts=('shelly-git' 'shelly-bin' 'shelly-tui' 'shelly-tui-git')
   backup=('etc/shellybuild.conf')
   depends=(
       "${_shelly_native_depends[@]}"
@@ -214,6 +235,7 @@ package_shelly() {
   install -Dm755 out-notifications/bin/shelly-notifications "$pkgdir/usr/bin/shelly-notifications"
   install -Dm755 out/bin/Shelly_Ui_Gtk "$pkgdir/usr/bin/shelly-ui"
   _install_libpearl
+  _patch_libpearl_ui "$pkgdir/usr/bin/shelly-ui"
   local ui_dynamic
   ui_dynamic=$(LC_ALL=C readelf -d "$pkgdir/usr/bin/shelly-ui") || return 1
   if [[ $ui_dynamic != *'Shared library: [libpearl-1.so.0]'* ]]; then

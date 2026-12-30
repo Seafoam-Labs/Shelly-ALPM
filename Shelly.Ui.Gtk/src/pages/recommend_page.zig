@@ -1,10 +1,12 @@
 const std = @import("std");
 const bindings = @import("Shelly_Ui_Gtk");
 const gtk = bindings.gtk;
+const graphene = bindings.graphene;
 const glib = bindings.glib;
 const gobject = bindings.gobject;
 const support = @import("support.zig");
 const Toast = @import("../helpers/custom_ui_comps/toast.zig").Toast;
+const WrapLayout = @import("../helpers/custom_ui_comps/wrap_layout.zig").WrapLayout;
 const c_string = @import("../helpers/c_string.zig");
 const a11y = @import("../helpers/a11y.zig");
 const translations = @import("../helpers/translations.zig");
@@ -35,7 +37,12 @@ pub const RecommendPage = extern struct {
         list_page: *gtk.ScrolledWindow,
         content_box: *gtk.Box,
         empty_page: *gtk.Box,
+        header_row: *gtk.Box,
+        chip_box: *gtk.Box,
+        grid_box: *gtk.Box,
+        selection_revealer: *gtk.Revealer,
         selected_label: *gtk.Label,
+        selected_names_label: *gtk.Label,
         clear_button: *gtk.Button,
         install_selected_button: *gtk.Button,
         page_overlay: *gtk.Overlay,
@@ -49,15 +56,29 @@ pub const RecommendPage = extern struct {
         spinner_source: c_uint,
         // hash of the sections the cards show, 0 without cards.
         shown_hash: u64,
+        // the icon_state the cards were built with.
+        shown_icons: ?bool,
 
         // Packages picked up for a batch install, keyed by name. The keys are
         // owned by the c allocator because the page arena they were read from
         // is torn down on every reload while the selection outlives it.
         selection: std.StringHashMapUnmanaged(void) = .empty,
-        // Check buttons of the cards currently on screen. Cards are destroyed
+        // Toggle buttons of the cards currently on screen. Cards are destroyed
         // and rebuilt whenever the list reloads, so this lives only as long
         // as the current cards do.
-        checks: std.ArrayListUnmanaged(*gtk.CheckButton) = .empty,
+        checks: std.ArrayListUnmanaged(*gtk.ToggleButton) = .empty,
+        // The sections behind the chips (in `arena`) and the chip whose grid
+        // is shown. The chip's name is kept in the c allocator so a reload
+        // can find it again.
+        categories: []const CategorySection,
+        active_category: ?usize,
+        active_name: ?[]u8,
+        // Whether the drag selects or clears; the first card it meets decides.
+        drag_selects: ?bool,
+        dragging: bool,
+        // Where the last drag event left the pointer, in the grid.
+        drag_x: f64,
+        drag_y: f64,
 
         var offset: c_int = 0;
     };
@@ -110,14 +131,29 @@ pub const RecommendPage = extern struct {
 
     fn init(self: *Self, _: *Class) callconv(.c) void {
         gtk.Widget.initTemplate(self.as(gtk.Widget));
+        // Chips wrap onto more lines instead of scrolling sideways.
+        gtk.Widget.setLayoutManager(self.priv().chip_box.as(gtk.Widget), WrapLayout.new(8, 8).as(gtk.LayoutManager));
         const p = self.priv();
         p.loaded = false;
         p.loading = false;
         p.spinner_source = 0;
         p.shown_hash = 0;
+        p.shown_icons = null;
         p.arena = null;
         p.generation = 0;
         p.resolver = IconResolver.init(std.heap.c_allocator);
+        p.categories = &.{};
+        p.active_category = null;
+        p.active_name = null;
+        p.drag_selects = null;
+        p.dragging = false;
+
+        // Capture, so a drag that starts on a card selects instead of clicking.
+        const drag = gtk.GestureDrag.new();
+        gtk.EventController.setPropagationPhase(drag.as(gtk.EventController), .capture);
+        _ = gtk.GestureDrag.signals.drag_begin.connect(drag, *Self, &on_drag_begin, self, .{});
+        _ = gtk.GestureDrag.signals.drag_update.connect(drag, *Self, &on_drag_update, self, .{});
+        gtk.Widget.addController(p.grid_box.as(gtk.Widget), drag.as(gtk.EventController));
 
         const toast = Toast.new();
         gtk.Overlay.addOverlay(p.page_overlay, toast.as(gtk.Widget));
@@ -140,24 +176,8 @@ pub const RecommendPage = extern struct {
         p.generation += 1;
         self.cancel_spinner();
         p.loading = false;
-        p.shown_hash = 0;
-
-        while (gtk.Widget.getFirstChild(p.content_box.as(gtk.Widget))) |c| {
-            gtk.Box.remove(p.content_box, c);
-        }
-        // The cards are gone, so their check buttons must not be reached
-        // again, and the selection resets with the rest of the page.
-        p.checks.clearRetainingCapacity();
-        self.clear_selection();
-
-        if (p.arena) |a| {
-            a.deinit();
-            std.heap.c_allocator.destroy(a);
-            p.arena = null;
-        }
-
-        p.resolver.deinit();
-        p.resolver = IconResolver.init(std.heap.c_allocator);
+        // The cards stay, so a visit with an unchanged listing rebuilds nothing.
+        gtk.Widget.setSensitive(p.refresh_button.as(gtk.Widget), 1);
     }
 
     extern fn malloc_trim(pad: usize) c_int;
@@ -258,6 +278,68 @@ pub const RecommendPage = extern struct {
         return sections.items;
     }
 
+    /// The version a card shows: no epoch and no package release.
+    fn short_version(v: []const u8) []const u8 {
+        var rest = v;
+        if (std.mem.indexOfScalar(u8, rest, ':')) |colon| {
+            const epoch = rest[0..colon];
+            var digits = epoch.len > 0;
+            for (epoch) |c| digits = digits and std.ascii.isDigit(c);
+            if (digits) rest = rest[colon + 1 ..];
+        }
+        if (std.mem.lastIndexOfScalar(u8, rest, '-')) |dash| rest = rest[0..dash];
+        return rest;
+    }
+
+    /// The sections with one more at the end that holds every package once, by name.
+    fn with_all(alloc: std.mem.Allocator, sections: []const CategorySection) ![]const CategorySection {
+        var seen: std.StringHashMapUnmanaged(void) = .empty;
+        var packages: std.ArrayListUnmanaged(Package) = .empty;
+        for (sections) |section| for (section.packages) |pkg| {
+            const entry = try seen.getOrPut(alloc, pkg.Name);
+            if (!entry.found_existing) try packages.append(alloc, pkg);
+        };
+        std.mem.sort(Package, packages.items, {}, struct {
+            fn less(_: void, a: Package, b: Package) bool {
+                return std.mem.lessThan(u8, a.Name, b.Name);
+            }
+        }.less);
+        const out = try alloc.alloc(CategorySection, sections.len + 1);
+        @memcpy(out[0..sections.len], sections);
+        out[sections.len] = .{ .name = translations._("All"), .packages = packages.items };
+        return out;
+    }
+
+    /// The section a chip row opens on: the wanted one by name, else the
+    /// first, else none.
+    fn active_chip(sections: []const CategorySection, wanted: ?[]const u8) ?usize {
+        if (wanted) |name| for (sections, 0..) |section, i| {
+            if (std.mem.eql(u8, section.name, name)) return i;
+        };
+        return if (sections.len > 0) 0 else null;
+    }
+
+    /// The selected names in alphabetical order, joined for the selection bar.
+    fn selection_summary(alloc: std.mem.Allocator, selection: *const std.StringHashMapUnmanaged(void)) ![:0]u8 {
+        const names = try alloc.alloc([]const u8, selection.count());
+        defer alloc.free(names);
+        var it = selection.keyIterator();
+        var i: usize = 0;
+        while (it.next()) |key| : (i += 1) names[i] = key.*;
+        std.mem.sort([]const u8, names, {}, struct {
+            fn less(_: void, a: []const u8, b: []const u8) bool {
+                return std.mem.lessThan(u8, a, b);
+            }
+        }.less);
+        var out: std.ArrayList(u8) = .empty;
+        errdefer out.deinit(alloc);
+        for (names, 0..) |name, n| {
+            if (n > 0) try out.appendSlice(alloc, ", ");
+            try out.appendSlice(alloc, name);
+        }
+        return out.toOwnedSliceSentinel(alloc, 0);
+    }
+
     /// covers everything a card shows, so an equal hash needs no new cards.
     fn sections_hash(sections: []const CategorySection) u64 {
         var hasher: std.hash.Wyhash = .init(0);
@@ -330,6 +412,7 @@ pub const RecommendPage = extern struct {
 
         // a failed reload leaves the cards as they are.
         if (result.failed and p.shown_hash != 0) {
+            refresh_icons(page);
             p.toast.show(.warning, translations._("Had an issue loading your packages. Check if you have a db lock."));
             return 0;
         }
@@ -342,7 +425,10 @@ pub const RecommendPage = extern struct {
         }
 
         const hash = sections_hash(result.categories);
-        if (hash == p.shown_hash) return 0;
+        if (hash == p.shown_hash) {
+            refresh_icons(page);
+            return 0;
+        }
 
         clear_cards(page);
         p.arena = result.arena;
@@ -353,71 +439,140 @@ pub const RecommendPage = extern struct {
         return 0;
     }
 
+    fn clear_grid(self: *Self) void {
+        const p = self.priv();
+        while (gtk.Widget.getFirstChild(p.grid_box.as(gtk.Widget))) |c| gtk.Box.remove(p.grid_box, c);
+        p.checks.clearRetainingCapacity();
+    }
+
     /// the cards point into the arena, so both go together.
     fn clear_cards(self: *Self) void {
         const p = self.priv();
-        while (gtk.Widget.getFirstChild(p.content_box.as(gtk.Widget))) |c| {
-            gtk.Box.remove(p.content_box, c);
-        }
-        p.checks.clearRetainingCapacity();
+        while (gtk.Widget.getFirstChild(p.chip_box.as(gtk.Widget))) |c| gtk.Box.remove(p.chip_box, c);
+        clear_grid(self);
+        gtk.Widget.setVisible(p.header_row.as(gtk.Widget), 0);
         p.shown_hash = 0;
+        p.categories = &.{};
+        p.active_category = null;
         if (p.arena) |a| free_arena(a);
         p.arena = null;
     }
 
-    fn buildSections(self: *Self, categories: []const CategorySection) void {
+    /// Remembers the chip by name, so a reload with new rows opens on it.
+    fn set_active(self: *Self, index: ?usize) void {
         const p = self.priv();
-        const sizeGroup = gtk.SizeGroup.new(.horizontal);
+        p.active_category = index;
+        const i = index orelse return;
+        const name = p.categories[i].name;
+        if (p.active_name) |old| {
+            if (std.mem.eql(u8, old, name)) return;
+            std.heap.c_allocator.free(old);
+            p.active_name = null;
+        }
+        p.active_name = std.heap.c_allocator.dupe(u8, name) catch null;
+    }
 
-        // Prune before the cards are built so every check button shows the
+    fn buildSections(self: *Self, sections: []const CategorySection) void {
+        const p = self.priv();
+
+        // Prune before the cards are built so every card toggle shows the
         // final state: names installed since the last listing, or gone from
         // it entirely, cannot reach the batch install.
         const arena = p.arena orelse return;
         var installable: std.StringHashMapUnmanaged(void) = .empty;
-        for (categories) |cat| {
+        for (sections) |cat| {
             for (cat.packages) |*pkg| {
                 if (!pkg.Installed) installable.put(arena.allocator(), pkg.Name, {}) catch {};
             }
         }
         finalize_selection(self, &installable);
 
-        for (categories) |cat| {
-            const section = gtk.Box.new(.vertical, 6);
+        const categories = with_all(arena.allocator(), sections) catch sections;
+        p.categories = categories;
+        gtk.Widget.setVisible(p.header_row.as(gtk.Widget), @intFromBool(categories.len > 0));
+        set_active(self, active_chip(categories, p.active_name));
 
+        // One chip per category, in one group.
+        var first: ?*gtk.ToggleButton = null;
+        for (categories, 0..) |cat, i| {
             var nbuf: [256]u8 = undefined;
-            const header = gtk.Label.new(c_string.cstr(&nbuf, cat.name));
-            gtk.Widget.setHalign(header.as(gtk.Widget), .start);
-            gtk.Widget.addCssClass(header.as(gtk.Widget), "title-4");
-            gtk.Box.append(section, header.as(gtk.Widget));
-
-            const flow = gtk.FlowBox.new();
-            gtk.FlowBox.setSelectionMode(flow, .none);
-            gtk.FlowBox.setColumnSpacing(flow, 8);
-            gtk.FlowBox.setRowSpacing(flow, 8);
-            gtk.FlowBox.setHomogeneous(flow, 1);
-            gtk.FlowBox.setMinChildrenPerLine(flow, 1);
-            gtk.FlowBox.setMaxChildrenPerLine(flow, 6);
-
-            for (cat.packages) |*pkg| {
-                const card = makeCard(self, pkg);
-                gtk.SizeGroup.addWidget(sizeGroup, card.as(gtk.Widget));
-                gtk.FlowBox.append(flow, card.as(gtk.Widget));
-            }
-
-            gtk.Box.append(section, flow.as(gtk.Widget));
-            gtk.Box.append(p.content_box, section.as(gtk.Widget));
+            var cbuf: [24]u8 = undefined;
+            const chip_content = gtk.Box.new(.horizontal, 8);
+            gtk.Box.append(chip_content, gtk.Label.new(c_string.cstr(&nbuf, cat.name)).as(gtk.Widget));
+            const count = gtk.Label.new(std.fmt.bufPrintSentinel(&cbuf, "{d}", .{cat.packages.len}, 0) catch "");
+            gtk.Widget.addCssClass(count.as(gtk.Widget), "dim-label");
+            gtk.Box.append(chip_content, count.as(gtk.Widget));
+            const chip = gtk.ToggleButton.new();
+            gtk.Button.setChild(chip.as(gtk.Button), chip_content.as(gtk.Widget));
+            gtk.Widget.addCssClass(chip.as(gtk.Widget), "chip");
+            if (first) |f| gtk.ToggleButton.setGroup(chip, f) else first = chip;
+            gobject.Object.setData(chip.as(gobject.Object), "chip-index", @ptrFromInt(i + 1));
+            gobject.Object.setData(chip.as(gobject.Object), "page", self);
+            if (p.active_category == i) gtk.ToggleButton.setActive(chip, 1);
+            _ = gtk.ToggleButton.signals.toggled.connect(chip, ?*anyopaque, &on_chip_toggled, null, .{});
+            gtk.Box.append(p.chip_box, chip.as(gtk.Widget));
         }
+        gtk.Widget.setVisible(p.chip_box.as(gtk.Widget), @intFromBool(first != null));
+
+        show_category(self);
     }
 
+    /// Null with icons turned off, otherwise whether the icon set is loaded.
+    fn icon_state(self: *Self) ?bool {
+        return if (runtime.shellyIconsEnabled()) self.priv().resolver.loaded else null;
+    }
+
+    fn refresh_icons(self: *Self) void {
+        if (self.priv().shown_icons != icon_state(self)) show_category(self);
+    }
+
+    /// Rebuilds the one grid for the active chip.
+    fn show_category(self: *Self) void {
+        const p = self.priv();
+        clear_grid(self);
+        p.shown_icons = icon_state(self);
+        const index = p.active_category orelse return;
+        const cat = p.categories[index];
+
+        const flow = gtk.FlowBox.new();
+        gtk.FlowBox.setSelectionMode(flow, .none);
+        gtk.FlowBox.setColumnSpacing(flow, 6);
+        gtk.FlowBox.setRowSpacing(flow, 6);
+        gtk.FlowBox.setHomogeneous(flow, 1);
+        gtk.FlowBox.setMinChildrenPerLine(flow, 1);
+        gtk.FlowBox.setMaxChildrenPerLine(flow, 6);
+
+        for (cat.packages) |*pkg| {
+            const child = gtk.FlowBoxChild.new();
+            gtk.FlowBoxChild.setChild(child, makeCard(self, pkg));
+            // The card takes the focus itself.
+            gtk.Widget.setFocusable(child.as(gtk.Widget), 0);
+            gtk.FlowBox.append(flow, child.as(gtk.Widget));
+        }
+        gtk.Box.append(p.grid_box, flow.as(gtk.Widget));
+    }
+
+    fn on_chip_toggled(chip: *gtk.ToggleButton, _: ?*anyopaque) callconv(.c) void {
+        if (gtk.ToggleButton.getActive(chip) == 0) return;
+        const page_ptr = gobject.Object.getData(chip.as(gobject.Object), "page") orelse return;
+        const self: *Self = @ptrCast(@alignCast(page_ptr));
+        const index_ptr = gobject.Object.getData(chip.as(gobject.Object), "chip-index") orelse return;
+        const index = @intFromPtr(index_ptr) - 1;
+        const p = self.priv();
+        if (p.active_category == index) return;
+        set_active(self, index);
+        show_category(self);
+    }
+
+    /// A recommended app: a toggle that selects it for the batch install,
+    /// or, once installed, a plain card with a remove button.
     fn makeCard(self: *Self, pkg: *const Package) *gtk.Widget {
         const p = self.priv();
 
-        const content = gtk.Box.new(.horizontal, 10);
-        gtk.Widget.setMarginTop(content.as(gtk.Widget), 8);
-        gtk.Widget.setMarginBottom(content.as(gtk.Widget), 8);
-        gtk.Widget.setMarginStart(content.as(gtk.Widget), 10);
-        gtk.Widget.setMarginEnd(content.as(gtk.Widget), 10);
-        gtk.Widget.setHexpand(content.as(gtk.Widget), 1);
+        const body = gtk.Box.new(.vertical, 8);
+        const head = gtk.Box.new(.horizontal, 12);
+        // keep the name clear of the badge or remove button in the corner.
+        gtk.Widget.setMarginEnd(head.as(gtk.Widget), 28);
 
         if (runtime.shellyIconsEnabled()) {
             const image = gtk.Image.new();
@@ -429,122 +584,104 @@ pub const RecommendPage = extern struct {
             gtk.Image.setPixelSize(image, 48);
             gtk.Widget.setValign(image.as(gtk.Widget), .center);
             gtk.Widget.addCssClass(image.as(gtk.Widget), "icon-dropshadow");
-            gtk.Box.append(content, image.as(gtk.Widget));
+            gtk.Box.append(head, image.as(gtk.Widget));
         }
 
-        const text_box = gtk.Box.new(.vertical, 0);
-        gtk.Widget.setHalign(text_box.as(gtk.Widget), .start);
-        gtk.Widget.setValign(text_box.as(gtk.Widget), .center);
-        gtk.Widget.setHexpand(text_box.as(gtk.Widget), 1);
-
-        const title_box = gtk.Box.new(.horizontal, 6);
-        gtk.Widget.setHalign(title_box.as(gtk.Widget), .start);
+        const titles = gtk.Box.new(.vertical, 2);
+        gtk.Widget.setValign(titles.as(gtk.Widget), .center);
+        gtk.Widget.setHexpand(titles.as(gtk.Widget), 1);
 
         var buf: [256]u8 = undefined;
         const title_label = gtk.Label.new(c_string.cstr(&buf, pkg.Name));
-        gtk.Widget.setHalign(title_label.as(gtk.Widget), .start);
-        gtk.Widget.addCssClass(title_label.as(gtk.Widget), "title-4");
-        gtk.Box.append(title_box, title_label.as(gtk.Widget));
+        gtk.Label.setXalign(title_label, 0);
+        gtk.Label.setEllipsize(title_label, .end);
+        // FlowBox fits cards per row by natural width, so cap the text.
+        gtk.Label.setMaxWidthChars(title_label, 18);
+        gtk.Widget.addCssClass(title_label.as(gtk.Widget), "heading");
+        gtk.Box.append(titles, title_label.as(gtk.Widget));
 
         var vbuf: [128]u8 = undefined;
-        const version_label = gtk.Label.new(c_string.cstr(&vbuf, pkg.Version));
-        gtk.Widget.setHalign(version_label.as(gtk.Widget), .start);
-        gtk.Widget.setValign(version_label.as(gtk.Widget), .center);
+        const version_label = gtk.Label.new(c_string.cstr(&vbuf, short_version(pkg.Version)));
+        gtk.Label.setXalign(version_label, 0);
+        gtk.Label.setEllipsize(version_label, .end);
         gtk.Widget.addCssClass(version_label.as(gtk.Widget), "caption");
-        gtk.Box.append(title_box, version_label.as(gtk.Widget));
+        gtk.Widget.addCssClass(version_label.as(gtk.Widget), "dim-label");
+        const version_row = gtk.Box.new(.horizontal, 8);
+        gtk.Box.append(version_row, version_label.as(gtk.Widget));
+        if (pkg.Installed) {
+            const tag = gtk.Box.new(.horizontal, 4);
+            gtk.Widget.addCssClass(tag.as(gtk.Widget), "caption");
+            gtk.Widget.addCssClass(tag.as(gtk.Widget), "status-success");
+            gtk.Box.append(tag, gtk.Image.newFromIconName("object-select-symbolic").as(gtk.Widget));
+            gtk.Box.append(tag, gtk.Label.new(translations._("Installed")).as(gtk.Widget));
+            gtk.Box.append(version_row, tag.as(gtk.Widget));
+        }
+        gtk.Box.append(titles, version_row.as(gtk.Widget));
 
-        const installed_check = gtk.Image.newFromIconName("object-select-symbolic");
-        gtk.Widget.setVisible(installed_check.as(gtk.Widget), @intFromBool(pkg.Installed));
-        gtk.Widget.setValign(installed_check.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(installed_check.as(gtk.Widget), "Package is already installed");
-        a11y.setName(installed_check.as(gtk.Widget), translations._("Package is already installed"));
-        gtk.Box.append(title_box, installed_check.as(gtk.Widget));
-
-        gtk.Box.append(text_box, title_box.as(gtk.Widget));
+        gtk.Box.append(head, titles.as(gtk.Widget));
+        gtk.Box.append(body, head.as(gtk.Widget));
 
         if (pkg.Description.len > 0) {
             var dbuf: [512]u8 = undefined;
             const desc_label = gtk.Label.new(c_string.cstr(&dbuf, pkg.Description));
-            gtk.Widget.setHalign(desc_label.as(gtk.Widget), .start);
-            gtk.Widget.addCssClass(desc_label.as(gtk.Widget), "dim-label");
+            gtk.Label.setXalign(desc_label, 0);
             gtk.Label.setWrap(desc_label, 1);
             gtk.Label.setLines(desc_label, 2);
             gtk.Label.setEllipsize(desc_label, .end);
-            gtk.Label.setMaxWidthChars(desc_label, 40);
-            gtk.Box.append(text_box, desc_label.as(gtk.Widget));
+            gtk.Label.setMaxWidthChars(desc_label, 26);
+            gtk.Widget.addCssClass(desc_label.as(gtk.Widget), "dim-label");
+            gtk.Box.append(body, desc_label.as(gtk.Widget));
         }
-
-        gtk.Box.append(content, text_box.as(gtk.Widget));
 
         const name: [:0]const u8 = if (p.arena) |a|
             a.allocator().dupeSentinel(u8, pkg.Name, 0) catch ""
         else
             "";
 
-        // Installed cards keep only their remove button; the check leads the
-        // card so selecting reads like the Packages grid view.
-        if (!pkg.Installed) {
-            const check = gtk.CheckButton.new();
-            gtk.Widget.setValign(check.as(gtk.Widget), .center);
-            gobject.Object.setData(check.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
-            gobject.Object.setData(check.as(gobject.Object), "page", self);
-            gtk.CheckButton.setActive(check, @intFromBool(p.selection.contains(pkg.Name)));
-            const select_hint = translations._("Select package for batch installation");
-            gtk.Widget.setTooltipText(check.as(gtk.Widget), select_hint);
-            a11y.setName(check.as(gtk.Widget), pkg.Name);
-            _ = gtk.CheckButton.signals.toggled.connect(check, ?*anyopaque, &on_check_toggled, null, .{});
-            gtk.Box.prepend(content, check.as(gtk.Widget));
-            p.checks.append(std.heap.c_allocator, check) catch {};
+        const overlay = gtk.Overlay.new();
+        gtk.Overlay.setChild(overlay, body.as(gtk.Widget));
+
+        var tbuf: [160]u8 = undefined;
+        const full_version = c_string.cstr(&tbuf, pkg.Version);
+
+        if (pkg.Installed) {
+            const remove_button = gtk.Button.newFromIconName("edit-delete-symbolic");
+            gtk.Widget.setHalign(remove_button.as(gtk.Widget), .end);
+            gtk.Widget.setValign(remove_button.as(gtk.Widget), .start);
+            gtk.Widget.addCssClass(remove_button.as(gtk.Widget), "flat");
+            gtk.Widget.addCssClass(remove_button.as(gtk.Widget), "circular");
+            gtk.Widget.addCssClass(remove_button.as(gtk.Widget), "rec-remove");
+            gtk.Widget.setTooltipText(remove_button.as(gtk.Widget), translations._("Remove package"));
+            a11y.setName(remove_button.as(gtk.Widget), translations._("Remove package"));
+            gobject.Object.setData(remove_button.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
+            gobject.Object.setData(remove_button.as(gobject.Object), "page", self);
+            _ = gtk.Button.signals.clicked.connect(remove_button, ?*anyopaque, &on_remove_clicked, null, .{});
+            gtk.Overlay.addOverlay(overlay, remove_button.as(gtk.Widget));
+
+            const card = gtk.Box.new(.vertical, 0);
+            gtk.Box.append(card, overlay.as(gtk.Widget));
+            gtk.Widget.addCssClass(card.as(gtk.Widget), "rec-card");
+            gtk.Widget.setTooltipText(card.as(gtk.Widget), full_version);
+            return card.as(gtk.Widget);
         }
 
-        const remove_button = gtk.Button.newFromIconName("edit-delete-symbolic");
-        gtk.Widget.setVisible(remove_button.as(gtk.Widget), @intFromBool(pkg.Installed));
-        gtk.Widget.addCssClass(remove_button.as(gtk.Widget), "destructive-action");
-        gtk.Widget.setValign(remove_button.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(remove_button.as(gtk.Widget), "Remove package");
-        gobject.Object.setData(remove_button.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
-        gobject.Object.setData(remove_button.as(gobject.Object), "page", self);
-        _ = gtk.Button.signals.clicked.connect(remove_button, ?*anyopaque, &on_remove_clicked, null, .{});
-        gtk.Box.append(content, remove_button.as(gtk.Widget));
+        const badge = gtk.Image.newFromIconName("object-select-symbolic");
+        gtk.Widget.setHalign(badge.as(gtk.Widget), .end);
+        gtk.Widget.setValign(badge.as(gtk.Widget), .start);
+        gtk.Widget.addCssClass(badge.as(gtk.Widget), "rec-badge");
+        gtk.Overlay.addOverlay(overlay, badge.as(gtk.Widget));
 
-        const install_button = gtk.Button.newFromIconName("folder-download-symbolic");
-        gtk.Widget.setVisible(install_button.as(gtk.Widget), @intFromBool(!pkg.Installed));
-        gtk.Widget.addCssClass(install_button.as(gtk.Widget), "suggested-action");
-        gtk.Widget.setValign(install_button.as(gtk.Widget), .center);
-        gtk.Widget.setTooltipText(install_button.as(gtk.Widget), "Install package");
-        gobject.Object.setData(install_button.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
-        gobject.Object.setData(install_button.as(gobject.Object), "page", self);
-        _ = gtk.Button.signals.clicked.connect(install_button, ?*anyopaque, &on_install_clicked, null, .{});
-        gtk.Box.append(content, install_button.as(gtk.Widget));
-
-        const frame = gtk.Frame.new(null);
-        gtk.Frame.setChild(frame, content.as(gtk.Widget));
-        gtk.Widget.setHexpand(frame.as(gtk.Widget), 1);
-        gtk.Widget.setHalign(frame.as(gtk.Widget), .fill);
-        gtk.Widget.addCssClass(frame.as(gtk.Widget), "card");
-
-        return frame.as(gtk.Widget);
-    }
-
-    fn on_install_clicked(button: *gtk.Button, _: ?*anyopaque) callconv(.c) void {
-        const page_ptr = gobject.Object.getData(button.as(gobject.Object), "page") orelse return;
-        const self: *Self = @ptrCast(@alignCast(page_ptr));
-        const name_ptr = gobject.Object.getData(button.as(gobject.Object), "pkg-name") orelse return;
-        const name: []const u8 = std.mem.span(@as([*:0]const u8, @ptrCast(name_ptr)));
-
-        const names = [_][]const u8{name};
-        const argv = [_][]const u8{ "install", "standard", "--needed", name };
-
-        if (support.getWindow(ShellyWindow, self)) |win| {
-            win.startTransaction(.{
-                .title = "Installing package",
-                .argv = &argv,
-                .packages = &names,
-                .on_complete = &on_transaction_complete,
-                .privileged = true,
-                .ctx = self,
-            });
-        }
+        const card = gtk.ToggleButton.new();
+        gtk.Button.setChild(card.as(gtk.Button), overlay.as(gtk.Widget));
+        gtk.Widget.addCssClass(card.as(gtk.Widget), "rec-card");
+        gtk.Widget.setTooltipText(card.as(gtk.Widget), full_version);
+        a11y.setName(card.as(gtk.Widget), pkg.Name);
+        gobject.Object.setData(card.as(gobject.Object), "pkg-name", @ptrCast(@constCast(name.ptr)));
+        gobject.Object.setData(card.as(gobject.Object), "page", self);
+        gtk.ToggleButton.setActive(card, @intFromBool(p.selection.contains(pkg.Name)));
+        _ = gtk.ToggleButton.signals.toggled.connect(card, ?*anyopaque, &on_card_toggled, null, .{});
+        p.checks.append(std.heap.c_allocator, card) catch {};
+        return card.as(gtk.Widget);
     }
 
     fn on_remove_clicked(button: *gtk.Button, _: ?*anyopaque) callconv(.c) void {
@@ -599,15 +736,15 @@ pub const RecommendPage = extern struct {
     }
 
     /// Toggled handlers fire for programmatic changes too, so the selection
-    /// always follows the check buttons rather than the other way around.
-    fn on_check_toggled(check: *gtk.CheckButton, _: ?*anyopaque) callconv(.c) void {
+    /// always follows the card toggles rather than the other way around.
+    fn on_card_toggled(check: *gtk.ToggleButton, _: ?*anyopaque) callconv(.c) void {
         const page_ptr = gobject.Object.getData(check.as(gobject.Object), "page") orelse return;
         const self: *Self = @ptrCast(@alignCast(page_ptr));
         const name_ptr = gobject.Object.getData(check.as(gobject.Object), "pkg-name") orelse return;
         const name: []const u8 = std.mem.span(@as([*:0]const u8, @ptrCast(name_ptr)));
 
         const p = self.priv();
-        if (gtk.CheckButton.getActive(check) != 0) {
+        if (gtk.ToggleButton.getActive(check) != 0) {
             if (p.selection.contains(name)) return;
             const owned = std.heap.c_allocator.dupeSentinel(u8, name, 0) catch return;
             p.selection.put(std.heap.c_allocator, owned, {}) catch {
@@ -657,26 +794,77 @@ pub const RecommendPage = extern struct {
     fn update_action_bar(self: *Self) void {
         const p = self.priv();
         const count = p.selection.count();
+        gtk.Revealer.setRevealChild(p.selection_revealer, @intFromBool(count > 0));
+        // Room for the bar over the last row, only while it shows, so the
+        // page does not scroll when everything fits.
+        gtk.Widget.setMarginBottom(p.content_box.as(gtk.Widget), if (count > 0) 96 else 8);
+        if (count == 0) return;
 
-        var buf: [32]u8 = undefined;
-        const text = std.fmt.bufPrintSentinel(
-            &buf,
-            "{d} {s}",
-            .{ count, translations._("Selected") },
-            0,
-        ) catch translations._("0 Selected");
+        var buf: [96]u8 = undefined;
+        const text = translations.fillCount(&buf, translations.ngettextCount("{d} app selected", "{d} apps selected", count), count);
         gtk.Label.setLabel(p.selected_label, text);
 
-        const has = count > 0;
-        gtk.Widget.setSensitive(p.install_selected_button.as(gtk.Widget), @intFromBool(has));
-        gtk.Widget.setVisible(p.clear_button.as(gtk.Widget), @intFromBool(has));
+        const names = selection_summary(std.heap.c_allocator, &p.selection) catch null;
+        defer if (names) |n| std.heap.c_allocator.free(n);
+        gtk.Label.setLabel(p.selected_names_label, if (names) |n| n.ptr else "");
+
+        var ibuf: [96]u8 = undefined;
+        const install = translations.fillCount(&ibuf, translations._("Install {d}"), count);
+        gtk.Button.setLabel(p.install_selected_button, install);
+    }
+
+    fn on_drag_begin(drag: *gtk.GestureDrag, x: f64, y: f64, self: *Self) callconv(.c) void {
+        const p = self.priv();
+        p.drag_selects = null;
+        p.dragging = false;
+        p.drag_x = x;
+        p.drag_y = y;
+        // A touch drag scrolls the page.
+        if (gtk.GestureSingle.getCurrentSequence(drag.as(gtk.GestureSingle)) != null) _ = gtk.Gesture.setState(drag.as(gtk.Gesture), .denied);
+    }
+
+    fn on_drag_update(drag: *gtk.GestureDrag, dx: f64, dy: f64, self: *Self) callconv(.c) void {
+        const p = self.priv();
+        if (!p.dragging) {
+            if (gtk.Widget.dragCheckThreshold(p.grid_box.as(gtk.Widget), 0, 0, @intFromFloat(dx), @intFromFloat(dy)) == 0) return;
+            _ = gtk.Gesture.setState(drag.as(gtk.Gesture), .claimed);
+            p.dragging = true;
+        }
+        var x: f64 = 0;
+        var y: f64 = 0;
+        _ = gtk.GestureDrag.getStartPoint(drag, &x, &y);
+        x += dx;
+        y += dy;
+        // A fast drag reports far apart points; visit the cards between them.
+        const steps = @max(1, @ceil(std.math.hypot(x - p.drag_x, y - p.drag_y) / 16));
+        var i: f64 = 0;
+        while (i <= steps) : (i += 1) {
+            self.drag_over(std.math.lerp(p.drag_x, x, i / steps), std.math.lerp(p.drag_y, y, i / steps));
+        }
+        p.drag_x = x;
+        p.drag_y = y;
+    }
+
+    fn drag_over(self: *Self, x: f64, y: f64) void {
+        const p = self.priv();
+        // Pick from the page, so cards scrolled away or under the selection
+        // bar are not hit.
+        const point: graphene.Point = .{ .f_x = @floatCast(x), .f_y = @floatCast(y) };
+        var on_page: graphene.Point = undefined;
+        if (gtk.Widget.computePoint(p.grid_box.as(gtk.Widget), self.as(gtk.Widget), &point, &on_page) == 0) return;
+        const hit = gtk.Widget.pick(self.as(gtk.Widget), on_page.f_x, on_page.f_y, .{}) orelse return;
+        if (gtk.Widget.isAncestor(hit, p.grid_box.as(gtk.Widget)) == 0) return;
+        const card = gobject.ext.cast(gtk.ToggleButton, gtk.Widget.getAncestor(hit, gtk.ToggleButton.getGObjectType()) orelse return) orelse return;
+        const selects = p.drag_selects orelse (gtk.ToggleButton.getActive(card) == 0);
+        p.drag_selects = selects;
+        gtk.ToggleButton.setActive(card, @intFromBool(selects));
     }
 
     fn on_clear_selection_clicked(self: *Self) callconv(.c) void {
         const p = self.priv();
-        for (p.checks.items) |check| gtk.CheckButton.setActive(check, 0);
+        for (p.checks.items) |check| gtk.ToggleButton.setActive(check, 0);
         // Deactivating dropped every name that had a card through
-        // on_check_toggled; this sweeps up the rest and the owned keys.
+        // on_card_toggled; this sweeps up the rest and the owned keys.
         self.clear_selection();
     }
 
@@ -798,6 +986,11 @@ pub const RecommendPage = extern struct {
         .{ "selected_label", @offsetOf(Private, "selected_label") },
         .{ "clear_button", @offsetOf(Private, "clear_button") },
         .{ "install_selected_button", @offsetOf(Private, "install_selected_button") },
+        .{ "header_row", @offsetOf(Private, "header_row") },
+        .{ "chip_box", @offsetOf(Private, "chip_box") },
+        .{ "grid_box", @offsetOf(Private, "grid_box") },
+        .{ "selection_revealer", @offsetOf(Private, "selection_revealer") },
+        .{ "selected_names_label", @offsetOf(Private, "selected_names_label") },
     };
 
     pub const Class = extern struct {
@@ -925,4 +1118,54 @@ test "the section hash follows what a card shows" {
     try std.testing.expect(expected != try hashOf(arena.allocator(), &categories, base, true));
     const renamed = [_]RecommendCategory{.{ .name = "Other", .packages = &.{"foo"} }};
     try std.testing.expect(expected != try hashOf(arena.allocator(), &renamed, base, false));
+}
+
+test "short_version drops the epoch and package release" {
+    try std.testing.expectEqualStrings("5.3.0", RecommendPage.short_version("17:5.3.0-1"));
+    try std.testing.expectEqualStrings("5.6.2", RecommendPage.short_version("2:5.6.2-2.1"));
+    try std.testing.expectEqualStrings("161.0", RecommendPage.short_version("161.0-1.1"));
+    try std.testing.expectEqualStrings("1.0", RecommendPage.short_version("1.0"));
+}
+
+fn test_section(name: []const u8) RecommendPage.CategorySection {
+    return .{ .name = name, .packages = &.{} };
+}
+
+test "with_all ends with every package once, by name" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var tools = [_]Package{ .{ .Name = "krita" }, .{ .Name = "foo" } };
+    var more = [_]Package{ .{ .Name = "foo" }, .{ .Name = "bar" } };
+    const sections = try RecommendPage.with_all(arena.allocator(), &.{
+        .{ .name = "Tools", .packages = &tools },
+        .{ .name = "More", .packages = &more },
+    });
+    try std.testing.expectEqual(3, sections.len);
+    try std.testing.expectEqualStrings("Tools", sections[0].name);
+    const all = sections[2].packages;
+    try std.testing.expectEqual(3, all.len);
+    try std.testing.expectEqualStrings("bar", all[0].Name);
+    try std.testing.expectEqualStrings("foo", all[1].Name);
+    try std.testing.expectEqualStrings("krita", all[2].Name);
+}
+
+test "active_chip keeps the wanted category by name" {
+    const sections = [_]RecommendPage.CategorySection{ test_section("A"), test_section("B"), test_section("C") };
+    try std.testing.expectEqual(@as(?usize, 2), RecommendPage.active_chip(&sections, "C"));
+}
+
+test "active_chip falls back to the first chip" {
+    const sections = [_]RecommendPage.CategorySection{ test_section("A"), test_section("B") };
+    try std.testing.expectEqual(@as(?usize, 0), RecommendPage.active_chip(&sections, "gone"));
+    try std.testing.expectEqual(@as(?usize, 0), RecommendPage.active_chip(&sections, null));
+    try std.testing.expectEqual(@as(?usize, null), RecommendPage.active_chip(&.{}, null));
+}
+
+test "selection_summary lists sorted names" {
+    var selection: std.StringHashMapUnmanaged(void) = .empty;
+    defer selection.deinit(std.testing.allocator);
+    for ([_][]const u8{ "krita", "blender", "gimp" }) |name| try selection.put(std.testing.allocator, name, {});
+    const summary = try RecommendPage.selection_summary(std.testing.allocator, &selection);
+    defer std.testing.allocator.free(summary);
+    try std.testing.expectEqualStrings("blender, gimp, krita", summary);
 }

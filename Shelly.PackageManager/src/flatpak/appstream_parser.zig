@@ -13,6 +13,7 @@ pub const AppstreamParser = struct {
     arena: Allocator,
     io: std.Io,
     scratch_allocator: Allocator = std.heap.page_allocator,
+    versions: ?*std.StringHashMapUnmanaged([]const u8) = null,
 
     pub fn parseFile(self: AppstreamParser, path: []const u8) ![]AppstreamApp {
         if (!std.ascii.endsWithIgnoreCase(path, ".gz")) {
@@ -74,11 +75,14 @@ pub const AppstreamParser = struct {
                     if (!std.mem.eql(u8, reader.elementName(), "component")) continue;
                     const parsed = try parseComponent(reader, component_arena.allocator());
                     if (parsed) |component| {
-                        const owned = try cloneApp(self.arena, component);
-                        if (std.mem.eql(u8, owned.type, "addon"))
-                            try addons.append(self.scratch_allocator, owned)
-                        else
-                            try apps.append(self.scratch_allocator, owned);
+                        if (self.versions) |versions| try addVersion(self.arena, versions, component);
+                        if (isListed(component.type)) {
+                            const owned = try cloneApp(self.arena, component);
+                            if (std.mem.eql(u8, owned.type, "addon"))
+                                try addons.append(self.scratch_allocator, owned)
+                            else
+                                try apps.append(self.scratch_allocator, owned);
+                        }
                     }
                     _ = component_arena.reset(.retain_capacity);
                 },
@@ -118,11 +122,7 @@ pub const AppstreamParser = struct {
             try skipElement(reader);
             return null;
         };
-        if (!std.mem.eql(u8, comp_type, "desktop-application") and
-            !std.mem.eql(u8, comp_type, "console-application") and
-            !std.mem.eql(u8, comp_type, "addon") and
-            !std.mem.eql(u8, comp_type, "desktop"))
-        {
+        if (!isListed(comp_type) and !std.mem.eql(u8, comp_type, "runtime")) {
             try skipElement(reader);
             return null;
         }
@@ -176,6 +176,8 @@ pub const AppstreamParser = struct {
                             app.id = try readElementText(reader, scratch);
                             id_seen = true;
                         }
+                    } else if (std.mem.eql(u8, name, "bundle")) {
+                        app.ref = try readElementText(reader, scratch);
                     } else if (std.mem.eql(u8, name, "name")) {
                         if (name_seen or hasLanguage(reader)) try skipElement(reader) else {
                             app.name = try readElementText(reader, scratch);
@@ -255,6 +257,24 @@ pub const AppstreamParser = struct {
         return app;
     }
 };
+
+fn isListed(comp_type: []const u8) bool {
+    return std.mem.eql(u8, comp_type, "desktop-application") or
+        std.mem.eql(u8, comp_type, "console-application") or
+        std.mem.eql(u8, comp_type, "addon") or
+        std.mem.eql(u8, comp_type, "desktop");
+}
+
+fn addVersion(
+    arena: Allocator,
+    versions: *std.StringHashMapUnmanaged([]const u8),
+    component: AppstreamApp,
+) !void {
+    if (component.ref.len == 0 or component.releases.len == 0) return;
+    const version = component.releases[0].version;
+    if (version.len == 0 or versions.contains(component.ref)) return;
+    try versions.put(arena, try arena.dupe(u8, component.ref), try arena.dupe(u8, version));
+}
 
 const reader_options: xml.Reader.Options = .{
     .namespace_aware = false,
@@ -656,6 +676,7 @@ fn cloneApp(allocator: Allocator, app: AppstreamApp) !AppstreamApp {
     return .{
         .type = try cloneText(allocator, app.type),
         .id = try cloneText(allocator, app.id),
+        .ref = try cloneText(allocator, app.ref),
         .name = try cloneText(allocator, app.name),
         .summary = try cloneText(allocator, app.summary),
         .project_license = try cloneText(allocator, app.project_license),
@@ -885,6 +906,50 @@ test "streaming parser skips localized payloads and associates addons by id" {
     try std.testing.expectEqualStrings("Parent description", apps[0].description);
     try std.testing.expectEqual(@as(usize, 1), apps[0].addons.len);
     try std.testing.expectEqualStrings("org.example.Parent.Plugin", apps[0].addons[0].id);
+}
+
+test "parseStream records versions by ref without listing runtimes" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const allocator = arena_state.allocator();
+
+    const source =
+        \\<components version="0.8" origin="flathub">
+        \\  <component type="runtime">
+        \\    <id>org.example.Platform</id>
+        \\    <releases><release version="25.08.21"/><release version="25.08.20"/></releases>
+        \\    <bundle type="flatpak">runtime/org.example.Platform/x86_64/25.08</bundle>
+        \\  </component>
+        \\  <component type="runtime">
+        \\    <id>org.example.Platform</id>
+        \\    <bundle type="flatpak">runtime/org.example.Platform/x86_64/26.08</bundle>
+        \\  </component>
+        \\  <component type="addon">
+        \\    <id>org.example.App.Plugin</id>
+        \\    <releases><release version="2.0"/></releases>
+        \\    <bundle type="flatpak">runtime/org.example.App.Plugin/x86_64/stable</bundle>
+        \\  </component>
+        \\  <component type="desktop-application">
+        \\    <id>org.example.App</id>
+        \\    <releases><release version="1.0"/></releases>
+        \\    <bundle type="flatpak">app/org.example.App/x86_64/stable</bundle>
+        \\  </component>
+        \\</components>
+    ;
+
+    var static_reader: xml.Reader.Static = .init(allocator, source, .{});
+    defer static_reader.deinit();
+    var versions: std.StringHashMapUnmanaged([]const u8) = .empty;
+    const parser = AppstreamParser{ .arena = allocator, .io = std.testing.io, .versions = &versions };
+    const apps = try parser.parseStream(&static_reader.interface);
+
+    try std.testing.expectEqual(@as(usize, 1), apps.len);
+    try std.testing.expectEqualStrings("org.example.App", apps[0].id);
+    try std.testing.expectEqual(@as(u32, 3), versions.count());
+    try std.testing.expectEqualStrings("25.08.21", versions.get("runtime/org.example.Platform/x86_64/25.08").?);
+    try std.testing.expect(versions.get("runtime/org.example.Platform/x86_64/26.08") == null);
+    try std.testing.expectEqualStrings("2.0", versions.get("runtime/org.example.App.Plugin/x86_64/stable").?);
+    try std.testing.expectEqualStrings("1.0", versions.get("app/org.example.App/x86_64/stable").?);
 }
 
 test "parseFile reads gzip-compressed AppStream catalogs" {

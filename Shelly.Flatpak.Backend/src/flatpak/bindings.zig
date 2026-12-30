@@ -164,6 +164,7 @@ pub const libflatpak = struct {
         scope: Scope,
         permissions: []const [:0]const u8 = &.{},
         download_size: u64 = 0,
+        new_commit: []const u8 = "",
 
         fn installedRef(self: InstalledFlatpak) *flatpak.FlatpakInstalledRef {
             return @ptrCast(self.ptr);
@@ -192,10 +193,6 @@ pub const libflatpak = struct {
 
         pub fn summary(self: InstalledFlatpak) [:0]const u8 {
             return str(flatpak.flatpak_installed_ref_get_appdata_summary(self.installedRef())) orelse "";
-        }
-
-        pub fn last_commit(self: InstalledFlatpak) [:0]const u8 {
-            return str(flatpak.flatpak_installed_ref_get_latest_commit(self.installedRef())) orelse "";
         }
 
         pub fn version(self: InstalledFlatpak) [:0]const u8 {

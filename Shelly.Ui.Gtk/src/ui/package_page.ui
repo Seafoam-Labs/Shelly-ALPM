@@ -6,7 +6,7 @@
         <property name="focus-on-click">false</property>
         <property name="accessible-role">group</property>
         <accessibility>
-            <property name="label" translatable="yes">Package</property>
+            <property name="label" translatable="yes">Packages</property>
         </accessibility>
         <property name="orientation">vertical</property>
         <property name="hexpand">true</property>
@@ -434,7 +434,6 @@
                 <property name="margin-top">8</property>
                 <property name="margin-bottom">8</property>
                 <property name="margin-start">12</property>
-                <property name="margin-end">12</property>
                 <child>
                     <object class="GtkLabel">
                         <property name="label" translatable="yes">Selected Packages</property>
@@ -445,9 +444,18 @@
                     </object>
                 </child>
                 <child>
-                    <object class="GtkBox" id="cart_items_box">
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
+                    <object class="GtkScrolledWindow">
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="propagate-natural-width">true</property>
+                        <property name="propagate-natural-height">true</property>
+                        <property name="max-content-height">360</property>
+                        <property name="child">
+                            <object class="GtkBox" id="cart_items_box">
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">4</property>
+                                <property name="margin-end">14</property>
+                            </object>
+                        </property>
                     </object>
                 </child>
             </object>

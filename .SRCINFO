@@ -1,6 +1,6 @@
 pkgbase = shelly
 	pkgver = 3.4.4
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/Seafoam-Labs/Shelly-ALPM
 	arch = x86_64
 	arch = aarch64
@@ -13,6 +13,7 @@ pkgbase = shelly
 	makedepends = pkgconf
 	makedepends = gtk4
 	makedepends = libpng
+	makedepends = patchelf
 	makedepends = zig>=0.17.1
 	makedepends = gettext
 	makedepends = flatpak
@@ -63,12 +64,10 @@ pkgname = shelly
 	optdepends = fuse2: run AppImages that require FUSE 2
 	provides = shelly
 	provides = shelly-tui=3.4.4
-	provides = libpearl=0.1.4
 	conflicts = shelly-git
 	conflicts = shelly-bin
 	conflicts = shelly-tui
 	conflicts = shelly-tui-git
-	conflicts = libpearl
 	backup = etc/shellybuild.conf
 
 pkgname = shelly-flatpak-backend

@@ -1,4 +1,4 @@
-//! Temporary access to builder-owned package directories. Pin each changed
+//! Temporary access to builder-owned package directories and files. Pin each changed
 //! inode so restoration cannot follow a renamed path or a substituted symlink.
 //! Package modes remain separate from the permissions needed by tidy/archiving.
 const std = @import("std");
@@ -10,6 +10,8 @@ pub const Access = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
     operation: ?*op_context.Operation = null,
+    /// Archiving reads file contents; cleanup only needs directories.
+    include_files: bool = false,
     changes: std.ArrayList(Change) = .empty,
     modes: std.ArrayList(archive.ModeOverride) = .empty,
     failure_path: ?[]u8 = null,
@@ -17,6 +19,7 @@ pub const Access = struct {
     const Change = struct {
         path: []u8,
         handle: i32,
+        inode: u64,
         mode: u32,
         active: bool = false,
     };
@@ -71,18 +74,12 @@ pub const Access = struct {
         };
 
         var stat: linux.Statx = undefined;
-        try checkResult(linux.statx(handle, "", linux.AT.EMPTY_PATH, .{ .MODE = true, .UID = true }, &stat));
+        try checkResult(linux.statx(handle, "", linux.AT.EMPTY_PATH, .{ .MODE = true, .UID = true, .INO = true }, &stat));
         if (!stat.mask.MODE) return error.PackageDirectoryModeUnavailable;
         const mode: u32 = stat.mode & 0o7777;
         if (mode & 0o700 != 0o700) {
             if (!stat.mask.UID or stat.uid != linux.geteuid()) return error.PackageDirectoryNotOwned;
-            const owned_path = try self.allocator.dupe(u8, path);
-            errdefer if (!retained) self.allocator.free(owned_path);
-            try self.changes.append(self.allocator, .{ .path = owned_path, .handle = handle, .mode = mode });
-            retained = true;
-            try self.modes.append(self.allocator, .{ .path = owned_path, .mode = mode });
-            try chmodPinned(handle, mode | 0o700);
-            self.changes.items[self.changes.items.len - 1].active = true;
+            try self.grant(path, handle, stat.ino, mode, 0o700, &retained);
         }
 
         const pinned: std.Io.Dir = .{ .handle = handle };
@@ -94,11 +91,52 @@ pub const Access = struct {
             // stat without following links also supports filesystems returning
             // unknown directory-entry types.
             const child = try directory.statFile(self.io, entry.name, .{ .follow_symlinks = false });
-            if (child.kind != .directory) continue;
+            if (child.kind != .directory and !(self.include_files and child.kind == .file)) continue;
             const child_path = try std.fs.path.join(self.allocator, &.{ path, entry.name });
             defer self.allocator.free(child_path);
-            try self.visit(directory, entry.name, child_path);
+            if (child.kind == .file)
+                try self.visitFile(directory, entry.name, child_path, child)
+            else
+                try self.visit(directory, entry.name, child_path);
         }
+    }
+
+    fn visitFile(self: *Access, parent: std.Io.Dir, name: []const u8, path: []const u8, child: std.Io.File.Stat) !void {
+        errdefer if (self.failure_path == null) {
+            self.failure_path = self.allocator.dupe(u8, path) catch null;
+        };
+        var mode: u32 = child.permissions.toMode() & 0o7777;
+        // An earlier hard link may already have made this inode readable.
+        if (child.nlink > 1) for (self.changes.items) |change| {
+            if (change.inode == child.inode) mode = change.mode;
+        };
+        if (mode & 0o400 != 0) return;
+
+        const name_z = try self.allocator.dupeSentinel(u8, name, 0);
+        defer self.allocator.free(name_z);
+        const result = linux.openat(parent.handle, name_z, .{ .PATH = true, .NOFOLLOW = true, .CLOEXEC = true }, 0);
+        try checkResult(result);
+        const handle: i32 = @intCast(result);
+        var retained = false;
+        defer if (!retained) {
+            _ = linux.close(handle);
+        };
+        var stat: linux.Statx = undefined;
+        try checkResult(linux.statx(handle, "", linux.AT.EMPTY_PATH, .{ .UID = true, .INO = true }, &stat));
+        if (!stat.mask.INO or stat.ino != child.inode or !stat.mask.UID or stat.uid != linux.geteuid())
+            return error.AccessDenied;
+        try self.grant(path, handle, stat.ino, mode, 0o400, &retained);
+    }
+
+    /// Takes over the handle once retained is set, including on error.
+    fn grant(self: *Access, path: []const u8, handle: i32, inode: u64, mode: u32, access_bits: u32, retained: *bool) !void {
+        const owned_path = try self.allocator.dupe(u8, path);
+        errdefer if (!retained.*) self.allocator.free(owned_path);
+        try self.changes.append(self.allocator, .{ .path = owned_path, .handle = handle, .inode = inode, .mode = mode });
+        retained.* = true;
+        try self.modes.append(self.allocator, .{ .path = owned_path, .mode = mode });
+        try chmodPinned(handle, mode | access_bits);
+        self.changes.items[self.changes.items.len - 1].active = true;
     }
 
     /// Restore children before parents. Raw descriptor syscalls deliberately
