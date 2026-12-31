@@ -1,4 +1,5 @@
 const std = @import("std");
+const diagnostics = @import("diagnostics");
 const PackageManager = @import("PackageManager");
 const config_manager = @import("../config/manager.zig");
 const config_model = @import("../config/model.zig");
@@ -606,9 +607,9 @@ pub const Renderer = struct {
                 package.installed_size,
                 package.source,
             );
-            try self.writeColoredLine(.white, "  {s} {s} [{s}, {s}]", .{
-                package.name,
-                package.version orelse (if (plan.action == .remove) "unknown version" else "version determined during build"),
+            try self.writeColoredLine(.white, "  {f} {f} [{s}, {s}]", .{
+                diagnostics.visibleLine(package.name),
+                diagnostics.visibleLine(package.version orelse (if (plan.action == .remove) "unknown version" else "version determined during build")),
                 transactionRoleName(package.role),
                 transactionSourceName(package.source),
             });
@@ -622,8 +623,9 @@ pub const Renderer = struct {
             }
         }
         for (plan.migrations) |migration| {
-            try self.writeColoredLine(.cyan, "  Preserve {s}: {s} -> {s} ({s})", .{
-                migration.path, migration.source orelse "unowned", migration.destination, migration.origin,
+            try self.writeColoredLine(.cyan, "  Preserve {f}: {f} -> {f} ({f})", .{
+                diagnostics.visibleLine(migration.path),        diagnostics.visibleLine(migration.source orelse "unowned"),
+                diagnostics.visibleLine(migration.destination), diagnostics.visibleLine(migration.origin),
             });
         }
         if (plan.total_download_size) |size| {
@@ -691,27 +693,27 @@ pub const Renderer = struct {
             );
             for (review.findings) |finding| {
                 const color: Color = if (finding.severity == .critical) .red else .yellow;
-                try self.writeColoredLine(color, "  • {s} used in {s}", .{
-                    finding.tool,
-                    finding.hook,
+                try self.writeColoredLine(color, "  • {f} used in {f}", .{
+                    diagnostics.visible(finding.tool),
+                    diagnostics.visible(finding.hook),
                 });
                 if (finding.message.len != 0)
-                    try self.writeColoredLine(color, "    {s}", .{finding.message});
-                try self.writeColoredLine(.gray, "    {s}", .{finding.matched_line});
+                    try self.writeColoredLine(color, "    {f}", .{diagnostics.visible(finding.message)});
+                try self.writeColoredLine(.gray, "    {f}", .{diagnostics.visible(finding.matched_line)});
             }
         }
 
         for (review.related_files) |file| {
-            try self.writeColoredLine(.cyan, "Source file: {s}", .{file.name});
-            try self.writeColoredLine(.yellow, "{s}", .{file.content});
+            try self.writeColoredLine(.cyan, "Source file: {f}", .{diagnostics.visible(file.name)});
+            try self.writeColoredLine(.yellow, "{f}", .{diagnostics.visible(file.content)});
         }
     }
 
     fn renderDiffLines(self: *Renderer, lines: []const review_output.DiffLine) !void {
         for (lines) |line| switch (line.kind) {
-            .unchanged => try self.writeColoredLine(.white, "{s}", .{line.text}),
-            .added => try self.writeColoredLine(.green, "+ {s}", .{line.text}),
-            .removed => try self.writeColoredLine(.red, "- {s}", .{line.text}),
+            .unchanged => try self.writeColoredLine(.white, "{f}", .{diagnostics.visible(line.text)}),
+            .added => try self.writeColoredLine(.green, "+ {f}", .{diagnostics.visible(line.text)}),
+            .removed => try self.writeColoredLine(.red, "- {f}", .{diagnostics.visible(line.text)}),
         };
     }
 
@@ -727,7 +729,7 @@ pub const Renderer = struct {
     fn confirmInput(self: *Renderer, prompt: []const u8, default_value: bool, require_newline: bool) !bool {
         const reader = self.context.stdin orelse return if (require_newline) false else default_value;
         while (true) {
-            try self.context.stdout.print("{s} ({s}) ", .{ prompt, if (default_value) "Y/n" else "y/N" });
+            try self.context.stdout.print("{f} ({s}) ", .{ diagnostics.visible(prompt), if (default_value) "Y/n" else "y/N" });
             try self.context.stdout.flush();
             // Removal requires a submitted answer. EOF, including an unfinished
             // line of whitespace, must not be mistaken for pressing Enter.
@@ -748,9 +750,9 @@ pub const Renderer = struct {
 
     fn selectOne(self: *Renderer, question: PackageManager.OperationQuestion) !usize {
         if (question.options.len == 0 or self.context.stdin == null) return 0;
-        try self.context.stdout.print("{s}\n", .{question.prompt});
+        try self.context.stdout.print("{f}\n", .{diagnostics.visible(question.prompt)});
         for (question.options, 0..) |option, index| {
-            try self.context.stdout.print("  {d}) {s}\n", .{ index + 1, option.label });
+            try self.context.stdout.print("  {d}) {f}\n", .{ index + 1, diagnostics.visibleLine(option.label) });
         }
         while (true) {
             try self.context.stdout.print("Select [1-{d}] (1): ", .{question.options.len});
@@ -765,10 +767,10 @@ pub const Renderer = struct {
 
     fn selectMany(self: *Renderer, question: PackageManager.OperationQuestion) ![]const usize {
         if (question.options.len == 0 or self.context.stdin == null) return &.{};
-        try self.context.stdout.print("{s}\n", .{question.prompt});
+        try self.context.stdout.print("{f}\n", .{diagnostics.visible(question.prompt)});
         for (question.options, 0..) |option, index| {
             const installed = if (option.is_installed) "Installed" else "Not Installed";
-            try self.context.stdout.print("  {d}) {s} : {s} : {s}\n", .{ index + 1, option.label, option.description, installed });
+            try self.context.stdout.print("  {d}) {f} : {f} : {s}\n", .{ index + 1, diagnostics.visibleLine(option.label), diagnostics.visibleLine(option.description), installed });
         }
         try self.context.stdout.writeAll("Select numbers separated by commas (none): ");
         try self.context.stdout.flush();
@@ -1844,6 +1846,103 @@ test "terminal PKGBUILD review loads collapse setting and preserves review attac
     try std.testing.expect(std.mem.startsWith(u8, identical_rendered, "No PKGBUILD changes.\n"));
     try std.testing.expect(std.mem.indexOf(u8, identical_rendered, "external code execution") != null);
     try std.testing.expect(std.mem.indexOf(u8, identical_rendered, "attached source") != null);
+}
+
+test "terminal PKGBUILD review escapes control characters in every field" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var environment = std.process.Environ.Map.init(arena.allocator());
+    try environment.put("NO_COLOR", "1");
+    var stdout = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer stdout.deinit();
+    var stderr = std.Io.Writer.Discarding.init(&.{});
+    var context: runtime.RuntimeContext = .{
+        .allocator = arena.allocator(),
+        .io = std.testing.io,
+        .stdout = &stdout.writer,
+        .stderr = &stderr.writer,
+        .environment = &environment,
+    };
+    var renderer = try Renderer.init(&context, false);
+    defer renderer.deinit();
+    const hide = "\x1b[2K\x1b[1A";
+    try renderer.renderReview(.{
+        .question_id = 1,
+        .envelope = .{ .operation_id = 1, .parent_id = null, .backend = .aur, .kind = .update, .subject = "demo" },
+        .kind = .review_changes,
+        .purpose = .generic,
+        .prompt = "Proceed?",
+        .arguments = &.{},
+        .options = &.{},
+        .attachments = &.{},
+        .transaction_plan = null,
+        .dependency_name = null,
+        .default_response = .declined,
+        .review = .{
+            .subject = "demo",
+            .old_content = "same #" ++ hide ++ "\nold #" ++ hide,
+            .new_content = "same #" ++ hide ++ "\nnew #" ++ hide,
+            .findings = &.{.{
+                .tool = "tool" ++ hide,
+                .severity = .critical,
+                .hook = "hook" ++ hide,
+                .matched_line = "line" ++ hide,
+                .message = "message" ++ hide,
+            }},
+            .related_files = &.{.{ .name = "name" ++ hide, .content = "content" ++ hide }},
+        },
+    }, true);
+    const rendered = stdout.writer.buffered();
+    try std.testing.expect(std.mem.indexOfScalar(u8, rendered, 0x1b) == null);
+    const escaped = "\\x1b[2K\\x1b[1A";
+    for ([_][]const u8{ "same #", "- old #", "+ new #", "tool", "hook", "line", "message", "name", "content" }) |field| {
+        const expected = try std.mem.concat(arena.allocator(), u8, &.{ field, escaped });
+        try std.testing.expect(std.mem.indexOf(u8, rendered, expected) != null);
+    }
+}
+
+test "questions and choices escape control characters" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var stdout = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer stdout.deinit();
+    var stderr = std.Io.Writer.Discarding.init(&.{});
+    var stdin = std.Io.Reader.fixed("\n\n\n");
+    var context: runtime.RuntimeContext = .{
+        .allocator = arena.allocator(),
+        .io = std.testing.io,
+        .stdin = &stdin,
+        .stdout = &stdout.writer,
+        .stderr = &stderr.writer,
+    };
+    var renderer = try Renderer.init(&context, false);
+    defer renderer.deinit();
+    const hide = "\x1b[2K\x1b[1A";
+    var question: PackageManager.OperationQuestion = .{
+        .question_id = 1,
+        .envelope = .{ .operation_id = 1, .parent_id = null, .backend = .aur, .kind = .install, .subject = "demo" },
+        .kind = .select_optional_dependencies,
+        .purpose = .generic,
+        .prompt = "prompt" ++ hide,
+        .arguments = &.{},
+        .options = &.{.{ .id = "demo", .label = "label" ++ hide, .description = "description" ++ hide ++ "\n  2) forged" }},
+        .attachments = &.{},
+        .transaction_plan = null,
+        .dependency_name = null,
+        .default_response = .declined,
+        .review = null,
+    };
+    _ = try renderer.askQuestion(question);
+    question.kind = .select_provider;
+    _ = try renderer.askQuestion(question);
+    question.kind = .import_pgp_key;
+    _ = try renderer.askQuestion(question);
+    const rendered = stdout.writer.buffered();
+    const escaped = "\\x1b[2K\\x1b[1A";
+    try std.testing.expect(std.mem.indexOf(u8, rendered, hide) == null);
+    try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, rendered, "prompt" ++ escaped));
+    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, rendered, "label" ++ escaped));
+    try std.testing.expect(std.mem.indexOf(u8, rendered, "description" ++ escaped ++ "\\x0a  2) forged") != null);
 }
 
 test "single-pane risky PKGBUILD review bypasses no-confirm and requires approval" {

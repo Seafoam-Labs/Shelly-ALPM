@@ -584,7 +584,7 @@ fn writeColored(
     value: []const u8,
     color: colors.Color,
 ) !void {
-    try colors.printLine(context, color, "{s}", .{value});
+    try colors.printLine(context, color, "{f}", .{diagnostics.visible(value)});
 }
 
 fn writeFailure(

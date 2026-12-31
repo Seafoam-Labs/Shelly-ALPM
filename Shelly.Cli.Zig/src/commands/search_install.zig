@@ -400,27 +400,29 @@ fn promptSelection(
         const number = candidates.len - index;
         const most_likely = index + 1 == candidates.len;
         if (most_likely and use_color) try context.stdout.writeAll(colors.colorCode(.highlight));
-        var name_display: []const u8 = candidate.name;
+        const name = try std.fmt.allocPrint(context.allocator, "{f}", .{diagnostics.visibleLine(candidate.name)});
+        defer context.allocator.free(name);
+        var name_display: []const u8 = name;
         var name_allocated = false;
         var hyper_path: ?[]const u8 = null;
         if (candidate.source == .aur) {
-            hyper_path = try aurHyperPath(context.allocator, aur_base, candidate.name);
-            name_display = hyperlink(context.allocator, aur_base, hyper_path.?, candidate.name, context);
-            name_allocated = name_display.ptr != candidate.name.ptr;
+            hyper_path = try aurHyperPath(context.allocator, aur_base, name);
+            name_display = hyperlink(context.allocator, aur_base, hyper_path.?, name, context);
+            name_allocated = name_display.ptr != name.ptr;
         }
         try context.stdout.print("{d}) {s} — ", .{ number, name_display });
         if (name_allocated) context.allocator.free(name_display);
         if (hyper_path) |path| context.allocator.free(path);
         switch (candidate.source) {
             .standard => if (sharesNameAcrossRepositories(candidates, candidate))
-                try context.stdout.print("standard ({s})", .{candidate.repository})
+                try context.stdout.print("standard ({f})", .{diagnostics.visibleLine(candidate.repository)})
             else
                 try context.stdout.writeAll("standard"),
             .aur => try context.stdout.writeAll("AUR"),
         }
-        if (candidate.version.len > 0) try context.stdout.print(" {s}", .{candidate.version});
+        if (candidate.version.len > 0) try context.stdout.print(" {f}", .{diagnostics.visibleLine(candidate.version)});
         if (candidate.description.len > 0)
-            try context.stdout.print(" — {s}", .{truncate(candidate.description, 80)});
+            try context.stdout.print(" — {f}", .{diagnostics.visibleLine(truncate(candidate.description, 80))});
         if (most_likely) try context.stdout.writeAll(" [Most likely match]");
         if (candidate.is_installed) try context.stdout.writeAll(" [Installed]");
         if (most_likely and use_color) try context.stdout.writeAll(colors.reset);
@@ -570,6 +572,16 @@ test "reverse-numbered selection defaults one to the final closest match" {
     try std.testing.expect(std.mem.indexOf(u8, rendered, "[Most likely match]\x1b[0m") != null);
     try std.testing.expect(std.mem.indexOf(u8, rendered, "Select [1]:") != null);
     try std.testing.expect(std.mem.indexOf(u8, rendered, "\x1b]8;;https://aur.archlinux.org/packages/firefox-esr/\x1b\\firefox-esr\x1b]8;;\x1b\\") != null);
+
+    var hostile_input = std.Io.Reader.fixed("0\n");
+    context.stdin = &hostile_input;
+    const hostile_start = stdout.writer.buffered().len;
+    _ = try promptSelection(&context, "demo", &.{.{ .source = .aur, .name = "demo\x1b[2K", .version = "1\x1b[1A", .description = "text\x1b[8m" }}, aur_url.default_base);
+    const hostile = stdout.writer.buffered()[hostile_start..];
+    for ([_][]const u8{ "demo\\x1b[2K", "1\\x1b[1A", "text\\x1b[8m" }) |text|
+        try std.testing.expect(std.mem.indexOf(u8, hostile, text) != null);
+    for ([_][]const u8{ "\x1b[2K", "\x1b[1A", "\x1b[8m" }) |code|
+        try std.testing.expect(std.mem.indexOf(u8, hostile, code) == null);
 
     var numbered_input = std.Io.Reader.fixed("3\n");
     context.stdin = &numbered_input;
