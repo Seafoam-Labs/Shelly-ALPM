@@ -1476,7 +1476,7 @@ msgstr "Pilih berkas AppImage"
 msgid "AppImage files"
 msgstr "Berkas AppImage"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Hanya berkas .AppImage yang dapat dipasang"
 
 msgid "Installing AppImage"

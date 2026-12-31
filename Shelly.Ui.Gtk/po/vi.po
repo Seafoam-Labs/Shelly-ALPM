@@ -1436,7 +1436,7 @@ msgstr "Chọn tệp AppImage"
 msgid "AppImage files"
 msgstr "Tệp AppImage"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Chỉ có thể cài đặt tệp .AppImage"
 
 msgid "Installing AppImage"

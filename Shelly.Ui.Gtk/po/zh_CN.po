@@ -1397,7 +1397,7 @@ msgstr "选择一个 AppImage 文件"
 msgid "AppImage files"
 msgstr "AppImage 文件"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr ""
 
 msgid "Installing AppImage"

@@ -1446,7 +1446,7 @@ msgstr "Trieu un fitxer AppImage"
 msgid "AppImage files"
 msgstr "Fitxers AppImage"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Només es poden instal·lar fitxers .AppImage"
 
 msgid "Installing AppImage"

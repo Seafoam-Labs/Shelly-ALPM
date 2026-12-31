@@ -1494,7 +1494,7 @@ msgstr "Válasszon ki egy AppImage-fájlt"
 msgid "AppImage files"
 msgstr "AppImage-fájlok"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Csak AppImage-fájlok telepíthetők"
 
 msgid "Installing AppImage"

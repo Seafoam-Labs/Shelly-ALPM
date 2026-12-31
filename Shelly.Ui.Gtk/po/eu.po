@@ -1426,7 +1426,7 @@ msgstr "Hautatu AppImage fitxategi bat"
 msgid "AppImage files"
 msgstr "AppImage fitxategiak"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr ""
 
 msgid "Installing AppImage"

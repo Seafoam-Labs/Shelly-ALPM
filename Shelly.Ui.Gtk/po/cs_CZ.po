@@ -1486,7 +1486,7 @@ msgstr "Vyberte soubor AppImage"
 msgid "AppImage files"
 msgstr "Soubory AppImage"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Instalovat lze pouze soubory s příponou .AppImage"
 
 msgid "Installing AppImage"

@@ -88,7 +88,7 @@ pub const CarouselIndicatorDots = extern struct {
                 dot.as(gtk.Widget),
                 if (active) "carousel-dot-active" else "carousel-dot-inactive",
             );
-            if (!active) gtk.Widget.setOpacity(dot.as(gtk.Widget), 0.3);
+            if (!active) gtk.Widget.setOpacity(dot.as(gtk.Widget), 0.5);
             gtk.Box.append(self.as(gtk.Box), dot.as(gtk.Widget));
         }
     }
@@ -160,7 +160,7 @@ test "indicator follows page changes and safely owns its carousel connection" {
     carousel.next();
     try std.testing.expectEqual(@as(usize, 3), countDots(indicator));
     try std.testing.expectApproxEqAbs(
-        @as(f64, 0.3),
+        @as(f64, 0.5),
         gtk.Widget.getOpacity(gtk.Widget.getFirstChild(indicator.as(gtk.Widget)).?),
         0.01,
     );

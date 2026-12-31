@@ -1420,7 +1420,7 @@ msgstr "Επιλέξτε ένα αρχείο AppImage"
 msgid "AppImage files"
 msgstr "Αρχεία AppImage"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr ""
 
 msgid "Installing AppImage"

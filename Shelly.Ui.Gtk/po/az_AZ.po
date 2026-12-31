@@ -1434,7 +1434,7 @@ msgstr "AppImage faylı seçin"
 msgid "AppImage files"
 msgstr "AppImage faylları"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr ""
 
 msgid "Installing AppImage"

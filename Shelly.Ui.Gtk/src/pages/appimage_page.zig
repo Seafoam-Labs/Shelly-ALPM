@@ -723,7 +723,7 @@ pub const AppImagePage = extern struct {
     fn installFromPath(self: *Self, path: []const u8) void {
         const p = self.priv();
         if (!std.ascii.endsWithIgnoreCase(path, ".appimage")) {
-            p.toast.show(.warning, translations._("Only.AppImage files can be installed"));
+            p.toast.show(.warning, translations._("Only .AppImage files can be installed"));
             return;
         }
 

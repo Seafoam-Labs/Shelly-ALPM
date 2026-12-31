@@ -66,3 +66,8 @@
 @define-color success_color @shelly_success;
 @define-color success_bg_color @shelly_success;
 @define-color success_fg_color @shelly_bg;
+
+/* Weak text on widgets that System GTK leaves to the desktop theme. */
+text > placeholder { color: @shelly_secondary_fg; opacity: 1; }
+button.destructive-action:hover:not(:disabled),
+button.destructive-action:active:not(:disabled) { color: mix(@shelly_error, @shelly_fg, 0.25); }

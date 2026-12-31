@@ -1480,7 +1480,7 @@ msgstr "Välj en AppImage-fil"
 msgid "AppImage files"
 msgstr "AppImage-filer"
 
-msgid "Only.AppImage files can be installed"
+msgid "Only .AppImage files can be installed"
 msgstr "Endast .AppImage-filer kan installeras"
 
 msgid "Installing AppImage"

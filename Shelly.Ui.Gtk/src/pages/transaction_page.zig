@@ -7,6 +7,7 @@ const gobject = bindings.gobject;
 const support = @import("support.zig");
 const a11y = @import("../helpers/a11y.zig");
 const ansi = @import("../helpers/ansi.zig");
+const desktop_palette = @import("../services/desktop_palette.zig");
 const theme = @import("../services/theme.zig");
 const ShellyOperation = @import("../services/shelly_operation.zig").ShellyOperation;
 const Event = @import("../services/shelly_operation.zig").Event;
@@ -173,14 +174,22 @@ const AnsiColors = struct {
 /// Tag colors for `attrs` under the theme `roles`. The 16 base colors
 /// follow the theme roles as text; backgrounds keep their raw value
 /// because the roles are tuned for text. Reverse video swaps against the
-/// theme text and surface, and dim blends toward the surface.
+/// theme text and surface, and dim blends toward the surface. Text on or in
+/// a raw color is shifted until it can be read.
 fn resolveAnsiColors(attrs: ansi.Attrs, roles: *const RolePalette) AnsiColors {
     var fg: ?ansi.Rgb = if (attrs.fg) |color| roleTextColor(color, roles) else null;
     var bg: ?ansi.Rgb = attrs.bg;
+    const raw = bg != null or (fg != null and std.meta.eql(fg, attrs.fg));
     if (attrs.inverse) {
         const previous_fg = fg;
         fg = bg orelse roles[@backingInt(theme.Role.surface)];
         bg = previous_fg orelse roles[@backingInt(theme.Role.text)];
+    }
+    if (raw) {
+        fg = readableOn(
+            fg orelse roles[@backingInt(theme.Role.text)],
+            bg orelse roles[@backingInt(theme.Role.surface)],
+        );
     }
     if (attrs.dim) {
         fg = mix(
@@ -207,6 +216,30 @@ fn roleTextColor(color: ansi.Rgb, roles: *const RolePalette) ansi.Rgb {
         }
     }
     return color;
+}
+
+/// `color` shifted toward black or white until it stands out from `background`.
+fn readableOn(color: ansi.Rgb, background: ansi.Rgb) ansi.Rgb {
+    const black: ansi.Rgb = .{ .r = 0, .g = 0, .b = 0 };
+    const white: ansi.Rgb = .{ .r = 0xff, .g = 0xff, .b = 0xff };
+    const target = if (contrast(white, background) > contrast(black, background)) white else black;
+    for (0..10) |step| {
+        const shifted = mix(color, target, @as(f32, @floatFromInt(step)) / 10);
+        if (contrast(shifted, background) >= desktop_palette.min_contrast) return shifted;
+    }
+    return target;
+}
+
+fn contrast(a: ansi.Rgb, b: ansi.Rgb) f64 {
+    return desktop_palette.contrastRatio(paletteRgb(a), paletteRgb(b));
+}
+
+fn paletteRgb(color: ansi.Rgb) desktop_palette.Rgb {
+    return .{
+        .r = @as(f64, @floatFromInt(color.r)) / 255,
+        .g = @as(f64, @floatFromInt(color.g)) / 255,
+        .b = @as(f64, @floatFromInt(color.b)) / 255,
+    };
 }
 
 fn hexColor(color: ansi.Rgb, buf: *[8]u8) [:0]const u8 {
@@ -1464,15 +1497,13 @@ pub const TransactionPage = extern struct {
         if (colors.bg) |color| setTagString(tag, "background", hexColor(color, &hex));
     }
 
-    /// Reads every role at once: each read toggles a class on the
-    /// terminal view, which restyles its whole buffer.
+    /// Reads every role at once and keeps them until the palette changes.
     fn rolePalette(self: *Self) *const RolePalette {
         const p = self.priv();
         if (!p.role_rgb_ready) {
-            const view = p.terminal_view.as(gtk.Widget);
             for (&p.role_rgb, 0..) |*slot, index| {
                 var hex: [8]u8 = undefined;
-                slot.* = parseHex(theme.roleColor(view, @fromBackingInt(@intCast(index)), &hex));
+                slot.* = parseHex(theme.roleColor(@fromBackingInt(@intCast(index)), &hex));
             }
             p.role_rgb_ready = true;
         }
@@ -2330,6 +2361,25 @@ test "terminal colors keep raw backgrounds and theme-aware reverse video" {
     // Dim blends the themed color toward the surface.
     const dim_red = resolveAnsiColors(.{ .fg = ansi.palette16[1], .dim = true }, &roles);
     try std.testing.expectEqual(mix(roles[@backingInt(theme.Role.@"error")], surface, 0.4), dim_red.fg.?);
+}
+
+test "terminal text stays readable on and in raw colors" {
+    var roles: RolePalette = undefined;
+    for (&roles) |*slot| slot.* = .{ .r = 0xe6, .g = 0xe0, .b = 0xe9 };
+    const surface: ansi.Rgb = .{ .r = 0x14, .g = 0x12, .b = 0x18 };
+    roles[@backingInt(theme.Role.surface)] = surface;
+
+    const yellow = ansi.palette16[3];
+    const on_yellow = resolveAnsiColors(.{ .bg = yellow }, &roles);
+    try std.testing.expectEqual(yellow, on_yellow.bg.?);
+    try std.testing.expect(contrast(on_yellow.fg.?, yellow) >= desktop_palette.min_contrast);
+
+    const navy = resolveAnsiColors(.{ .fg = ansi.color256(18) }, &roles);
+    try std.testing.expect(contrast(navy.fg.?, surface) >= desktop_palette.min_contrast);
+    try std.testing.expect(navy.bg == null);
+
+    const orange = ansi.color256(208);
+    try std.testing.expectEqual(orange, resolveAnsiColors(.{ .fg = orange }, &roles).fg.?);
 }
 
 test "terminal renders styled console output as tagged text without escape bytes" {
