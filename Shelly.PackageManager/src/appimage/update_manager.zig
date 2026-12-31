@@ -569,7 +569,7 @@ pub const UpdateManager = struct {
         // Entries used to be named after the AppImage file. Refreshing the
         // integration under the name the application ships must not leave the
         // old entry behind, or the application appears in menus twice.
-        manager.removeSupersededDesktopEntry(app_to_update.name, integration.desktop_path, &.{current_path}) catch |err|
+        manager.removeSupersededDesktopEntry(app_to_update.name, integration.desktop_path, &.{ target_path, current_path }) catch |err|
             std.log.warn("Could not remove the superseded desktop entry for {0f}. {1s}\n\nTechnical details: {2s}", .{ diagnostics.safe(app_to_update.name), diagnostics.cause(err), @errorName(err) });
         manager.refreshDesktopCachesBestEffort(content.icon_source != null);
         self.emitStatus(.information, "Refreshed desktop integration.");
