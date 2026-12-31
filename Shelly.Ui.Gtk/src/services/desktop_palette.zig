@@ -27,6 +27,7 @@ pub const Rgb = struct {
 };
 
 pub const min_contrast: f64 = 4.5;
+const min_icon_contrast: f64 = 3;
 
 const max_import_depth = 8;
 
@@ -462,7 +463,134 @@ pub fn build(
     return .{ .css = try out.toOwnedSlice(arena), .dark = dark, .full = full };
 }
 
-fn channel(v: f64) u8 {
+/// like `first`, but returns the name, so gtk keeps resolving it. plasma's
+/// `*_breeze` names are skipped: Breeze maps the standard names to them, and
+/// other themes do not draw with them.
+fn firstName(arena: std.mem.Allocator, defines: *const Defines, user: *const Defines, names: []const []const u8) !?[]const u8 {
+    for ([_]?*const Defines{ user, null }) |only| {
+        for (names) |name| {
+            if (std.mem.endsWith(u8, name, "_breeze")) continue;
+            if (only) |subset| {
+                if (!subset.contains(name)) continue;
+            }
+            const raw = defines.get(name) orelse continue;
+            if ((try resolve(arena, defines, raw)) != null) return name;
+        }
+    }
+    return null;
+}
+
+pub const SystemGtk = struct {
+    css: []const u8,
+    /// Null when the background is not a literal color.
+    dark: ?bool,
+};
+
+/// System GTK points Shelly's roles at the names the theme and the user's
+/// stylesheet define, so a theme with only libadwaita names resolves. Roles
+/// found nowhere keep the legacy names of `shelly-system-gtk.css`.
+/// `theme_read` means the theme's own file was read, so a missing border
+/// name is really missing.
+pub fn systemGtk(
+    arena: std.mem.Allocator,
+    defines: *const Defines,
+    user: *const Defines,
+    dark_hint: bool,
+    theme_read: bool,
+) !SystemGtk {
+    var out: std.ArrayListUnmanaged(u8) = .empty;
+    const w = Writer{ .arena = arena, .out = &out };
+    const roles = [_]struct { []const u8, []const []const u8 }{
+        .{ "shelly_bg", &sources.bg },
+        .{ "shelly_fg", &sources.fg },
+        .{ "shelly_view_bg", &sources.view_bg },
+        .{ "shelly_accent", &sources.accent },
+        .{ "shelly_accent_fg", &sources.accent_fg },
+    };
+    for (roles) |r| {
+        if (try firstName(arena, defines, user, r[1])) |name| try w.line("@define-color {s} @{s};", .{ r[0], name });
+    }
+    if (try firstName(arena, defines, user, &sources.borders)) |name| {
+        try w.line("@define-color shelly_border @{s};", .{name});
+    } else if (theme_read) {
+        try w.role("shelly_border", "mix(@shelly_bg, @shelly_fg, 0.22)");
+    }
+
+    var dark: ?bool = null;
+    if (try firstName(arena, defines, user, &sources.bg)) |name| {
+        const bg = (try resolve(arena, defines, defines.get(name).?)).?;
+        const base: Rgb = if (dark_hint) .{ .r = 0, .g = 0, .b = 0 } else .{ .r = 1, .g = 1, .b = 1 };
+        if (parseRgb(bg)) |c| dark = c.over(base).luminance() < 0.18;
+    }
+    return .{ .css = try out.toOwnedSlice(arena), .dark = dark };
+}
+
+/// Colors System GTK takes from the theme.
+pub const ThemeRoles = struct {
+    card: Rgb,
+    accent: Rgb,
+    accent_fg: Rgb,
+    success: Rgb,
+    warning: Rgb,
+    @"error": Rgb,
+};
+
+/// Overrides for the roles that are hard to see on `roles.card`. Themes such
+/// as GTK's dark Default offer only a selection background as the accent.
+pub fn readableRoles(arena: std.mem.Allocator, roles: ThemeRoles) ![]const u8 {
+    var out: std.ArrayListUnmanaged(u8) = .empty;
+    const w = Writer{ .arena = arena, .out = &out };
+    if (readableColor(roles.accent, roles.card)) |accent| {
+        try w.color("shelly_accent", accent);
+        if (readableOnAccent(roles.accent_fg, accent)) |text| try w.color("shelly_accent_fg", text);
+    }
+    inline for (.{ "success", "warning", "error" }) |name| {
+        if (readableColor(@field(roles, name), roles.card)) |color| try w.color("shelly_" ++ name, color);
+    }
+    return out.toOwnedSlice(arena);
+}
+
+/// Returns `color` brighter on a dark `card` or darker on a light one, in the
+/// same hue, when it would be hard to see on its own tint.
+fn readableColor(color: Rgb, card: Rgb) ?Rgb {
+    if (tintContrast(color, card) >= min_icon_contrast) return null;
+    const on_dark = card.luminance() < 0.18;
+    var shifted = color;
+    for (1..41) |step| {
+        const amount = @as(f64, @floatFromInt(step)) / 40.0;
+        shifted = if (on_dark) brighten(color, amount) else mix(color, .{ .r = 0, .g = 0, .b = 0 }, amount);
+        if (tintContrast(shifted, card) >= min_contrast) break;
+    }
+    return shifted;
+}
+
+/// Returns a replacement for `text` when it is hard to read on `accent`.
+fn readableOnAccent(text: Rgb, accent: Rgb) ?Rgb {
+    if (contrastRatio(text, accent) >= min_contrast) return null;
+    const light: Rgb = .{ .r = 1, .g = 1, .b = 1 };
+    const dark = mix(accent, .{ .r = 0, .g = 0, .b = 0 }, 0.75);
+    return if (contrastRatio(light, accent) >= contrastRatio(dark, accent)) light else dark;
+}
+
+/// Up to full brightness first, then toward white, so the color stays vivid.
+fn brighten(color: Rgb, amount: f64) Rgb {
+    const peak = @max(color.r, color.g, color.b);
+    const full: Rgb = if (peak > 0) .{ .r = color.r / peak, .g = color.g / peak, .b = color.b / peak } else color;
+    if (amount <= 0.5) return mix(color, full, amount * 2);
+    return mix(full, .{ .r = 1, .g = 1, .b = 1 }, amount * 2 - 1);
+}
+
+fn mix(from: Rgb, to: Rgb, amount: f64) Rgb {
+    return (Rgb{ .r = to.r, .g = to.g, .b = to.b, .a = amount }).over(from);
+}
+
+/// The tint matches `.settings-row-icon` in libpearl's shelly layer.
+fn tintContrast(color: Rgb, card: Rgb) f64 {
+    const tint = Rgb{ .r = color.r, .g = color.g, .b = color.b, .a = 0.14 };
+    return contrastRatio(color, tint.over(card));
+}
+
+pub fn channel(v: f64) u8 {
     return @intFromFloat(@round(std.math.clamp(v, 0, 1) * 255.0));
 }
 
@@ -477,6 +605,10 @@ const Writer = struct {
 
     fn role(self: Writer, name: []const u8, value: []const u8) !void {
         try self.line("@define-color {s} {s};", .{ name, value });
+    }
+
+    fn color(self: Writer, name: []const u8, value: Rgb) !void {
+        try self.line("@define-color {s} rgb({d},{d},{d});", .{ name, channel(value.r), channel(value.g), channel(value.b) });
     }
 };
 
@@ -830,4 +962,111 @@ test "deeply nested references stop growing" {
     }
     try std.testing.expect((try resolve(arena, &defines, "@c16")) == null);
     try std.testing.expect((try resolve(arena, &defines, "@c2")) != null);
+}
+
+test "system gtk maps roles to the names a libadwaita-only theme defines" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const empty: Defines = .empty;
+    var defines: Defines = .empty;
+    try collectText(arena, &defines,
+        \\@define-color window_bg_color #242424;
+        \\@define-color window_fg_color #ffffff;
+        \\@define-color view_bg_color #1e1e1e;
+        \\@define-color accent_bg_color #3584e4;
+        \\@define-color accent_fg_color @window_fg_color;
+    , "/cfg", &noRead, .{ .dark = false }, 0);
+    const g = try systemGtk(arena, &defines, &empty, false, true);
+    try std.testing.expectEqual(true, g.dark.?);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_bg @window_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_view_bg @view_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_accent_fg @accent_fg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_border mix(@shelly_bg, @shelly_fg, 0.22);") != null);
+}
+
+test "system gtk prefers user names and leaves built-in themes alone" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const empty: Defines = .empty;
+
+    const builtin = try systemGtk(arena, &empty, &empty, true, false);
+    try std.testing.expectEqualStrings("", builtin.css);
+    try std.testing.expect(builtin.dark == null);
+
+    var defines: Defines = .empty;
+    try collectText(arena, &defines,
+        \\@define-color theme_bg_color #ffffff;
+        \\@define-color borders #cccccc;
+        \\@define-color window_bg_color #fafafa;
+    , "/cfg", &noRead, .{ .dark = false }, 0);
+    var user: Defines = .empty;
+    try collectText(arena, &user, "@define-color theme_bg_color #101010;", "/cfg", &noRead, .{ .dark = false }, 0);
+    try defines.put(arena, "theme_bg_color", user.get("theme_bg_color").?);
+    const g = try systemGtk(arena, &defines, &user, false, true);
+    try std.testing.expectEqual(true, g.dark.?);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_bg @theme_bg_color;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, g.css, "@define-color shelly_border @borders;") != null);
+}
+
+test "an accent hard to see as an icon is shifted in its own hue" {
+    const dark_card = parseRgb("#3e3e3e").?;
+    for ([_][]const u8{ "#15539e", "#0f3b71", "#000000" }) |hex| {
+        const lifted = readableColor(parseRgb(hex).?, dark_card).?;
+        try std.testing.expect(tintContrast(lifted, dark_card) >= min_contrast);
+        try std.testing.expect(lifted.b >= lifted.g and lifted.g >= lifted.r);
+    }
+    try std.testing.expect(readableColor(parseRgb("#3daee9").?, dark_card) == null);
+
+    const light_card = parseRgb("#ececea").?;
+    const lowered = readableColor(parseRgb("#3584e4").?, light_card).?;
+    try std.testing.expect(tintContrast(lowered, light_card) >= min_contrast);
+    try std.testing.expect(lowered.b > lowered.g and lowered.g > lowered.r);
+}
+
+test "system gtk leaves plasma's breeze colors to the Breeze theme" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var user: Defines = .empty;
+    try collectText(arena, &user, "@define-color theme_bg_color_breeze #202326;", "/cfg", &noRead, .{ .dark = false }, 0);
+
+    const builtin = try systemGtk(arena, &user, &user, false, false);
+    try std.testing.expectEqualStrings("", builtin.css);
+    try std.testing.expect(builtin.dark == null);
+
+    const cases = [_]struct { theme: []const u8, name: []const u8, dark: bool }{
+        .{ .theme = "@define-color window_bg_color #fafafb;", .name = "window_bg_color", .dark = false },
+        .{ .theme = "@define-color theme_bg_color @theme_bg_color_breeze;", .name = "theme_bg_color", .dark = true },
+    };
+    for (cases) |case| {
+        var defines: Defines = .empty;
+        try collectText(arena, &defines, case.theme, "/cfg", &noRead, .{ .dark = false }, 0);
+        try defines.put(arena, "theme_bg_color_breeze", user.get("theme_bg_color_breeze").?);
+        const g = try systemGtk(arena, &defines, &user, false, true);
+        const line = try std.fmt.allocPrint(arena, "@define-color shelly_bg @{s};", .{case.name});
+        try std.testing.expect(std.mem.indexOf(u8, g.css, line) != null);
+        try std.testing.expectEqual(case.dark, g.dark.?);
+    }
+}
+
+test "theme colors hard to see on a card are overridden with their text" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var defines: Defines = .empty;
+    const css = try readableRoles(arena, .{
+        .card = parseRgb("#3e3e3e").?,
+        .accent = parseRgb("#15539e").?,
+        .accent_fg = parseRgb("#ffffff").?,
+        .success = parseRgb("#33d17a").?,
+        .warning = parseRgb("#f57900").?,
+        .@"error" = parseRgb("#cc0000").?,
+    });
+    try collectText(arena, &defines, css, "/cfg", &noRead, .{ .dark = true }, 0);
+    try std.testing.expectEqual(@as(usize, 3), defines.count());
+    const accent = parseRgb(defines.get("shelly_accent").?).?;
+    try std.testing.expect(contrastRatio(parseRgb(defines.get("shelly_accent_fg").?).?, accent) >= min_contrast);
+    try std.testing.expect(contrastRatio(parseRgb(defines.get("shelly_error").?).?, parseRgb("#3e3e3e").?) >= min_contrast);
 }

@@ -1360,6 +1360,7 @@ const ThemeModeEntry = struct {
 const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Shelly", .value = .shelly },
     .{ .label = "System colors", .value = .system },
+    .{ .label = "System GTK", .value = .system_gtk },
 };
 
 const ThemeVariantEntry = struct {
@@ -1448,6 +1449,7 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
         const label = switch (index) {
             0 => translations._("Shelly"),
             1 => translations._("System colors"),
+            2 => translations._("System GTK"),
             else => translations._("Shelly"),
         };
         gtk.StringList.append(theme_mode_strings, label);
@@ -1908,8 +1910,8 @@ fn applyTrayVisibility(p: *ShellySettingsPage.Private) void {
     gtk.Widget.setVisible(p.symbolic_tray_box.as(gtk.Widget), @intFromBool(enabled));
 }
 
-/// System colors follow the desktop, so the color variant row is only
-/// shown for the built-in theme. The stored variant is left untouched.
+/// System colors and System GTK follow the desktop, so the color variant
+/// row is only shown for the built-in theme. The stored variant is left untouched.
 fn applyThemeVariantVisibility(p: *ShellySettingsPage.Private) void {
     const idx = gtk.DropDown.getSelected(p.theme_mode_drop);
     const mode = if (idx < theme_mode_entries.len) theme_mode_entries[idx].value else .shelly;
