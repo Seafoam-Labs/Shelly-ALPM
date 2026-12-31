@@ -3,6 +3,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("../../runtime.zig");
 const url_opener = @import("../../services/url_opener.zig");
+const detail_format = @import("detail_format.zig");
 const Allocator = std.mem.Allocator;
 
 pub const Region = struct {
@@ -114,6 +115,7 @@ pub const DetailsContext = struct {
     action: ?vxfw.Widget = null,
     action_row: u16 = 0,
     viewport_height: u16 = 0,
+    display: detail_format.FileSizeDisplay = .auto,
 };
 
 pub fn contextEvent(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {

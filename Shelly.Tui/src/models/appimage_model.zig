@@ -321,7 +321,7 @@ fn buildDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.Widget {
         return widget;
     }
     self.appimage_state.link_regions.allocator = self.gpa;
-    self.appimage_state.details_ctx = .{ .data = @constCast(app), .regions = &self.appimage_state.link_regions };
+    self.appimage_state.details_ctx = .{ .data = @constCast(app), .regions = &self.appimage_state.link_regions, .display = self.settings_state.file_size_display };
     return .{
         .userdata = &self.appimage_state.details_ctx,
         .drawFn = AppImageView.drawDetailsLinked,

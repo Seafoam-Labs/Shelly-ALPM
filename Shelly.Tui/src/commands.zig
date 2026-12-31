@@ -42,6 +42,7 @@ pub const Mouse = struct {
     pub const previewPacfile = @import("models/utilities_model.zig").previewFromMouse;
     pub const moveUtilityFocus = @import("models/utilities_model.zig").moveActionFromMouse;
     pub const activateUtility = @import("models/utilities_model.zig").activateFromMouse;
+    pub const setSizeDisplay = @import("models/utilities_model.zig").setSizeDisplayFromMouse;
     pub const editBinding = @import("models/settings_model.zig").editBindingFromMouse;
     pub const activateSetting = @import("models/settings_model.zig").onSettingsAction;
     pub const selectTab = @import("model.zig").Model.onTabSelected;
@@ -414,6 +415,7 @@ pub const Context = struct {
     repository_selected: bool = false,
     utilities_has_results: bool = false,
     utilities_results: bool = false,
+    utilities_size_display: bool = false,
     pacfile_preview: bool = false,
     pacfile_can_compare: bool = false,
     removal_confirmation: bool = false,
@@ -570,6 +572,17 @@ pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Err
                     try add(arena, &list, .refresh_list, translations.N_("Refresh"), translations.N_("Reload configured repositories"));
                     try add(arena, &list, .back, translations.N_("Actions"), translations.N_("Focus the Utilities actions"));
                 }
+            } else if (context.utilities_size_display) {
+                try add(arena, &list, .confirm, context.utilities_action, context.utilities_action);
+                if (context.utilities_results) {
+                    try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Select the previous display mode"));
+                    try add(arena, &list, .next, translations.N_("Next"), translations.N_("Select the next display mode"));
+                    try add(arena, &list, .back, translations.N_("Actions"), translations.N_("Focus the Utilities actions"));
+                } else {
+                    try add(arena, &list, .details, translations.N_("Options"), translations.N_("Focus the display mode options"));
+                    try add(arena, &list, .previous, translations.N_("Previous"), translations.N_("Select the previous Utility"));
+                    try add(arena, &list, .next, translations.N_("Next"), translations.N_("Select the next Utility"));
+                }
             } else if (context.pacfile_preview) {
                 try add(arena, &list, .close, translations.N_("Back"), translations.N_("Return to pacfile results"));
                 try add(arena, &list, .previous, translations.N_("Scroll up"), translations.N_("Scroll the diff up"));
@@ -583,7 +596,7 @@ pub fn entries(arena: std.mem.Allocator, context: Context) std.mem.Allocator.Err
                 try add(arena, &list, .next, translations.N_("Next"), translations.N_("Move down in the active pane"));
                 if (context.utilities_has_results) try add(arena, &list, if (context.utilities_results) .back else .details, if (context.utilities_results) translations.N_("Actions") else translations.N_("Details"), translations.N_("Switch between actions and results"));
             }
-            if (!context.repository_editing and (context.utilities_results or context.pacfile_preview)) {
+            if (!context.repository_editing and !context.utilities_size_display and (context.utilities_results or context.pacfile_preview)) {
                 try add(arena, &list, .page_up, translations.N_("Page up"), translations.N_("Move up by a page"));
                 try add(arena, &list, .page_down, translations.N_("Page down"), translations.N_("Move down by a page"));
             }

@@ -273,6 +273,31 @@ pub const ShellyCli = struct {
         return decodeQuery(AurSource, self.allocator, result.stdout, false);
     }
 
+    pub const CliConfig = struct {
+        AurUrl: []const u8,
+        FileSizeDisplay: ?[]const u8 = null,
+    };
+
+    /// Fetches every config value in one CLI call, so loading preferences does
+    /// not spawn a process per setting.
+    pub fn get_cli_config(self: ShellyCli) !std.json.Parsed(CliConfig) {
+        const result = try self.run(&.{ "config", "list" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return decodeQuery(CliConfig, self.allocator, result.stdout, false);
+    }
+
+    pub fn set_file_size_display(self: ShellyCli, value: []const u8) !void {
+        const result = try self.run(&.{ "config", "set", "FileSizeDisplay", value });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        const parsed = decodeQuery(std.json.Value, self.allocator, result.stdout, false) catch |err| switch (err) {
+            error.NoDataFrame => return,
+            else => return err,
+        };
+        parsed.deinit();
+    }
+
     pub fn set_aur_url(self: ShellyCli, url: []const u8) !void {
         const result = try self.run(&.{ "config", "set", "AurUrl", url });
         defer self.allocator.free(result.stdout);

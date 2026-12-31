@@ -594,7 +594,7 @@ pub fn buildFlatpakDetails(ptr: *const anyopaque, index: usize, _: usize) ?vxfw.
     const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     if (index != 0 or self.flatpak_state.flatpak_job != null or self.flatpak_state.flatpak_list.cursor >= self.flatpak_state.flatpak_rows.items.len) return null;
     const row = &self.flatpak_state.flatpak_rows.items[self.flatpak_state.flatpak_list.cursor];
-    self.flatpak_state.details_ctx = .{ .data = @constCast(row), .regions = &self.flatpak_state.link_regions };
+    self.flatpak_state.details_ctx = .{ .data = @constCast(row), .regions = &self.flatpak_state.link_regions, .display = self.settings_state.file_size_display };
     return .{
         .userdata = &self.flatpak_state.details_ctx,
         .drawFn = flatpak_view.drawDetailsLinked,
@@ -922,7 +922,7 @@ test "Flatpak catalog details retain remote scopes and Enter opens the selected 
     try std.testing.expectEqualStrings("org.example.App", model.overlay.?.flatpak.title());
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
-    const details = try model.overlay.?.flatpak.details(arena.allocator());
+    const details = try model.overlay.?.flatpak.details(arena.allocator(), model.settings_state.file_size_display);
     try std.testing.expect(std.mem.indexOf(u8, details, "flathub (system)") != null);
     try std.testing.expect(std.mem.indexOf(u8, details, "flathub (user)") != null);
     vxfw.DrawContext.init(.unicode);

@@ -12,7 +12,7 @@ const AppImage = @import("../models/appimage.zig").AppImage;
 const HeaderIcons = @import("../models/settings.zig").HeaderIcons;
 const detail_fields = @import("components/detail_fields.zig");
 const link_regions = @import("components/link_regions.zig");
-const formatSize = @import("components/detail_format.zig").formatSize;
+const detail_format = @import("components/detail_format.zig");
 
 pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const AppImage = @ptrCast(@alignCast(ptr));
@@ -26,7 +26,7 @@ pub fn drawRow(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const app: *const AppImage = @ptrCast(@alignCast(ptr));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, app, &fields);
+    try appendFields(ctx.arena, app, &fields, .auto);
     return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
@@ -34,7 +34,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
     const app: *const AppImage = @ptrCast(@alignCast(details.data));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, app, &fields);
+    try appendFields(ctx.arena, app, &fields, details.display);
     return detail_fields.drawWithLinks(.{
         .userdata = ptr,
         .drawFn = drawDetailsLinked,
@@ -42,7 +42,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     }, ctx, fields.items, details.regions);
 }
 
-fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
+fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(detail_fields.Field), display: detail_format.FileSizeDisplay) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = translations._("Name"), .value = app.Name },
         .{ .label = translations._("Version"), .value = app.Version, .gap = true },
@@ -73,7 +73,7 @@ fn appendFields(arena: Allocator, app: *const AppImage, fields: *std.ArrayList(d
         try fields.append(arena, .{ .label = translations._("Install path"), .value = path });
 
     try fields.appendSlice(arena, &.{
-        .{ .label = translations._("Size on disk"), .value = try formatSize(arena, app.SizeOnDisk), .gap = true },
+        .{ .label = translations._("Size on disk"), .value = try detail_format.formatSizeFor(arena, display, app.SizeOnDisk), .gap = true },
     });
 }
 
@@ -119,7 +119,7 @@ test "details render representative and sparse metadata at normal and narrow wid
         try std.testing.expect(std.mem.indexOf(u8, rendered.items, "3D modeling") != null);
         try std.testing.expect(std.mem.indexOf(u8, rendered.items, "seafoam-labs/blender") != null);
         try std.testing.expect(std.mem.indexOf(u8, rendered.items, "AppImage") != null);
-        try std.testing.expect(std.mem.indexOf(u8, rendered.items, "256.0 MiB") != null);
+        try std.testing.expect(std.mem.indexOf(u8, rendered.items, "256.00 MiB") != null);
         try std.testing.expect(std.mem.indexOf(u8, rendered.items, "GitHub") != null);
 
         rendered.clearRetainingCapacity();

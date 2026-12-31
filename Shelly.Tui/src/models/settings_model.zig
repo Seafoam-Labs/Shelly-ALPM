@@ -19,6 +19,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("../runtime.zig");
 const translations = @import("../services/translations.zig");
+const detail_format = @import("../views/components/detail_format.zig");
 const Allocator = std.mem.Allocator;
 
 const flatpak = @import("flatpak.zig");
@@ -63,6 +64,7 @@ pub const State = struct {
     watch_read_failed: bool = false,
     watch_deferred: bool = false,
     aur_source_url: ?[]const u8 = null,
+    file_size_display: detail_format.FileSizeDisplay = .megabytes,
     cli_binary: ?[]const u8 = null,
     cli_environment: ?*const std.process.Environ.Map = null,
 };
@@ -78,11 +80,15 @@ fn settingsCli(self: *Model, io: std.Io) ShellyCli {
     return .{ .allocator = self.gpa, .io = io, .binary = self.settings_state.cli_binary, .environment = self.settings_state.cli_environment };
 }
 
-fn loadSharedSource(self: *Model, io: std.Io) !bool {
-    const source = try settingsCli(self, io).get_aur_source();
-    defer source.deinit();
-    try rememberAurSource(self, source.value.AurUrl);
-    return preferences.isAtollUrl(source.value.AurUrl);
+fn loadCliPreferences(self: *Model, io: std.Io) !bool {
+    const config = try settingsCli(self, io).get_cli_config();
+    defer config.deinit();
+    try rememberAurSource(self, config.value.AurUrl);
+    self.settings_state.file_size_display = if (config.value.FileSizeDisplay) |value|
+        detail_format.parseSizeDisplay(value)
+    else
+        .megabytes;
+    return preferences.isAtollUrl(config.value.AurUrl);
 }
 
 fn rememberAurSource(self: *Model, url: []const u8) !void {
@@ -128,7 +134,7 @@ pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Ma
     self.settings_state.startup_language = saved.language;
     self.settings_state.language_restart_required = false;
     refreshLanguageOptions(self, io, saved.language);
-    saved.atoll_aur_enabled = loadSharedSource(self, io) catch |err| {
+    saved.atoll_aur_enabled = loadCliPreferences(self, io) catch |err| {
         applySettings(self, saved);
         self.settings_state.settings_failure = err;
         if (shelly_cli.takeErrorDetail()) |detail| {
@@ -312,7 +318,7 @@ pub fn reloadSettings(self: *Model, ctx: *vxfw.EventContext) !void {
         self.settings_state.settings_failure = err;
         return;
     };
-    saved.atoll_aur_enabled = loadSharedSource(self, runtime.io) catch |err| {
+    saved.atoll_aur_enabled = loadCliPreferences(self, runtime.io) catch |err| {
         commands.apply(saved.keybindings.resolve());
         self.settings_state.settings.keybindings = saved.keybindings;
         self.settings_state.settings_draft.keybindings = saved.keybindings;
@@ -772,8 +778,8 @@ fn createSettingsTestCli(directory: std.Io.Dir, io: std.Io) !void {
     try fixture.writeStreamingAll(io,
         \\#!/bin/sh
         \\case "$1:$2:$3" in
-        \\  config:get:AurUrl)
-        \\    printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F1ci5hcmNobGludXgub3JnIn0=[/JSON]' ;;
+        \\  config:list:*)
+        \\    printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F1ci5hcmNobGludXgub3JnIiwiRmlsZVNpemVEaXNwbGF5IjoiQXV0byJ9[/JSON]' ;;
         \\  *) exit 97 ;;
         \\esac
     );
@@ -834,6 +840,29 @@ test "settings drafts apply only after explicit save and survive failed saves" {
     try std.testing.expect(model.settings_state.settings.aur_enabled);
     try std.testing.expect(!model.settings_state.settings_draft.aur_enabled);
     try std.testing.expect(hasChanges(model));
+}
+
+test "file size display preference loads from the CLI config" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    runtime.io = io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const directory = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    defer allocator.free(directory);
+    var env: std.process.Environ.Map = .init(allocator);
+    defer env.deinit();
+    try env.put("XDG_CONFIG_HOME", directory);
+    try createSettingsTestCli(temporary.dir, io);
+    const binary = try std.fs.path.join(allocator, &.{ directory, "settings-cli" });
+    defer allocator.free(binary);
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.megabytes, model.settings_state.file_size_display);
+    model.settings_state.cli_binary = binary;
+    model.loadSettings(io, &env);
+    try std.testing.expect(model.settings_state.settings_failure == null);
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.auto, model.settings_state.file_size_display);
 }
 
 test "settings changes reject late update results and disabled source data" {
@@ -999,13 +1028,13 @@ test "Atoll setting reads and updates the shared CLI source instead of a fronten
         \\#!/bin/sh
         \\state="$XDG_CONFIG_HOME/fixture-aur-url"
         \\case "$1:$2:$3" in
-        \\  config:get:AurUrl)
+        \\  config:list:*)
         \\    url='https://atoll.seafoam-labs.org'
         \\    if [ -f "$state" ]; then IFS= read -r url < "$state"; fi
         \\    if [ "$url" = 'https://atoll.seafoam-labs.org' ]; then
-        \\      printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F0b2xsLnNlYWZvYW0tbGFicy5vcmcifQ==[/JSON]'
+        \\      printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F0b2xsLnNlYWZvYW0tbGFicy5vcmciLCJGaWxlU2l6ZURpc3BsYXkiOiJNZWdhYnl0ZXMifQ==[/JSON]'
         \\    else
-        \\      printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F1ci5hcmNobGludXgub3JnIn0=[/JSON]'
+        \\      printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F1ci5hcmNobGludXgub3JnIiwiRmlsZVNpemVEaXNwbGF5IjoiTWVnYWJ5dGVzIn0=[/JSON]'
         \\    fi ;;
         \\  config:set:AurUrl)
         \\    if [ -f "$XDG_CONFIG_HOME/fixture-fail" ]; then

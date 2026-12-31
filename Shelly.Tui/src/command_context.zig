@@ -152,9 +152,10 @@ pub fn resolve(self: *Model) commands.Context {
             context.pacfile_preview = state.preview_open;
             context.source_wrap = state.preview_wrap;
             context.pacfile_can_compare = state.selected == .pacfiles and state.results_focused and state.message() == null;
-            context.utilities_action = if (context.pacfile_can_compare) translations.N_("View file") else if (state.selected == .pacfiles) translations.N_("Browse files") else state.selected.label();
+            context.utilities_action = if (context.pacfile_can_compare) translations.N_("View file") else if (state.selected == .pacfiles) translations.N_("Browse files") else if (state.selected == .file_size_display and state.results_focused) translations.N_("Apply") else state.selected.label();
             context.utilities_has_results = self.utilities_state.selected == .pacfiles;
             context.utilities_results = self.utilities_state.results_focused;
+            context.utilities_size_display = state.selected == .file_size_display;
         },
         .settings => {
             context.mode = .settings;
