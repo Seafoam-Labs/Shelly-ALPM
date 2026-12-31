@@ -14,6 +14,9 @@ const translations = @import("../services/translations.zig");
 const detail_format = @import("components/detail_format.zig");
 const Allocator = std.mem.Allocator;
 
+/// Keep in sync with the rows built in drawActions.
+const action_row_count: u16 = 11;
+
 pub fn appendContent(model: *Model, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
     const size = ctx.max.size();
     const height = size.height -| 2;
@@ -60,7 +63,7 @@ fn drawPaneContent(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
 
 fn drawStacked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const size = ctx.max.size();
-    const action_height = @min(9, @max(size.height -| 1, 1));
+    const action_height = @min(action_row_count, @max(size.height -| 1, 1));
     const children = try ctx.arena.alloc(vxfw.SubSurface, if (size.height > action_height) 2 else 1);
     children[0] = .{ .origin = .{ .row = 0, .col = 0 }, .surface = try drawActions(ptr, ctx.withConstraints(.{}, .{ .width = size.width, .height = action_height })) };
     if (children.len == 2) {
@@ -90,6 +93,10 @@ fn drawActions(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
         .{ .heading = translations._("Display") },
         .{ .task = .file_size_display },
     };
+    comptime {
+        if (rows.len != @as(usize, action_row_count))
+            @compileError("keep action_row_count in sync with the Utilities action rows");
+    }
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
     if (size.height < rows.len) {
         widget.eventHandler = navigateCompactActions;
@@ -296,6 +303,17 @@ test "utilities frames fill their allocated panes before scanning" {
     try std.testing.expectEqual(vxfw.Size{ .width = 40, .height = 22 }, children.items[0].surface.size);
     try std.testing.expectEqual(vxfw.Size{ .width = 60, .height = 22 }, children.items[1].surface.size);
     try std.testing.expectEqual(@as(i17, 40), children.items[1].origin.col);
+}
+
+test "stacked utilities actions show headings when height allows" {
+    vxfw.DrawContext.init(.unicode);
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const tall = try drawStacked(model, .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 60, .height = 14 }, .cell_size = .{ .width = 10, .height = 20 } });
+    const short = try drawStacked(model, .{ .arena = arena.allocator(), .min = .{}, .max = .{ .width = 60, .height = 10 }, .cell_size = .{ .width = 10, .height = 20 } });
+    try std.testing.expect(tall.children[0].surface.children.len > short.children[0].surface.children.len);
 }
 
 test "pacfile description stays above the full-width selected result" {
