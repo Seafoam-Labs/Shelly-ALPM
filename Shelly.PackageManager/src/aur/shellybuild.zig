@@ -195,8 +195,8 @@ pub const ShellyBuildConfiguration = struct {
                 .extension = ".pkg.tar.zst",
                 .options = &.{ "strip", "docs", "emptydirs", "zipman", "purge", "lto" },
                 .strip_binaries = &.{"--strip-all"},
-                .strip_shared = &.{"--strip-debug"},
-                .strip_static = &.{"--strip-unneeded"},
+                .strip_shared = &.{"--strip-unneeded"},
+                .strip_static = &.{"--strip-debug"},
                 .sign = false,
                 .sign_key = null,
             },
@@ -556,7 +556,7 @@ test "shellybuild compression presets merge without changing omitted defaults" {
         defer allocator.free(user);
         const config = try ShellyBuildConfiguration.initFromBuffers(allocator, system, user);
         defer config.deinit();
-        try std.testing.expectEqual(level, @intFromEnum(config.package.compression_level.?));
+        try std.testing.expectEqual(level, @backingInt(config.package.compression_level.?));
         try std.testing.expectEqualStrings(".pkg.tar.zst", config.package.extension);
     }
 }
