@@ -702,6 +702,8 @@ const IsolatedStage = enum {
 
 fn checkIsolatedExit(operation: *const PackageManager.Operation, stage: IsolatedStage, exit_code: u8) !void {
     if (exit_code == 0) return;
+    // Ctrl+C reaches the child too, which can exit before the watcher polls.
+    if (exit_code == 130) return error.Cancelled;
     const failure = switch (stage) {
         .bootstrap => if (exit_code == PackageManager.Manager.bootstrap.plan_mismatch_exit_code) error.DependencyPlanMismatch else error.IsolatedBootstrapFailed,
         .setup => error.IsolatedCommandFailed,
@@ -735,6 +737,8 @@ test "isolated command failures preserve the stage and native exit code" {
     var operation = context.begin(.{ .backend = .aur, .kind = .build, .subject = "fixture" });
     defer operation.finish(.failed);
     try checkIsolatedExit(&operation, .build, 0);
+    try std.testing.expectEqual(@as(usize, 0), capture.count);
+    try std.testing.expectError(error.Cancelled, checkIsolatedExit(&operation, .bootstrap, 130));
     try std.testing.expectEqual(@as(usize, 0), capture.count);
     try std.testing.expectError(error.IsolatedBuildFailed, checkIsolatedExit(&operation, .build, 23));
     try std.testing.expectEqual(error.IsolatedBuildFailed, capture.failure.?);

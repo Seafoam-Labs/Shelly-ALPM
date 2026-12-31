@@ -84,8 +84,8 @@ run_case() {
 
   [[ $status -eq 130 ]]
   [[ -f "$case_dir/cleaned" ]]
-  ! kill -0 "$elevator_pid" 2>/dev/null
-  ! kill -0 "$worker_pid" 2>/dev/null
+  [[ ! -d /proc/$elevator_pid ]]
+  [[ ! -d /proc/$worker_pid ]]
   [[ $(wc -l <"$case_dir/stdout") -eq 1 ]]
   [[ $(grep -o '"schemaVersion"' "$case_dir/stdout" | wc -l) -eq 1 ]]
   grep -q '"success":false' "$case_dir/stdout"

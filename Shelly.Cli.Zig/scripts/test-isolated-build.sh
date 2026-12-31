@@ -52,7 +52,9 @@ build() {
   test "$PWD" = "$srcdir"
   test -x /build/source
   test -r /etc/shellybuild.conf
-  for path in / /build /usr/local/libexec /usr/local/libexec/shelly /usr/local/libexec/shelly/shelly; do
+  # systemd's tmpfiles.d/root.conf sets / to 555.
+  [[ $(stat -c '%u:%g:%a' /) == 0:0:[57]55 ]]
+  for path in /build /usr/local/libexec /usr/local/libexec/shelly /usr/local/libexec/shelly/shelly; do
     test "$(stat -c '%u:%g:%a' "$path")" = 0:0:755
   done
   test "$(stat -c '%u:%g:%a' /etc/shellybuild.conf)" = 0:0:644
@@ -78,7 +80,7 @@ build() {
     linked=$(LC_ALL=C ldd /usr/local/libexec/shelly/shelly)
     [[ $linked != *libalpm* && $linked != *'not found'* ]]
     if [[ -z $shelly_libalpm_package ]]; then
-      ! command -v pacman
+      if command -v pacman; then return 1; fi
       if compgen -G '/usr/lib/libalpm.so*'; then return 1; fi
     fi
   fi

@@ -46,6 +46,8 @@ pub fn main(init: std.process.Init) !void {
     // namespace; it performs one target-root native transaction and emits no
     // normal command output.
     if (arguments.len > 0 and std.mem.eql(u8, arguments[0], PackageManager.Manager.bootstrap.wrapper_argument)) {
+        // PID 1 of a namespace ignores signals it has no handler for.
+        Shelly_Cli_Zig.signals.installInterruptHandler(false);
         PackageManager.HttpClient.setDefaultProxyEnvironment(init.environ_map);
         const exit_code = PackageManager.Manager.bootstrap.runInternal(
             arena,
