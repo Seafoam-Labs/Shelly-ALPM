@@ -510,15 +510,6 @@ fn moveAction(model: *Model, up: bool) void {
 fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) !bool {
     const state = &model.utilities_state;
     const options = detail_format.size_display_options;
-    if (!state.results_focused) {
-        if (commands.matches(key, .confirm) or commands.matches(key, .details)) {
-            state.results_focused = true;
-            state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
-            ctx.consumeAndRedraw();
-            return true;
-        }
-        return false;
-    }
     if (commands.matches(key, .confirm)) {
         try applySizeDisplay(model, ctx, options[state.size_display_cursor]);
         return true;
@@ -593,7 +584,7 @@ pub fn handleKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) !bool {
     const state = &model.utilities_state;
     if (state.selected == .repository and (state.results_focused or state.repositories.editing != null))
         return handleRepositoryKey(model, ctx, key);
-    if (state.selected == .file_size_display)
+    if (state.selected == .file_size_display and state.results_focused)
         return handleSizeDisplayKey(model, ctx, key);
     if (state.preview_open) {
         if (commands.closesPreview(key) or commands.matches(key, .cancel_capture)) {
@@ -627,7 +618,11 @@ pub fn handleKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) !bool {
     const direction = commands.scrollKey(key) orelse return false;
     switch (direction.codepoint) {
         vaxis.Key.left => state.results_focused = false,
-        vaxis.Key.right => state.results_focused = state.selected == .pacfiles or state.selected == .repository,
+        vaxis.Key.right => {
+            state.results_focused = state.selected == .pacfiles or state.selected == .repository or state.selected == .file_size_display;
+            if (state.results_focused and state.selected == .file_size_display)
+                state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
+        },
         vaxis.Key.up, vaxis.Key.down => {
             if (state.results_focused) return false;
             moveAction(model, direction.codepoint == vaxis.Key.up);
@@ -831,6 +826,25 @@ test "file size display cannot change while an operation is running" {
     try applySizeDisplay(model, &ctx, .auto);
     try std.testing.expect(model.utilities_state.size_display_job == null);
     try std.testing.expectEqual(detail_format.FileSizeDisplay.megabytes, model.settings_state.file_size_display);
+}
+
+test "file size display task keeps utility navigation working" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.active = .utilities;
+    model.utilities_state.selected = .file_size_display;
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
+    defer ctx.cmds.deinit(std.testing.allocator);
+
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.previous });
+    try std.testing.expectEqual(Task.repository, model.utilities_state.selected);
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.next });
+    try std.testing.expectEqual(Task.file_size_display, model.utilities_state.selected);
+
+    // Right opens the options pane and seeds the cursor from the current setting.
+    try model.captureEvent(&ctx, .{ .key_press = .{ .codepoint = vaxis.Key.right } });
+    try std.testing.expect(model.utilities_state.results_focused);
+    try std.testing.expectEqual(detail_format.sizeDisplayIndex(.megabytes), model.utilities_state.size_display_cursor);
 }
 
 test "file size display footer hints match its controls" {
