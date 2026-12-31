@@ -19,6 +19,7 @@ const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
 const runtime = @import("../runtime.zig");
 const translations = @import("../services/translations.zig");
+const detail_format = @import("../views/components/detail_format.zig");
 const Allocator = std.mem.Allocator;
 
 const flatpak = @import("flatpak.zig");
@@ -63,6 +64,7 @@ pub const State = struct {
     watch_read_failed: bool = false,
     watch_deferred: bool = false,
     aur_source_url: ?[]const u8 = null,
+    file_size_display: detail_format.FileSizeDisplay = .megabytes,
     cli_binary: ?[]const u8 = null,
     cli_environment: ?*const std.process.Environ.Map = null,
 };
@@ -83,6 +85,12 @@ fn loadSharedSource(self: *Model, io: std.Io) !bool {
     defer source.deinit();
     try rememberAurSource(self, source.value.AurUrl);
     return preferences.isAtollUrl(source.value.AurUrl);
+}
+
+fn loadFileSizeDisplay(self: *Model, io: std.Io) void {
+    const display = settingsCli(self, io).get_file_size_display() catch return;
+    defer display.deinit();
+    self.settings_state.file_size_display = detail_format.parseSizeDisplay(display.value.FileSizeDisplay);
 }
 
 fn rememberAurSource(self: *Model, url: []const u8) !void {
@@ -140,6 +148,7 @@ pub fn loadSettings(self: *Model, io: std.Io, env: *const std.process.Environ.Ma
         syncSettingsFile(self, io);
         return;
     };
+    loadFileSizeDisplay(self, io);
     applySettings(self, saved);
     syncSettingsFile(self, io);
 }
@@ -326,6 +335,7 @@ pub fn reloadSettings(self: *Model, ctx: *vxfw.EventContext) !void {
         return;
     };
     refreshLanguageOptions(self, runtime.io, saved.language);
+    loadFileSizeDisplay(self, runtime.io);
     applySettings(self, saved);
     syncSettingsFile(self, runtime.io);
     if (saved.flatpak_enabled and !self.flatpak_state.flatpak_checked) try flatpak_model.startFlatpakProbe(self, ctx);
@@ -774,6 +784,8 @@ fn createSettingsTestCli(directory: std.Io.Dir, io: std.Io) !void {
         \\case "$1:$2:$3" in
         \\  config:get:AurUrl)
         \\    printf '%s\n' '[JSON]eyJBdXJVcmwiOiJodHRwczovL2F1ci5hcmNobGludXgub3JnIn0=[/JSON]' ;;
+        \\  config:get:FileSizeDisplay)
+        \\    printf '%s\n' '[JSON]eyJGaWxlU2l6ZURpc3BsYXkiOiJBdXRvIn0=[/JSON]' ;;
         \\  *) exit 97 ;;
         \\esac
     );
@@ -834,6 +846,29 @@ test "settings drafts apply only after explicit save and survive failed saves" {
     try std.testing.expect(model.settings_state.settings.aur_enabled);
     try std.testing.expect(!model.settings_state.settings_draft.aur_enabled);
     try std.testing.expect(hasChanges(model));
+}
+
+test "file size display preference loads from the CLI config" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    runtime.io = io;
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const directory = try temporary.dir.realPathFileAlloc(io, ".", allocator);
+    defer allocator.free(directory);
+    var env: std.process.Environ.Map = .init(allocator);
+    defer env.deinit();
+    try env.put("XDG_CONFIG_HOME", directory);
+    try createSettingsTestCli(temporary.dir, io);
+    const binary = try std.fs.path.join(allocator, &.{ directory, "settings-cli" });
+    defer allocator.free(binary);
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.megabytes, model.settings_state.file_size_display);
+    model.settings_state.cli_binary = binary;
+    model.loadSettings(io, &env);
+    try std.testing.expect(model.settings_state.settings_failure == null);
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.auto, model.settings_state.file_size_display);
 }
 
 test "settings changes reject late update results and disabled source data" {

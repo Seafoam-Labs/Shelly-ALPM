@@ -10,7 +10,7 @@ const error_copy = @import("../i18n/error_copy.zig");
 const vxfw = @import("vaxis").vxfw;
 const data = @import("../models/flatpak.zig");
 const Allocator = std.mem.Allocator;
-const formatSize = @import("components/detail_format.zig").formatSize;
+const detail_format = @import("components/detail_format.zig");
 const detail_fields = @import("components/detail_fields.zig");
 const link_regions = @import("components/link_regions.zig");
 
@@ -49,7 +49,7 @@ pub const Row = union(enum) {
         };
     }
 
-    pub fn details(self: Row, arena: Allocator) Allocator.Error![]const u8 {
+    pub fn details(self: Row, arena: Allocator, display: detail_format.FileSizeDisplay) Allocator.Error![]const u8 {
         return switch (self) {
             .installed => |app| std.fmt.allocPrint(arena, "{f}\n\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}\n{s}: {s}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {f}\n{s}: {s}", .{
                 diagnostics.safe(app.Summary),
@@ -74,7 +74,7 @@ pub const Row = union(enum) {
                 translations._("Full ref"),
                 diagnostics.safe(app.FullRef),
                 translations._("Installed size"),
-                try formatSize(arena, app.InstalledSize),
+                try detail_format.formatSizeFor(arena, display, app.InstalledSize),
             }),
             .catalog => |app| blk: {
                 var remotes: std.ArrayList(u8) = .empty;
@@ -310,7 +310,7 @@ pub fn drawInstallChoices(ctx: vxfw.DrawContext, app: *const data.AppstreamApp, 
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const row: *const Row = @ptrCast(@alignCast(ptr));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, row.*, &fields);
+    try appendFields(ctx.arena, row.*, &fields, .auto);
     return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
@@ -318,7 +318,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
     const row: *const Row = @ptrCast(@alignCast(details.data));
     var fields: std.ArrayList(detail_fields.Field) = .empty;
-    try appendFields(ctx.arena, row.*, &fields);
+    try appendFields(ctx.arena, row.*, &fields, details.display);
     return detail_fields.drawWithLinks(.{
         .userdata = ptr,
         .drawFn = drawDetailsLinked,
@@ -326,7 +326,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     }, ctx, fields.items, details.regions);
 }
 
-fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields.Field)) Allocator.Error!void {
+fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields.Field), display: detail_format.FileSizeDisplay) Allocator.Error!void {
     switch (row) {
         .installed => |app| {
             try fields.appendSlice(arena, &.{
@@ -341,7 +341,7 @@ fn appendFields(arena: Allocator, row: Row, fields: *std.ArrayList(detail_fields
                 .{ .label = translations._("Remote"), .value = app.Remote },
                 .{ .label = translations._("Ref"), .value = app.Ref },
                 .{ .label = translations._("Full ref"), .value = app.FullRef },
-                .{ .label = translations._("Size"), .value = try formatSize(arena, app.InstalledSize) },
+                .{ .label = translations._("Size"), .value = try detail_format.formatSizeFor(arena, display, app.InstalledSize) },
             });
             try appendUrls(arena, fields, app.Urls);
         },

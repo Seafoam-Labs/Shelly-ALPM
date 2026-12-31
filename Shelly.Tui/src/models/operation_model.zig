@@ -528,7 +528,7 @@ pub fn showOperationQuestion(self: *Model, message: shelly_operation.OwnedMessag
     const overlay = self.overlay orelse return error.NoOperationDialog;
     if (overlay != .sudo) return error.NoOperationDialog;
     const question = message.value.question;
-    var document = try pkgbuild_view.Document.fromQuestionForAction(self.gpa, question, overlay.sudo.action);
+    var document = try pkgbuild_view.Document.fromQuestionForAction(self.gpa, question, overlay.sudo.action, self.settings_state.file_size_display);
     errdefer document.deinit();
     const name = try self.gpa.dupe(u8, if (question == .pkgbuild) question.pkgbuild.package_name else overlay.sudo.name);
     if (self.operation_state.pkgbuild_document) |*old| old.deinit();

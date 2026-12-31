@@ -273,6 +273,15 @@ pub const ShellyCli = struct {
         return decodeQuery(AurSource, self.allocator, result.stdout, false);
     }
 
+    pub const FileSizeDisplayConfig = struct { FileSizeDisplay: []const u8 };
+
+    pub fn get_file_size_display(self: ShellyCli) !std.json.Parsed(FileSizeDisplayConfig) {
+        const result = try self.run(&.{ "config", "get", "FileSizeDisplay" });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        return decodeQuery(FileSizeDisplayConfig, self.allocator, result.stdout, false);
+    }
+
     pub fn set_aur_url(self: ShellyCli, url: []const u8) !void {
         const result = try self.run(&.{ "config", "set", "AurUrl", url });
         defer self.allocator.free(result.stdout);

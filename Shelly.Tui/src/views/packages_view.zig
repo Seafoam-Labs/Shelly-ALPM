@@ -17,7 +17,7 @@ const diagnostics = @import("diagnostics");
 const translations = @import("../services/translations.zig");
 const copy = @import("../i18n/copy.zig");
 const error_copy = @import("../i18n/error_copy.zig");
-const formatSize = @import("components/detail_format.zig").formatSize;
+const detail_format = @import("components/detail_format.zig");
 
 const selector_min_width: u16 = 21;
 const selector_gap: u16 = 12;
@@ -363,7 +363,7 @@ fn installedFromText(arena: Allocator, pkg: *const Package) Allocator.Error![]co
     return copy.format(arena, translations._("{s} (inferred)"), &.{.{ .str = origin }});
 }
 
-pub fn detailsText(arena: Allocator, pkg: *const Package) Allocator.Error![]const u8 {
+pub fn detailsText(arena: Allocator, pkg: *const Package, display: detail_format.FileSizeDisplay) Allocator.Error![]const u8 {
     var lines: std.ArrayList([]const u8) = .empty;
 
     try lines.append(arena, if (pkg.Description.len > 0) pkg.Description else translations._("No description."));
@@ -380,8 +380,8 @@ pub fn detailsText(arena: Allocator, pkg: *const Package) Allocator.Error![]cons
         try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("URL"), url }));
     }
     try lines.append(arena, "");
-    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Download size"), try formatSize(arena, pkg.DownloadSize) }));
-    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed size"), try formatSize(arena, pkg.InstalledSize) }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Download size"), try detail_format.formatSizeFor(arena, display, pkg.DownloadSize) }));
+    try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Installed size"), try detail_format.formatSizeFor(arena, display, pkg.InstalledSize) }));
     if (pkg.BuildDate.len > 0) {
         try lines.append(arena, try std.fmt.allocPrint(arena, "{s}: {s}", .{ translations._("Build date"), pkg.BuildDate }));
     }
@@ -413,7 +413,7 @@ const listField = detail_fields.listField;
 pub fn drawDetails(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
     const pkg: *const Package = @ptrCast(@alignCast(ptr));
     var fields: std.ArrayList(DetailField) = .empty;
-    try appendFields(ctx.arena, pkg, &fields);
+    try appendFields(ctx.arena, pkg, &fields, .auto);
     return detail_fields.draw(.{ .userdata = ptr, .drawFn = drawDetails }, ctx, fields.items);
 }
 
@@ -421,7 +421,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     const details: *const link_regions.DetailsContext = @ptrCast(@alignCast(ptr));
     const pkg: *const Package = @ptrCast(@alignCast(details.data));
     var fields: std.ArrayList(DetailField) = .empty;
-    try appendFields(ctx.arena, pkg, &fields);
+    try appendFields(ctx.arena, pkg, &fields, details.display);
     return detail_fields.drawWithLinks(.{
         .userdata = ptr,
         .drawFn = drawDetailsLinked,
@@ -429,7 +429,7 @@ pub fn drawDetailsLinked(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error
     }, ctx, fields.items, details.regions);
 }
 
-fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(DetailField)) Allocator.Error!void {
+fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(DetailField), display: detail_format.FileSizeDisplay) Allocator.Error!void {
     try fields.appendSlice(arena, &.{
         .{ .label = translations._("Description"), .value = if (pkg.Description.len > 0) pkg.Description else translations._("No description.") },
         .{ .label = translations._("Version"), .value = pkg.Version, .gap = true },
@@ -441,8 +441,8 @@ fn appendFields(arena: Allocator, pkg: *const Package, fields: *std.ArrayList(De
     if (pkg.Groups.len > 0) try fields.append(arena, .{ .label = translations._("Groups"), .value = try std.mem.join(arena, ", ", pkg.Groups) });
     if (pkg.Url) |url| try fields.append(arena, .{ .label = translations._("URL"), .value = url, .preserve_url = true });
     try fields.appendSlice(arena, &.{
-        .{ .label = translations._("Download size"), .value = try formatSize(arena, pkg.DownloadSize), .gap = true },
-        .{ .label = translations._("Disk usage"), .value = try formatSize(arena, pkg.InstalledSize) },
+        .{ .label = translations._("Download size"), .value = try detail_format.formatSizeFor(arena, display, pkg.DownloadSize), .gap = true },
+        .{ .label = translations._("Disk usage"), .value = try detail_format.formatSizeFor(arena, display, pkg.InstalledSize) },
     });
     if (pkg.BuildDate.len > 0) try fields.append(arena, .{ .label = translations._("Build date"), .value = pkg.BuildDate });
     try listField(arena, fields, translations._("Dependencies"), pkg.Depends);
@@ -513,7 +513,7 @@ test "structured details align wrapped values and stack fields in narrow panes" 
         try std.testing.expect(surface.buffer[0].style.bold);
         const detail_ctx: vxfw.DrawContext = .{ .arena = arena.allocator(), .min = .{ .width = width }, .max = .{}, .cell_size = .{ .width = 10, .height = 20 } };
         var fields: std.ArrayList(DetailField) = .empty;
-        try appendFields(arena.allocator(), &pkg, &fields);
+        try appendFields(arena.allocator(), &pkg, &fields, .auto);
         const value_col: usize = detail_fields.valueColumn(detail_ctx, fields.items);
         const value_row: usize = if (width >= 36) 0 else 1;
         try std.testing.expectEqualStrings("D", surface.buffer[value_row * width + value_col].char.grapheme);
@@ -590,9 +590,9 @@ test "details mark an installed origin guessed from the version" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     var pkg: Package = .{ .Name = "foo", .Repository = "extra", .Installed = true, .InstalledFrom = "extra", .InstalledFromInferred = true };
-    try std.testing.expect(std.mem.indexOf(u8, try detailsText(arena.allocator(), &pkg), "Installed from: extra (inferred)") != null);
+    try std.testing.expect(std.mem.indexOf(u8, try detailsText(arena.allocator(), &pkg, .auto), "Installed from: extra (inferred)") != null);
     pkg.InstalledFromInferred = false;
-    const recorded = try detailsText(arena.allocator(), &pkg);
+    const recorded = try detailsText(arena.allocator(), &pkg, .auto);
     try std.testing.expect(std.mem.indexOf(u8, recorded, "Installed from: extra\n") != null or std.mem.endsWith(u8, recorded, "Installed from: extra"));
 }
 

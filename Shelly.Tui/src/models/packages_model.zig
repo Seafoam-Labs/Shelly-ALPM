@@ -475,7 +475,7 @@ pub fn buildPackageDetails(ptr: *const anyopaque, idx: usize, _: usize) ?vxfw.Wi
     if (idx != 0) return null;
     const self: *Model = @ptrCast(@alignCast(@constCast(ptr)));
     const pkg = selectedPackage(self) orelse return null;
-    self.packages_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.packages_state.link_regions };
+    self.packages_state.details_ctx = .{ .data = @constCast(pkg), .regions = &self.packages_state.link_regions, .display = self.settings_state.file_size_display };
     return .{
         .userdata = &self.packages_state.details_ctx,
         .drawFn = packages_view.drawDetailsLinked,
