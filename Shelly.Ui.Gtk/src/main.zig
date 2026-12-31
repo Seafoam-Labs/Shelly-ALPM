@@ -255,6 +255,7 @@ test {
     _ = @import("helpers/ansi.zig");
     _ = @import("helpers/datetime.zig");
     _ = @import("helpers/deep_link.zig");
+    _ = @import("helpers/link_markup.zig");
     _ = @import("services/flathub_api.zig");
     _ = @import("services/atoll_api.zig");
     _ = @import("models/aur_package.zig");

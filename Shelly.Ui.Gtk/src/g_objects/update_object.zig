@@ -1,6 +1,7 @@
 const std = @import("std");
 const bindings = @import("Shelly_Ui_Gtk");
 const gobject = bindings.gobject;
+const Package = @import("../models/packages.zig").Package;
 
 pub const UpdateSource = enum {
     package,
@@ -38,6 +39,7 @@ pub const UpdateObject = extern struct {
         new_version: [:0]const u8,
         size: [:0]const u8,
         size_bytes: i64,
+        package: Package,
         selected: bool,
         enabled: bool,
         var offset: c_int = 0;
@@ -64,11 +66,12 @@ pub const UpdateObject = extern struct {
         p.new_version = "";
         p.size = "";
         p.size_bytes = 0;
+        p.package = .{};
         p.selected = true;
         p.enabled = true;
     }
 
-    pub fn new(allocator: std.mem.Allocator, source: UpdateSource, name: []const u8, description: []const u8, old_version: []const u8, new_version: []const u8, size: []const u8, size_bytes: i64) *Self {
+    pub fn new(allocator: std.mem.Allocator, source: UpdateSource, name: []const u8, description: []const u8, old_version: []const u8, new_version: []const u8, size: []const u8, size_bytes: i64, package: Package) *Self {
         const self = gobject.ext.newInstance(Self, .{});
         const p = self.priv();
         p.source = source;
@@ -78,6 +81,7 @@ pub const UpdateObject = extern struct {
         p.new_version = allocator.dupeSentinel(u8, new_version, 0) catch "";
         p.size = allocator.dupeSentinel(u8, size, 0) catch "";
         p.size_bytes = size_bytes;
+        p.package = package;
         return self;
     }
 
@@ -107,6 +111,10 @@ pub const UpdateObject = extern struct {
 
     pub fn getSizeBytes(self: *Self) i64 {
         return self.priv().size_bytes;
+    }
+
+    pub fn getPackage(self: *Self) Package {
+        return self.priv().package;
     }
 
     pub fn isSelected(self: *Self) bool {

@@ -10,9 +10,12 @@ const size_helper = @import("../helpers/size_converts.zig").SizeConverter;
 
 const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
 const ShellyCommands = @import("../services/shelly_operation.zig").ShellyCommands;
-const CheckUpdates = @import("../models/sync.zig").CheckUpdates;
+const sync = @import("../models/sync.zig");
+const CheckUpdates = sync.CheckUpdates;
 const UpdateObject = @import("../g_objects/update_object.zig").UpdateObject;
 const UpdateSource = @import("../g_objects/update_object.zig").UpdateSource;
+const Package = @import("../models/packages.zig").Package;
+const PackageDetail = @import("package_detail.zig").PackageDetail;
 const ShellyWindow = @import("../shelly_window.zig").ShellyWindow;
 const translations = @import("../helpers/translations.zig");
 const runtime = @import("../services/runtime.zig");
@@ -46,7 +49,9 @@ pub const UpdatePage = extern struct {
         list_store: *gio.ListStore,
         filter: *gtk.CustomFilter,
         filter_model: *gtk.FilterListModel,
-        selection: *gtk.NoSelection,
+        selection: *gtk.SingleSelection,
+        detail_revealer: *gtk.Revealer,
+        detail: *PackageDetail,
         upgrade_button: *gtk.Button,
         arena: ?*std.heap.ArenaAllocator,
         generation: u64,
@@ -63,6 +68,7 @@ pub const UpdatePage = extern struct {
         old_version: []const u8,
         new_version: []const u8,
         size: i64,
+        package: Package,
     };
 
     const LoadResult = struct {
@@ -104,12 +110,18 @@ pub const UpdatePage = extern struct {
         p.list_store = gio.ListStore.new(UpdateObject.getGObjectType());
         p.filter = gtk.CustomFilter.new(&filter_update, self, null);
         p.filter_model = gtk.FilterListModel.new(p.list_store.as(gio.ListModel), p.filter.as(gtk.Filter));
-        p.selection = gtk.NoSelection.new(p.filter_model.as(gio.ListModel));
+        p.selection = gtk.SingleSelection.new(p.filter_model.as(gio.ListModel));
+        gtk.SingleSelection.setAutoselect(p.selection, 0);
+        gtk.SingleSelection.setCanUnselect(p.selection, 1);
+        _ = gobject.Object.signals.notify.connect(p.selection.as(gobject.Object), *Self, &on_selection_changed, self, .{ .detail = "selected-item" });
         gtk.ListView.setModel(p.content_list, p.selection.as(gtk.SelectionModel));
         const factory = gtk.SignalListItemFactory.new();
         _ = gtk.SignalListItemFactory.signals.setup.connect(factory, *Self, &on_row_setup, self, .{});
         _ = gtk.SignalListItemFactory.signals.bind.connect(factory, *Self, &on_row_bind, self, .{});
         gtk.ListView.setFactory(p.content_list, factory.as(gtk.ListItemFactory));
+
+        p.detail = PackageDetail.new();
+        gtk.Revealer.setChild(p.detail_revealer, p.detail.as(gtk.Widget));
 
         gtk.Button.setLabel(p.aur_toggle.as(gtk.Button), translations._(features.aur_source_name));
         _ = gtk.ToggleButton.signals.toggled.connect(p.native_toggle, *Self, &on_source_toggled, self, .{});
@@ -189,6 +201,7 @@ pub const UpdatePage = extern struct {
     fn clear_data(self: *Self) void {
         const p = self.priv();
         gio.ListStore.removeAll(p.list_store);
+        p.detail.clearUpdate();
         if (p.arena) |arena| {
             arena.deinit();
             std.heap.c_allocator.destroy(arena);
@@ -263,19 +276,55 @@ pub const UpdatePage = extern struct {
         var index: usize = 0;
 
         for (response.Packages) |package| {
-            updates[index] = .{ .source = .package, .name = package.Name, .description = translations._("System package update"), .old_version = package.CurrentVersion, .new_version = package.NewVersion, .size = package.DownloadSize };
+            updates[index] = .{ .source = .package, .name = package.Name, .description = translations._("System package update"), .old_version = package.CurrentVersion, .new_version = package.NewVersion, .size = package.DownloadSize, .package = .{
+                .Name = package.Name,
+                .Version = package.NewVersion,
+                .Description = package.Description,
+                .Url = package.Url,
+                .Repository = package.Repository,
+                .Licenses = package.Licenses,
+                .Groups = package.Groups,
+                .Provides = package.Provides,
+                .Depends = package.Depends,
+                .OptDepends = package.OptDepends,
+                .Conflicts = package.Conflicts,
+                .DownloadSize = package.DownloadSize,
+                .InstalledSize = package.InstalledSize,
+            } };
             index += 1;
         }
         if (aur_enabled) {
             for (response.Aur) |package| {
-                updates[index] = .{ .source = .aur, .name = package.Name, .description = if (features.builtWithAtollOnly) translations._("Atoll package update") else translations._("AUR package update"), .old_version = package.Version, .new_version = package.NewVersion, .size = package.DownloadSize };
+                updates[index] = .{ .source = .aur, .name = package.Name, .description = if (features.builtWithAtollOnly) translations._("Atoll package update") else translations._("AUR package update"), .old_version = package.Version, .new_version = package.NewVersion, .size = package.DownloadSize, .package = .{
+                    .Name = package.Name,
+                    .Version = package.NewVersion,
+                    .Description = package.Description,
+                    .Url = package.Url,
+                    .Repository = features.aur_source_name,
+                    .DownloadSize = package.DownloadSize,
+                } };
                 index += 1;
             }
         }
         if (flatpak_enabled) {
             for (response.Flatpak) |package| {
                 const new_version = if (package.NewVersion.len > 0) package.NewVersion else if (package.LatestCommit.len > 0) package.LatestCommit[0..@min(12, package.LatestCommit.len)] else translations._("Unknown");
-                updates[index] = .{ .source = .flatpak, .name = package.Name, .description = package.Id, .old_version = package.Version, .new_version = new_version, .size = package.DownloadSize };
+                updates[index] = .{
+                    .source = .flatpak,
+                    .name = package.Name,
+                    .description = package.Id,
+                    .old_version = package.Version,
+                    .new_version = new_version,
+                    .size = package.DownloadSize,
+                    .package = .{
+                        .Name = package.Name,
+                        .Version = new_version,
+                        .Description = package.Summary,
+                        // InstalledSize is left out: flatpak reports the installed version's.
+                        .Repository = package.Remote,
+                        .DownloadSize = package.DownloadSize,
+                    },
+                };
                 index += 1;
             }
         }
@@ -321,7 +370,7 @@ pub const UpdatePage = extern struct {
         const allocator = result.arena.allocator();
         var buf: [32]u8 = undefined;
         for (result.updates[result.index..end]) |update| {
-            const object = UpdateObject.new(allocator, update.source, update.name, update.description, update.old_version, update.new_version, size_helper.convert_null_term(&buf, update.size), update.size);
+            const object = UpdateObject.new(allocator, update.source, update.name, update.description, update.old_version, update.new_version, size_helper.convert_null_term(&buf, update.size), update.size, update.package);
             gio.ListStore.append(p.list_store, object.as(gobject.Object));
             object.as(gobject.Object).unref();
         }
@@ -333,6 +382,17 @@ pub const UpdatePage = extern struct {
 
         set_load(page, .Loaded);
         return 0;
+    }
+
+    fn on_selection_changed(_: *gobject.Object, _: *gobject.ParamSpec, self: *Self) callconv(.c) void {
+        const p = self.priv();
+        const object = gtk.SingleSelection.getSelectedItem(p.selection) orelse {
+            gtk.Revealer.setRevealChild(p.detail_revealer, 0);
+            return;
+        };
+        const update = gobject.ext.cast(UpdateObject, object) orelse return;
+        p.detail.showUpdate(update.getPackage());
+        gtk.Revealer.setRevealChild(p.detail_revealer, 1);
     }
 
     fn set_load(self: *Self, state: PageState) void {
@@ -440,6 +500,9 @@ pub const UpdatePage = extern struct {
         const name = gtk.Label.new("");
         gtk.Label.setXalign(name, 0);
         gtk.Label.setEllipsize(name, .end);
+        // a small natural width gives the versions their space first.
+        gtk.Label.setWidthChars(name, 8);
+        gtk.Label.setMaxWidthChars(name, 8);
         gtk.Widget.setHexpand(name.as(gtk.Widget), 1);
         gtk.Widget.addCssClass(name.as(gtk.Widget), "heading");
         gtk.Widget.addCssClass(name.as(gtk.Widget), "urow-name");
@@ -448,7 +511,7 @@ pub const UpdatePage = extern struct {
         const description = gtk.Label.new("");
         gtk.Label.setXalign(description, 0);
         gtk.Label.setEllipsize(description, .end);
-        gtk.Label.setMaxWidthChars(description, 64);
+        gtk.Label.setMaxWidthChars(description, 8);
         gtk.Widget.addCssClass(description.as(gtk.Widget), "caption");
         gtk.Widget.addCssClass(description.as(gtk.Widget), "dim-label");
         gtk.Grid.attach(grid, description.as(gtk.Widget), 2, 1, 2, 1);
@@ -456,11 +519,13 @@ pub const UpdatePage = extern struct {
         const version = gtk.Box.new(.horizontal, 6);
         gtk.Widget.setValign(version.as(gtk.Widget), .center);
         const old_version = gtk.Label.new("");
+        gtk.Label.setEllipsize(old_version, .end);
         gtk.Widget.addCssClass(old_version.as(gtk.Widget), "dim-label");
         gtk.Box.append(version, old_version.as(gtk.Widget));
         const arrow = gtk.Image.newFromIconName("go-next-symbolic");
         gtk.Box.append(version, arrow.as(gtk.Widget));
         const new_version = gtk.Label.new("");
+        gtk.Label.setEllipsize(new_version, .end);
         gtk.Widget.addCssClass(new_version.as(gtk.Widget), "heading");
         gtk.Box.append(version, new_version.as(gtk.Widget));
         gtk.Grid.attach(grid, version.as(gtk.Widget), 4, 0, 1, 2);
@@ -740,7 +805,7 @@ pub const UpdatePage = extern struct {
         thread.detach();
     }
 
-    const template_children = .{ .{ "content_list", @offsetOf(Private, "content_list") }, .{ "selected_label", @offsetOf(Private, "selected_label") }, .{ "download_label", @offsetOf(Private, "download_label") }, .{ "refresh_button", @offsetOf(Private, "refresh_button") }, .{ "native_toggle", @offsetOf(Private, "native_toggle") }, .{ "aur_toggle", @offsetOf(Private, "aur_toggle") }, .{ "flatpak_toggle", @offsetOf(Private, "flatpak_toggle") }, .{ "updates_stack", @offsetOf(Private, "updates_stack") }, .{ "loading_page", @offsetOf(Private, "loading_page") }, .{ "list_page", @offsetOf(Private, "list_page") }, .{ "empty_page", @offsetOf(Private, "empty_page") }, .{ "error_page", @offsetOf(Private, "error_page") }, .{ "loading_spinner", @offsetOf(Private, "loading_spinner") }, .{ "error_label", @offsetOf(Private, "error_label") }, .{ "upgrade_button", @offsetOf(Private, "upgrade_button") } };
+    const template_children = .{ .{ "content_list", @offsetOf(Private, "content_list") }, .{ "selected_label", @offsetOf(Private, "selected_label") }, .{ "download_label", @offsetOf(Private, "download_label") }, .{ "refresh_button", @offsetOf(Private, "refresh_button") }, .{ "native_toggle", @offsetOf(Private, "native_toggle") }, .{ "aur_toggle", @offsetOf(Private, "aur_toggle") }, .{ "flatpak_toggle", @offsetOf(Private, "flatpak_toggle") }, .{ "updates_stack", @offsetOf(Private, "updates_stack") }, .{ "loading_page", @offsetOf(Private, "loading_page") }, .{ "list_page", @offsetOf(Private, "list_page") }, .{ "empty_page", @offsetOf(Private, "empty_page") }, .{ "error_page", @offsetOf(Private, "error_page") }, .{ "loading_spinner", @offsetOf(Private, "loading_spinner") }, .{ "error_label", @offsetOf(Private, "error_label") }, .{ "upgrade_button", @offsetOf(Private, "upgrade_button") }, .{ "detail_revealer", @offsetOf(Private, "detail_revealer") } };
 
     pub const Class = extern struct {
         parent_class: Parent.Class,
@@ -766,4 +831,37 @@ test "update check retries only contended refresh failures" {
         "Could not check for standard updates.\n\nTechnical details: SyncDbFailed",
     ));
     try std.testing.expect(UpdatePage.isRetryableCheckFailure("database is locked: DatabaseLocked"));
+}
+
+test "update details describe the new version" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var packages = [_]sync.CheckUpdatesPackage{.{
+        .Name = "mise",
+        .CurrentVersion = "2026.12.16-1.1",
+        .NewVersion = "2026.12.19-1",
+        .Description = "The front-end to your dev env",
+        .Repository = "extra",
+        .Depends = &.{"gcc-libs"},
+    }};
+    var flatpaks = [_]sync.CheckUpdatesFlatpak{.{
+        .Id = "org.gnome.Calculator",
+        .Name = "Calculator",
+        .Version = "49.1",
+        .LatestCommit = "0123456789abcdef",
+        .Summary = "Perform calculations",
+        .Remote = "flathub",
+        .InstalledSize = 1024,
+    }};
+    const updates = try UpdatePage.flatten_updates(arena.allocator(), .{ .Packages = &packages, .Flatpak = &flatpaks });
+
+    try std.testing.expectEqual(2, updates.len);
+    try std.testing.expectEqualStrings("2026.12.19-1", updates[0].package.Version);
+    try std.testing.expectEqualStrings("The front-end to your dev env", updates[0].package.Description);
+    try std.testing.expectEqualStrings("extra", updates[0].package.Repository);
+    try std.testing.expectEqualStrings("gcc-libs", updates[0].package.Depends[0]);
+    try std.testing.expect(!updates[0].package.Installed);
+    try std.testing.expectEqualStrings("0123456789ab", updates[1].package.Version);
+    try std.testing.expectEqualStrings("flathub", updates[1].package.Repository);
+    try std.testing.expectEqual(0, updates[1].package.InstalledSize);
 }

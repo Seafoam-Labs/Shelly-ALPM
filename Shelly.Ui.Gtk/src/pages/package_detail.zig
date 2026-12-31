@@ -5,6 +5,7 @@ const gio = bindings.gio;
 const glib = bindings.glib;
 const gobject = bindings.gobject;
 const c_string = @import("../helpers/c_string.zig");
+const linkMarkup = @import("../helpers/link_markup.zig").linkMarkup;
 const support = @import("support.zig");
 const runtime = @import("../services/runtime.zig");
 const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
@@ -45,6 +46,7 @@ pub const PackageDetail = extern struct {
 
         debounce_source: c_uint,
         base_installed: bool,
+        update: ?Package,
         nav_stack: std.ArrayListUnmanaged([]const u8),
         pending_name: [256]u8,
         pending_len: usize,
@@ -77,6 +79,7 @@ pub const PackageDetail = extern struct {
         p.debounce_source = 0;
         p.pending_len = 0;
         p.current_package = null;
+        p.update = null;
 
         const group = gio.SimpleActionGroup.new();
 
@@ -111,10 +114,26 @@ pub const PackageDetail = extern struct {
 
     pub fn showPackage(self: *Self, name: []const u8, is_installed: bool, icon_path: ?[:0]const u8) void {
         const p = self.priv();
-        clearNavStack(self);
+        self.clearUpdate();
         p.base_installed = is_installed;
         self.showPackageInternal(name, is_installed, icon_path);
         updateNav(self);
+    }
+
+    /// shows an update from the update check, because a lookup by name returns
+    /// the installed version. `package` must stay valid until `clearUpdate`.
+    pub fn showUpdate(self: *Self, package: Package) void {
+        const p = self.priv();
+        clearNavStack(self);
+        p.update = package;
+        p.base_installed = false;
+        self.showPackageInternal(package.Name, false, null);
+        updateNav(self);
+    }
+
+    pub fn clearUpdate(self: *Self) void {
+        clearNavStack(self);
+        self.priv().update = null;
     }
 
     /// the package the pane was opened for, below any dependency it moved to.
@@ -162,6 +181,13 @@ pub const PackageDetail = extern struct {
         if (p.debounce_source != 0) {
             _ = glib.Source.remove(p.debounce_source);
             p.debounce_source = 0;
+        }
+        if (p.nav_stack.items.len == 0) {
+            if (p.update) |package| {
+                p.generation += 1;
+                populate(self, package);
+                return;
+            }
         }
         p.debounce_source = glib.timeoutAdd(150, &onDebounce, self);
     }
@@ -264,7 +290,7 @@ pub const PackageDetail = extern struct {
         } else {
             addSpecRow(p.spec_box, translations._("Repository"), package.Repository);
         }
-        addSpecRow(p.spec_box, translations._("Installed Size"), SizeConverter.convert_null_term(&sbuf, package.InstalledSize));
+        if (package.InstalledSize > 0 or p.update == null) addSpecRow(p.spec_box, translations._("Installed Size"), SizeConverter.convert_null_term(&sbuf, package.InstalledSize));
         if (package.DownloadSize > 0) addSpecSize(p.spec_box, translations._("Download Size"), package.DownloadSize);
         if (package.BuildDate.len > 0) addSpecRow(p.spec_box, translations._("Build Date"), package.BuildDate);
         if (package.InstallReason.len > 0) addSpecRow(p.spec_box, translations._("Install Reason"), package.InstallReason);
@@ -272,7 +298,9 @@ pub const PackageDetail = extern struct {
         if (package.Url) |u| if (u.len > 0) addUrlSpecRow(p.spec_box, translations._("URL"), u);
 
         clearBox(p.sections_box);
-        const alloc = (p.arena orelse return).allocator();
+        var arena = std.heap.ArenaAllocator.init(std.heap.c_allocator);
+        defer arena.deinit();
+        const alloc = arena.allocator();
 
         if (package.AvailableFrom.len > 1 or (package.Installed and package.AvailableFrom.len > 0)) {
             var copies: std.ArrayListUnmanaged([]const u8) = .empty;
@@ -332,9 +360,9 @@ pub const PackageDetail = extern struct {
         gtk.Label.setXalign(key, 0);
         gtk.Widget.addCssClass(key.as(gtk.Widget), "dim-label");
         gtk.Box.append(row, key.as(gtk.Widget));
-        var mbuf: [256]u8 = undefined;
-        const markup = std.fmt.bufPrintSentinel(&mbuf, "<a href=\"{s}\">{s}</a>", .{ value, value }, 0) catch return;
         const val = gtk.Label.new(null);
+        const markup = linkMarkup(std.heap.c_allocator, value) catch return;
+        defer std.heap.c_allocator.free(markup);
         gtk.Label.setMarkup(val, markup);
         gtk.Widget.setHalign(val.as(gtk.Widget), .end);
         gtk.Widget.setHexpand(val.as(gtk.Widget), 1);
@@ -512,7 +540,7 @@ pub const PackageDetail = extern struct {
         const p = self.priv();
         const at_root = p.nav_stack.items.len == 0;
         gtk.Widget.setVisible(p.back_button.as(gtk.Widget), @intFromBool(!at_root));
-        gtk.Widget.setVisible(p.actions_button.as(gtk.Widget), @intFromBool(at_root));
+        gtk.Widget.setVisible(p.actions_button.as(gtk.Widget), @intFromBool(at_root and p.update == null));
     }
 
     fn clearNavStack(self: *Self) void {
