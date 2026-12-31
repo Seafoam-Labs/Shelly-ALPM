@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-31 10:49-0300\n"
+"POT-Creation-Date: 2026-12-31 11:27-0300\n"
 "PO-Revision-Date: 2026-12-13 17:26+0100\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -22,6 +22,9 @@ msgstr "Ver arquivo"
 
 msgid "Browse files"
 msgstr "Navegar pelos arquivos"
+
+msgid "Apply"
+msgstr "Aplicar"
 
 msgid "Previous"
 msgstr "Anterior"
@@ -922,6 +925,9 @@ msgstr "Limpar bloqueios obsoletos do banco de dados"
 msgid "Repository"
 msgstr "Repositório"
 
+msgid "File size display"
+msgstr "Exibição de tamanho de arquivo"
+
 msgid "Looking for pending configuration files…"
 msgstr "Procurando arquivos de configuração pendentes…"
 
@@ -962,6 +968,9 @@ msgstr "Comparando arquivos de configuração…"
 
 msgid "Reading pacfile…"
 msgstr "Lendo pacfile…"
+
+msgid "Could not save the file size display setting."
+msgstr "Não foi possível salvar a configuração de exibição de tamanho de arquivo."
 
 msgid "Checking repository configuration…"
 msgstr "Verificando a configuração do repositório…"
@@ -2376,6 +2385,9 @@ msgstr "Arquivos de configuração"
 msgid "Cleanup"
 msgstr "Limpeza"
 
+msgid "Display"
+msgstr "Exibição"
+
 msgid ""
 "Review orphaned packages and corrupted cache entries before removing them. "
 "Administrator authorization is required to build the cleanup plan."
@@ -2428,6 +2440,12 @@ msgstr ""
 
 msgid "[Add]"
 msgstr "[Adicionar]"
+
+msgid "Choose how sizes are shown across Shelly and the CLI."
+msgstr "Escolha como os tamanhos são exibidos no Shelly e na CLI."
+
+msgid " (current)"
+msgstr " (atual)"
 
 msgid "Repository name"
 msgstr "Nome do repositório"

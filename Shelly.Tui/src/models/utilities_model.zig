@@ -10,6 +10,7 @@ const Allocator = std.mem.Allocator;
 const shelly_cli = @import("../services/shelly_cli.zig");
 const ShellyCli = shelly_cli.ShellyCli;
 const utilities_view = @import("../views/utilities_view.zig");
+const detail_format = @import("../views/components/detail_format.zig");
 
 const StringList = std.json.Parsed([][]const u8);
 const Job = struct {
@@ -128,6 +129,7 @@ pub const Task = enum {
     repair_permissions,
     repair_database,
     repository,
+    file_size_display,
 
     pub fn label(self: Task) [:0]const u8 {
         return switch (self) {
@@ -137,6 +139,7 @@ pub const Task = enum {
             .repair_permissions => translations.N_("Repair directory permissions"),
             .repair_database => translations.N_("Clear stale database locks"),
             .repository => translations.N_("Repository"),
+            .file_size_display => translations.N_("File size display"),
         };
     }
 
@@ -160,6 +163,8 @@ pub const State = struct {
     preview_wrap: bool = true,
     preview_list: vxfw.ScrollView,
     preview_back: vxfw.Button,
+    size_display_cursor: usize = 0,
+    size_display_message: []const u8 = "",
 
     pub fn init(model: *Model, allocator: std.mem.Allocator) State {
         return .{
@@ -257,8 +262,10 @@ test "utility click selects before opening an operation" {
 pub fn focusPaneFromMouse(model: *Model, ctx: *vxfw.EventContext, results: bool) void {
     if (!acceptsMouse(model) or model.utilities_state.repositories.editing != null) return;
     const state = &model.utilities_state;
-    if (results and state.selected != .pacfiles and state.selected != .repository) return;
+    if (results and state.selected != .pacfiles and state.selected != .repository and state.selected != .file_size_display) return;
     state.results_focused = results;
+    if (results and state.selected == .file_size_display)
+        state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
     ctx.consumeAndRedraw();
 }
 
@@ -309,6 +316,12 @@ fn activate(model: *Model, ctx: *vxfw.EventContext) !void {
         .repair_permissions => try operation_model.openRepair(model, ctx, .repair_permissions),
         .repair_database => try operation_model.openRepair(model, ctx, .repair_database),
         .repository => try focusRepositories(model, ctx),
+        .file_size_display => {
+            state.results_focused = true;
+            state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
+            state.size_display_message = "";
+            ctx.consumeAndRedraw();
+        },
     }
 }
 
@@ -461,10 +474,69 @@ fn moveAction(model: *Model, up: bool) void {
     }
 }
 
+fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) !bool {
+    const state = &model.utilities_state;
+    const options = detail_format.size_display_options;
+    if (!state.results_focused) {
+        if (commands.matches(key, .confirm) or key.matches(vaxis.Key.right, .{})) {
+            state.results_focused = true;
+            state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
+            ctx.consumeAndRedraw();
+            return true;
+        }
+        return false;
+    }
+    if (commands.matches(key, .confirm)) {
+        try applySizeDisplay(model, ctx, options[state.size_display_cursor]);
+        return true;
+    }
+    if (commands.matches(key, .back) or commands.matches(key, .close) or commands.matches(key, .cancel_capture) or key.matches(vaxis.Key.left, .{})) {
+        state.results_focused = false;
+        ctx.consumeAndRedraw();
+        return true;
+    }
+    const direction = commands.scrollKey(key) orelse return false;
+    switch (direction.codepoint) {
+        vaxis.Key.up => state.size_display_cursor = (state.size_display_cursor + options.len - 1) % options.len,
+        vaxis.Key.down => state.size_display_cursor = (state.size_display_cursor + 1) % options.len,
+        else => return false,
+    }
+    ctx.consumeAndRedraw();
+    return true;
+}
+
+fn applySizeDisplay(model: *Model, ctx: *vxfw.EventContext, display: detail_format.FileSizeDisplay) !void {
+    const state = &model.utilities_state;
+    const cli: ShellyCli = .{ .allocator = model.gpa, .io = ctx.io, .binary = model.settings_state.cli_binary, .environment = model.settings_state.cli_environment };
+    cli.set_file_size_display(detail_format.sizeDisplayName(display)) catch {
+        if (shelly_cli.takeErrorDetail()) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            model.setNotice(detail) catch {};
+        }
+        state.size_display_message = translations._("Could not save the file size display setting.");
+        ctx.consumeAndRedraw();
+        return;
+    };
+    model.settings_state.file_size_display = display;
+    state.size_display_cursor = detail_format.sizeDisplayIndex(display);
+    state.size_display_message = "";
+    ctx.consumeAndRedraw();
+}
+
+pub fn setSizeDisplayFromMouse(model: *Model, ctx: *vxfw.EventContext, index: usize) !void {
+    if (!acceptsMouse(model) or model.utilities_state.selected != .file_size_display) return;
+    if (index >= detail_format.size_display_options.len) return;
+    model.utilities_state.results_focused = true;
+    model.utilities_state.size_display_cursor = index;
+    try applySizeDisplay(model, ctx, detail_format.size_display_options[index]);
+}
+
 pub fn handleKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) !bool {
     const state = &model.utilities_state;
     if (state.selected == .repository and (state.results_focused or state.repositories.editing != null))
         return handleRepositoryKey(model, ctx, key);
+    if (state.selected == .file_size_display)
+        return handleSizeDisplayKey(model, ctx, key);
     if (state.preview_open) {
         if (commands.closesPreview(key) or commands.matches(key, .cancel_capture)) {
             state.preview_open = false;
@@ -633,10 +705,52 @@ test "permission repair remains reachable with Flatpak disabled and opens a conf
     try std.testing.expect(model.operation_state.install_job == null);
     try model.captureEvent(&ctx, .{ .key_press = commands.bindings.cancel });
     try std.testing.expect(model.overlay == null);
-    for (0..3) |_| try model.captureEvent(&ctx, .{ .key_press = commands.bindings.next });
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.next });
     try std.testing.expectEqual(Task.repository, model.utilities_state.selected);
     for (0..5) |_| try model.captureEvent(&ctx, .{ .key_press = commands.bindings.previous });
     try std.testing.expectEqual(Task.pacfiles, model.utilities_state.selected);
+}
+
+test "file size display task applies the selected mode through the CLI" {
+    const allocator = std.testing.allocator;
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const dir = try tmp.dir.realPathFileAlloc(io, ".", allocator);
+    defer allocator.free(dir);
+    const fixture = try tmp.dir.createFile(io, "size-cli", .{ .permissions = .executable_file });
+    try fixture.writeStreamingAll(io,
+        \\#!/bin/sh
+        \\case "$1:$2:$3" in
+        \\  config:set:FileSizeDisplay) exit 0 ;;
+        \\  *) exit 97 ;;
+        \\esac
+    );
+    fixture.close(io);
+    const binary = try std.fs.path.join(allocator, &.{ dir, "size-cli" });
+    defer allocator.free(binary);
+    var env: std.process.Environ.Map = .init(allocator);
+    defer env.deinit();
+    const model = try Model.init(allocator);
+    defer model.deinit();
+    model.settings_state.cli_binary = binary;
+    model.settings_state.cli_environment = &env;
+    model.active = .utilities;
+    model.utilities_state.selected = .file_size_display;
+    var ctx: vxfw.EventContext = .{ .io = io, .alloc = allocator, .cmds = .empty };
+    defer ctx.cmds.deinit(allocator);
+
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.confirm });
+    try std.testing.expect(model.utilities_state.results_focused);
+    try std.testing.expectEqual(detail_format.sizeDisplayIndex(.megabytes), model.utilities_state.size_display_cursor);
+
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.next });
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.next });
+    try std.testing.expectEqual(detail_format.sizeDisplayIndex(.auto), model.utilities_state.size_display_cursor);
+
+    try model.captureEvent(&ctx, .{ .key_press = commands.bindings.confirm });
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.auto, model.settings_state.file_size_display);
+    try std.testing.expectEqualStrings("", model.utilities_state.size_display_message);
 }
 
 pub const RepositoryField = enum { name, url, fingerprint };

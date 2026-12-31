@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-31 10:49-0300\n"
+"POT-Creation-Date: 2026-12-31 11:27-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,9 @@ msgid "View file"
 msgstr ""
 
 msgid "Browse files"
+msgstr ""
+
+msgid "Apply"
 msgstr ""
 
 msgid "Previous"
@@ -876,6 +879,9 @@ msgstr ""
 msgid "Repository"
 msgstr ""
 
+msgid "File size display"
+msgstr ""
+
 msgid "Looking for pending configuration files…"
 msgstr ""
 
@@ -911,6 +917,9 @@ msgid "Comparing configuration files…"
 msgstr ""
 
 msgid "Reading pacfile…"
+msgstr ""
+
+msgid "Could not save the file size display setting."
 msgstr ""
 
 msgid "Checking repository configuration…"
@@ -2234,6 +2243,9 @@ msgstr ""
 msgid "Cleanup"
 msgstr ""
 
+msgid "Display"
+msgstr ""
+
 msgid ""
 "Review orphaned packages and corrupted cache entries before removing them. "
 "Administrator authorization is required to build the cleanup plan."
@@ -2273,6 +2285,12 @@ msgid "Manage repositories. Some require separate keyring setup; see Help."
 msgstr ""
 
 msgid "[Add]"
+msgstr ""
+
+msgid "Choose how sizes are shown across Shelly and the CLI."
+msgstr ""
+
+msgid " (current)"
 msgstr ""
 
 msgid "Repository name"

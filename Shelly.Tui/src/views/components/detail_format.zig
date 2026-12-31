@@ -3,6 +3,24 @@ const Allocator = std.mem.Allocator;
 
 pub const FileSizeDisplay = enum { bytes, megabytes, gigabytes, auto };
 
+pub const size_display_options = [_]FileSizeDisplay{ .bytes, .megabytes, .gigabytes, .auto };
+
+pub fn sizeDisplayName(display: FileSizeDisplay) []const u8 {
+    return switch (display) {
+        .bytes => "Bytes",
+        .megabytes => "Megabytes",
+        .gigabytes => "Gigabytes",
+        .auto => "Auto",
+    };
+}
+
+pub fn sizeDisplayIndex(display: FileSizeDisplay) usize {
+    for (size_display_options, 0..) |option, index| {
+        if (option == display) return index;
+    }
+    return 0;
+}
+
 pub fn parseSizeDisplay(value: []const u8) FileSizeDisplay {
     if (std.ascii.eqlIgnoreCase(value, "Auto")) return .auto;
     if (std.ascii.eqlIgnoreCase(value, "Bytes")) return .bytes;

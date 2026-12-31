@@ -282,6 +282,17 @@ pub const ShellyCli = struct {
         return decodeQuery(FileSizeDisplayConfig, self.allocator, result.stdout, false);
     }
 
+    pub fn set_file_size_display(self: ShellyCli, value: []const u8) !void {
+        const result = try self.run(&.{ "config", "set", "FileSizeDisplay", value });
+        defer self.allocator.free(result.stdout);
+        defer self.allocator.free(result.stderr);
+        const parsed = decodeQuery(std.json.Value, self.allocator, result.stdout, false) catch |err| switch (err) {
+            error.NoDataFrame => return,
+            else => return err,
+        };
+        parsed.deinit();
+    }
+
     pub fn set_aur_url(self: ShellyCli, url: []const u8) !void {
         const result = try self.run(&.{ "config", "set", "AurUrl", url });
         defer self.allocator.free(result.stdout);

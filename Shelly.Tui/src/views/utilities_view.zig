@@ -11,6 +11,7 @@ const action_row = @import("components/action_row.zig");
 const styles = @import("components/styles.zig");
 const split_layout = @import("components/split_layout.zig");
 const translations = @import("../services/translations.zig");
+const detail_format = @import("components/detail_format.zig");
 const Allocator = std.mem.Allocator;
 
 pub fn appendContent(model: *Model, ctx: vxfw.DrawContext, children: *std.ArrayList(vxfw.SubSurface)) Allocator.Error!void {
@@ -86,6 +87,8 @@ fn drawActions(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
         .{ .task = .repair_permissions },
         .{ .task = .repair_database },
         .{ .task = .repository },
+        .{ .heading = translations._("Display") },
+        .{ .task = .file_size_display },
     };
     var children: std.ArrayList(vxfw.SubSurface) = .empty;
     if (size.height < rows.len) {
@@ -175,6 +178,7 @@ fn drawResults(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
     switch (state.selected) {
         .pacfiles => {},
         .repository => return drawRepositories(ptr, ctx),
+        .file_size_display => return drawSizeDisplay(ptr, ctx),
         .cleanup, .flatpak_cleanup, .repair_permissions, .repair_database => {
             const description: vxfw.Text = .{
                 .text = switch (state.selected) {
@@ -182,7 +186,7 @@ fn drawResults(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surf
                     .flatpak_cleanup => translations._("Review unused Flatpak dependencies in system and user installations before removing them."),
                     .repair_permissions => translations._("Restore your ownership of Shelly’s configuration, cache, and data directories."),
                     .repair_database => translations._("Remove leftover db.lck files from the configured system database and Shelly’s update-check cache."),
-                    .pacfiles, .repository => unreachable,
+                    .pacfiles, .repository, .file_size_display => unreachable,
                 },
                 .softwrap = true,
             };
@@ -397,6 +401,69 @@ fn drawRepositories(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw
     }
     return .{ .widget = widget, .size = size, .buffer = &.{}, .children = children.items };
 }
+
+fn drawSizeDisplay(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+    const model: *Model = @ptrCast(@alignCast(ptr));
+    const state = &model.utilities_state;
+    const size = ctx.max.size();
+    const widget: vxfw.Widget = .{ .userdata = ptr, .drawFn = drawSizeDisplay, .eventHandler = focusResults };
+    if (size.width == 0 or size.height == 0) return .{ .widget = widget, .size = size, .buffer = &.{}, .children = &.{} };
+    var children: std.ArrayList(vxfw.SubSurface) = .empty;
+    var row: u16 = 0;
+    if (size.height >= 2) {
+        const intro = try drawDescription(ctx, translations._("Choose how sizes are shown across Shelly and the CLI."));
+        try children.append(ctx.arena, .{ .origin = .{ .row = row, .col = 0 }, .surface = intro });
+        row = intro.size.height;
+        if (size.height - row >= 2) row += 1;
+    }
+    const current = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
+    for (detail_format.size_display_options, 0..) |option, index| {
+        if (row >= size.height) break;
+        const focused = state.results_focused and state.size_display_cursor == index;
+        const label = try std.fmt.allocPrint(ctx.arena, "{s}{s}", .{
+            detail_format.sizeDisplayName(option),
+            if (index == current) translations._(" (current)") else "",
+        });
+        const option_row = try ctx.arena.create(SizeDisplayOption);
+        option_row.* = .{ .model = model, .index = index, .label = label, .selected = focused };
+        try children.append(ctx.arena, .{
+            .origin = .{ .row = row, .col = 0 },
+            .surface = try SizeDisplayOption.draw(option_row, ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })),
+        });
+        row += 1;
+    }
+    if (state.size_display_message.len != 0 and row < size.height)
+        try appendRepositoryLine(ctx, &children, row, state.size_display_message, styles.emphasis);
+    return .{ .widget = widget, .size = size, .buffer = &.{}, .children = children.items };
+}
+
+const SizeDisplayOption = struct {
+    model: *Model,
+    index: usize,
+    label: []const u8,
+    selected: bool,
+
+    fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
+        const self: *SizeDisplayOption = @ptrCast(@alignCast(ptr));
+        const text: vxfw.Text = .{
+            .text = self.label,
+            .softwrap = false,
+            .overflow = .ellipsis,
+            .width_basis = .parent,
+            .style = if (self.selected) styles.selected else styles.secondary,
+        };
+        var surface = try text.draw(ctx);
+        surface.widget = .{ .userdata = ptr, .drawFn = draw, .eventHandler = click };
+        try styles.hoverLabel(ctx.arena, &surface);
+        return surface;
+    }
+
+    fn click(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
+        if (event != .mouse or !commands.Mouse.primaryPress(event.mouse)) return;
+        const self: *SizeDisplayOption = @ptrCast(@alignCast(ptr));
+        try commands.Mouse.setSizeDisplay(self.model, ctx, self.index);
+    }
+};
 
 const RepositoryInput = struct {
     model: *Model,
