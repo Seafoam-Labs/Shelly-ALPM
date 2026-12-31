@@ -1,13 +1,12 @@
 # Shelly.Rlpm
 
-RLPM is the native Zig package backend under development. The [completion
-plan](../docs/rlpm-libalpm-completion-plan.md) targets libalpm's functional
+RLPM is the native Zig package backend under development. It targets libalpm's functional
 behavior **including CachyOS extensions**, following the existing
 Owner/Database/Package design. Shelly integrates runtime configuration-based
 libalpm/RLPM selection, with both backends built by default and
 `-Dlibalpm=false` for an RLPM-only build. See the [backend
 guide](../docs/native-package-backends.md). Integration is implemented; full
-release parity remains subject to the plan's acceptance gates.
+release parity remains subject to the guide's acceptance gates.
 
 RLPM exports an owning `Owner` with copied options, ordered repository
 registration, read-only local queries, stable database identity, package cache

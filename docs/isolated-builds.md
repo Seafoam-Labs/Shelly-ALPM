@@ -27,7 +27,7 @@ guest in the same way.
 
 The stable JSON schemas, capability probe, and exit behavior for unattended
 callers are available via `shelly --version --json` before scheduling a build.
-[Dependency plans](build-dependency-plans.md) expose the complete pinned environment
+Dependency plans expose the complete pinned environment
 through `build --resolve-dependencies --isolated --json` and let a later build
 verify it with `--dependency-plan`. Both `shelly.conf` and `pacman.conf` are supported.
 

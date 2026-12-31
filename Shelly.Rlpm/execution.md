@@ -169,8 +169,7 @@ DBONLY/NoExtract/empty packages, progress, and publication ordering. It is part
 of `zig build test`. The namespace integration adds nested and bind mounts with
 a separate database filesystem, including failure on the second flush.
 
-One-time VM crash and performance validation is recorded in the
-[payload synchronization report](../docs/rlpm-payload-sync-results.md).
+VM crash and performance validation was run once.
 The Python VM harnesses and guest-only test hooks were subsequently removed;
 maintained coverage lives in the Zig executor and namespace integration suites.
 
@@ -185,9 +184,7 @@ RLPM_PAYLOAD_BENCH_MODE=batched zig build bench-payload -Doptimize=ReleaseSafe
 and `RLPM_PAYLOAD_BENCH_WORKLOAD` selects `headers` or `large`. The latter defaults
 to four 8 MiB files. `RLPM_PAYLOAD_BENCH_ARCHIVE` optionally installs a specified
 real archive into disposable roots with scripts, hooks, and dependency checks
-disabled. The immediate comparison policy exists only in test binaries. Results
-and reproducibility limits are recorded in the
-[payload synchronization report](../docs/rlpm-payload-sync-results.md).
+disabled. The immediate comparison policy exists only in test binaries.
 
 - `zig build test-executor`: full package cycle, 26 pinned native state/event
   cases, flags/backups, persisted reasons/provenance, transfers, recovery,

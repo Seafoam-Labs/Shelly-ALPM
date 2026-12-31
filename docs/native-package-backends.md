@@ -82,7 +82,7 @@ source directory. Devario keyring packages must install their bundles under
 `/usr/share/shelly/keyrings`; the Devario profile does not fall back to the pacman
 bundle directory.
 
-[Isolated dependency plans](build-dependency-plans.md) use these same profiles and
+[Isolated dependency plans](isolated-builds.md) use these same profiles and
 configuration rules for both resolution and pinned provisioning.
 
 Select another native package configuration for an invocation with the global
@@ -396,7 +396,7 @@ sandbox support. Ordinary native matrix runs check the download setup-failure
 protocol without requiring these privileges.
 
 These integration checks do not certify the complete libalpm compatibility ledger.
-The [completion plan](rlpm-libalpm-completion-plan.md) retains release gates for
+Release gates remain for
 privileged actions/sandboxes, independent reference behavior, parser fuzzing,
 large-repository performance and full frontend workflows. The broad local PackageManager runs were restricted by socket and GPG permissions.
 The loopback download and temporary-keyring signing fixtures subsequently passed

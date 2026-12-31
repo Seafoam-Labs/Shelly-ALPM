@@ -39,8 +39,8 @@ if ! grep -Fq 'Library soname: [libshelly-flatpak-backend.so.1]' <<<"${backend_d
     echo "error: the Flatpak backend SONAME is not ABI version 1" >&2
     exit 1
 fi
-if ! nm -D --defined-only "${backend_path}" |
-    grep -Eq '[[:space:]]shelly_flatpak_backend_get_api$'; then
+backend_symbols="$(nm -D --defined-only "${backend_path}")"
+if ! grep -Eq '[[:space:]]shelly_flatpak_backend_get_api$' <<<"${backend_symbols}"; then
     echo "error: the Flatpak backend entry point is not exported" >&2
     exit 1
 fi
@@ -69,10 +69,12 @@ if rg -n 'linkSystemLibrary\("flatpak"' \
 fi
 
 fake_backend="${repo_root}/Shelly.PackageManager/zig-out/test-flatpak-backend/libshelly-flatpak-backend-package-manager-test.so"
-if [[ -e "${fake_backend}" ]] &&
-    readelf -d "${fake_backend}" | grep -Fq 'Shared library: [libflatpak.so.0]'; then
-    echo "error: the test-only fake backend unexpectedly links libflatpak" >&2
-    exit 1
+if [[ -e "${fake_backend}" ]]; then
+    fake_dynamic="$(readelf -d "${fake_backend}")"
+    if grep -Fq 'Shared library: [libflatpak.so.0]' <<<"${fake_dynamic}"; then
+        echo "error: the test-only fake backend unexpectedly links libflatpak" >&2
+        exit 1
+    fi
 fi
 
 for recipe in PKGBUILD PKGBUILD-git PKGBUILD-bin PKGBUILD-cli; do

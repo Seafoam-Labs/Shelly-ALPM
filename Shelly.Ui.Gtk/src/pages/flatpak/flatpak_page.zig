@@ -202,8 +202,6 @@ pub const FlatpakPage = extern struct {
             if (raw == null) return;
             const index = @intFromPtr(raw) - 1;
 
-            std.debug.print("index: {d}\n", .{index});
-
             const app: Category = @fromBackingInt(@intCast(index));
             const p = self.priv();
             p.install_view.applyCategory(app);
