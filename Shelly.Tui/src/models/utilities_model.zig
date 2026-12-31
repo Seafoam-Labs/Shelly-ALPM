@@ -545,7 +545,7 @@ fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) 
 
 fn applySizeDisplay(model: *Model, ctx: *vxfw.EventContext, display: detail_format.FileSizeDisplay) !void {
     const state = &model.utilities_state;
-    if (state.size_display_job != null) return ctx.consumeAndRedraw();
+    if (model.operation_state.install_job != null or state.size_display_job != null) return ctx.consumeAndRedraw();
     const job = try model.gpa.create(SizeDisplayJob);
     errdefer model.gpa.destroy(job);
     job.* = .{
@@ -817,6 +817,20 @@ test "file size display task applies the selected mode through the CLI" {
     try std.testing.expect(model.utilities_state.size_display_job == null);
     try std.testing.expectEqual(detail_format.FileSizeDisplay.auto, model.settings_state.file_size_display);
     try std.testing.expectEqualStrings("", model.utilities_state.size_display_message);
+}
+
+test "file size display cannot change while an operation is running" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    var sentinel: @import("../services/shelly_operation.zig").Operation = undefined;
+    model.operation_state.install_job = &sentinel;
+    defer model.operation_state.install_job = null;
+
+    var ctx: vxfw.EventContext = .{ .io = std.testing.io, .alloc = std.testing.allocator, .cmds = .empty };
+    defer ctx.cmds.deinit(std.testing.allocator);
+    try applySizeDisplay(model, &ctx, .auto);
+    try std.testing.expect(model.utilities_state.size_display_job == null);
+    try std.testing.expectEqual(detail_format.FileSizeDisplay.megabytes, model.settings_state.file_size_display);
 }
 
 test "file size display footer hints match its controls" {
