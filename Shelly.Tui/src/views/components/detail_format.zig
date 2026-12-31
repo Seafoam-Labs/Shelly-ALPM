@@ -69,19 +69,6 @@ pub fn formatSizeFor(arena: Allocator, display: FileSizeDisplay, bytes: i64) All
     return formatSizeDisplay(arena, display, @as(i128, bytes));
 }
 
-pub fn formatSize(arena: Allocator, bytes: i64) Allocator.Error![]const u8 {
-    if (bytes <= 0) return "—";
-    const units = [_][]const u8{ "B", "KiB", "MiB", "GiB", "TiB" };
-    var value: f64 = @floatFromInt(bytes);
-    var unit: usize = 0;
-    while (value >= 1024.0 and unit < units.len - 1) {
-        value /= 1024.0;
-        unit += 1;
-    }
-    if (unit == 0) return try std.fmt.allocPrint(arena, "{d} B", .{bytes});
-    return try std.fmt.allocPrint(arena, "{d:.1} {s}", .{ value, units[unit] });
-}
-
 pub fn appendDetailList(arena: Allocator, lines: *std.ArrayList([]const u8), label: []const u8, items: []const []const u8) Allocator.Error!void {
     if (items.len == 0) return;
     try lines.append(arena, try std.fmt.allocPrint(arena, "{s}{s}", .{
@@ -182,12 +169,4 @@ test "formatSizeFor honors the display mode and keeps the placeholder" {
     const mib = try formatSizeFor(allocator, .megabytes, 1048576);
     defer allocator.free(mib);
     try std.testing.expectEqualStrings("1.00 MiB", mib);
-}
-
-test "formatSize keeps non-positive sizes as a placeholder" {
-    const got = try formatSize(std.testing.allocator, 0);
-    try std.testing.expectEqualStrings("—", got);
-    const sized = try formatSize(std.testing.allocator, 1048576);
-    defer std.testing.allocator.free(sized);
-    try std.testing.expectEqualStrings("1.0 MiB", sized);
 }

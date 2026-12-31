@@ -417,6 +417,7 @@ fn drawSizeDisplay(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
         if (size.height - row >= 2) row += 1;
     }
     const current = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
+    const interactive = model.settings_state.settings.expanded_mouse_support;
     for (detail_format.size_display_options, 0..) |option, index| {
         if (row >= size.height) break;
         const focused = state.results_focused and state.size_display_cursor == index;
@@ -425,7 +426,7 @@ fn drawSizeDisplay(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.
             if (index == current) translations._(" (current)") else "",
         });
         const option_row = try ctx.arena.create(SizeDisplayOption);
-        option_row.* = .{ .model = model, .index = index, .label = label, .selected = focused };
+        option_row.* = .{ .model = model, .index = index, .label = label, .selected = focused, .interactive = interactive };
         try children.append(ctx.arena, .{
             .origin = .{ .row = row, .col = 0 },
             .surface = try SizeDisplayOption.draw(option_row, ctx.withConstraints(.{}, .{ .width = size.width, .height = 1 })),
@@ -442,6 +443,7 @@ const SizeDisplayOption = struct {
     index: usize,
     label: []const u8,
     selected: bool,
+    interactive: bool,
 
     fn draw(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
         const self: *SizeDisplayOption = @ptrCast(@alignCast(ptr));
@@ -453,8 +455,11 @@ const SizeDisplayOption = struct {
             .style = if (self.selected) styles.selected else styles.secondary,
         };
         var surface = try text.draw(ctx);
-        surface.widget = .{ .userdata = ptr, .drawFn = draw, .eventHandler = click };
-        try styles.hoverLabel(ctx.arena, &surface);
+        surface.widget = .{ .userdata = ptr, .drawFn = draw };
+        if (self.interactive) {
+            surface.widget.eventHandler = click;
+            try styles.hoverLabel(ctx.arena, &surface);
+        }
         return surface;
     }
 

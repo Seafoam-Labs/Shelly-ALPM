@@ -343,6 +343,7 @@ pub const Model = struct {
                 updates_model.pollUpdates(self);
                 self.utilities_state.poll(self.gpa);
                 try utilities_model.pollRepositories(self, ctx);
+                try utilities_model.pollSizeDisplay(self, ctx);
                 try updates_model.ensureUpdates(self, ctx);
                 try aur_model.ensureAur(self, ctx);
                 try flatpak_model.pollFlatpak(self);

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-31 11:27-0300\n"
+"POT-Creation-Date: 2026-12-31 11:44-0300\n"
 "PO-Revision-Date: 2026-12-13 17:26+0100\n"
 "Last-Translator: Vinícius Fonseca <viniqf@proton.me>\n"
 "Language-Team: Portuguese (Brazil) <viniqf@proton.me>\n"
@@ -339,6 +339,18 @@ msgstr "Ações"
 
 msgid "Focus the Utilities actions"
 msgstr "Focar as ações dos utilitários"
+
+msgid "Select the previous display mode"
+msgstr "Selecionar o modo de exibição anterior"
+
+msgid "Select the next display mode"
+msgstr "Selecionar o próximo modo de exibição"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "Focus the display mode options"
+msgstr "Focar as opções de modo de exibição"
 
 msgid "Return to pacfile results"
 msgstr "Voltar para os resultados de pacfiles"
@@ -970,7 +982,8 @@ msgid "Reading pacfile…"
 msgstr "Lendo pacfile…"
 
 msgid "Could not save the file size display setting."
-msgstr "Não foi possível salvar a configuração de exibição de tamanho de arquivo."
+msgstr ""
+"Não foi possível salvar a configuração de exibição de tamanho de arquivo."
 
 msgid "Checking repository configuration…"
 msgstr "Verificando a configuração do repositório…"

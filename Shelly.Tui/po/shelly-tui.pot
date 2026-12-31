@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shelly-ALPM / Shelly: TUI\n"
 "Report-Msgid-Bugs-To: csnyder@seafoam-labs.org\n"
-"POT-Creation-Date: 2026-12-31 11:27-0300\n"
+"POT-Creation-Date: 2026-12-31 11:44-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -331,6 +331,18 @@ msgid "Actions"
 msgstr ""
 
 msgid "Focus the Utilities actions"
+msgstr ""
+
+msgid "Select the previous display mode"
+msgstr ""
+
+msgid "Select the next display mode"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Focus the display mode options"
 msgstr ""
 
 msgid "Return to pacfile results"

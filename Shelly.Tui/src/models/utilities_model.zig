@@ -1,4 +1,4 @@
-//! Read-only maintenance queries for the Utilities tab.
+//! Maintenance queries and configuration controls for the Utilities tab.
 const std = @import("std");
 const vaxis = @import("vaxis");
 const vxfw = vaxis.vxfw;
@@ -34,6 +34,33 @@ const Job = struct {
             self.failure = err;
             self.failure_detail = shelly_cli.takeErrorDetail();
             break :blk null;
+        };
+        self.done.store(true, .release);
+    }
+};
+
+const SizeDisplayJob = struct {
+    display: detail_format.FileSizeDisplay,
+    binary: ?[]const u8 = null,
+    environment: ?*const std.process.Environ.Map = null,
+    thread: std.Thread = undefined,
+    done: std.atomic.Value(bool) = .init(false),
+    failure: ?anyerror = null,
+    failure_detail: ?[]u8 = null,
+
+    fn run(self: *SizeDisplayJob) void {
+        const allocator = std.heap.page_allocator;
+        var threaded: std.Io.Threaded = .init(allocator, .{});
+        defer threaded.deinit();
+        const cli: ShellyCli = .{
+            .allocator = allocator,
+            .io = threaded.io(),
+            .binary = self.binary,
+            .environment = self.environment,
+        };
+        cli.set_file_size_display(detail_format.sizeDisplayName(self.display)) catch |err| {
+            self.failure = err;
+            self.failure_detail = shelly_cli.takeErrorDetail();
         };
         self.done.store(true, .release);
     }
@@ -165,6 +192,7 @@ pub const State = struct {
     preview_back: vxfw.Button,
     size_display_cursor: usize = 0,
     size_display_message: []const u8 = "",
+    size_display_job: ?*SizeDisplayJob = null,
 
     pub fn init(model: *Model, allocator: std.mem.Allocator) State {
         return .{
@@ -178,6 +206,11 @@ pub const State = struct {
     pub fn deinit(self: *State, allocator: std.mem.Allocator) void {
         self.repositories.deinit(allocator);
         if (self.preview_job) |job| job.destroy(allocator);
+        if (self.size_display_job) |job| {
+            job.thread.join();
+            if (job.failure_detail) |detail| std.heap.page_allocator.free(detail);
+            allocator.destroy(job);
+        }
         if (self.job) |job| {
             job.thread.join();
             if (job.result) |*result| result.deinit();
@@ -478,7 +511,7 @@ fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) 
     const state = &model.utilities_state;
     const options = detail_format.size_display_options;
     if (!state.results_focused) {
-        if (commands.matches(key, .confirm) or key.matches(vaxis.Key.right, .{})) {
+        if (commands.matches(key, .confirm) or commands.matches(key, .details)) {
             state.results_focused = true;
             state.size_display_cursor = detail_format.sizeDisplayIndex(model.settings_state.file_size_display);
             ctx.consumeAndRedraw();
@@ -488,6 +521,11 @@ fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) 
     }
     if (commands.matches(key, .confirm)) {
         try applySizeDisplay(model, ctx, options[state.size_display_cursor]);
+        return true;
+    }
+    // Right already points at this pane; consume it instead of unfocusing.
+    if (commands.matches(key, .details)) {
+        ctx.consumeEvent();
         return true;
     }
     if (commands.matches(key, .back) or commands.matches(key, .close) or commands.matches(key, .cancel_capture) or key.matches(vaxis.Key.left, .{})) {
@@ -507,24 +545,44 @@ fn handleSizeDisplayKey(model: *Model, ctx: *vxfw.EventContext, key: vaxis.Key) 
 
 fn applySizeDisplay(model: *Model, ctx: *vxfw.EventContext, display: detail_format.FileSizeDisplay) !void {
     const state = &model.utilities_state;
-    const cli: ShellyCli = .{ .allocator = model.gpa, .io = ctx.io, .binary = model.settings_state.cli_binary, .environment = model.settings_state.cli_environment };
-    cli.set_file_size_display(detail_format.sizeDisplayName(display)) catch {
-        if (shelly_cli.takeErrorDetail()) |detail| {
-            defer std.heap.page_allocator.free(detail);
-            model.setNotice(detail) catch {};
-        }
-        state.size_display_message = translations._("Could not save the file size display setting.");
-        ctx.consumeAndRedraw();
-        return;
+    if (state.size_display_job != null) return ctx.consumeAndRedraw();
+    const job = try model.gpa.create(SizeDisplayJob);
+    errdefer model.gpa.destroy(job);
+    job.* = .{
+        .display = display,
+        .binary = model.settings_state.cli_binary,
+        .environment = model.settings_state.cli_environment,
     };
-    model.settings_state.file_size_display = display;
-    state.size_display_cursor = detail_format.sizeDisplayIndex(display);
+    try ctx.tick(100, model.widget());
+    job.thread = try std.Thread.spawn(.{}, SizeDisplayJob.run, .{job});
+    state.size_display_job = job;
     state.size_display_message = "";
     ctx.consumeAndRedraw();
 }
 
+pub fn pollSizeDisplay(model: *Model, ctx: *vxfw.EventContext) !void {
+    const state = &model.utilities_state;
+    const job = state.size_display_job orelse return;
+    if (!job.done.load(.acquire)) return;
+    state.size_display_job = null;
+    job.thread.join();
+    defer model.gpa.destroy(job);
+    if (job.failure != null) {
+        if (job.failure_detail) |detail| {
+            defer std.heap.page_allocator.free(detail);
+            model.setNotice(detail) catch {};
+        }
+        state.size_display_message = translations._("Could not save the file size display setting.");
+    } else {
+        model.settings_state.file_size_display = job.display;
+        state.size_display_cursor = detail_format.sizeDisplayIndex(job.display);
+        state.size_display_message = "";
+    }
+    ctx.redraw = true;
+}
+
 pub fn setSizeDisplayFromMouse(model: *Model, ctx: *vxfw.EventContext, index: usize) !void {
-    if (!acceptsMouse(model) or model.utilities_state.selected != .file_size_display) return;
+    if (!acceptsMouse(model) or !model.settings_state.settings.expanded_mouse_support or model.utilities_state.selected != .file_size_display) return;
     if (index >= detail_format.size_display_options.len) return;
     model.utilities_state.results_focused = true;
     model.utilities_state.size_display_cursor = index;
@@ -722,7 +780,9 @@ test "file size display task applies the selected mode through the CLI" {
     try fixture.writeStreamingAll(io,
         \\#!/bin/sh
         \\case "$1:$2:$3" in
-        \\  config:set:FileSizeDisplay) exit 0 ;;
+        \\  config:set:FileSizeDisplay)
+        \\    [ "$4" = "Auto" ] && exit 0
+        \\    exit 1 ;;
         \\  *) exit 97 ;;
         \\esac
     );
@@ -749,8 +809,44 @@ test "file size display task applies the selected mode through the CLI" {
     try std.testing.expectEqual(detail_format.sizeDisplayIndex(.auto), model.utilities_state.size_display_cursor);
 
     try model.captureEvent(&ctx, .{ .key_press = commands.bindings.confirm });
+    var attempts: usize = 0;
+    while (model.utilities_state.size_display_job != null and attempts < 1_000_000) : (attempts += 1) {
+        try pollSizeDisplay(model, &ctx);
+        if (model.utilities_state.size_display_job != null) std.atomic.spinLoopHint();
+    }
+    try std.testing.expect(model.utilities_state.size_display_job == null);
     try std.testing.expectEqual(detail_format.FileSizeDisplay.auto, model.settings_state.file_size_display);
     try std.testing.expectEqualStrings("", model.utilities_state.size_display_message);
+}
+
+test "file size display footer hints match its controls" {
+    const model = try Model.init(std.testing.allocator);
+    defer model.deinit();
+    model.active = .utilities;
+    model.utilities_state.selected = .file_size_display;
+
+    var actions_arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer actions_arena.deinit();
+    const actions = try commands.entries(actions_arena.allocator(), model.commandContext());
+    try std.testing.expect(hasEntry(actions, "File size display"));
+    try std.testing.expect(hasEntry(actions, "Options"));
+    try std.testing.expect(!hasEntry(actions, "Page up"));
+
+    model.utilities_state.results_focused = true;
+    var options_arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer options_arena.deinit();
+    const options = try commands.entries(options_arena.allocator(), model.commandContext());
+    try std.testing.expect(hasEntry(options, "Apply"));
+    try std.testing.expect(hasEntry(options, "Actions"));
+    try std.testing.expect(!hasEntry(options, "Page up"));
+    try std.testing.expect(!hasEntry(options, "Page down"));
+}
+
+fn hasEntry(entries: []const commands.Entry, text: []const u8) bool {
+    for (entries) |entry| {
+        if (std.mem.eql(u8, entry.short, text)) return true;
+    }
+    return false;
 }
 
 pub const RepositoryField = enum { name, url, fingerprint };
