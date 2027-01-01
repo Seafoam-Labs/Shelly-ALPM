@@ -9,6 +9,7 @@ const fmt = @import("format.zig");
 const review_output = @import("review.zig");
 const terminal = @import("terminal.zig");
 const runtime = @import("../runtime/context.zig");
+const signals = @import("../runtime/signals.zig");
 const parser = @import("../cli/parser.zig");
 
 const SizeDisplay = fmt.SizeDisplay;
@@ -570,10 +571,17 @@ pub const Renderer = struct {
             .confirm_transaction => blk: {
                 try self.renderTransactionPlan(question);
                 const default_approved = defaultResponse(question) == .accepted;
-                if (isRemovalQuestion(question)) {
-                    break :blk if (try self.confirmInput(question.prompt, default_approved, true)) .accepted else .declined;
-                }
-                break :blk if (try self.confirm(question.prompt, default_approved)) .accepted else .declined;
+                const require_newline = isRemovalQuestion(question);
+                if (question.envelope.backend != .alpm)
+                    break :blk if (try self.confirmInput(question.prompt, default_approved, require_newline)) .accepted else .declined;
+
+                const approved = signals.confirmTransaction(self.context.io, confirmInput, .{
+                    self, question.prompt, default_approved, require_newline,
+                }) catch {
+                    self.write_failed.store(true, .release);
+                    break :blk .declined;
+                };
+                break :blk if (approved) .accepted else .declined;
             },
             .review_changes => blk: {
                 try self.renderReview(question, true);
