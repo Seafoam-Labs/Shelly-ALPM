@@ -5,12 +5,15 @@ const PackageManager = @import("PackageManager");
 var received_signal = std.atomic.Value(u8).init(0);
 var received_signal_count = std.atomic.Value(u8).init(0);
 var graceful_cancellation = std.atomic.Value(bool).init(false);
+const PromptState = enum(u8) { idle, waiting, interrupted };
+var transaction_prompt = std.atomic.Value(PromptState).init(.idle);
 
 pub fn installInterruptHandler(graceful: bool) void {
     if (builtin.os.tag != .linux) return;
     received_signal.store(0, .release);
     received_signal_count.store(0, .release);
     graceful_cancellation.store(graceful, .release);
+    transaction_prompt.store(.idle, .release);
     const action: std.posix.Sigaction = .{
         .handler = .{ .handler = handleInterrupt },
         .mask = std.mem.zeroes(std.posix.sigset_t),
@@ -21,13 +24,52 @@ pub fn installInterruptHandler(graceful: bool) void {
 }
 
 fn handleInterrupt(signal: std.posix.SIG) callconv(.c) void {
-    received_signal.store(@intCast(@intFromEnum(signal)), .release);
+    received_signal.store(@intCast(@backingInt(signal)), .release);
     _ = received_signal_count.fetchAdd(1, .acq_rel);
-    if (!graceful_cancellation.load(.acquire)) {
-        const message = "\nOperation cancelled.\n";
-        _ = std.os.linux.write(std.posix.STDERR_FILENO, message.ptr, message.len);
-        std.os.linux.exit_group(130);
+    if (graceful_cancellation.load(.acquire)) return;
+    // Once interrupted, keep deferring exit through the normal decline path,
+    // including a second Ctrl+C while libalpm releases its transaction.
+    if (transaction_prompt.cmpxchgStrong(.waiting, .interrupted, .acq_rel, .acquire) != .idle) return;
+    const message = "\nOperation cancelled.\n";
+    _ = std.os.linux.write(std.posix.STDERR_FILENO, message.ptr, message.len);
+    std.os.linux.exit_group(130);
+}
+
+/// The renderer serializes transaction questions. Run only the confirmation
+/// in a cancellable task because a blocking stdin read can retry EINTR and
+/// the signal may have been delivered to a different thread.
+pub fn confirmTransaction(io: std.Io, comptime ask: anytype, args: std.meta.ArgsTuple(@TypeOf(ask))) !bool {
+    if (builtin.os.tag != .linux or graceful_cancellation.load(.acquire))
+        return @call(.auto, ask, args);
+
+    const Prompt = struct {
+        fn run(done: *std.Io.Event, task_io: std.Io, inputs: @TypeOf(args)) !bool {
+            defer done.set(task_io);
+            return @call(.auto, ask, inputs);
+        }
+    };
+
+    if (transaction_prompt.cmpxchgStrong(.idle, .waiting, .acq_rel, .acquire) != null) return false;
+    errdefer _ = transaction_prompt.cmpxchgStrong(.waiting, .idle, .acq_rel, .acquire);
+    var done: std.Io.Event = .unset;
+    var answer = try io.concurrent(Prompt.run, .{ &done, io, args });
+    while (transaction_prompt.load(.acquire) == .waiting) {
+        done.waitTimeout(io, .{ .duration = .{ .raw = .fromMilliseconds(25), .clock = .awake } }) catch |err| switch (err) {
+            error.Timeout => continue,
+            error.Canceled => {
+                _ = answer.cancel(io) catch {};
+                return err;
+            },
+        };
+        break;
     }
+
+    // Resolve a racing Enter and Ctrl+C before returning an approval.
+    if (transaction_prompt.cmpxchgStrong(.waiting, .idle, .acq_rel, .acquire) != null) {
+        _ = answer.cancel(io) catch {};
+        return false;
+    }
+    return answer.await(io);
 }
 
 pub fn wasInterrupted() bool {
@@ -36,7 +78,7 @@ pub fn wasInterrupted() bool {
 
 pub fn receivedSignal() ?std.posix.SIG {
     const value = received_signal.load(.acquire);
-    return if (value == 0) null else @enumFromInt(value);
+    return if (value == 0) null else @fromBackingInt(@intCast(value));
 }
 
 pub fn interruptionCount() u8 {
@@ -157,6 +199,27 @@ pub const CancellationWatcher = struct {
         }
     }
 };
+
+test "single-pane transaction interrupt overrides approval and defers repeated signals" {
+    if (builtin.os.tag != .linux) return error.SkipZigTest;
+    defer received_signal.store(0, .release);
+    defer received_signal_count.store(0, .release);
+    defer transaction_prompt.store(.idle, .release);
+    var threaded = std.Io.Threaded.init(std.testing.allocator, .{});
+    defer threaded.deinit();
+
+    const Prompt = struct {
+        fn ask(interrupt: bool) !bool {
+            if (interrupt) handleInterrupt(.INT);
+            return true;
+        }
+    };
+    try std.testing.expect(try confirmTransaction(threaded.io(), Prompt.ask, .{false}));
+    try std.testing.expectEqual(.idle, transaction_prompt.load(.acquire));
+    try std.testing.expect(!try confirmTransaction(threaded.io(), Prompt.ask, .{true}));
+    handleInterrupt(.INT);
+    try std.testing.expectEqual(@as(u8, 2), interruptionCount());
+}
 
 test "signal handler records cancellation without exiting or writing" {
     received_signal.store(0, .release);
