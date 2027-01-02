@@ -56,7 +56,7 @@ pub const ShellyCli = struct {
             "shelly";
     }
 
-    fn run(self: ShellyCli, args: []const []const u8) !RunResult {
+    pub fn run(self: ShellyCli, args: []const []const u8) !RunResult {
         return self.runWith(args, false);
     }
 

@@ -138,6 +138,29 @@
                             </child>
                           </object>
                         </child>
+                        <child>
+                          <object class="GtkButton" id="InstallAppImageFromGithubButton">
+                            <property name="valign">center</property>
+                            <property name="tooltip-text" translatable="yes">Install a new AppImage from a GitHub release</property>
+                            <signal name="clicked" handler="install_appimage_from_github" swapped="true"/>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">6</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="accessible-role">presentation</property>
+                                    <property name="icon-name">network-workgroup-symbolic</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">From GitHub</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
                       </object>
                     </child>
                     <child>
@@ -527,6 +550,36 @@
                             <property name="orientation">horizontal</property>
                             <property name="spacing">12</property>
                             <property name="halign">center</property>
+                            <child>
+                              <object class="GtkButton" id="RunAppImageButton">
+                                <property name="tooltip-text" translatable="yes">Launch this AppImage</property>
+                                <signal name="clicked" handler="run_appimage" swapped="true"/>
+                                <style>
+                                  <class name="suggested-action"/>
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">8</property>
+                                    <property name="halign">center</property>
+                                    <property name="valign">center</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="accessible-role">presentation</property>
+                                        <property name="icon-name">media-playback-start-symbolic</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Run</property>
+                                        <style>
+                                          <class name="bold"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
                             <child>
                               <object class="GtkButton" id="SaveConfigButton">
                                 <signal name="clicked" handler="save_config" swapped="true"/>

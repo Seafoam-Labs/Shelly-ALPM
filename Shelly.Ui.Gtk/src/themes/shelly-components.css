@@ -81,6 +81,7 @@
   --shelly-selected-fg: @shelly_selected_fg;
   --shelly-border: @shelly_border;
   --shelly-error: @shelly_error;
+  --shelly-info: @shelly_info;
   --shelly-destructive-bg: @shelly_destructive_bg;
   --pearl-success: @shelly_success;
   --pearl-warning: @shelly_warning;
@@ -127,3 +128,20 @@ tooltip {
 .role-accent { color: @shelly_accent; }
 /* the view background, read as a color for terminal text tags. */
 .role-surface { color: @shelly_view_bg; }
+
+/* Repository source pills: where the package on a row or card was (or would
+   be) installed from. The base class is the pill shape; each source adds its
+   color, applied by helpers/source_badge.zig. */
+.src-badge {
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.78em;
+  background-color: @shelly_tint_bg;
+  color: @shelly_secondary_fg;
+}
+.src-badge-cachyos { color: @shelly_accent; background-color: alpha(@shelly_accent, 0.14); }
+.src-badge-arch { color: @shelly_info; background-color: alpha(@shelly_info, 0.14); }
+.src-badge-flatpak { color: @shelly_info; background-color: alpha(@shelly_info, 0.14); }
+.src-badge-aur { color: @shelly_warning; background-color: alpha(@shelly_warning, 0.16); }
+.src-badge-chaotic { color: @shelly_error; background-color: @shelly_destructive_bg; }
+.src-badge-local { color: @shelly_secondary_fg; background-color: @shelly_tint_bg; }

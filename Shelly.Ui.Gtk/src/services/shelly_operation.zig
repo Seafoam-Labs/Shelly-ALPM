@@ -443,6 +443,14 @@ pub const ShellyCommands = struct {
         return argv.toOwnedSlice(alloc);
     }
 
+    pub fn run_appimage(alloc: std.mem.Allocator, name: []const u8) ![]const []const u8 {
+        var argv: std.ArrayListUnmanaged([]const u8) = .empty;
+        try argv.append(alloc, "run");
+        try argv.append(alloc, "appimage");
+        if (name.len > 0) try argv.append(alloc, name);
+        return argv.toOwnedSlice(alloc);
+    }
+
     pub fn remove_appimage(alloc: std.mem.Allocator, name: []const u8, remove_config: bool) ![]const []const u8 {
         var argv: std.ArrayListUnmanaged([]const u8) = .empty;
         try argv.append(alloc, "remove");

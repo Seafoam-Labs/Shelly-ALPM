@@ -758,8 +758,49 @@ fn runAppImage(
     }
 
     const location = invocation.positionals[0];
-    std.Io.Dir.cwd().access(context.io, location, .{}) catch return error.FileNotFound;
-    if (!PackageManager.AppImageManager.isAppImage(location)) return error.NotAnAppImage;
+
+    // A GitHub repository reference installs the AppImage asset from the
+    // repository's latest release; anything else must be a local file.
+    var local_path: []const u8 = location;
+    var downloaded_path: ?[]const u8 = null;
+    var github_repo: ?GithubRepositoryReference = null;
+    var installed_asset_name: ?[]const u8 = null;
+    errdefer {
+        if (downloaded_path) |path| {
+            std.Io.Dir.cwd().deleteFile(context.io, path) catch {};
+            context.allocator.free(path);
+        }
+    }
+    if (parseGitHubRepositoryReference(location)) |repo| {
+        const asset_url = try PackageManager.appimage.UpdateManager.latest_github_release_asset(
+            context.allocator,
+            context.io,
+            repo.owner,
+            repo.repo,
+        ) orelse return error.GithubNoAppImageAsset;
+        defer context.allocator.free(asset_url);
+
+        local_path = try downloadPackage(context, operation_context, asset_url);
+        // The shared download helper embeds a random suffix in the temp file
+        // name; AppImage installs derive the app name from the file name, so
+        // rename the download to the asset's own filename before installing.
+        const asset_name = urlFileName(asset_url);
+        const renamed_path = try std.fmt.allocPrint(context.allocator, "/tmp/{s}", .{asset_name});
+        errdefer context.allocator.free(renamed_path);
+        std.Io.Dir.renameAbsolute(local_path, renamed_path, context.io) catch {
+            std.Io.Dir.cwd().deleteFile(context.io, local_path) catch {};
+            context.allocator.free(local_path);
+            return InstallError.DownloadFailed;
+        };
+        context.allocator.free(local_path);
+        local_path = renamed_path;
+        downloaded_path = renamed_path;
+        github_repo = repo;
+        installed_asset_name = asset_name;
+    }
+
+    std.Io.Dir.cwd().access(context.io, local_path, .{}) catch return error.FileNotFound;
+    if (!PackageManager.AppImageManager.isAppImage(local_path)) return error.NotAnAppImage;
 
     const configuration = config_manager.Manager.init(context).read() catch
         try config_model.Config.defaults(context.allocator);
@@ -780,7 +821,137 @@ fn runAppImage(
     defer manager.deinit();
     try manager.setOperationContext(operation_context);
     defer manager.setOperationContext(null) catch {};
-    if (!try manager.installAppImage(location)) return InstallError.BackendFailed;
+    if (!try manager.installAppImage(local_path)) return InstallError.BackendFailed;
+
+    if (downloaded_path) |path| {
+        // The temporary download is now part of the AppImage store; local
+        // file installs keep the user's own file instead.
+        std.Io.Dir.cwd().deleteFile(context.io, path) catch {};
+        context.allocator.free(path);
+        downloaded_path = null;
+    }
+
+    if (github_repo) |repo| {
+        // Best effort: record the repository as the app's update source so
+        // the update check can follow the project's releases. A failure here
+        // does not undo the install; the source can be set manually later.
+        recordGithubUpdateSource(
+            context,
+            &manager,
+            operation_context,
+            repo,
+            installed_asset_name.?,
+        ) catch |err| {
+            std.log.warn("Could not record GitHub update source: {s}\n", .{@errorName(err)});
+        };
+    }
+}
+
+/// Finds the AppImage store entry matching the file just installed and
+/// registers `owner/repo` as its GitHub update source.
+fn recordGithubUpdateSource(
+    context: *runtime.RuntimeContext,
+    manager: *PackageManager.AppImageManager,
+    operation_context: *PackageManager.OperationContext,
+    repo: GithubRepositoryReference,
+    installed_file_name: []const u8,
+) !void {
+    const apps = try manager.getAppImagesFromLocalDb();
+    defer manager.freeAppImages(apps);
+
+    // The database stores absolute paths, so comparing the file name of the
+    // store entry with the asset that was just installed is enough and avoids
+    // re-resolving the path on disk.
+    var selected: ?PackageManager.appimage.AppImage = null;
+    for (apps) |app| {
+        if (std.mem.eql(u8, std.fs.path.basename(app.path), installed_file_name)) {
+            selected = app;
+            break;
+        }
+    }
+    const app = selected orelse return error.AppImageStoreEntryNotFound;
+
+    var update_manager = PackageManager.appimage.UpdateManager{
+        .allocator = context.allocator,
+        .io = context.io,
+        .environ = context.environ,
+        .install_directory = manager.install_directory,
+        .local_db_path = manager.local_db_path,
+    };
+    defer update_manager.deinit();
+    try update_manager.setOperationContext(operation_context);
+    const update_info = try std.fmt.allocPrint(
+        context.allocator,
+        "{s}/{s}",
+        .{ repo.owner, repo.repo },
+    );
+    defer context.allocator.free(update_info);
+    const configured = try update_manager.configure_updates(
+        update_info,
+        app.name,
+        PackageManager.appimage.UpdateType.github,
+        false,
+    );
+    if (!configured) return error.AppImageStoreEntryNotFound;
+    std.log.info("Recorded GitHub update source {s} for {s}\n", .{ update_info, app.name });
+}
+
+const GithubRepositoryReference = struct {
+    owner: []const u8,
+    repo: []const u8,
+};
+
+/// Accepts `https://github.com/owner/repo` (any trailing path segments are
+/// ignored), the scheme-less `github.com/owner/repo` form, and the bare
+/// `owner/repo` shorthand. Returns null for anything else so local file
+/// paths keep their existing handling.
+fn parseGitHubRepositoryReference(location: []const u8) ?GithubRepositoryReference {
+    var value = std.mem.trim(u8, location, &std.ascii.whitespace);
+    value = std.mem.trim(u8, value, "/");
+
+    if (isHttpUrl(value)) {
+        const scheme_end = std.mem.indexOfScalarPos(u8, value, 0, ':') orelse return null;
+        const separator = value[scheme_end..];
+        if (std.mem.startsWith(u8, separator, "://")) {
+            value = separator[3..];
+        } else {
+            return null;
+        }
+        const host_end = std.mem.indexOfScalar(u8, value, '/') orelse return null;
+        if (!std.ascii.eqlIgnoreCase(value[0..host_end], "github.com")) return null;
+        value = value[host_end + 1 ..];
+    } else if (startsWithIgnoreCase(value, "github.com/")) {
+        value = value["github.com/".len..];
+    } else if (std.mem.count(u8, value, "/") != 1) {
+        // Bare owner/repo shorthand only; anything else is a file path.
+        return null;
+    }
+
+    const first_slash = std.mem.indexOfScalar(u8, value, '/') orelse return null;
+    const owner = value[0..first_slash];
+    var repo = value[first_slash + 1 ..];
+    if (std.mem.indexOfScalar(u8, repo, '/')) |second_slash| {
+        repo = repo[0..second_slash];
+    }
+    if (repo.len > 4 and std.ascii.eqlIgnoreCase(repo[repo.len - 4 ..], ".git")) {
+        repo = repo[0 .. repo.len - 4];
+    }
+
+    if (!isGithubNameSegment(owner) or !isGithubNameSegment(repo)) return null;
+    return .{ .owner = owner, .repo = repo };
+}
+
+fn isHttpUrl(value: []const u8) bool {
+    return startsWithIgnoreCase(value, "https://") or
+        startsWithIgnoreCase(value, "http://");
+}
+
+fn isGithubNameSegment(segment: []const u8) bool {
+    if (segment.len == 0) return false;
+    for (segment) |ch| {
+        if (!(std.ascii.isAlphanumeric(ch) or ch == '-' or ch == '_' or ch == '.')) return false;
+    }
+    return true;
 }
 
 fn appimageInstallArgs(

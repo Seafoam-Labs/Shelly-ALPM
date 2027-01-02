@@ -115,6 +115,7 @@ pub const AppImagePage = extern struct {
         environment_dirty: bool = false,
         sync_button: *gtk.Button,
         save_button: *gtk.Button,
+        run_button: *gtk.Button,
         remove_button: *gtk.Button,
         sync_all_button: *gtk.Button,
         upgrade_all_button: *gtk.Button,
@@ -745,6 +746,168 @@ pub const AppImagePage = extern struct {
         });
     }
 
+    /// Modal dialog asking for a GitHub repository reference before starting
+    /// the install transaction. The dialog struct owns one extra reference to
+    /// the page and to its window; every exit path (Install, Enter, Cancel)
+    /// tears the dialog down through `finishGithubInstallDialog`, and the
+    /// window is left undecorated so no other close path exists.
+    const GithubInstallDialog = struct {
+        window: *gtk.Window,
+        entry: *gtk.Entry,
+        page: *Self,
+    };
+
+    fn finishGithubInstallDialog(dialog: *GithubInstallDialog) void {
+        const window = dialog.window;
+        const page = dialog.page;
+        gtk.Window.destroy(window);
+        page.as(gobject.Object).unref();
+        window.as(gobject.Object).unref();
+        std.heap.c_allocator.destroy(dialog);
+    }
+
+    fn on_github_install_dialog_confirmed(button: *gtk.Button, dialog: *GithubInstallDialog) callconv(.c) void {
+        _ = button;
+        const reference = std.mem.span(gtk.Editable.getText(dialog.entry.as(gtk.Editable)));
+        const page = dialog.page;
+        finishGithubInstallDialog(dialog);
+        page.installFromGithubReference(reference);
+    }
+
+    fn on_github_install_dialog_entry_activated(entry: *gtk.Entry, dialog: *GithubInstallDialog) callconv(.c) void {
+        _ = entry;
+        const reference = std.mem.span(gtk.Editable.getText(dialog.entry.as(gtk.Editable)));
+        const page = dialog.page;
+        finishGithubInstallDialog(dialog);
+        page.installFromGithubReference(reference);
+    }
+
+    fn on_github_install_dialog_cancelled(button: *gtk.Button, dialog: *GithubInstallDialog) callconv(.c) void {
+        _ = button;
+        finishGithubInstallDialog(dialog);
+    }
+
+    /// Asks for a GitHub repository and installs the AppImage asset from the
+    /// repository's latest release, the same flow as PackageInstaller's
+    /// "Add an AppImage from GitHub".
+    fn install_appimage_from_github(self: *Self) callconv(.c) void {
+        const window = gtk.Window.new();
+        _ = window.as(gobject.Object).ref();
+        gtk.Window.setModal(window, 1);
+        gtk.Window.setResizable(window, 0);
+        // No title bar and no close button: the dialog can only be dismissed
+        // through Install or Cancel, so finishGithubInstallDialog is the only
+        // teardown path.
+        gtk.Window.setDecorated(window, 0);
+        if (support.getWindow(ShellyWindow, self)) |parent| {
+            gtk.Window.setTransientFor(window, parent.as(gtk.Window));
+        }
+
+        const content = gtk.Box.new(.vertical, 12);
+        gtk.Widget.setMarginBottom(content.as(gtk.Widget), 12);
+        gtk.Widget.setMarginEnd(content.as(gtk.Widget), 12);
+        gtk.Widget.setMarginStart(content.as(gtk.Widget), 12);
+        gtk.Widget.setMarginTop(content.as(gtk.Widget), 12);
+
+        const prompt = gtk.Label.new(translations._("Repository URL"));
+        gtk.Label.setXalign(prompt, 0);
+        const entry = gtk.Entry.new();
+        gtk.Entry.setPlaceholderText(entry, "https://github.com/owner/repo  or  owner/repo");
+        const actions = gtk.Box.new(.horizontal, 6);
+        gtk.Widget.setHalign(actions.as(gtk.Widget), .end);
+        const cancel_button = gtk.Button.newWithLabel(translations._("Cancel"));
+        const install_button = gtk.Button.newWithLabel(translations._("Install"));
+        gtk.Box.append(content, prompt.as(gtk.Widget));
+        gtk.Box.append(content, entry.as(gtk.Widget));
+        gtk.Box.append(actions, cancel_button.as(gtk.Widget));
+        gtk.Box.append(actions, install_button.as(gtk.Widget));
+        gtk.Box.append(content, actions.as(gtk.Widget));
+        gtk.Window.setChild(window, content.as(gtk.Widget));
+
+        const dialog = std.heap.c_allocator.create(GithubInstallDialog) catch return;
+        dialog.* = .{
+            .window = window,
+            .entry = entry,
+            .page = self,
+        };
+        _ = self.as(gobject.Object).ref();
+        _ = gtk.Button.signals.clicked.connect(install_button, *GithubInstallDialog, &on_github_install_dialog_confirmed, dialog, .{});
+        _ = gtk.Entry.signals.activate.connect(entry, *GithubInstallDialog, &on_github_install_dialog_entry_activated, dialog, .{});
+        _ = gtk.Button.signals.clicked.connect(cancel_button, *GithubInstallDialog, &on_github_install_dialog_cancelled, dialog, .{});
+
+        _ = gtk.Widget.grabFocus(entry.as(gtk.Widget));
+        window.present();
+    }
+
+    /// Starts the transaction that installs the AppImage asset from the
+    /// latest release of a GitHub repository reference entered by the user.
+    fn installFromGithubReference(self: *Self, raw: []const u8) void {
+        const reference = std.mem.trim(u8, raw, &std.ascii.whitespace);
+        if (!isGithubRepositoryReference(reference)) {
+            self.priv().toast.show(.warning, translations._("Enter a repository as https://github.com/owner/repo or owner/repo."));
+            return;
+        }
+        const argv = ShellyCommands.install_appimage(std.heap.c_allocator, reference) catch return;
+        defer std.heap.c_allocator.free(argv);
+        var names: std.ArrayListUnmanaged([]const u8) = .empty;
+        defer names.deinit(std.heap.c_allocator);
+        names.append(std.heap.c_allocator, reference) catch {};
+        const win = support.getWindow(ShellyWindow, self) orelse return;
+        win.startTransaction(.{
+            .title = translations._("Installing AppImage"),
+            .argv = argv,
+            .packages = names.items,
+            .on_complete = &on_op_complete,
+            .ctx = self,
+            .privileged = false,
+        });
+    }
+
+    /// Mirrors the CLI's repository reference parsing so the dialog can give
+    /// immediate feedback before the transaction starts.
+    fn isGithubRepositoryReference(value: []const u8) bool {
+        var rest = value;
+        if (startsWithIgnoreCase(rest, "https://")) {
+            rest = rest["https://".len..];
+        } else if (startsWithIgnoreCase(rest, "http://")) {
+            rest = rest["http://".len..];
+        } else if (startsWithIgnoreCase(rest, "github.com/")) {
+            rest = rest["github.com/".len..];
+            return hasGithubOwnerRepo(rest);
+        } else {
+            // Bare owner/repo shorthand.
+            return std.mem.count(u8, rest, "/") == 1 and hasGithubOwnerRepo(rest);
+        }
+        const host_end = std.mem.indexOfScalar(u8, rest, '/') orelse return false;
+        if (!std.ascii.eqlIgnoreCase(rest[0..host_end], "github.com")) return false;
+        return hasGithubOwnerRepo(rest[host_end + 1 ..]);
+    }
+
+    fn startsWithIgnoreCase(value: []const u8, prefix: []const u8) bool {
+        return value.len >= prefix.len and std.ascii.eqlIgnoreCase(value[0..prefix.len], prefix);
+    }
+
+    fn hasGithubOwnerRepo(path: []const u8) bool {
+        const first_slash = std.mem.indexOfScalar(u8, path, '/') orelse return false;
+        const owner = path[0..first_slash];
+        var repo = path[first_slash + 1 ..];
+        if (std.mem.indexOfScalar(u8, repo, '/')) |second_slash| {
+            repo = repo[0..second_slash];
+        }
+        if (repo.len > 4 and std.ascii.eqlIgnoreCase(repo[repo.len - 4 ..], ".git")) {
+            repo = repo[0 .. repo.len - 4];
+        }
+        return isGithubNameSegment(owner) and isGithubNameSegment(repo);
+    }
+
+    fn isGithubNameSegment(segment: []const u8) bool {
+        if (segment.len == 0) return false;
+        for (segment) |ch| {
+            if (!(std.ascii.isAlphanumeric(ch) or ch == '-' or ch == '_' or ch == '.')) return false;
+        }
+        return true;
+    }
+
     pub fn openLocalFile(self: *Self, path: [:0]const u8) void {
         const p = self.priv();
         if (path.len > deep_link.max_file_path_len) return;
@@ -996,6 +1159,53 @@ pub const AppImagePage = extern struct {
         });
     }
 
+    fn run_appimage(self: *Self) callconv(.c) void {
+        const p = self.priv();
+        const index = p.selected_index orelse return;
+        const app = p.apps[index];
+
+        var ebuf: [512]u8 = undefined;
+        const error_message = std.fmt.bufPrintSentinel(
+            &ebuf,
+            "Could not launch {s}.",
+            .{app.Name},
+            0,
+        ) catch "Could not launch this AppImage.";
+
+        var threaded: std.Io.Threaded = .init(std.heap.c_allocator, .{});
+        defer threaded.deinit();
+        const arena = std.heap.c_allocator.create(std.heap.ArenaAllocator) catch {
+            p.toast.show(.@"error", error_message);
+            return;
+        };
+        arena.* = std.heap.ArenaAllocator.init(std.heap.c_allocator);
+        defer {
+            arena.deinit();
+            std.heap.c_allocator.destroy(arena);
+        }
+        const cli = ShellyCli{ .allocator = arena.allocator(), .io = threaded.io() };
+        const argv = ShellyCommands.run_appimage(arena.allocator(), app.Name) catch {
+            p.toast.show(.@"error", error_message);
+            return;
+        };
+        // stdout/stderr are freed with the arena.
+        const result = cli.run(argv) catch |e| {
+            std.log.err("Could not launch AppImage {s}. {s}\n", .{ app.Name, @errorName(e) });
+            p.toast.show(.@"error", error_message);
+            return;
+        };
+        _ = result;
+
+        var obuf: [512]u8 = undefined;
+        const ok_message = std.fmt.bufPrintSentinel(
+            &obuf,
+            "{s} launched.",
+            .{app.Name},
+            0,
+        ) catch "Launched.";
+        p.toast.show(.success, ok_message);
+    }
+
     fn remove_appimage(self: *Self) callconv(.c) void {
         const p = self.priv();
         const index = p.selected_index orelse return;
@@ -1124,6 +1334,7 @@ pub const AppImagePage = extern struct {
         .{ "SaveEnvironmentButton", @offsetOf(Private, "environment_save") },
         .{ "SyncButton", @offsetOf(Private, "sync_button") },
         .{ "SaveConfigButton", @offsetOf(Private, "save_button") },
+        .{ "RunAppImageButton", @offsetOf(Private, "run_button") },
         .{ "RemoveAppImageButton", @offsetOf(Private, "remove_button") },
         .{ "SyncAllButton", @offsetOf(Private, "sync_all_button") },
         .{ "UpgradeAllButton", @offsetOf(Private, "upgrade_all_button") },
@@ -1143,6 +1354,7 @@ pub const AppImagePage = extern struct {
                 support.bindChild(class, Private.offset, c[0], c[1]);
             }
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "install_appimage", @ptrCast(&install_appimage));
+            gtk.Widget.Class.bindTemplateCallbackFull(wc, "install_appimage_from_github", @ptrCast(&install_appimage_from_github));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "upgrade_appimage", @ptrCast(&upgrade_appimage));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "sync_all_appimage", @ptrCast(&sync_all_appimage));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "sync_appimage", @ptrCast(&sync_appimage));
@@ -1150,6 +1362,7 @@ pub const AppImagePage = extern struct {
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "save_environment", @ptrCast(&save_environment));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "save_launch_flags", @ptrCast(&save_launch_flags));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "remove_appimage", @ptrCast(&remove_appimage));
+            gtk.Widget.Class.bindTemplateCallbackFull(wc, "run_appimage", @ptrCast(&run_appimage));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "back_to_list", @ptrCast(&back_to_list));
             gtk.Widget.Class.bindTemplateCallbackFull(wc, "search_changed", @ptrCast(&on_search_changed));
         }

@@ -8,6 +8,7 @@ const runtime = @import("../../services/runtime.zig");
 const gobject = bindings.gobject;
 const support = @import("../support.zig");
 const sizeconverter = @import("../../helpers/size_converts.zig");
+const source_badge = @import("../../helpers/source_badge.zig");
 const search = @import("../../helpers/search.zig");
 
 const Flatpak = @import("../../models/flatpak.zig").Flatpak;
@@ -141,10 +142,18 @@ pub const FlatpakRemoveView = extern struct {
         gtk.Widget.setValign(icon.as(gtk.Widget), .center);
         gtk.Grid.attach(grid, icon.as(gtk.Widget), 0, 0, 1, 2);
 
+        const name_box = gtk.Box.new(.horizontal, 6);
+        gtk.Widget.setHexpand(name_box.as(gtk.Widget), 1);
+
         const name_label = gtk.Label.new("");
         gtk.Widget.setHalign(name_label.as(gtk.Widget), .start);
-        gtk.Widget.setHexpand(name_label.as(gtk.Widget), 1);
-        gtk.Grid.attach(grid, name_label.as(gtk.Widget), 1, 0, 2, 1);
+        gtk.Box.append(name_box, name_label.as(gtk.Widget));
+
+        const src_badge = source_badge.new();
+        source_badge.apply(src_badge, .flatpak);
+        gtk.Box.append(name_box, src_badge.as(gtk.Widget));
+
+        gtk.Grid.attach(grid, name_box.as(gtk.Widget), 1, 0, 2, 1);
 
         const info_label = gtk.Label.new("");
         gtk.Widget.setHalign(info_label.as(gtk.Widget), .start);
@@ -173,7 +182,8 @@ pub const FlatpakRemoveView = extern struct {
         const grid = gobject.ext.cast(gtk.Grid, child) orelse return;
 
         const icon = gobject.ext.cast(gtk.Image, gtk.Grid.getChildAt(grid, 0, 0) orelse return) orelse return;
-        const name_label = gobject.ext.cast(gtk.Label, gtk.Grid.getChildAt(grid, 1, 0) orelse return) orelse return;
+        const name_box = gobject.ext.cast(gtk.Box, gtk.Grid.getChildAt(grid, 1, 0) orelse return) orelse return;
+        const name_label = gobject.ext.cast(gtk.Label, gtk.Widget.getFirstChild(name_box.as(gtk.Widget)) orelse return) orelse return;
         const info_label = gobject.ext.cast(gtk.Label, gtk.Grid.getChildAt(grid, 1, 1) orelse return) orelse return;
         const remove_button = gobject.ext.cast(gtk.Button, gtk.Grid.getChildAt(grid, 3, 0) orelse return) orelse return;
 

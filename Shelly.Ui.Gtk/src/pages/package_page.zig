@@ -12,6 +12,7 @@ const ConfirmDialog = @import("../dialog/page/yn_dialog.zig").ConfirmDialog;
 const ShellyWindow = @import("../shelly_window.zig").ShellyWindow;
 const ShellyCli = @import("../services/shelly_cli.zig").ShellyCli;
 const SizeConverter = @import("../helpers/size_converts.zig").SizeConverter;
+const source_badge = @import("../helpers/source_badge.zig");
 const IconResolver = @import("../services/icon_resolver.zig").IconResolver;
 const Package = @import("../models/packages.zig").Package;
 const repositoryPackageList = @import("../models/packages.zig").repositoryPackageList;
@@ -353,6 +354,9 @@ pub const PackagePage = extern struct {
                 a11y.setName(installed_icon.as(gtk.Widget), translations._("Installed"));
                 gtk.Box.append(name_row, installed_icon.as(gtk.Widget));
 
+                const src_badge = source_badge.new();
+                gtk.Box.append(name_row, src_badge.as(gtk.Widget));
+
                 gtk.Box.append(text_box, name_row.as(gtk.Widget));
 
                 const desc_label = gtk.Label.new("");
@@ -381,6 +385,7 @@ pub const PackagePage = extern struct {
                 const label_w = gtk.Widget.getFirstChild(name_row_w) orelse return;
                 const label = gobject.ext.cast(gtk.Label, label_w) orelse return;
                 const installed_w = gtk.Widget.getNextSibling(label_w) orelse return;
+                const badge = gobject.ext.cast(gtk.Label, gtk.Widget.getNextSibling(installed_w) orelse return) orelse return;
                 const desc_w = gtk.Widget.getLastChild(text_w) orelse return;
                 const desc_label = gobject.ext.cast(gtk.Label, desc_w) orelse return;
 
@@ -391,6 +396,7 @@ pub const PackagePage = extern struct {
                 gtk.Label.setMarkup(label, markup);
                 gtk.Label.setLabel(desc_label, pkg.getDescription());
                 gtk.Widget.setVisible(installed_w, @intFromBool(pkg.isInstalled()));
+                source_badge.apply(badge, pkg.getSource());
 
                 const p = page.priv();
                 const icons_on = runtime.shellyIconsEnabled();
@@ -536,6 +542,11 @@ pub const PackagePage = extern struct {
                 gtk.Grid.attach(title_grid, title_label.as(gtk.Widget), 0, 0, 1, 1);
                 gtk.Grid.attach(title_grid, installed_check.as(gtk.Widget), 1, 0, 1, 1);
 
+                const src_badge = source_badge.new();
+                gtk.Widget.setHalign(src_badge.as(gtk.Widget), .start);
+                gtk.Widget.setValign(src_badge.as(gtk.Widget), .start);
+                gtk.Grid.attach(title_grid, src_badge.as(gtk.Widget), 0, 1, 1, 1);
+
                 gtk.Box.append(right_box, title_grid.as(gtk.Widget));
 
                 const desc_label = gtk.Label.new("");
@@ -590,6 +601,7 @@ pub const PackagePage = extern struct {
                 const title_grid = gobject.ext.cast(gtk.Grid, title_grid_w) orelse return;
                 const title_label = gobject.ext.cast(gtk.Label, gtk.Grid.getChildAt(title_grid, 0, 0) orelse return) orelse return;
                 const installed_check = gtk.Grid.getChildAt(title_grid, 1, 0) orelse return;
+                const src_badge = gobject.ext.cast(gtk.Label, gtk.Grid.getChildAt(title_grid, 0, 1) orelse return) orelse return;
                 const desc_w = gtk.Widget.getLastChild(right_box.as(gtk.Widget)) orelse return;
                 const desc_label = gobject.ext.cast(gtk.Label, desc_w) orelse return;
 
@@ -612,6 +624,7 @@ pub const PackagePage = extern struct {
                 gtk.Label.setMarkup(title_label, markup);
                 gtk.Widget.setVisible(installed_check, @intFromBool(pkg.isInstalled()));
                 gtk.Label.setLabel(desc_label, pkg.getDescription());
+                source_badge.apply(src_badge, pkg.getSource());
             }
             fn unbind(_: *gtk.SignalListItemFactory, item: *gobject.Object, page: *Self) callconv(.c) void {
                 const list_item = gobject.ext.cast(gtk.ListItem, item) orelse return;

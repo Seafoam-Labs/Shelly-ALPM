@@ -17,6 +17,7 @@ const runtime = @import("../services/runtime.zig");
 const ShellyConfig = @import("../models/shelly_config.zig").ShellyConfig;
 const AurPackageDetail = @import("aur_package_detail.zig").PackageDetail;
 const translations = @import("../helpers/translations.zig");
+const source_badge = @import("../helpers/source_badge.zig");
 const a11y = @import("../helpers/a11y.zig");
 const sorters = @import("../helpers/sorters.zig");
 const appendAurInstalledNames = @import("../helpers/installed.zig").appendAurInstalledNames;
@@ -347,6 +348,10 @@ pub const AurPage = extern struct {
                 gtk.Widget.setTooltipText(installed_icon.as(gtk.Widget), translations._("Installed"));
                 a11y.setName(installed_icon.as(gtk.Widget), translations._("Installed"));
                 gtk.Box.append(title_box, installed_icon.as(gtk.Widget));
+
+                const src_badge = source_badge.new();
+                source_badge.apply(src_badge, .aur);
+                gtk.Box.append(title_box, src_badge.as(gtk.Widget));
 
                 gtk.Box.append(box, title_box.as(gtk.Widget));
 
