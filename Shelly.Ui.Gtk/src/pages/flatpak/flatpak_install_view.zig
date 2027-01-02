@@ -17,6 +17,7 @@ const AppstreamAppObject = @import("../../g_objects/appstream_app_object.zig").A
 const Carousel = @import("../../helpers/custom_ui_comps/carousel.zig").Carousel;
 const CarouselIndicatorDots = @import("../../helpers/custom_ui_comps/carousel_indicator_dots.zig").CarouselIndicatorDots;
 const SizeConverter = @import("../../helpers/size_converts.zig").SizeConverter;
+const source_badge = @import("../../helpers/source_badge.zig");
 const ShellyWindow = @import("../../shelly_window.zig").ShellyWindow;
 const ShellyCommands = @import("../../services/shelly_operation.zig").ShellyCommands;
 const Category = @import("../../models/flatpak.zig").Category;
@@ -335,6 +336,12 @@ pub const FlatpakInstallView = extern struct {
                 gtk.Widget.setTooltipText(status_icon.as(gtk.Widget), translations._("Verified"));
                 a11y.setName(status_icon.as(gtk.Widget), translations._("Verified"));
                 gtk.Grid.attach(title_grid, status_icon.as(gtk.Widget), 1, 0, 1, 1);
+
+                const src_badge = source_badge.new();
+                source_badge.apply(src_badge, .flatpak);
+                gtk.Widget.setHalign(src_badge.as(gtk.Widget), .start);
+                gtk.Widget.setValign(src_badge.as(gtk.Widget), .start);
+                gtk.Grid.attach(title_grid, src_badge.as(gtk.Widget), 0, 1, 1, 1);
                 gtk.Box.append(right_box, title_grid.as(gtk.Widget));
 
                 const summary_label = gtk.Label.new("");

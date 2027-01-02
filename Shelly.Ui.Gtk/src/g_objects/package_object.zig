@@ -2,6 +2,7 @@ const std = @import("std");
 const bindings = @import("Shelly_Ui_Gtk");
 const Package = @import("../models/packages.zig").Package;
 const packageTarget = @import("../models/packages.zig").packageTarget;
+const models = @import("../models/packages.zig");
 const gobject = bindings.gobject;
 
 pub const PackageObject = extern struct {
@@ -19,6 +20,7 @@ pub const PackageObject = extern struct {
         description: [:0]const u8,
         groups: []const [:0]const u8,
         install_date: [:0]const u8,
+        installed_from: [:0]const u8,
         explicit: bool,
         installed_size: i64,
         installed: bool,
@@ -50,6 +52,7 @@ pub const PackageObject = extern struct {
         p.groups = &.{};
         p.installed_size = 0;
         p.install_date = "";
+        p.installed_from = "";
         p.installed = false;
         p.selected = false;
     }
@@ -69,6 +72,7 @@ pub const PackageObject = extern struct {
         p.target = packageTarget(a, package.Name, package.Repository) catch p.name;
         p.description = a.dupeSentinel(u8, package.Description, 0) catch "";
         p.install_date = if (package.InstallDate) |d| a.dupeSentinel(u8, d, 0) catch "" else "";
+        p.installed_from = if (package.InstalledFrom) |f| a.dupeSentinel(u8, f, 0) catch "" else "";
         p.installed_size = package.InstalledSize;
         p.installed = package.Installed;
         p.explicit = package.Explicit;
@@ -118,6 +122,16 @@ pub const PackageObject = extern struct {
     pub fn getInstallDate(self: *Self) [:0]const u8 {
         return self.priv().install_date;
     }
+    pub fn getInstalledFrom(self: *Self) ?[:0]const u8 {
+        const from = self.priv().installed_from;
+        return if (from.len == 0) null else from;
+    }
+    /// Where the badge should say the package came from, or where it would
+    /// come from when it is not installed yet.
+    pub fn getSource(self: *Self) models.PackageSource {
+        const p = self.priv();
+        return models.packageSource(p.installed, p.repository, self.getInstalledFrom());
+    }
     pub fn isInstalled(self: *Self) bool {
         return self.priv().installed;
     }
@@ -139,6 +153,7 @@ pub const PackageObject = extern struct {
         if (!std.mem.eql(u8, p.repository, package.Repository)) return false;
         if (!std.mem.eql(u8, p.description, package.Description)) return false;
         if (!std.mem.eql(u8, p.install_date, package.InstallDate orelse "")) return false;
+        if (!std.mem.eql(u8, p.installed_from, package.InstalledFrom orelse "")) return false;
         if (p.installed_size != package.InstalledSize) return false;
         if (p.installed != package.Installed or p.explicit != package.Explicit) return false;
         if (p.groups.len != package.Groups.len) return false;
@@ -183,10 +198,12 @@ test "a package object matches only the package it was made from" {
         .InstalledSize = 7,
         .Installed = true,
         .Explicit = true,
+        .InstalledFrom = "extra",
     };
     const object = PackageObject.new(package);
     defer object.as(gobject.Object).unref();
     try std.testing.expect(object.matches(package));
+    try std.testing.expectEqual(models.PackageSource.arch, object.getSource());
 
     inline for (.{
         .{ "Name", "bar" },
@@ -197,11 +214,36 @@ test "a package object matches only the package it was made from" {
         .{ "InstalledSize", 8 },
         .{ "Installed", false },
         .{ "Explicit", false },
+        .{ "InstalledFrom", "core" },
+        .{ "InstalledFrom", null },
         .{ "Groups", &[_][]const u8{"base"} },
         .{ "Groups", &[_][]const u8{ "base", "other" } },
     }) |change| {
         var changed = package;
         @field(changed, change[0]) = change[1];
         try std.testing.expect(!object.matches(changed));
+    }
+}
+
+test "a package object classifies its source badge" {
+    inline for (.{
+        .{ true, "local", null, models.PackageSource.aur },
+        .{ true, "local", "None", models.PackageSource.aur },
+        .{ true, "cachyos-extra-znver4", "cachyos-extra-znver4", models.PackageSource.cachyos },
+        .{ true, "chaotic-aur", "chaotic-aur", models.PackageSource.chaotic_aur },
+        .{ true, "extra", "extra", models.PackageSource.arch },
+        .{ false, "core", null, models.PackageSource.arch },
+        .{ false, "cachyos", null, models.PackageSource.cachyos },
+        .{ false, "chaotic-aur", null, models.PackageSource.chaotic_aur },
+        .{ false, "local", null, models.PackageSource.local },
+    }) |case| {
+        const package: Package = .{
+            .Installed = case[0],
+            .Repository = case[1],
+            .InstalledFrom = case[2],
+        };
+        const object = PackageObject.new(package);
+        defer object.as(gobject.Object).unref();
+        try std.testing.expectEqual(case[3], object.getSource());
     }
 }

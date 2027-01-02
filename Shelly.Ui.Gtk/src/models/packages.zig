@@ -59,6 +59,88 @@ pub const PackageRow = struct {
     }
 };
 
+/// The badge source for a package row or card: where the installed package
+/// came from, or where it would come from when not installed.
+pub const PackageSource = enum {
+    cachyos,
+    arch,
+    chaotic_aur,
+    aur,
+    flatpak,
+    local,
+
+    pub fn label(self: PackageSource) [:0]const u8 {
+        return switch (self) {
+            .cachyos => "CachyOS",
+            .arch => "Arch",
+            .chaotic_aur => "Chaotic-AUR",
+            .aur => "AUR",
+            .flatpak => "Flatpak",
+            .local => "Local",
+        };
+    }
+
+    /// The CSS class that colors the badge for this source.
+    pub fn cssClass(self: PackageSource) [:0]const u8 {
+        return switch (self) {
+            .cachyos => "src-badge-cachyos",
+            .arch => "src-badge-arch",
+            .chaotic_aur => "src-badge-chaotic",
+            .aur => "src-badge-aur",
+            .flatpak => "src-badge-flatpak",
+            .local => "src-badge-local",
+        };
+    }
+};
+
+/// Classifies where a package came from for the source badge.
+///
+/// `installed_from` is the recorded origin of an installed package (it may be
+/// null when the origin was never recorded, which for foreign packages means
+/// an AUR build in practice); `repository` is its sync repository. When the
+/// package is not installed the badge reflects the sync repository it would
+/// be installed from.
+pub fn packageSource(installed: bool, repository: []const u8, installed_from: ?[]const u8) PackageSource {
+    if (installed) {
+        if (installed_from) |from| {
+            if (std.mem.eql(u8, from, "chaotic-aur")) return .chaotic_aur;
+            if (std.mem.startsWith(u8, from, "cachyos")) return .cachyos;
+            if (std.mem.eql(u8, from, "local") or std.mem.eql(u8, from, "None")) return .aur;
+            return .arch;
+        }
+        // No recorded origin: foreign packages are AUR builds in practice.
+        return if (std.mem.eql(u8, repository, "local")) .aur else .arch;
+    }
+
+    if (std.mem.eql(u8, repository, "chaotic-aur")) return .chaotic_aur;
+    if (std.mem.startsWith(u8, repository, "cachyos")) return .cachyos;
+    if (std.mem.eql(u8, repository, "local")) return .local;
+    return .arch;
+}
+
+test "packageSource" {
+    // Installed from a recorded origin.
+    try std.testing.expectEqual(PackageSource.arch, packageSource(true, "core", "core"));
+    try std.testing.expectEqual(PackageSource.arch, packageSource(true, "extra", "extra"));
+    try std.testing.expectEqual(PackageSource.arch, packageSource(true, "multilib", "multilib"));
+    try std.testing.expectEqual(PackageSource.cachyos, packageSource(true, "cachyos-extra-znver4", "cachyos-extra-znver4"));
+    try std.testing.expectEqual(PackageSource.cachyos, packageSource(true, "cachyos", "cachyos"));
+    try std.testing.expectEqual(PackageSource.chaotic_aur, packageSource(true, "chaotic-aur", "chaotic-aur"));
+    // Foreign package with no recorded origin is an AUR build in practice.
+    try std.testing.expectEqual(PackageSource.aur, packageSource(true, "local", null));
+    try std.testing.expectEqual(PackageSource.aur, packageSource(true, "local", "None"));
+    try std.testing.expectEqual(PackageSource.aur, packageSource(true, "local", "local"));
+    // Unknown origin on a listed repo falls back to Arch.
+    try std.testing.expectEqual(PackageSource.arch, packageSource(true, "extra", null));
+
+    // Not installed: classify by the sync repository.
+    try std.testing.expectEqual(PackageSource.cachyos, packageSource(false, "cachyos-extra-znver4", null));
+    try std.testing.expectEqual(PackageSource.chaotic_aur, packageSource(false, "chaotic-aur", null));
+    try std.testing.expectEqual(PackageSource.arch, packageSource(false, "core", null));
+    try std.testing.expectEqual(PackageSource.arch, packageSource(false, "extra", null));
+    try std.testing.expectEqual(PackageSource.local, packageSource(false, "local", null));
+}
+
 pub const RepositoryVersion = struct {
     Repository: []const u8 = "",
     Version: []const u8 = "",
