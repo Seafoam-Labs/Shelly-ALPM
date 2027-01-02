@@ -1067,6 +1067,78 @@ pub const UpdateManager = struct {
         return std.fmt.allocPrint(allocator, "https://api.github.com/repos/{s}/{s}/releases/latest", .{ owner, repo });
     }
 
+    /// Resolves the download URL of the `.AppImage` asset published in the
+    /// latest non-prerelease GitHub release of the given repository. Used by
+    /// `shelly install appimage <repository>` to install an AppImage that is
+    /// not managed by Shelly yet. Returns null when the repository has no
+    /// release containing a single AppImage asset for the current
+    /// architecture; transport failures surface as errors so the caller can
+    /// distinguish "no asset" from "GitHub unreachable".
+    pub fn latest_github_release_asset(allocator: std.mem.Allocator, io: std.Io, owner: []const u8, repo: []const u8) !?[]u8 {
+        const url = try github_to_latest_release_api(allocator, owner, repo);
+        defer allocator.free(url);
+
+        const body = try fetchReleaseJson(allocator, io, url);
+        defer allocator.free(body);
+
+        const parsed = std.json.parseFromSlice(std.json.Value, allocator, body, .{}) catch return null;
+        defer parsed.deinit();
+        const root = parsed.value;
+        if (root != .object) return null;
+        if (root.object.get("prerelease")) |prerelease| {
+            if (prerelease == .bool and prerelease.bool) return null;
+        }
+
+        const assets_val = root.object.get("assets") orelse return null;
+        if (assets_val != .array) return null;
+
+        const download_url = try selectReleaseAssetUrl(
+            allocator,
+            assets_val.array.items,
+            "",
+            "browser_download_url",
+            null,
+        ) orelse return null;
+        return try allocator.dupe(u8, download_url);
+    }
+
+    fn fetchReleaseJson(allocator: std.mem.Allocator, io: std.Io, url: []const u8) ![]u8 {
+        const uri = std.Uri.parse(url) catch return error.GithubInvalidUrl;
+        var client: HttpClient = .{ .allocator = allocator, .io = io };
+        defer client.deinit();
+        const headers = [_]std.http.Header{.{ .name = "accept", .value = "application/vnd.github+json" }};
+        var request = client.request(.GET, uri, .{
+            .headers = .{
+                .user_agent = .{ .override = "Shelly-AppImage-Manager/3.0" },
+                .accept_encoding = .{ .override = "identity" },
+            },
+            .extra_headers = &headers,
+            .redirect_behavior = .init(10),
+        }) catch return error.GithubConnectionFailed;
+        defer request.deinit();
+        request.accept_encoding[@backingInt(std.http.ContentEncoding.gzip)] = false;
+        request.accept_encoding[@backingInt(std.http.ContentEncoding.deflate)] = false;
+        request.sendBodiless() catch return error.GithubConnectionFailed;
+
+        var redirect_buffer: [8 * 1024]u8 = undefined;
+        var response = request.receiveHead(&redirect_buffer) catch return error.GithubConnectionFailed;
+        if (response.head.status.class() != .success) return error.GithubInvalidResponse;
+
+        var transfer_buffer: [8 * 1024]u8 = undefined;
+        const body_reader = response.reader(&transfer_buffer);
+        var body: std.ArrayList(u8) = .empty;
+        errdefer body.deinit(allocator);
+        var read_buffer: [16 * 1024]u8 = undefined;
+        while (true) {
+            const amount = body_reader.readSliceShort(&read_buffer) catch return error.GithubInvalidResponse;
+            if (amount == 0) break;
+            if (body.items.len + amount > 16 * 1024 * 1024) return error.GithubResponseTooLarge;
+            try body.appendSlice(allocator, read_buffer[0..amount]);
+        }
+        return try body.toOwnedSlice(allocator);
+    }
+
+
     fn gitlab_to_releases_api(allocator: std.mem.Allocator, owner: []const u8, repo: []const u8) ![]u8 {
         const raw = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ owner, repo });
         defer allocator.free(raw);
