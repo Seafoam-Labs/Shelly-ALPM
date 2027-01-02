@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Midnight). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/midnight.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #0a0e14;
+@define-color shelly_sidebar_bg #070a0f;
+@define-color shelly_view_bg #111823;
+@define-color shelly_card_bg #172131;
+@define-color shelly_control_bg #1b2636;
+@define-color shelly_fg #e6edf5;
+@define-color shelly_secondary_fg #8696ab;
+@define-color shelly_border #212d3d;
+@define-color shelly_accent #2fe0c4;
+@define-color shelly_accent_fg #03201c;
+@define-color shelly_selected_bg #0e2f33;
+@define-color shelly_selected_fg #e6edf5;
+@define-color shelly_error #ff7a7a;
+@define-color shelly_warning #f4c05a;
+@define-color shelly_success #4ade80;
+@define-color shelly_info #60a5fa;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);

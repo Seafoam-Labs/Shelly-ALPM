@@ -824,7 +824,35 @@ fn applyThemePin() void {
 }
 
 fn loadSheet(prov: *gtk.CssProvider, dark: bool) void {
-    gtk.CssProvider.loadFromResource(prov, if (dark) dark_resource else light_resource);
+    const fam = familyResources(current_mode);
+    gtk.CssProvider.loadFromResource(prov, if (dark) fam.dark else fam.light);
+}
+
+/// The light/dark sheets for the active theme family. `shelly` and `system`
+/// fall back to the built-in Pearl sheets (system mode layers the desktop
+/// palette above them); every other mode carries its ported family sheets.
+fn familyResources(mode: ThemeMode) struct {
+    light: [:0]const u8,
+    dark: [:0]const u8,
+} {
+    const p = "/com/shellyorg/shelly/themes/theme-";
+    return switch (mode) {
+        .aurora => .{ .light = p ++ "aurora-light.css", .dark = p ++ "aurora-dark.css" },
+        .catppuccin => .{ .light = p ++ "catppuccin-light.css", .dark = p ++ "catppuccin-dark.css" },
+        .catppuccin_frappe => .{ .light = p ++ "catppuccin_frappe-light.css", .dark = p ++ "catppuccin_frappe-dark.css" },
+        .catppuccin_macchiato => .{ .light = p ++ "catppuccin_macchiato-light.css", .dark = p ++ "catppuccin_macchiato-dark.css" },
+        .classic => .{ .light = p ++ "classic-light.css", .dark = p ++ "classic-dark.css" },
+        .dracula => .{ .light = p ++ "dracula-light.css", .dark = p ++ "dracula-dark.css" },
+        .everforest => .{ .light = p ++ "everforest-light.css", .dark = p ++ "everforest-dark.css" },
+        .graphite => .{ .light = p ++ "graphite-light.css", .dark = p ++ "graphite-dark.css" },
+        .gruvbox => .{ .light = p ++ "gruvbox-light.css", .dark = p ++ "gruvbox-dark.css" },
+        .midnight => .{ .light = p ++ "midnight-light.css", .dark = p ++ "midnight-dark.css" },
+        .nord => .{ .light = p ++ "nord-light.css", .dark = p ++ "nord-dark.css" },
+        .rosepine => .{ .light = p ++ "rosepine-light.css", .dark = p ++ "rosepine-dark.css" },
+        .solarized => .{ .light = p ++ "solarized-light.css", .dark = p ++ "solarized-dark.css" },
+        .tokyonight => .{ .light = p ++ "tokyonight-light.css", .dark = p ++ "tokyonight-dark.css" },
+        .shelly, .system => .{ .light = light_resource, .dark = dark_resource },
+    };
 }
 
 fn ensureHeaderBar() *gtk.HeaderBar {

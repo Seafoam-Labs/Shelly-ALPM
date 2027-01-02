@@ -57,5 +57,33 @@
     <file>themes/shelly-dark.css</file>
     <file>themes/shelly-light.css</file>
     <file>themes/shelly-contrast.css</file>
+    <file>themes/theme-aurora-light.css</file>
+    <file>themes/theme-aurora-dark.css</file>
+    <file>themes/theme-catppuccin-light.css</file>
+    <file>themes/theme-catppuccin-dark.css</file>
+    <file>themes/theme-catppuccin_frappe-light.css</file>
+    <file>themes/theme-catppuccin_frappe-dark.css</file>
+    <file>themes/theme-catppuccin_macchiato-light.css</file>
+    <file>themes/theme-catppuccin_macchiato-dark.css</file>
+    <file>themes/theme-classic-light.css</file>
+    <file>themes/theme-classic-dark.css</file>
+    <file>themes/theme-dracula-light.css</file>
+    <file>themes/theme-dracula-dark.css</file>
+    <file>themes/theme-everforest-light.css</file>
+    <file>themes/theme-everforest-dark.css</file>
+    <file>themes/theme-graphite-light.css</file>
+    <file>themes/theme-graphite-dark.css</file>
+    <file>themes/theme-gruvbox-light.css</file>
+    <file>themes/theme-gruvbox-dark.css</file>
+    <file>themes/theme-midnight-light.css</file>
+    <file>themes/theme-midnight-dark.css</file>
+    <file>themes/theme-nord-light.css</file>
+    <file>themes/theme-nord-dark.css</file>
+    <file>themes/theme-rosepine-light.css</file>
+    <file>themes/theme-rosepine-dark.css</file>
+    <file>themes/theme-solarized-light.css</file>
+    <file>themes/theme-solarized-dark.css</file>
+    <file>themes/theme-tokyonight-light.css</file>
+    <file>themes/theme-tokyonight-dark.css</file>
   </gresource>
 </gresources>

@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Rosé Pine). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/rosepine.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #191724;
+@define-color shelly_sidebar_bg #14121d;
+@define-color shelly_view_bg #1f1d2e;
+@define-color shelly_card_bg #222034;
+@define-color shelly_control_bg #26233a;
+@define-color shelly_fg #e0def4;
+@define-color shelly_secondary_fg #908caa;
+@define-color shelly_border #403d52;
+@define-color shelly_accent #c4a7e7;
+@define-color shelly_accent_fg #191724;
+@define-color shelly_selected_bg #3b344b;
+@define-color shelly_selected_fg #e0def4;
+@define-color shelly_error #eb6f92;
+@define-color shelly_warning #f6c177;
+@define-color shelly_success #5c9e8a;
+@define-color shelly_info #9ccfd8;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);

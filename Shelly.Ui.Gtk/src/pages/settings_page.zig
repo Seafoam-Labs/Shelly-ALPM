@@ -1360,6 +1360,20 @@ const ThemeModeEntry = struct {
 const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Shelly", .value = .shelly },
     .{ .label = "System colors", .value = .system },
+    .{ .label = "Aurora", .value = .aurora },
+    .{ .label = "Catppuccin Mocha", .value = .catppuccin },
+    .{ .label = "Catppuccin Frappé", .value = .catppuccin_frappe },
+    .{ .label = "Catppuccin Macchiato", .value = .catppuccin_macchiato },
+    .{ .label = "Classic", .value = .classic },
+    .{ .label = "Dracula", .value = .dracula },
+    .{ .label = "Everforest", .value = .everforest },
+    .{ .label = "Graphite", .value = .graphite },
+    .{ .label = "Gruvbox", .value = .gruvbox },
+    .{ .label = "Midnight", .value = .midnight },
+    .{ .label = "Nord", .value = .nord },
+    .{ .label = "Rosé Pine", .value = .rosepine },
+    .{ .label = "Solarized", .value = .solarized },
+    .{ .label = "Tokyo Night", .value = .tokyonight },
 };
 
 const ThemeVariantEntry = struct {

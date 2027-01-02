@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Dracula). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/dracula.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #282a36;
+@define-color shelly_sidebar_bg #21222c;
+@define-color shelly_view_bg #343746;
+@define-color shelly_card_bg #3c3f50;
+@define-color shelly_control_bg #44475a;
+@define-color shelly_fg #f8f8f2;
+@define-color shelly_secondary_fg #b4bccf;
+@define-color shelly_border #4e5674;
+@define-color shelly_accent #bd93f9;
+@define-color shelly_accent_fg #282a36;
+@define-color shelly_selected_bg #463f5d;
+@define-color shelly_selected_fg #f8f8f2;
+@define-color shelly_error #ff5555;
+@define-color shelly_warning #ffb86c;
+@define-color shelly_success #50fa7b;
+@define-color shelly_info #61afef;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);
