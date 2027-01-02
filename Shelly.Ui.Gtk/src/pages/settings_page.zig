@@ -1374,7 +1374,7 @@ const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Rosé Pine", .value = .rosepine },
     .{ .label = "Solarized", .value = .solarized },
     .{ .label = "Tokyo Night", .value = .tokyonight },
-    .{ .label = "Glass (blur)", .value = .glass },
+    .{ .label = "Glass (transparent)", .value = .glass },
 };
 
 const ThemeVariantEntry = struct {

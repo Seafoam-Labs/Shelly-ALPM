@@ -1,15 +1,16 @@
-/*  Glass (blur) — dark.  */
-/*  Frosted-glass look: the window background is a live blur of whatever  */
-/*  is behind the window (GTK 4.14+ `blur()`; requires a compositor with  */
-/*  blur support, e.g. KDE KWin on Wayland). Internal surfaces are         */
-/*  semi-transparent so the blur shows through them. If blur is not        */
-/*  available the window falls back to its semi-opaque tinted surfaces.   */
-/*  Base palette: Nord-inspired.                                          */
+/*  Glass — dark.  */
+/*  Transparent/frosted look: the window background is transparent and     */
+/*  every internal surface is semi-transparent, so the desktop shows        */
+/*  through. Note: GTK4 CSS has no blur() function (blur only exists in     */
+/*  the C snapshot API), so the effect is plain transparency. On KDE,       */
+/*  enabling KWin's "Blur" effect additionally blurs everything behind      */
+/*  the window, giving a true frosted-glass look.                           */
+/*  Base palette: Nord-inspired.                                            */
 /*  The sheet must define every shelly_* color used by shelly-components.css. */
 @import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
 
 window.csd {
-    background: blur();
+    background-color: transparent;
 }
 
 @define-color shelly_bg rgba(22, 25, 34, 0.42);
