@@ -8,10 +8,27 @@ pub const NavMode = enum(u8) {
     topbar = 1,
 };
 
-/// GTK theme colors. `system` takes the desktop's GTK 4 colors.
+/// GTK theme colors. `system` takes the desktop's GTK 4 colors. The
+/// remaining values are ported color families (CachyOS Package Installer
+/// palettes), each with its own light/dark sheets.
 pub const ThemeMode = enum(u8) {
     shelly = 0,
     system = 1,
+    aurora = 2,
+    catppuccin = 3,
+    catppuccin_frappe = 4,
+    catppuccin_macchiato = 5,
+    classic = 6,
+    dracula = 7,
+    everforest = 8,
+    graphite = 9,
+    gruvbox = 10,
+    midnight = 11,
+    nord = 12,
+    rosepine = 13,
+    solarized = 14,
+    tokyonight = 15,
+    glass = 16,
 };
 
 /// Color variant for the built-in theme; `follow_system` tracks the desktop's

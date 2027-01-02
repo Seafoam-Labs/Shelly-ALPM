@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Solarized). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/solarized.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #002b36;
+@define-color shelly_sidebar_bg #00222a;
+@define-color shelly_view_bg #073642;
+@define-color shelly_card_bg #103c48;
+@define-color shelly_control_bg #19424d;
+@define-color shelly_fg #eee8d5;
+@define-color shelly_secondary_fg #93a19f;
+@define-color shelly_border #294e57;
+@define-color shelly_accent #56a5dc;
+@define-color shelly_accent_fg #002b36;
+@define-color shelly_selected_bg #114357;
+@define-color shelly_selected_fg #eee8d5;
+@define-color shelly_error #e56563;
+@define-color shelly_warning #c09b26;
+@define-color shelly_success #859900;
+@define-color shelly_info #268bd2;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);

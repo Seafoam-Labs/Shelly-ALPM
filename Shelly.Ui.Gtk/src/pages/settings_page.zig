@@ -1360,6 +1360,21 @@ const ThemeModeEntry = struct {
 const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Shelly", .value = .shelly },
     .{ .label = "System colors", .value = .system },
+    .{ .label = "Aurora", .value = .aurora },
+    .{ .label = "Catppuccin Mocha", .value = .catppuccin },
+    .{ .label = "Catppuccin Frappé", .value = .catppuccin_frappe },
+    .{ .label = "Catppuccin Macchiato", .value = .catppuccin_macchiato },
+    .{ .label = "Classic", .value = .classic },
+    .{ .label = "Dracula", .value = .dracula },
+    .{ .label = "Everforest", .value = .everforest },
+    .{ .label = "Graphite", .value = .graphite },
+    .{ .label = "Gruvbox", .value = .gruvbox },
+    .{ .label = "Midnight", .value = .midnight },
+    .{ .label = "Nord", .value = .nord },
+    .{ .label = "Rosé Pine", .value = .rosepine },
+    .{ .label = "Solarized", .value = .solarized },
+    .{ .label = "Tokyo Night", .value = .tokyonight },
+    .{ .label = "Glass (transparent)", .value = .glass },
 };
 
 const ThemeVariantEntry = struct {
@@ -1444,13 +1459,8 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     gtk.DropDown.setModel(p.nav_mode_drop, nav_strings.as(gio.ListModel));
 
     const theme_mode_strings = gtk.StringList.new(null);
-    inline for (theme_mode_entries, 0..) |_, index| {
-        const label = switch (index) {
-            0 => translations._("Shelly"),
-            1 => translations._("System colors"),
-            else => translations._("Shelly"),
-        };
-        gtk.StringList.append(theme_mode_strings, label);
+    inline for (theme_mode_entries) |entry| {
+        gtk.StringList.append(theme_mode_strings, entry.label);
     }
     gtk.DropDown.setModel(p.theme_mode_drop, theme_mode_strings.as(gio.ListModel));
 

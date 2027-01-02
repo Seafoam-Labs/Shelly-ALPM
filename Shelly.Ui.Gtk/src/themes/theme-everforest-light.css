@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Everforest). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/everforest.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #f4f0d9;
+@define-color shelly_sidebar_bg #e6e2cc;
+@define-color shelly_view_bg #fdf6e3;
+@define-color shelly_card_bg #efebd4;
+@define-color shelly_control_bg #e6e2cc;
+@define-color shelly_fg #4a555b;
+@define-color shelly_secondary_fg #636e62;
+@define-color shelly_border #cfd0bb;
+@define-color shelly_accent #637101;
+@define-color shelly_accent_fg #fdf6e3;
+@define-color shelly_selected_bg #dddcb6;
+@define-color shelly_selected_fg #4a555b;
+@define-color shelly_error #c14240;
+@define-color shelly_warning #936a00;
+@define-color shelly_success #5f7e47;
+@define-color shelly_info #3d6f6e;
+@define-color shelly_hairline alpha(@shelly_fg, 0.08);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.06);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.12);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.12);

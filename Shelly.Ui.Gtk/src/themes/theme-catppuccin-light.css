@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Catppuccin Mocha). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/catppuccin.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #e6e9ef;
+@define-color shelly_sidebar_bg #dce0e8;
+@define-color shelly_view_bg #eff1f5;
+@define-color shelly_card_bg #e2e6ec;
+@define-color shelly_control_bg #d6dae2;
+@define-color shelly_fg #4c4f69;
+@define-color shelly_secondary_fg #6c6f85;
+@define-color shelly_border #ccd0da;
+@define-color shelly_accent #8839ef;
+@define-color shelly_accent_fg #eff1f5;
+@define-color shelly_selected_bg #d7cdef;
+@define-color shelly_selected_fg #4c4f69;
+@define-color shelly_error #d20f39;
+@define-color shelly_warning #a76a16;
+@define-color shelly_success #40a02b;
+@define-color shelly_info #1e66f5;
+@define-color shelly_hairline alpha(@shelly_fg, 0.08);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.06);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.12);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.12);

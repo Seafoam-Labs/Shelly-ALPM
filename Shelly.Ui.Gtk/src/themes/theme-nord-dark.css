@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Nord). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/nord.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #2e3440;
+@define-color shelly_sidebar_bg #282d37;
+@define-color shelly_view_bg #3b4252;
+@define-color shelly_card_bg #3f4758;
+@define-color shelly_control_bg #434c5e;
+@define-color shelly_fg #eceff4;
+@define-color shelly_secondary_fg #a8aeba;
+@define-color shelly_border #4c566a;
+@define-color shelly_accent #88c0d0;
+@define-color shelly_accent_fg #2e3440;
+@define-color shelly_selected_bg #40505d;
+@define-color shelly_selected_fg #eceff4;
+@define-color shelly_error #d18d94;
+@define-color shelly_warning #ebcb8b;
+@define-color shelly_success #a3be8c;
+@define-color shelly_info #81a1c1;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);

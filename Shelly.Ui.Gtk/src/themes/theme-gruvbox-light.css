@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Gruvbox). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/gruvbox.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #f2e5bc;
+@define-color shelly_sidebar_bg #ebdbb2;
+@define-color shelly_view_bg #fbf1c7;
+@define-color shelly_card_bg #eee0b7;
+@define-color shelly_control_bg #e4d4a9;
+@define-color shelly_fg #3c3836;
+@define-color shelly_secondary_fg #665c54;
+@define-color shelly_border #d5c4a1;
+@define-color shelly_accent #3b6f4f;
+@define-color shelly_accent_fg #fbf1c7;
+@define-color shelly_selected_bg #d5d2ab;
+@define-color shelly_selected_fg #3c3836;
+@define-color shelly_error #9d0006;
+@define-color shelly_warning #946110;
+@define-color shelly_success #6c6a0d;
+@define-color shelly_info #458588;
+@define-color shelly_hairline alpha(@shelly_fg, 0.08);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.06);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.12);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.12);

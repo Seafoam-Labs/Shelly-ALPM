@@ -1,0 +1,26 @@
+/*  Ported from the CachyOS Package Installer theme palette (Tokyo Night). */
+/*  Source: https://github.com/CachyOS/packageinstaller/blob/develop/themes/tokyonight.json */
+/*  success/info are curated per theme family (the upstream format has none). */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+@define-color shelly_bg #1a1b26;
+@define-color shelly_sidebar_bg #16161e;
+@define-color shelly_view_bg #202330;
+@define-color shelly_card_bg #262a38;
+@define-color shelly_control_bg #2d3040;
+@define-color shelly_fg #c0caf5;
+@define-color shelly_secondary_fg #8a90b0;
+@define-color shelly_border #3a3e50;
+@define-color shelly_accent #7aa2f7;
+@define-color shelly_accent_fg #1a1b26;
+@define-color shelly_selected_bg #2d3650;
+@define-color shelly_selected_fg #c0caf5;
+@define-color shelly_error #f7768e;
+@define-color shelly_warning #e0af68;
+@define-color shelly_success #9ece6a;
+@define-color shelly_info #7aa2f7;
+@define-color shelly_hairline alpha(@shelly_fg, 0.07);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.08);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.15);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.15);
