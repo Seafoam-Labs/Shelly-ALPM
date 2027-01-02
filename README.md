@@ -14,6 +14,14 @@
 
 Shelly is a modern package manager for Arch Linux designed to be a more user-friendly alternative. Offering a visual interface with a focus on user experience and ease of use. Shelly supports native package operations through `libalpm` or `Shelly.Rlpm`, with libalpm selected by default. It is a complete reimagination of how a user interacts with their Arch Linux system, providing a more intuitive experience.
 
+> **AI-assisted development disclosure:** The changes in this fork
+> (GitHub AppImage install + auto-update sources, the GTK **Run** button,
+> package source badges, and related fixes) were written by an AI coding
+> agent (Hermes Agent) driving **Qwen3.8-27B-UD-Q4_K_M** — a 27B-parameter
+> model (Q4_K_M quantization) running locally on the fork maintainer's
+> NVIDIA RTX 4090. No hosted Claude or Codex service was used, and every
+> change was built, tested, and reviewed by a human before being committed.
+
 ## Native backend selection
 
 Default builds include both engines. Select RLPM with
