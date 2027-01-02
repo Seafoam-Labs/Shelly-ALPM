@@ -193,6 +193,8 @@ pub fn build(b: *std.Build) void {
     gresource.addFileInput(b.path("src/themes/theme-solarized-dark.css"));
     gresource.addFileInput(b.path("src/themes/theme-tokyonight-light.css"));
     gresource.addFileInput(b.path("src/themes/theme-tokyonight-dark.css"));
+    gresource.addFileInput(b.path("src/themes/theme-glass-light.css"));
+    gresource.addFileInput(b.path("src/themes/theme-glass-dark.css"));
     gresource.addFileInput(b.path("src/assets/icons/flatpak-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/funnel-symbolic.svg"));
     gresource.addFileInput(b.path("src/assets/icons/arch-symbolic.svg"));

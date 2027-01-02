@@ -851,6 +851,7 @@ fn familyResources(mode: ThemeMode) struct {
         .rosepine => .{ .light = p ++ "rosepine-light.css", .dark = p ++ "rosepine-dark.css" },
         .solarized => .{ .light = p ++ "solarized-light.css", .dark = p ++ "solarized-dark.css" },
         .tokyonight => .{ .light = p ++ "tokyonight-light.css", .dark = p ++ "tokyonight-dark.css" },
+        .glass => .{ .light = p ++ "glass-light.css", .dark = p ++ "glass-dark.css" },
         .shelly, .system => .{ .light = light_resource, .dark = dark_resource },
     };
 }

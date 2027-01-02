@@ -85,5 +85,7 @@
     <file>themes/theme-solarized-dark.css</file>
     <file>themes/theme-tokyonight-light.css</file>
     <file>themes/theme-tokyonight-dark.css</file>
+    <file>themes/theme-glass-light.css</file>
+    <file>themes/theme-glass-dark.css</file>
   </gresource>
 </gresources>

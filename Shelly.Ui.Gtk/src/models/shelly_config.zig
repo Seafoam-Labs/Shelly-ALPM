@@ -28,6 +28,7 @@ pub const ThemeMode = enum(u8) {
     rosepine = 13,
     solarized = 14,
     tokyonight = 15,
+    glass = 16,
 };
 
 /// Color variant for the built-in theme; `follow_system` tracks the desktop's

@@ -1,0 +1,34 @@
+/*  Glass (blur) — dark.  */
+/*  Frosted-glass look: the window background is a live blur of whatever  */
+/*  is behind the window (GTK 4.14+ `blur()`; requires a compositor with  */
+/*  blur support, e.g. KDE KWin on Wayland). Internal surfaces are         */
+/*  semi-transparent so the blur shows through them. If blur is not        */
+/*  available the window falls back to its semi-opaque tinted surfaces.   */
+/*  Base palette: Nord-inspired.                                          */
+/*  The sheet must define every shelly_* color used by shelly-components.css. */
+@import url("resource:///com/shellyorg/shelly/themes/shelly-components.css");
+
+window.csd {
+    background: blur();
+}
+
+@define-color shelly_bg rgba(22, 25, 34, 0.42);
+@define-color shelly_sidebar_bg rgba(15, 17, 24, 0.50);
+@define-color shelly_view_bg rgba(30, 34, 46, 0.36);
+@define-color shelly_card_bg rgba(40, 46, 62, 0.46);
+@define-color shelly_control_bg rgba(52, 59, 78, 0.52);
+@define-color shelly_fg #eceff4;
+@define-color shelly_secondary_fg rgba(236, 239, 244, 0.64);
+@define-color shelly_border rgba(136, 192, 208, 0.24);
+@define-color shelly_accent #88c0d0;
+@define-color shelly_accent_fg #1a2029;
+@define-color shelly_selected_bg rgba(136, 192, 208, 0.22);
+@define-color shelly_selected_fg #eceff4;
+@define-color shelly_error #d18d94;
+@define-color shelly_warning #ebcb8b;
+@define-color shelly_success #a3be8c;
+@define-color shelly_info #81a1c1;
+@define-color shelly_hairline alpha(@shelly_fg, 0.09);
+@define-color shelly_tint_bg alpha(@shelly_fg, 0.10);
+@define-color shelly_destructive_bg alpha(@shelly_error, 0.18);
+@define-color shelly_success_tint_bg alpha(@shelly_success, 0.18);

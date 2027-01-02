@@ -1374,6 +1374,7 @@ const theme_mode_entries = [_]ThemeModeEntry{
     .{ .label = "Rosé Pine", .value = .rosepine },
     .{ .label = "Solarized", .value = .solarized },
     .{ .label = "Tokyo Night", .value = .tokyonight },
+    .{ .label = "Glass (blur)", .value = .glass },
 };
 
 const ThemeVariantEntry = struct {
@@ -1458,13 +1459,8 @@ fn populateDropdowns(p: *ShellySettingsPage.Private) void {
     gtk.DropDown.setModel(p.nav_mode_drop, nav_strings.as(gio.ListModel));
 
     const theme_mode_strings = gtk.StringList.new(null);
-    inline for (theme_mode_entries, 0..) |_, index| {
-        const label = switch (index) {
-            0 => translations._("Shelly"),
-            1 => translations._("System colors"),
-            else => translations._("Shelly"),
-        };
-        gtk.StringList.append(theme_mode_strings, label);
+    inline for (theme_mode_entries) |entry| {
+        gtk.StringList.append(theme_mode_strings, entry.label);
     }
     gtk.DropDown.setModel(p.theme_mode_drop, theme_mode_strings.as(gio.ListModel));
 
